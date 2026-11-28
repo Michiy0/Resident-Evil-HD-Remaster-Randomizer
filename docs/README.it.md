@@ -49,7 +49,7 @@ tempi o strategie.
 <td align="center"><img src="../images/appli_spoiler_en.png" alt="Spoiler" width="420"><br><sub>Spoiler: l'elenco completo delle modifiche</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="../images/appli_options_en.png" alt="Per i pazzi: solo il finale garantito, senza logica, serra, razzi di segnalazione" width="420"><br><sub>Per i pazzi: solo il finale garantito, senza logica, serra, razzi di segnalazione</sub></td>
+<td align="center"><img src="../images/appli_options_en.png" alt="Per i pazzi: solo il finale garantito, senza logica, serra, razzi di segnalazione, emblema dorato" width="420"><br><sub>Per i pazzi: solo il finale garantito, senza logica, serra, razzi di segnalazione, emblema dorato</sub></td>
 <td align="center"><img src="../images/appli_armes_en.png" alt="Armi: armi casuali, arma e coltello iniziali, borraccia" width="420"><br><sub>Armi: armi casuali, arma e coltello iniziali, borraccia</sub></td>
 </tr>
 <tr>

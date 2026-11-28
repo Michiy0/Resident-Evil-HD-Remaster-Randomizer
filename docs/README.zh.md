@@ -41,7 +41,7 @@ Steam Deck 上玩同一局游戏，比较用时或打法。
 <td align="center"><img src="../images/appli_spoiler_en.png" alt="剧透" width="420"><br><sub>剧透：完整的变动列表</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="../images/appli_options_en.png" alt="疯狂玩家专用：仅保证结局、无逻辑、温室、信号弹" width="420"><br><sub>疯狂玩家专用：仅保证结局、无逻辑、温室、信号弹</sub></td>
+<td align="center"><img src="../images/appli_options_en.png" alt="疯狂玩家专用：仅保证结局、无逻辑、温室、信号弹、金色徽章" width="420"><br><sub>疯狂玩家专用：仅保证结局、无逻辑、温室、信号弹、金色徽章</sub></td>
 <td align="center"><img src="../images/appli_armes_en.png" alt="武器：随机武器、开局武器和小刀、水壶" width="420"><br><sub>武器：随机武器、开局武器和小刀、水壶</sub></td>
 </tr>
 <tr>

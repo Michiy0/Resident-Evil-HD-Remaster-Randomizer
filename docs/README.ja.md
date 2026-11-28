@@ -46,7 +46,7 @@
 <td align="center"><img src="../images/appli_spoiler_en.png" alt="ネタバレ" width="420"><br><sub>ネタバレ：変更点の一覧</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="../images/appli_options_en.png" alt="狂人向け：エンディングだけ保証、ロジックなし、温室、信号弾" width="420"><br><sub>狂人向け：エンディングだけ保証、ロジックなし、温室、信号弾</sub></td>
+<td align="center"><img src="../images/appli_options_en.png" alt="狂人向け：エンディングだけ保証、ロジックなし、温室、信号弾、金のエンブレム" width="420"><br><sub>狂人向け：エンディングだけ保証、ロジックなし、温室、信号弾、金のエンブレム</sub></td>
 <td align="center"><img src="../images/appli_armes_en.png" alt="武器：武器のランダム化、開始時の武器とナイフ、水筒" width="420"><br><sub>武器：武器のランダム化、開始時の武器とナイフ、水筒</sub></td>
 </tr>
 <tr>

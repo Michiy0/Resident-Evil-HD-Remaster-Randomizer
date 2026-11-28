@@ -49,7 +49,7 @@ oder Strategien zu vergleichen.
 <td align="center"><img src="../images/appli_spoiler_en.png" alt="Spoiler" width="420"><br><sub>Spoiler: die vollständige Liste der Änderungen</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="../images/appli_options_en.png" alt="Für Verrückte: nur das Ende garantiert, ohne Logik, Gewächshaus, Signalraketen" width="420"><br><sub>Für Verrückte: nur das Ende garantiert, ohne Logik, Gewächshaus, Signalraketen</sub></td>
+<td align="center"><img src="../images/appli_options_en.png" alt="Für Verrückte: nur das Ende garantiert, ohne Logik, Gewächshaus, Signalraketen, goldenes Emblem" width="420"><br><sub>Für Verrückte: nur das Ende garantiert, ohne Logik, Gewächshaus, Signalraketen, goldenes Emblem</sub></td>
 <td align="center"><img src="../images/appli_armes_en.png" alt="Waffen: zufällige Waffen, Startwaffe und Messer, Feldflasche" width="420"><br><sub>Waffen: zufällige Waffen, Startwaffe und Messer, Feldflasche</sub></td>
 </tr>
 <tr>

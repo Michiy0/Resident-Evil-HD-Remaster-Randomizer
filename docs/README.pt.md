@@ -48,7 +48,7 @@ estratégias.
 <td align="center"><img src="../images/appli_spoiler_en.png" alt="Spoiler" width="420"><br><sub>Spoiler: a lista completa de mudanças</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="../images/appli_options_en.png" alt="Para os loucos: só o final garantido, sem lógica, estufa, sinalizadores" width="420"><br><sub>Para os loucos: só o final garantido, sem lógica, estufa, sinalizadores</sub></td>
+<td align="center"><img src="../images/appli_options_en.png" alt="Para os loucos: só o final garantido, sem lógica, estufa, sinalizadores, emblema dourado" width="420"><br><sub>Para os loucos: só o final garantido, sem lógica, estufa, sinalizadores, emblema dourado</sub></td>
 <td align="center"><img src="../images/appli_armes_en.png" alt="Armas: armas aleatórias, arma e faca iniciais, cantil" width="420"><br><sub>Armas: armas aleatórias, arma e faca iniciais, cantil</sub></td>
 </tr>
 <tr>

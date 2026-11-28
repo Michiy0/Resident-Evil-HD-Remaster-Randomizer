@@ -49,7 +49,7 @@ o estrategias.
 <td align="center"><img src="../images/appli_spoiler_en.png" alt="Spoiler" width="420"><br><sub>Spoiler: la lista completa de cambios</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="../images/appli_options_en.png" alt="Para los locos: solo el final garantizado, sin lógica, invernadero, bengalas" width="420"><br><sub>Para los locos: solo el final garantizado, sin lógica, invernadero, bengalas</sub></td>
+<td align="center"><img src="../images/appli_options_en.png" alt="Para los locos: solo el final garantizado, sin lógica, invernadero, bengalas, emblema dorado" width="420"><br><sub>Para los locos: solo el final garantizado, sin lógica, invernadero, bengalas, emblema dorado</sub></td>
 <td align="center"><img src="../images/appli_armes_en.png" alt="Armas: armas aleatorias, arma y cuchillo iniciales, cantimplora" width="420"><br><sub>Armas: armas aleatorias, arma y cuchillo iniciales, cantimplora</sub></td>
 </tr>
 <tr>

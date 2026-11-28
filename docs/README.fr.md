@@ -47,7 +47,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 <td align="center"><img src="../images/appli_spoiler_fr.png" alt="Spoiler : la liste complète des changements" width="420"><br><sub>Spoiler : la liste complète des changements</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="../images/appli_options_fr.png" alt="Pour les fous : fin garantie seulement, sans logique, serre, fusées n'importe où" width="420"><br><sub>Pour les fous : fin garantie seulement, sans logique, serre, fusées n'importe où</sub></td>
+<td align="center"><img src="../images/appli_options_fr.png" alt="Pour les fous : fin garantie seulement, sans logique, serre, fusées n'importe où, emblème doré" width="420"><br><sub>Pour les fous : fin garantie seulement, sans logique, serre, fusées n'importe où, emblème doré</sub></td>
 <td align="center"><img src="../images/appli_armes_fr.png" alt="Armes : armes aléatoires, arme et couteau de départ, gourde" width="420"><br><sub>Armes : armes aléatoires, arme et couteau de départ, gourde</sub></td>
 </tr>
 <tr>

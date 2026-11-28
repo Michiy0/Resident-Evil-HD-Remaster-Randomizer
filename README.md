@@ -45,7 +45,7 @@ or strategies.
 <td align="center"><img src="images/appli_spoiler_en.png" alt="Spoiler: the full list of changes" width="420"><br><sub>Spoiler: the full list of changes</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="images/appli_options_en.png" alt="For the crazy ones: ending guaranteed only, no logic, greenhouse, signal rockets anywhere" width="420"><br><sub>For the crazy ones: ending guaranteed only, no logic, greenhouse, signal rockets anywhere</sub></td>
+<td align="center"><img src="images/appli_options_en.png" alt="For the crazy ones: ending guaranteed only, no logic, greenhouse, signal rockets anywhere, golden emblem" width="420"><br><sub>For the crazy ones: ending guaranteed only, no logic, greenhouse, signal rockets anywhere, golden emblem</sub></td>
 <td align="center"><img src="images/appli_armes_en.png" alt="Weapons: random weapons, starting weapon and knife, fuel canteen" width="420"><br><sub>Weapons: random weapons, starting weapon and knife, fuel canteen</sub></td>
 </tr>
 <tr>
