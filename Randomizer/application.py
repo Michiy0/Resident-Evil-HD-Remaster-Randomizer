@@ -27,7 +27,7 @@ import progression
 import textes
 import modeles_sol
 
-VERSION = "0.9.8.3.3"
+VERSION = "0.9.8.4"
 TAILLE_BHD_EXE = 9640360
 URL_DEPOT = "https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer"
 # Crédits (onglet Info) : (pseudo, nom complet, profil GitHub)
@@ -717,6 +717,7 @@ class Application(tk.Tk):
         self.fin_garantie = tk.BooleanVar(value=False)         # « Pour les fous » : seule la fin est garantie
         self.serre_dangereuse = tk.BooleanVar(value=False)     # « Pour les fous » : objets importants dans la serre
         self.fusees = tk.BooleanVar(value=False)               # « Pour les fous » : fusées de signalisation mélangées
+        self.embleme_dore = tk.BooleanVar(value=False)         # « Pour les fous » : emblème doré mélangé
         self.capsule = tk.BooleanVar(value=False)              # « Fun » : capsule de carburant pleine au ramassage
         self.ennemis = tk.BooleanVar(value=False)              # option à venir (grisée)
         self.portes = tk.BooleanVar(value=False)               # option à venir (grisée)
@@ -870,10 +871,29 @@ class Application(tk.Tk):
         choisir_police(code)
         appliquer_style(self)                       # polices du thème dans la nouvelle langue
         self.racine.destroy()                       # on reconstruit la fenêtre : les choix sont gardés
+        self.oublier_widgets()
         self.construire()
         self.onglets.select(onglet)
         self.actualiser_etat()
         self.afficher_resultat()
+
+    def oublier_widgets(self):
+        """Après la destruction de la fenêtre (changement de langue), oublie les références aux anciens widgets :
+        sinon les fonctions qui vérifient « hasattr(self, …) » touchaient des widgets détruits et la reconstruction
+        s'arrêtait en route (bug signalé par Nefer, 28/11/2026 : onglets vides après un changement de langue)."""
+        def contient_widget(v):
+            if isinstance(v, tk.Misc):
+                return True
+            if isinstance(v, dict):
+                return any(contient_widget(x) for x in v.values())
+            if isinstance(v, (list, tuple)):
+                return any(contient_widget(x) for x in v)
+            return False
+        for nom, valeur in list(vars(self).items()):
+            if nom.startswith("_") or nom in ("tk", "master", "children", "widgetName"):
+                continue
+            if contient_widget(valeur):
+                delattr(self, nom)
 
     # --- onglet « Installation » : dossier du jeu et DLL (obligatoire avant de générer une seed)
     def construire_installation(self, page):
@@ -1140,6 +1160,10 @@ class Application(tk.Tk):
         # fusées de signalisation (joueur, 26/11/2026) : à tester en jeu
         ttk.Checkbutton(fo, text=self.t("fusees_aleatoires"), variable=self.fusees).pack(anchor="w", pady=(8, 0))
         ttk.Label(fo, text=self.t("note_fusees_aleatoires"), style="Danger.TLabel", wraplength=280,
+                  justify="left").pack(anchor="w", padx=(27, 0))
+        # emblème doré (cachette du bar) : à tester en jeu
+        ttk.Checkbutton(fo, text=self.t("embleme_dore"), variable=self.embleme_dore).pack(anchor="w", pady=(8, 0))
+        ttk.Label(fo, text=self.t("note_embleme_dore"), style="Danger.TLabel", wraplength=280,
                   justify="left").pack(anchor="w", padx=(27, 0))
 
         # --- Ennemis
@@ -2061,6 +2085,7 @@ class Application(tk.Tk):
                                   malle_aleatoire=self.malle.get(), couteau_aleatoire=self.couteau.get(), cle_placard=self.cle_placard.get() and not self.ufp.get(),
                                   une_fois_de_plus=self.ufp.get(), serre_dangereuse=self.serre_dangereuse.get(),
                                   fusees_aleatoires=self.fusees.get(), capsule_pleine=self.capsule.get(),
+                                  embleme_dore=self.embleme_dore.get(),
                                   sans_logique=self.sans_logique.get(), fin_garantie=self.fin_garantie.get(),
                                   cles_aleatoires=self.cles.get(),
                                   cles_choisies=self.cles_choisies(),

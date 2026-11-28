@@ -65,7 +65,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 | **Objets visibles par terre** : le nouvel objet s'affiche dans le décor et dans l'aperçu avant ramassage, y compris les objets lâchés ou révélés pendant la partie (collier du chien, symboles de la tombe), les objets obtenus en examinant quelque chose (emblème de la cheminée, hameçon) et ceux pris pendant une petite scène (machine de la capsule, salle d'Enrico) ; option **malle de départ aléatoire** (aussi en *Une fois de plus*) ; option **clé du placard dès le départ** | — |
 | Option **armes aléatoires**, avec le choix des armes à mélanger (pistolet, fusil, fusil d'assaut, Magnum) et option **arme garantie au départ** (donnée dans l'inventaire au début, avec ses munitions) ; option **couteau de départ aléatoire** (on peut commencer sans arme !) ; vrais modèles au sol pour le couteau, le Samurai Edge illimité et le lance-roquettes illimité | Les autres armes (lance-grenades, lance-flammes), ennemis aléatoires, portes aléatoires |
 | **Gourde** : gourde aléatoire (toujours trouvable) et gourde remplie au ramassage (2 charges) | — |
-| Section **Fun** : **armes bonus** (Samurai Edge et lance-roquettes illimités, chacun à la place d'un objet au hasard) et **capsule de carburant pleine au ramassage** (elle explose si on court, si on se fait attaquer ou si on tire !). **Pour les fous** : objets importants dans la serre, **fusées de signalisation n'importe où**, **fin garantie seulement** (seule la fin est vérifiée : des clés ou objets peuvent rester introuvables) et **sans logique** (hasard pur, la partie est presque toujours bloquée) | — |
+| Section **Fun** : **armes bonus** (Samurai Edge et lance-roquettes illimités, chacun à la place d'un objet au hasard) et **capsule de carburant pleine au ramassage** (elle explose si on court, si on se fait attaquer ou si on tire !). **Pour les fous** : objets importants dans la serre, **fusées de signalisation n'importe où**, **emblème doré mélangé**, **fin garantie seulement** (seule la fin est vérifiée : des clés ou objets peuvent rester introuvables) et **sans logique** (hasard pur, la partie est presque toujours bloquée) | — |
 | Onglet **Indices** : où est chaque objet important (zone, puis pièce exacte) et si chaque pièce cache quelque chose, chaque indice caché jusqu'au clic, avec une barre de recherche | — |
 | Windows et **Steam Deck** (testé en jeu sous Proton, carte SD comprise) ; Linux | Support d'**[Archipelago](#archipelago-à-venir)** |
 
@@ -127,7 +127,7 @@ Pourcentage de pièces relevées en **nouvelle partie** pour chaque personnage e
 | Jill | Difficile | 0/118 (0 %) | 0 | 0 |
 | Jill | Real Survival | 0/118 (0 %) | 0 | 0 |
 
-Armes bonus : 2/2 identifiées. Mis à jour le 28/11/2026.
+Armes bonus : 2/2 identifiées. Mis à jour le 29/11/2026.
 
 </details>
 
@@ -198,13 +198,13 @@ système, anglais sinon).
     *Clé du placard dès le départ* (la clé de la salle des costumes est dans la malle dès le début, et sa porte
     fonctionne) ;
   - *Options* : objets visibles par terre (cochée d'office ; décochée, on voit l'objet d'origine jusqu'au ramassage) et malle de départ aléatoire (cochée d'office) ;
-  - *Armes* : armes aléatoires (cocher la case affiche la liste des armes ; décoche celles qui doivent rester à
+  - *Armes* : armes aléatoires (cocher la case affiche la liste des armes, dont le couteau de la salle de l'araignée ; décoche celles qui doivent rester à
     leur place), arme garantie au départ (donnée dans l'inventaire, avec ses munitions ; son emplacement reçoit un
     objet au hasard) et couteau de départ aléatoire (le couteau se retrouve ailleurs : sans arme garantie, on peut
     commencer sans arme) ; en dessous, la carte *Gourde* : gourde aléatoire et gourde remplie au ramassage ;
   - *Clés et objets d'énigme* : clés aléatoires et objets d'énigme aléatoires, chacun avec sa liste (décoche un
     objet pour le laisser à sa place ; *Disque MO* déplie les 3 disques, *Vieille clé* les 5 vieilles clés). La logique garde la partie finissable ;
-  - *Pour les fous* : fin garantie seulement (seule la fin est vérifiée) et sans logique (hasard pur ; les deux demandent les clés ou objets d'énigme aléatoires), objets importants dans la serre (y ouvrir le mauvais tuyau tue les plantes et peut détruire les objets mis à leur place ; décochée, seuls des objets ordinaires remplacent les plantes) et fusées de signalisation n'importe où (pour appeler l'hélicoptère à la fin, il faut d'abord ramasser l'objet posé à leur place sur l'héliport) ;
+  - *Pour les fous* : fin garantie seulement (seule la fin est vérifiée) et sans logique (hasard pur ; les deux demandent les clés ou objets d'énigme aléatoires), objets importants dans la serre (y ouvrir le mauvais tuyau tue les plantes et peut détruire les objets mis à leur place ; décochée, seuls des objets ordinaires remplacent les plantes) fusées de signalisation n'importe où (pour appeler l'hélicoptère à la fin, il faut d'abord ramasser l'objet posé à leur place sur l'héliport) et emblème doré mélangé (dans la cachette du bar, on reçoit un autre objet ; il faut avoir l'emblème sur soi en le prenant, sinon on reste enfermé) ;
   - *Ennemis* : ennemis aléatoires (à venir) ;
   - *Portes* : portes aléatoires, chaque porte mène vers une autre pièce (à venir) ;
   - *Fun* : armes bonus (au choix le Samurai Edge, le lance-roquettes ou les deux) et capsule de carburant pleine

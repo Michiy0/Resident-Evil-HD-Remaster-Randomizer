@@ -100,6 +100,13 @@ static LONG    g_difficulte = -1;
 static int     g_placard;
 /* « ufp = 1 » : seed pour une partie « Une fois de plus » (v0.9.7.3), voir ADR_NP_ARMES */
 static int     g_ufp;
+/* Secours du chien du balcon (v0.9.8.4, ligne « secours = 0x40C, id, qte ») : une fois la Plante 42 tuée, le chien
+ * (appelé avec le sifflet) ne vient plus. Si on ramasse l'objet de la salle de la Plante 42 sans avoir eu celui du
+ * chien, il est mis dans la malle (par la boucle de surveillance, pas pendant le ramassage). Version simple : le
+ * chien ramassé n'est retenu que jusqu'à la fermeture du jeu (un double est possible après une relance). */
+#define PIECE_CHIEN 0x203
+static DWORD   g_secours_piece, g_secours_id, g_secours_qte;
+static volatile LONG g_chien_pris, g_secours_a_donner, g_secours_donne;
 
 #define MAX_MALLE 32
 typedef struct { DWORD caseno, ancien, id, qte; } CaseMalle;
@@ -179,7 +186,16 @@ static int charger_seed(const char *chemin)
     if (!f) return 0;
     g_nb = 0;
     while (fgets(ligne, sizeof ligne, f)) {
-        if (strstr(ligne, "ufp =")) {
+        if (strstr(ligne, "secours =")) {
+            DWORD v[4];
+            if (lire_nombres(ligne, v, 4) == 3 && v[1] > 0 && v[1] < 0x100) {
+                g_secours_piece = v[0];
+                g_secours_id = v[1];
+                g_secours_qte = v[2];
+            } else {
+                journal("Ligne de seed ignoree (format inattendu) : %.200s", ligne);
+            }
+        } else if (strstr(ligne, "ufp =")) {
             DWORD v[2];
             if (lire_nombres(ligne, v, 2) == 1) g_ufp = v[0] != 0;
         } else if (strstr(ligne, "placard =")) {
@@ -371,6 +387,10 @@ static void traiter_objet(DWORD structure)
     if (!lisible((void *)(structure + 0x10), 0x28, 0)) return;
     memcpy(valeurs, (void *)(structure + 0x10), sizeof valeurs);
 
+    /* objet de la salle de la Plante 42 ramassé (elle est donc morte) sans l'objet du chien : secours */
+    if (g_secours_id && piece == g_secours_piece && !g_chien_pris && !g_secours_donne)
+        InterlockedExchange(&g_secours_a_donner, 1);
+
     for (i = 0; i < g_nb; i++) {
         const Emplacement *e = &g_seed[i];
         if (correspond(e, piece, valeurs, *(DWORD *)(structure + 0x30) >> 16)) {
@@ -380,6 +400,7 @@ static void traiter_objet(DWORD structure)
                 DWORD actuel = *(DWORD *)(structure + 0x34) >> 16;
                 if (actuel != e->ancien && actuel != e->id && actuel != g_id_modele[i]) return;
             }
+            if (e->obj && e->piece == PIECE_CHIEN) InterlockedExchange(&g_chien_pris, 1);
             if (lisible((void *)(structure + 0x34), 4, 1)) {
                 *(volatile DWORD *)(structure + 0x34) = (e->id << 16) | (e->qte & 0xFFFF);
                 if (g_messages < 500) {
@@ -589,6 +610,10 @@ static DWORD substitut_modele(DWORD id)
     if (id == 5) return 3u;
     if (id == 14) return 10u;
     if (id == 50) return 49u;
+    /* clé de la galerie (30) : pas de i030p ; le modèle d'origine (ex. cylindre de 306) restait affiché (Nefer,
+     * 29/11/2026). Modèle de la clé de la salle 001, comme pour la 50. Capsule vide (111) : celui de la pleine (31). */
+    if (id == 30) return 49u;
+    if (id == 111) return 31u;
     if (id == 129) return 32u;  /* musique, pages du milieu : pas de i129p ; modèle des notes manquantes (partition) */   /* clé de la salle 003 : pas de i050p (27/11/2026) ; celle de la salle 001 lui ressemble */
     return 0u;
 }
@@ -756,6 +781,20 @@ static void remplacer_au_placement(CONTEXT *c)
         int k;
         for (k = 0; k < g_nb; k++)
             if (g_seed[k].obj && g_seed[k].piece == piece && g_seed[k].ancien == id_spawn) { e = &g_seed[k]; break; }
+        if (!e) {
+            /* objet qui apparaît pendant une scène (28/11/2026 : insecticide sur le cadavre de la galerie 408, tué
+             * par les abeilles) : même repli, si un seul emplacement de la pièce a cet objet d'origine */
+            int trouves = 0;
+            for (k = 0; k < g_nb; k++)
+                if (g_seed[k].piece == piece && g_seed[k].ancien == id_spawn) { if (!trouves++) e = &g_seed[k]; }
+            if (trouves != 1) e = NULL;
+        }
+        if (g_messages < 500) {
+            g_messages++;
+            journal("Placement non reconnu	piece=%X	id=%lu	evenement=%lu	obj=%lX	zone=%08X,%08X	%s", piece,
+                    (unsigned long)id_spawn, (unsigned long)idx, (unsigned long)(*(DWORD *)(evt + 0x30) >> 16),
+                    valeurs[0], valeurs[1], e ? "repli : emplacement unique de la piece" : "laisse tel quel");
+        }
     }
     if (!e || !g_modele_ok[e - g_seed]) return;        /* pas de modèle chargé : on laisse l'objet d'origine */
     ancien_id = *(DWORD *)(esp + 0x04);
@@ -1567,28 +1606,75 @@ static int donner_malle(DWORD id, DWORD qte)
  * 21/11/2026). Remplacée seulement si CHAQUE case prévue contient son objet d'origine et que la malle ne contient
  * rien d'autre (nouvelle partie). Sinon (partie commencée, objets déplacés par le joueur) on ne touche à rien. Une
  * fois remplacée, la malle ne correspond plus au contenu d'origine : jamais deux fois. */
+/* Décalage (28/11/2026, Nefer, seed 429666 en « Une fois de plus ») : la malle de sa nouvelle partie ne
+ * correspondait pas aux cases prévues, rien n'a été mis (collier perdu). On cherche donc le contenu d'origine
+ * (sans la clé du placard, que le jeu met lui-même en tête en « Une fois de plus ») à un décalage de 0 à 3 cases,
+ * et si rien ne correspond, le contenu réel est noté une fois par lancement dans le journal (aussi le cas, normal,
+ * d'une partie déjà commencée). */
+#define CLE_PLACARD 62
+static int g_malle_signalee;
+
+static int malle_correspond(DWORD partie, int decalage, DWORD *plus_haute)
+{
+    int k, vus = 0;
+    DWORD i, haut = 0;
+    for (k = 0; k < g_nb_malle; k++) {
+        long n = (long)g_malle[k].caseno + (g_malle[k].ancien == CLE_PLACARD ? 0 : decalage);
+        const DWORD *c;
+        if (n < 0 || n >= NB_CASES_MALLE) return 0;
+        c = (const DWORD *)(partie + 0x88 + (DWORD)n * 8);
+        if (c[0] != g_malle[k].ancien) {
+            /* la clé du placard notée par la seed peut manquer (ou être ailleurs) : elle est alors ignorée */
+            if (g_malle[k].ancien == CLE_PLACARD && g_malle[k].id == CLE_PLACARD) continue;
+            return 0;
+        }
+        if (g_malle[k].ancien) vus++;
+        if ((DWORD)n > haut) haut = (DWORD)n;
+    }
+    for (i = haut + 1; i < NB_CASES_MALLE; i++) {
+        DWORD id = *(DWORD *)(partie + 0x88 + i * 8);
+        if (id != 0 && id != CLE_PLACARD) return 0;
+    }
+    *plus_haute = haut;
+    return vus > 0 || decalage == 0;
+}
+
 static void remplacer_malle_depart(void)
 {
-    DWORD partie, i, plus_haute = 0;
-    int k, verrou;
+    DWORD partie, haut = 0;
+    int k, verrou, d, decalage = -1;
     if (g_nb_malle == 0) return;
     if (!lisible((void *)ADR_PTR_PARTIE, 4, 0) || !(partie = *(DWORD *)ADR_PTR_PARTIE)) return;
     if (!lisible((void *)(partie + 0x88), NB_CASES_MALLE * 8, 1) || !lisible((void *)partie, 0x20, 0)) return;
-    for (k = 0; k < g_nb_malle; k++) {
-        const DWORD *c = (const DWORD *)(partie + 0x88 + g_malle[k].caseno * 8);
-        if (c[0] != g_malle[k].ancien) return;
-        if (g_malle[k].caseno > plus_haute) plus_haute = g_malle[k].caseno;
+    for (d = 0; d <= 3 && decalage < 0; d++)
+        if (malle_correspond(partie, d, &haut)) decalage = d;
+    if (decalage < 0) {
+        if (!g_malle_signalee) {
+            /* une seule fois par lancement : contenu des 8 premières cases, pour comprendre le décalage */
+            const DWORD *c = (const DWORD *)(partie + 0x88);
+            int vide = 1;
+            for (k = 0; k < 8; k++) if (c[k * 2]) vide = 0;
+            if (!vide) {
+                g_malle_signalee = 1;
+                journal("Malle de depart non reconnue (partie deja commencee ?), rien n'est change : %lu %lu %lu %lu %lu %lu %lu %lu",
+                        (unsigned long)c[0], (unsigned long)c[2], (unsigned long)c[4], (unsigned long)c[6],
+                        (unsigned long)c[8], (unsigned long)c[10], (unsigned long)c[12], (unsigned long)c[14]);
+            }
+        }
+        return;
     }
-    for (i = plus_haute + 1; i < NB_CASES_MALLE; i++)
-        if (*(DWORD *)(partie + 0x88 + i * 8) != 0) return;
     verrou = *(BYTE *)(partie + 0x1C) || (lisible((void *)(BASE_JEU + 0x95978Cu), 1, 0) && *(BYTE *)(BASE_JEU + 0x95978Cu));
     if (verrou) EnterCriticalSection((CRITICAL_SECTION *)(partie + 0x04));
     for (k = 0; k < g_nb_malle; k++) {
-        DWORD *c = (DWORD *)(partie + 0x88 + g_malle[k].caseno * 8);
+        DWORD n = g_malle[k].caseno + (g_malle[k].ancien == CLE_PLACARD ? 0 : (DWORD)decalage);
+        DWORD *c = (DWORD *)(partie + 0x88 + n * 8);
+        if (g_malle[k].ancien == CLE_PLACARD && c[0] != CLE_PLACARD) continue;
         c[0] = g_malle[k].id;
         c[1] = g_malle[k].qte;
     }
     if (verrou) LeaveCriticalSection((CRITICAL_SECTION *)(partie + 0x04));
+    g_malle_signalee = 1;                       /* remplacée : elle ne correspondra plus, rien à signaler */
+    if (decalage) journal("Malle de depart : contenu trouve decale de %d case(s).", decalage);
     for (k = 0; k < g_nb_malle; k++)
         journal("Malle de depart : case %lu, id %lu -> id %lu x%lu", (unsigned long)g_malle[k].caseno + 1,
                 (unsigned long)g_malle[k].ancien, (unsigned long)g_malle[k].id, (unsigned long)g_malle[k].qte);
@@ -2164,6 +2250,11 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         if ((g_nb_inv || g_depart_id) && !g_coupe && bonne_difficulte()) preparer_inventaire_depart();
         if (g_retirer_couteau && !g_coupe && bonne_difficulte()) retirer_couteau_en_main();
         if (g_nb_malle && !g_coupe && bonne_difficulte()) remplacer_malle_depart();
+        if (g_secours_a_donner && !g_secours_donne && !g_coupe) {
+            InterlockedExchange(&g_secours_donne, 1);
+            journal("Plante 42 tuee sans l'objet du chien du balcon (le chien ne viendra plus) : il est mis dans la malle.");
+            donner_malle(g_secours_id, g_secours_qte);
+        }
         if ((g_test_donner_id || g_test_malle || g_test_malle_id) && !g_coupe)
             test_donner();
         if (g_visible && !g_coupe && bonne_difficulte()) mettre_a_jour_evenements();
@@ -2183,7 +2274,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.8 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.8.4 : demarrage");
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,
          * on ne pose rien (le jeu tourne normalement, XInput reste transmis). */

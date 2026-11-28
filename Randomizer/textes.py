@@ -345,6 +345,9 @@ T = {
     "arme_lance_flammes": ('Lance-flammes', 'Flamethrower', '火炎放射器', 'Lanzallamas', 'Lança-chamas', 'Огнемёт', '火焰喷射器'),
     "arme_autodefense": ("Pistolet d'autodéfense", 'Self-defense gun', '護身用ハンドガン', 'Pistola de autodefensa', 'Pistola de autodefesa', 'Пистолет самообороны', '自卫手枪'),
     "arme_lance_roquettes": ('Lance-roquettes (fin du jeu)', 'Rocket launcher (end of game)', 'ロケットランチャー（終盤）', 'Lanzacohetes (final del juego)', 'Lança-foguetes (fim do jogo)', 'Ракетница (конец игры)', '火箭筒（游戏结尾）'),
+    "arme_couteau_araignee": ("Couteau (salle de l'araignée)", "Knife (spider room)", "ナイフ（クモの部屋）",
+                              "Cuchillo (sala de la araña)", "Faca (sala da aranha)", "Нож (комната паука)",
+                              "小刀（蜘蛛房间）"),
     "arme_magnum": ("Magnum", "Magnum", "マグナム", "Magnum", "Magnum", "Магнум", "麦格农"),
     "chris_uniquement": ('Chris uniquement', 'Chris only', 'クリスのみ', 'solo Chris', 'só Chris', 'только Крис', '仅克里斯'),
     "jill_uniquement": ('Jill uniquement', 'Jill only', 'ジルのみ', 'solo Jill', 'só Jill', 'только Джилл', '仅吉尔'),
@@ -494,6 +497,30 @@ T = {
         "(мгновенная смерть). Скорее уберите её в сундук и идите шагом к генератору лаборатории.",
         "通常，研究所的燃料舱是空的，需要在那里装满。勾选后：拾取时它已经装满。注意：携带它时奔跑、被攻击或开枪，"
         "它会爆炸（立即死亡）。尽快把它放进物品箱，然后步行到研究所的发电机。"),
+    "embleme_dore": ("Emblème doré mélangé", "Golden emblem shuffled", "金のエンブレムをシャッフル",
+                     "Emblema dorado mezclado", "Emblema dourado embaralhado", "Золотая эмблема перемешана",
+                     "金色徽章随机放置"),
+    "note_embleme_dore": (
+        "Dans la cachette du bar, on prend l'emblème doré et on doit y poser l'emblème pour ressortir. Coché : on y "
+        "reçoit un autre objet, et l'emblème doré est caché ailleurs. Attention : si tu n'as pas l'emblème sur toi en "
+        "le prenant, tu restes enfermé (recharge ta sauvegarde).",
+        "In the bar's hidden room, you take the golden emblem and must place the emblem there to get out. Ticked: you "
+        "get another item there, and the golden emblem is hidden elsewhere. Warning: if you don't have the emblem on "
+        "you when you take it, you stay locked in (reload your save).",
+        "バーの隠し部屋では、金のエンブレムを取り、外に出るにはそこにエンブレムを置く必要があります。オン：そこでは別の"
+        "アイテムがもらえ、金のエンブレムは別の場所に隠されます。注意：取るときにエンブレムを持っていないと、閉じ込め"
+        "られます（セーブをロードしてください）。",
+        "En el escondite del bar, se coge el emblema dorado y hay que poner el emblema allí para salir. Marcado: allí "
+        "recibes otro objeto, y el emblema dorado está escondido en otro lugar. Atención: si no llevas el emblema al "
+        "cogerlo, te quedas encerrado (carga tu partida).",
+        "No esconderijo do bar, pega-se o emblema dourado e é preciso colocar o emblema lá para sair. Marcado: você "
+        "recebe outro item lá, e o emblema dourado fica escondido em outro lugar. Atenção: se não tiver o emblema "
+        "consigo ao pegá-lo, você fica preso (carregue seu save).",
+        "В тайнике бара берут золотую эмблему и, чтобы выйти, должны положить туда эмблему. Включено: там вы "
+        "получите другой предмет, а золотая эмблема спрятана в другом месте. Осторожно: если у вас нет с собой "
+        "эмблемы, когда вы её берёте, вы останетесь взаперти (загрузите сохранение).",
+        "在酒吧的密室里，拿走金色徽章后必须放上徽章才能出去。勾选后：在那里会得到另一件物品，金色徽章藏在别处。"
+        "注意：拿取时如果身上没有徽章，就会被困住（请读取存档）。"),
     "fusees_aleatoires": ("Fusées de signalisation n'importe où", "Signal rockets anywhere",
                           "信号弾をどこにでも", "Bengalas en cualquier lugar", "Sinalizadores em qualquer lugar",
                           "Сигнальные ракеты где угодно", "信号弹随机放置"),
@@ -1402,6 +1429,15 @@ ALLEMAND_ITALIEN = {
                             "Attivato: è già piena quando la raccogli. Attenzione: se corri, vieni attaccato o spari "
                             "mentre la porti, esplode (morte immediata). Mettila subito in un baule e cammina fino al "
                             "generatore del laboratorio."),
+    'embleme_dore': ('Goldenes Emblem gemischt', 'Emblema dorato mescolato'),
+    'note_embleme_dore': ('Im Versteck der Bar nimmt man das goldene Emblem und muss dort das Emblem einsetzen, um '
+                          'wieder hinauszukommen. Aktiviert: Dort bekommt man einen anderen Gegenstand, und das '
+                          'goldene Emblem ist woanders versteckt. Achtung: Hast du das Emblem beim Nehmen nicht dabei, '
+                          'bleibst du eingesperrt (lade deinen Spielstand).',
+                          "Nel nascondiglio del bar si prende l'emblema dorato e bisogna mettervi l'emblema per "
+                          "uscire. Attivato: lì ricevi un altro oggetto, e l'emblema dorato è nascosto altrove. "
+                          "Attenzione: se non hai l'emblema con te quando lo prendi, resti chiuso dentro (ricarica il "
+                          "salvataggio)."),
     'fusees_aleatoires': ('Signalraketen überall', 'Razzi di segnalazione ovunque'),
     'note_fusees_aleatoires': ('Am Ende des Spiels ruft man mit dem Gegenstand „Signalraketen“ (ein einziger '
                                'Gegenstand) auf dem Hubschrauberlandeplatz den Hubschrauber. Aktiviert: Dieser '
@@ -1531,6 +1567,7 @@ ALLEMAND_ITALIEN = {
                          'Pistola per autodifesa'),
     'arme_lance_roquettes': ('Raketenwerfer (Spielende)',
                              'Lanciarazzi (fine del gioco)'),
+    'arme_couteau_araignee': ('Messer (Spinnenraum)', 'Coltello (stanza del ragno)'),
     'arme_magnum': ('Magnum',
                     'Magnum'),
     'chris_uniquement': ('Nur Chris',

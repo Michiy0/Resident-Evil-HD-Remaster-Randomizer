@@ -70,6 +70,9 @@ ARMES = [
     # Pas de lance-roquettes de fin de jeu (id 10, héliport 303) : test du 21/11/2026, donné tôt il ne blesse que le
     # Tyran final ; et sans lui à l'héliport la fin devient impossible. Il ne doit jamais être déplacé.
     ("arme_magnum", 11, None),
+    # couteau de la salle de l'araignée (30C, joueur, 28/11/2026) : case à part ; placé par la logique (il faut un
+    # couteau pour couper la toile de la porte vers 30D) ; jamais donné comme arme de départ
+    ("arme_couteau_araignee", 66, None),
 ]
 IDS_ARMES = {i for _, i, _ in ARMES if i is not None}
 # Armes bonus (option « Fun ») : ids confirmés par une seed de test le 19/11/2026 (munitions illimitées gérées par
@@ -174,12 +177,18 @@ EXAMENS_LIES = [("50f", 111),                # capsule de carburant dans la mach
 DECORS_EXCLUS = {("501", 97), ("50f", 111), ("50f", 31)}                # capsule de carburant dans la machine du labyrinthe électrique A
 
 
-def emplacements_examens(personnage):
+# Emblème doré (option « Pour les fous », 28/11/2026, à tester en jeu) : dans la cachette du bar (10F), on prend
+# l'emblème doré et on doit y poser l'emblème (69) pour ressortir. Mélangé, on reçoit l'objet de la seed à la place ;
+# sans l'emblème sur soi, on reste enfermé (d'où l'option). Sinon : donné comme dans le jeu (logique_cles.DONS).
+EXAMEN_EMBLEME_DORE = ("10f", 70, 1)
+
+
+def emplacements_examens(personnage, embleme_dore=False):
     if personnage != "Chris":
         return []
     return [{"piece": piece, "nom_piece": "", "description": "Objet examiné", "id": ident, "quantite": qte,
              "chemin": "examen", "empreinte": [f"examen{ident}"], "examen": True}
-            for piece, ident, qte in EXAMENS_SPECIAUX]
+            for piece, ident, qte in EXAMENS_SPECIAUX + ([EXAMEN_EMBLEME_DORE] if embleme_dore else [])]
 
 
 # Objets « mobiles » : leur position change (le collier du balcon suit un corps), la DLL (v0.9.8+) les repère par
@@ -280,7 +289,7 @@ def placer_armes_bonus(resultat, graine, ids_bonus=None):
     candidats = [r for r in resultat if r["nouveau"]["id"] not in IDS_ARMES
                  # jamais perdus : clés, objets d'énigme, gourde et fusées (placées par la logique)
                  and r["nouveau"]["id"] not in (logique_cles.IDS_CLES | logique_cles.IDS_ENIGMES
-                                                | {ID_GOURDE, logique_cles.ID_FUSEES})
+                                                | {ID_GOURDE, logique_cles.ID_FUSEES} | set(logique_cles.IDS_COUTEAUX))
                  and not (r["piece"].lower() == PIECE_DEPART and r["ancien"]["id"] == ID_DEPART)]
     candidats.sort(key=lambda r: (r["piece"], r["empreinte"]))
     choix = random.Random(graine ^ 0xB0B05).sample(candidats, min(len(ARMES_BONUS), len(candidats)))
@@ -303,11 +312,40 @@ IDS_SANS_RISQUE_SERRE = {126}
 # Emplacements où l'objet peut ne jamais être obtenu (joueur, 26/11/2026) : le fusil d'assaut du bassin de l'Aqua
 # Ring (412) dépend d'une quête déclenchée par des déplacements précis. Toujours protégés (pas d'option) : seul un
 # objet ordinaire y va, jamais une arme, une clé ou un objet d'énigme.
-EMPLACEMENTS_RISQUES = {("412", 13)}
+# 408 / 100 : objet sur le cadavre de la galerie de la résidence (insecticide d'origine). Une fois les abeilles tuées,
+# le jeu ne le crée plus (test du 28/11/2026, Nefer et Jojo) : s'il n'a pas été ramassé avant, il est perdu.
+EMPLACEMENTS_RISQUES = {("412", 13), ("408", 100)}
+
+# Chien du balcon (203, collier d'origine, appelé avec le sifflet) : une fois la Plante 42 tuée, les ennemis du manoir
+# sont remplacés par des Hunters et le chien ne vient plus (Nefer, 28/11/2026 ; piège déjà noté par Benn). Il peut
+# quand même porter un objet important : la seed le note en « secours » et la DLL (v0.9.8.4+) le met dans la malle si
+# on ramasse l'objet de la salle de la Plante 42 (40C) sans avoir eu celui du chien. Version simple : un double est
+# possible si le jeu a été relancé entre les deux (la DLL ne se souvient pas du chien).
+PIECE_CHIEN, ID_CHIEN, PIECE_PLANTE_42 = "203", 24, "40c"
 
 
-def emplacement_risque(piece, ancien, serre_dangereuse=False):
+# Objets qui n'apparaissent que plus tard (pièces qui « se remplissent ») : repérés par leur zone (1re valeur de
+# l'empreinte), car la même pièce a aussi des objets dès la première visite. Nefer (29/11/2026) : serpent de la
+# bibliothèque tué avant celui du grenier, les objets de la réserve de l'aile est (118) ne sont jamais apparus (cause
+# exacte inconnue : ordre des serpents ou personnage mort). Toujours protégés : seul un objet ordinaire y va.
+ZONES_TARDIVES = {
+    ("118", "C257817D"), ("118", "C2C5F18F"), ("118", "C2C6F4FB"), ("118", "C22EA89F"), ("118", "C23763B2"),
+}
+# Abri de jardin (11B) : 4 objets laissés par Wesker après la Plante 42 (relevé du 19/11 ; ceux de départ, relevé du
+# 17/11 : spray, munitions de fusil, grenade). Wesker ne meurt qu'à la fin (Jojo) : pas protégés, mais pour la logique
+# ils sont dans la pièce « 11b+ » (logique_cles.PIECES_APRES : salle de la Plante 42 atteinte).
+ZONES_APRES = {("11b", "C257BBFA"), ("11b", "C3372AA6"), ("11b", "C300B57A"), ("11b", "C24C8103")}
+
+
+def piece_pour_logique(e):
+    p = e["piece"].lower()
+    return p + "+" if (p, str(e["empreinte"][0]).upper()) in ZONES_APRES else p
+
+
+def emplacement_risque(piece, ancien, serre_dangereuse=False, empreinte=None):
     if (piece.lower(), ancien) in EMPLACEMENTS_RISQUES:
+        return True
+    if empreinte and (piece.lower(), str(empreinte[0]).upper()) in ZONES_TARDIVES:
         return True
     return not serre_dangereuse and piece.lower() == PIECE_SERRE and ancien not in IDS_SANS_RISQUE_SERRE
 
@@ -317,7 +355,7 @@ def proteger_serre(resultat, graine, importants, serre_dangereuse=False):
     fous », et EMPLACEMENTS_RISQUES) avec un objet ordinaire d'ailleurs (tiré au sort selon la graine). Renvoie le
     nombre d'échanges."""
     def en_serre(r):
-        return emplacement_risque(r["piece"], r["ancien"]["id"], serre_dangereuse)
+        return emplacement_risque(r["piece"], r["ancien"]["id"], serre_dangereuse, r.get("empreinte"))
     a_deplacer = [r for r in resultat if en_serre(r) and r["nouveau"]["id"] in importants]
     if not a_deplacer:
         return 0
@@ -387,14 +425,20 @@ def melanger_cles(resultat, emplacements, graine, serre_dangereuse=False, ids=No
     (sauf option « Pour les fous »), ni dans les pièces de la fin (labo principal, cellule, héliport…). Renvoie True si réussi."""
     index = {(r["piece"].lower(), tuple(r["empreinte"])): r for r in resultat}
     emp, contenu, refs = [], [], []
+    # couteau de départ non mélangé : la logique doit savoir qu'on l'a dès le début (toile de l'araignée)
+    if not any(e["id"] == ID_COUTEAU and e["piece"] == PIECE_INVENTAIRE for e in emplacements):
+        emp.append((PIECE_INVENTAIRE, ID_COUTEAU))
+        contenu.append((ID_COUTEAU, 1))
+        refs.append(None)
     for e in emplacements:
         r = index.get((e["piece"].lower(), tuple(e["empreinte"])))
-        emp.append((e["piece"].lower(), e["id"]))
+        emp.append((piece_pour_logique(e), e["id"]))
         contenu.append((r["nouveau"]["id"], r["nouveau"]["quantite"]) if r else (e["id"], e["quantite"]))
         refs.append(r)
     interdits = {i for i, r in enumerate(refs) if r is None}
     fixes = set(interdits)                   # pas mélangés : leur objet reste (vieille clé décochée…)
-    interdits |= {i for i, (p, o) in enumerate(emp) if emplacement_risque(p, o, serre_dangereuse)}
+    interdits |= {i for i, ((p, o), r) in enumerate(zip(emp, refs))
+                  if emplacement_risque(p, o, serre_dangereuse, r["empreinte"] if r else None)}
     if not logique_cles.placer_cles(emp, contenu, graine, interdits, ids=ids, fixes=fixes):
         return False
     if fin_garantie:                     # « Pour les fous » : on ne garde que la fin atteignable
@@ -654,7 +698,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
              messages_differes=False, malle_aleatoire=False, couteau_aleatoire=False, cle_placard=False, une_fois_de_plus=False,
              serre_dangereuse=False, cles_aleatoires=False, cles_choisies=None,
              enigmes_aleatoires=False, enigmes_choisies=None, gourde_aleatoire=False,
-             gourde_remplie=False, fusees_aleatoires=False, capsule_pleine=False, sans_logique=False,
+             gourde_remplie=False, fusees_aleatoires=False, capsule_pleine=False, sans_logique=False, embleme_dore=False,
              fin_garantie=False, vieilles_choisies=None):
     """Génère une seed et écrit ses fichiers. Partagé par la ligne de commande et l'application.
     Renvoie True si tout s'est bien passé. langue : langue des messages et du spoiler (textes.py).
@@ -679,6 +723,8 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     capsule_pleine : option « Fun » : la capsule de carburant est déjà pleine au ramassage (dangereuse).
     fusees_aleatoires : option « Pour les fous » (à tester en jeu) : les fusées de signalisation sont placées par la
     logique, n'importe où avant l'héliport.
+    embleme_dore : option « Pour les fous » (à tester en jeu) : l'emblème doré de la cachette du bar est mélangé et
+    placé par la logique ; il faut avoir l'emblème sur soi en le prenant (sinon on reste enfermé).
     serre_dangereuse : option « Pour les fous » : des objets importants peuvent tomber sur les plantes de la serre
     (détruits si on ouvre le mauvais tuyau) ; sinon ils en sont écartés.
     une_fois_de_plus : partie « Une fois de plus » (jeu déjà terminé) : le jeu met la clé du placard en case 1 de la
@@ -695,6 +741,12 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     if couteau_aleatoire:
         ids_libres.add(ID_COUTEAU)
     ids_logique = set()                      # clés et objets d'énigme placés par la logique
+    # couteaux (28/11/2026) : celui de la salle de l'araignée est mélangé avec les armes ; placé par la logique,
+    # comme le couteau de départ mélangé : il en faut un pour couper la toile de la salle de l'araignée
+    if armes_aleatoires and logique_cles.ID_COUTEAU_ARAIGNEE in ids_armes:
+        ids_logique.add(logique_cles.ID_COUTEAU_ARAIGNEE)
+    if couteau_aleatoire:
+        ids_logique.add(ID_COUTEAU)
     if cles_aleatoires:
         ids_logique |= logique_cles.IDS_CLES if cles_choisies is None else set(cles_choisies) & logique_cles.IDS_CLES
     if enigmes_aleatoires:
@@ -704,6 +756,8 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
         ids_logique.add(ID_GOURDE)
     if fusees_aleatoires:
         ids_logique.add(logique_cles.ID_FUSEES)
+    if embleme_dore:
+        ids_logique.add(EXAMEN_EMBLEME_DORE[1])
     ids_libres |= ids_logique
     if armes_bonus is True:
         armes_bonus = set(IDS_ARMES_BONUS)
@@ -724,7 +778,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     # un objet repéré par son identifiant ne l'est plus par sa position (symboles : même zone pour les trois)
     deja = {(m["piece"], m["id"]) for m in mobiles}
     emplacements = [x for x in emplacements if (x["piece"], x["id"]) not in deja]
-    emplacements = emplacements + emplacements_examens(personnage) + mobiles
+    emplacements = emplacements + emplacements_examens(personnage, embleme_dore) + mobiles
     # vieilles clés décochées (28/11/2026) : leur emplacement n'est pas mélangé, la clé reste où elle est
     if vieilles_choisies is not None:
         vieilles_choisies = {p.lower() for p in vieilles_choisies}
@@ -738,7 +792,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
         if not r.get("nom_piece"):
             r["nom_piece"] = noms.get(r["piece"].lower(), "")
     verifier(resultat)       # avant l'arme de départ et les armes bonus : elles changent des objets (voulu)
-    depart = garantir_arme_depart(resultat, graine, ids_armes) if arme_depart and armes_aleatoires else None
+    depart = garantir_arme_depart(resultat, graine, ids_armes - {logique_cles.ID_COUTEAU_ARAIGNEE}) if arme_depart and armes_aleatoires else None
     if armes_bonus:
         placer_armes_bonus(resultat, graine, armes_bonus)
     # après les armes bonus (elles aussi) : plantes de la serre (sauf option) et emplacements risqués
@@ -749,6 +803,9 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
                                            fin_garantie):
         dire(Msg("gen_cles_echec"))          # en dernier : les clés gardent la place que la logique leur donne
         return False
+    # la logique déplace les objets ordinaires (dont les armes) pour placer les clés : une arme a pu retomber sur un
+    # emplacement risqué. On la rééchange avec un objet ordinaire (jamais avec un objet placé par la logique).
+    proteger_serre(resultat, graine, IDS_ARMES | IDS_ARMES_BONUS | ids_logique, serre_dangereuse)
     if gourde_remplie:
         remplir_gourde(resultat, emplacements)
     if capsule_pleine:
@@ -767,6 +824,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
                                       "une_fois_de_plus": bool(une_fois_de_plus),
                                       "serre_dangereuse": bool(serre_dangereuse),
                                       "fusees_aleatoires": bool(fusees_aleatoires),
+                                      "embleme_dore": bool(embleme_dore),
                                       "capsule_pleine": bool(capsule_pleine),
                                       "sans_logique": bool(sans_logique and ids_logique),
                                       "fin_garantie": bool(fin_garantie and ids_logique and not sans_logique),
@@ -830,6 +888,12 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
         if r.get("mobile"):
             lua.append(f"    {{ mobile = 0x{r['piece'].upper()}, obj = 0x{r['mobile']:X}, ancien = {r['ancien']['id']}, "
                        f"id = {r['nouveau']['id']}, qte = {r['nouveau']['quantite']} }},")
+    # secours du chien (voir PIECE_CHIEN) : seulement pour un objet important
+    importants = ids_logique | IDS_ARMES | IDS_ARMES_BONUS
+    for r in resultat:
+        if (r["piece"].lower(), r["ancien"]["id"]) == (PIECE_CHIEN, ID_CHIEN) and r["nouveau"]["id"] in importants:
+            lua.append(f"    {{ secours = 0x{PIECE_PLANTE_42.upper()}, id = {r['nouveau']['id']}, "
+                       f"qte = {r['nouveau']['quantite']} }},")
     lua += ["  },", "  examens = {"]
     for piece, ancien, nouvel_id, qte in sortie["examens"]:
         lua.append(f"    {{ examen = 0x{piece.upper()}, ancien = {ancien}, id = {nouvel_id}, qte = {qte} }},")

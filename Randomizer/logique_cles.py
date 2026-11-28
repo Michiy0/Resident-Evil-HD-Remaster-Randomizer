@@ -126,6 +126,9 @@ REMPLACEMENTS = {
     # passage vers l'héliport (joueur, 26/11/2026) : l'unité de fusibles (97), utilisée dans la pièce où on la trouve
     # (501), rallume l'ascenseur de l'héliport (50d ; la carte du site relie directement 501 et l'héliport 303)
     ("501", "303"): "fusibles",
+    # salle de l'araignée (joueur, 28/11/2026) : une toile bloque la porte vers le couloir droit (30D) ; il faut un
+    # couteau pour la couper (couteau de départ 2, ou celui de la salle, 66)
+    ("30c", "30d"): "couteau",
     # capsule de carburant (joueur, 26/11/2026) : vide (111), remplie en radiographie A (50a), rapportée au
     # labyrinthe électrique A (50f) -> générateur -> ascenseur vers l'entrée du labo principal (514). Pleine : id 31.
     ("50c", "514"): "carburant",
@@ -136,6 +139,8 @@ CLE = {"casque": 48, "armure": 46, "bouclier": 47, "epee": 45, "embleme": 63, "p
        "cle_001": 49, "cle_003": 50, "cle_galerie": 30, "cle_controle": 110, "cle_puissance": 54, "fusibles": 97,
        "manivelle_hex": 61, "livre_rouge": 90, "manivelle_carree": 60, "lance_flammes": 12, "lance_flammes_casse": 107}
 VIEILLE_CLE = 44
+IDS_COUTEAUX = (1, 2, 66)              # couteau (1 : Jill), couteau de départ de Chris (2), couteau de l'araignée (66)
+ID_COUTEAU_ARAIGNEE = 66
 
 # Objets obtenus en atteignant une pièce, hors emplacements relevés (récompenses d'énigmes, combinaisons…) :
 # (pièce, objet donné, objets nécessaires) ; pièce None : n'importe où (objet qu'on examine ou qu'on combine)
@@ -168,6 +173,8 @@ DONS = [
 # Conditions propres à un emplacement relevé : (pièce, objet d'origine) -> objets nécessaires
 CONDITIONS_EMPLACEMENT = {
     ("105", 47): (70,),                 # clé du bouclier : derrière l'horloge (emblème doré dans la cheminée)
+    # emblème doré mélangé (option « Pour les fous », generateur_seed.EXAMEN_EMBLEME_DORE) : remplace le don de 10F
+    ("10f", 70): (69, 32, 129),
     ("217", 46): ("fausse_cle",),       # clé de l'armure : sur la dalle (échange avec la fausse clé)
     ("412", 30): (110,),                # clé de la galerie : bassin du requin (prudence : salle de contrôle)
     # Crypte (enregistrée comme le cimetière, 10B ; joueur, 18 et 25/11/2026) : ouverte avec la pointe de la flèche
@@ -306,7 +313,16 @@ COTE_103B = {"103": "103b"}
 EMPLACEMENTS_103B = {("103", 113), ("103", 112)}   # grenade aveuglante et poignard (joueur, 27/11/2026)
 
 
+# Objets qui n'apparaissent qu'après un événement ailleurs : les 4 objets que Wesker laisse dans l'abri de jardin après
+# la Plante 42 (40C). Le générateur les nomme « 11b+ » (generateur_seed.ZONES_APRES) : comptés comme l'abri, mais
+# seulement une fois la salle de la Plante 42 atteinte. Les 3 objets de départ de l'abri (Jojo : spray, munitions de
+# fusil, grenade) restent « 11b ».
+PIECES_APRES = {"11b+": "40c"}
+
+
 def piece_logique(piece, origine):
+    if piece in PIECES_APRES:
+        return piece[:-1]
     return "103b" if (piece, origine) in EMPLACEMENTS_103B else piece
 
 
@@ -322,6 +338,8 @@ def _ouvre(cond, possede, vieilles_utilisees):
         return possede[53] >= 1
     if cond == "deux_objets_mp":
         return possede[53] >= 1 and possede["objet_mp_2"] >= 1
+    if cond == "couteau":
+        return any(possede[x] >= 1 for x in IDS_COUTEAUX)
     if cond == "grotte":
         return possede[67] >= 1 and possede[60] >= 1
     if cond == "poignee":
@@ -345,6 +363,9 @@ def parcourir(emplacements, contenu, depart_possede=(), sans_vieilles=False):
     ramasses, pieces = set(), {DEPART} | PIECES_DE_DEPART
     vieilles_portes = set()            # portes à vieille clé déjà ouvertes (une clé chacune, deux sens)
     dons_faits = set()
+    # emblème doré mélangé : son emplacement remplace le don (sinon il serait compté deux fois)
+    if ("10f", 70) in emplacements:
+        dons_faits |= {k for k, (p, o, _) in enumerate(DONS) if (p, o) == ("10f", 70)}
     while True:
         avance = False
         # pièces : on ouvre d'abord tout ce qui ne coûte pas de vieille clé
@@ -364,6 +385,8 @@ def parcourir(emplacements, contenu, depart_possede=(), sans_vieilles=False):
         # emplacements
         for i, (piece, origine) in enumerate(emplacements):
             if i in ramasses or piece_logique(piece, origine) not in pieces:
+                continue
+            if piece in PIECES_APRES and PIECES_APRES[piece] not in pieces:
                 continue
             besoin = CONDITIONS_EMPLACEMENT.get((piece, origine), ())
             if all(possede[x] >= 1 for x in besoin):

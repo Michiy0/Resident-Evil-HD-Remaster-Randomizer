@@ -63,7 +63,7 @@ or strategies.
 | **Items visible on the ground**: the new item appears in the room and in the preview before pickup, including items dropped or revealed during the game (dog collar, grave crests), items obtained by examining something (fireplace emblem, fish hook) and items taken during a short scene (fuel capsule machine, Enrico's room); **random starting item box** option (also in *Once Again*); **Closet Key from the start** option | — |
 | **Random weapons** option, with a choice of which weapons to shuffle (handgun, shotgun, assault shotgun, magnum) and a **guaranteed starting weapon** option (given in the inventory at the start, with its ammo); **random starting knife** option (you may start with no weapon!); real ground models for the knife, the unlimited Samurai Edge and the unlimited rocket launcher | The other weapons (grenade launcher, flamethrower), random enemies, random doors |
 | **Fuel canteen**: random canteen (always findable) and canteen already filled (2 charges) | — |
-| **Fun** section: **bonus weapons** (unlimited Samurai Edge and rocket launcher, each replacing a random item) and **fuel capsule already full** (it explodes if you run, get hit or shoot!). **For the crazy ones**: important items in the greenhouse, **signal rockets anywhere**, **ending guaranteed only** (only the ending is checked: some keys or items may never be found) and **no logic** (pure chaos, the game is almost always blocked) | — |
+| **Fun** section: **bonus weapons** (unlimited Samurai Edge and rocket launcher, each replacing a random item) and **fuel capsule already full** (it explodes if you run, get hit or shoot!). **For the crazy ones**: important items in the greenhouse, **signal rockets anywhere**, **golden emblem shuffled**, **ending guaranteed only** (only the ending is checked: some keys or items may never be found) and **no logic** (pure chaos, the game is almost always blocked) | — |
 | **Hints** tab: where is each important item (area, then exact room) and does each room hide something, every hint hidden until you click it, with a search bar | — |
 | Windows and **Steam Deck** (tested in game under Proton, SD card included); Linux | **[Archipelago](#archipelago-coming-soon)** support |
 
@@ -123,7 +123,7 @@ Percentage of rooms surveyed in a **new game**, for each character and difficult
 | Jill | Hard | 0/118 (0%) | 0 | 0 |
 | Jill | Real Survival | 0/118 (0%) | 0 | 0 |
 
-Bonus weapons: 2/2 identified. Updated 2026-11-28.
+Bonus weapons: 2/2 identified. Updated 2026-11-29.
 
 </details>
 
@@ -186,13 +186,13 @@ otherwise).
     unlocked infinite weapons are not given, use *Bonus weapons* instead), and the *Closet Key from the start*
     option (the key to the costume room is in the item box from the start, and its door works);
   - *Options*: items visible on the ground (ticked by default; unticked, you see the original item until pickup) and random starting item box (ticked by default);
-  - *Weapons*: random weapons (ticking it shows the weapon list; untick those that should stay in place),
+  - *Weapons*: random weapons (ticking it shows the weapon list, including the knife of the spider room; untick those that should stay in place),
     guaranteed starting weapon (given in the inventory, with its ammo; its location gets a random item instead) and
     random starting knife (the knife ends up elsewhere: without a guaranteed weapon, you may start with no weapon);
     below, the *Fuel canteen* card: random canteen and canteen already filled;
   - *Keys and puzzle items*: random keys and random puzzle items, each with its list (untick an item to leave it
     in place; *MO Disk* unfolds the 3 disks, *Old Key* the 5 old keys). The logic keeps the game completable;
-  - *For the crazy ones*: ending guaranteed only (only the ending is checked) and no logic (pure chaos; both need random keys or puzzle items), important items in the greenhouse (opening the wrong pipe there kills the plants and can destroy the items placed instead of them; unticked, only ordinary items replace the plants) and signal rockets anywhere (to call the helicopter at the end, you must first pick up the item lying in their place on the heliport);
+  - *For the crazy ones*: ending guaranteed only (only the ending is checked) and no logic (pure chaos; both need random keys or puzzle items), important items in the greenhouse (opening the wrong pipe there kills the plants and can destroy the items placed instead of them; unticked, only ordinary items replace the plants) signal rockets anywhere (to call the helicopter at the end, you must first pick up the item lying in their place on the heliport) and golden emblem shuffled (in the bar's hidden room you get another item; have the emblem on you when you take it, or you stay locked in);
   - *Enemies*: random enemies (coming soon);
   - *Doors*: random doors, each door leads to a different room (coming soon);
   - *Fun*: bonus weapons (choose the Samurai Edge, the rocket launcher or both) and fuel capsule already full;
