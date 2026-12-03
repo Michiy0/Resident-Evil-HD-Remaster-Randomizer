@@ -117,13 +117,13 @@ Percentage of rooms surveyed in a **new game**, for each character and difficult
 | Chris | Normal | 0/118 (0%) | 0 | 0 |
 | Chris | Hard | 0/118 (0%) | 0 | 0 |
 | Chris | Real Survival | 0/118 (0%) | 0 | 0 |
-| Jill | Very Easy | 0/118 (0%) | 0 | 0 |
+| Jill | Very Easy | 91/118 (77%) | 0 | 214 |
 | Jill | Easy | 0/118 (0%) | 0 | 0 |
 | Jill | Normal | 0/118 (0%) | 0 | 0 |
 | Jill | Hard | 0/118 (0%) | 0 | 0 |
 | Jill | Real Survival | 0/118 (0%) | 0 | 0 |
 
-Bonus weapons: 2/2 identified. Updated 2026-11-29.
+Bonus weapons: 2/2 identified. Updated 2026-12-03.
 
 </details>
 
