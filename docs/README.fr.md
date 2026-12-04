@@ -121,13 +121,13 @@ Pourcentage de pièces relevées en **nouvelle partie** pour chaque personnage e
 | Chris | Normal | 0/118 (0 %) | 0 | 0 |
 | Chris | Difficile | 0/118 (0 %) | 0 | 0 |
 | Chris | Real Survival | 0/118 (0 %) | 0 | 0 |
-| Jill | Très facile | 91/118 (77 %) | 0 | 214 |
+| Jill | Très facile | 118/118 (100 %) | 0 | 258 |
 | Jill | Facile | 0/118 (0 %) | 0 | 0 |
 | Jill | Normal | 0/118 (0 %) | 0 | 0 |
 | Jill | Difficile | 0/118 (0 %) | 0 | 0 |
 | Jill | Real Survival | 0/118 (0 %) | 0 | 0 |
 
-Armes bonus : 2/2 identifiées. Mis à jour le 03/12/2026.
+Armes bonus : 2/2 identifiées. Mis à jour le 04/12/2026.
 
 </details>
 
