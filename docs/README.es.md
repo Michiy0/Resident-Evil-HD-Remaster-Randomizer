@@ -61,7 +61,7 @@ o estrategias.
 
 | Disponible | Próximamente |
 |---|---|
-| Chris, dificultad Fácil (todo el juego registrado, laboratorio incluido) | Jill, otras dificultades |
+| Chris, dificultad Fácil (todo el juego registrado, laboratorio incluido); **Jill, Muy fácil** (todo el juego registrado por Nefer, partida nueva y *Una vez más*; lógica de las llaves adaptada; por probar en el juego) | Otras dificultades |
 | 164 ubicaciones: munición (pistola, escopeta y magnum), hierbas verdes, rojas y azules, cintas, puñales, granadas cegadoras, pistola de autodefensa, sprays y botiquines | — |
 | Opciones **Llaves aleatorias** y **Objetos de puzle aleatorios**, **con lógica**: la partida siempre se puede terminar (una llave nunca acaba detrás de la puerta que abre). Cada objeto se puede marcar o desmarcar; los 3 discos MO uno a uno. Mansión, patio, residencia y laboratorio, puzles incluidos | El espécimen de abeja y el señuelo sin anzuelo (el puzle del acuario se bloquea si se mueven) |
 | **Objetos visibles en el suelo**: el nuevo objeto aparece en la sala y en la vista previa, también los objetos que caen o aparecen durante la partida (collar del perro, emblemas de la tumba), los que se obtienen al examinar algo (emblema de la chimenea, anzuelo) y los que se toman en una breve escena; opción **Baúl inicial aleatorio** | — |
@@ -78,9 +78,9 @@ con cualquier otra versión el randomizer queda inactivo y el juego no se toca.
 
 El randomizer ya se puede jugar, pero aún hay mucho previsto, más o menos en este orden:
 
-1. **Jill**: registrar todos sus lugares de objetos y adaptar la lógica de las llaves.
+1. **Jill**: probar en el juego (lógica de las llaves, inventario inicial, modelo en el suelo del cuchillo).
 2. **Otras dificultades**: los objetos cambian según la dificultad.
-3. **Las demás armas**: lanzagranadas y lanzallamas.
+3. **El lanzallamas** (solo Chris).
 4. **Enemigos aleatorios**.
 5. **Puertas aleatorias**: cada puerta lleva a otra sala.
 6. **Archipelago**: multimundo con otros juegos.
@@ -207,8 +207,8 @@ Ver la [versión en inglés](README.en.md#for-developers) (funcionamiento, conte
 ## Créditos
 
 - **Autor**: **Jojo / Michiyo** (Delage Jordan) — [perfil de GitHub](https://github.com/Michiy0).
+- 🏅 **Gran beta tester**: **Nefer** (Quentin B) — pruebas beta y gran parte del registro de objetos
 - **Pruebas y registro de objetos**: **Nico** (De Oliveira Gomes Nicolas) — «Number One Chris Fan» 👊
-- **Beta testing**: **Nefer** (Quentin B)
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nombres y conexiones de las salas, gran ayuda para los registros.
 - Inspirado en randomizers de la comunidad (BioRand, el antiguo randomizer de Benn Powell).
 

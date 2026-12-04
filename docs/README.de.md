@@ -61,7 +61,7 @@ oder Strategien zu vergleichen.
 
 | Unterstützt | Demnächst |
 |---|---|
-| Chris, Schwierigkeit Leicht (ganzes Spiel erfasst, Labor inklusive) | Jill, weitere Schwierigkeitsgrade |
+| Chris, Schwierigkeit Leicht (ganzes Spiel erfasst, Labor inklusive); **Jill, Sehr leicht** (ganzes Spiel von Nefer erfasst, neues Spiel und *Noch einmal*; Schlüssellogik angepasst; im Spiel zu testen) | Weitere Schwierigkeitsgrade |
 | 164 Fundorte: Munition (Pistole, Gewehr, Magnum), grüne, rote und blaue Kräuter, Farbbänder, Dolche, Blendgranaten, Selbstverteidigungswaffe, Erste-Hilfe-Sprays und -Kästen | — |
 | Optionen **Zufällige Schlüssel** und **Zufällige Rätselgegenstände**, **mit Logik**: Das Spiel bleibt immer schaffbar (ein Schlüssel landet nie hinter der Tür, die er öffnet). Jeder Gegenstand lässt sich an- oder abwählen, die 3 MO-Disks einzeln. Villa, Hof, Wohnheim und Labor, Rätsel inklusive | Bienenpräparat und Köder ohne Haken (das Aquariumrätsel blockiert, wenn sie verschoben werden) |
 | **Gegenstände am Boden sichtbar**: Der neue Gegenstand erscheint im Raum und in der Vorschau, auch fallengelassene oder enthüllte Gegenstände (Hundehalsband, Grabsymbole), untersuchte Gegenstände (Emblem am Kamin, Angelhaken) und in kurzen Szenen erhaltene; Option **Zufällige Kiste am Start** | — |
@@ -78,9 +78,9 @@ anderen Version bleibt der Randomizer inaktiv und das Spiel unverändert.
 
 Der Randomizer ist schon spielbar, aber vieles ist noch geplant, ungefähr in dieser Reihenfolge:
 
-1. **Jill**: alle ihre Fundorte erfassen und die Schlüssellogik anpassen.
+1. **Jill**: im Spiel testen (Schlüssellogik, Startinventar, Bodenmodell des Messers).
 2. **Weitere Schwierigkeitsgrade**: die Gegenstände ändern sich mit dem Schwierigkeitsgrad.
-3. **Die übrigen Waffen**: Granatwerfer und Flammenwerfer.
+3. **Der Flammenwerfer** (nur Chris).
 4. **Zufällige Gegner**.
 5. **Zufällige Türen**: jede Tür führt in einen anderen Raum.
 6. **Archipelago**: Multiworld mit anderen Spielen.
@@ -209,8 +209,8 @@ Siehe die [englische Fassung](README.en.md#for-developers) (Funktionsweise, Inha
 ## Mitwirkende
 
 - **Autor**: **Jojo / Michiyo** (Delage Jordan) — [GitHub-Profil](https://github.com/Michiy0).
+- 🏅 **Top-Betatester**: **Nefer** (Quentin B) — Betatest und ein großer Teil der Erfassung der Gegenstände
 - **Tests und Erfassung der Gegenstände**: **Nico** (De Oliveira Gomes Nicolas) — „Number One Chris Fan“ 👊
-- **Betatest**: **Nefer** (Quentin B)
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): Raumnamen und -verbindungen, große Hilfe bei der Erfassung.
 - Inspiriert von Community-Randomizern (BioRand, der frühere Randomizer von Benn Powell).
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Générateur de seeds (version 0.2) pour le randomizer Resident Evil HD Remaster (Chris, Facile).
+Générateur de seeds (version 0.2) pour le randomizer Resident Evil HD Remaster (Chris en Facile, Jill en Très facile).
 
 Ce que fait cette version :
   - lit les emplacements relevés dans donnees_randomizer_RE1.xlsx (onglet « Emplacements »),
@@ -51,6 +51,9 @@ FICHIER_PAR_DEFAUT = "donnees_randomizer_RE1.xlsx"
 
 # Objets toujours mélangés sans risque
 IDS_LIBRES_DE_BASE = {4, 17, 18, 25, 33, 34, 35, 36, 68, 101, 104, 112, 113, 131, 132}   # 18, 33, 35, 113 : 18/11/2026
+# Jill (04/12/2026) : batterie au lithium (121, son objet de défense = grenade aveuglante de Chris) et grenades du
+# lance-grenades (16 normales, 19 acides, 20 incendiaires) ; absents des relevés de Chris
+IDS_LIBRES_DE_BASE |= {121, 16, 19, 20}
 # 25 (munitions de Magnum), 36 (herbe bleue), 104 (trousse : 1 herbe verte) ajoutés le 20/11/2026, relevé terminé.
 # 131 / 132 (trousses : verte + bleue, 2 vertes) : pas de fichier i131p / i132p, le jeu leur prête le modèle i104
 # (table des objets du jeu, lue par la DLL depuis la v0.9.4.1).
@@ -61,7 +64,7 @@ ARMES = [
     ("arme_pistolet", 3, None),
     ("arme_fusil_pompe", 6, None),          # salon (116), x6 : récompense de l'énigme du piège, pas un objet de quête
     ("arme_fusil_assaut", 13, None),        # réservoir de l'Aqua Ring (412), x10 : sans risque (joueur, 19/11/2026)
-    ("arme_lance_grenades", None, "Jill"),
+    ("arme_lance_grenades", 7, "Jill"),     # salle des armes (212), x6 (relevé de Nefer, 03/12/2026)
     ("arme_lance_flammes", None, "Chris"),
     # Magnum : une seule case pour les deux personnages. Chris a le revolver Magnum (11, en 312, x6 : ajouté le
     # 21/11/2026), Jill le .44 Magnum de Barry (15, à relever). Test du joueur (21/11/2026) : Chris peut équiper le
@@ -154,6 +157,21 @@ ID_CLE_PLACARD = 62
 # un emplacement comme les autres et le couteau part dans le mélange. Pièce « inventaire », empreinte = case.
 PIECE_INVENTAIRE = "inventaire"
 ID_COUTEAU = 2
+# Jill (relevé de Nefer, TestMalle, 04/12/2026) : case 1 pistolet (3) x15, case 2 couteau (1), cases 3 à 8 vides,
+# case 10 (cachée) = arme équipée (le pistolet) ; malle de départ identique à celle de Chris. Elle commence dans la
+# salle à manger (105).
+ID_COUTEAU_JILL = 1
+ID_PISTOLET_JILL, QTE_PISTOLET_JILL = 3, 15
+CASE_COUTEAU = {"Chris": 0, "Jill": 1}
+
+
+def id_couteau(personnage):
+    return ID_COUTEAU_JILL if personnage == "Jill" else ID_COUTEAU
+
+
+# « Une fois de plus » avec Jill (relevé de Nefer, 05/12/2026, sans armes infinies débloquées) : comme Chris, clé du
+# placard en case 1 de la malle, contenu de départ décalé d'une case ; inventaire inchangé.
+OPTIONS_CHRIS_SEULEMENT = ()
 PIECES_SPECIALES = (PIECE_MALLE, PIECE_INVENTAIRE)
 
 
@@ -183,9 +201,9 @@ DECORS_EXCLUS = {("501", 97), ("50f", 111), ("50f", 31)}                # capsul
 EXAMEN_EMBLEME_DORE = ("10f", 70, 1)
 
 
+# Jill (relevé de Nefer, 03/12/2026) : mêmes objets examinés que Chris (105 emblème, 20A hameçon, 215 joyaux, 10F
+# emblème doré), mêmes objets mobiles (collier 203, symboles 312).
 def emplacements_examens(personnage, embleme_dore=False):
-    if personnage != "Chris":
-        return []
     return [{"piece": piece, "nom_piece": "", "description": "Objet examiné", "id": ident, "quantite": qte,
              "chemin": "examen", "empreinte": [f"examen{ident}"], "examen": True}
             for piece, ident, qte in EXAMENS_SPECIAUX + ([EXAMEN_EMBLEME_DORE] if embleme_dore else [])]
@@ -199,18 +217,15 @@ MOBILES = [("203", 0xD7, 24, 1),
 
 
 def emplacements_mobiles(personnage):
-    if personnage != "Chris":
-        return []
     return [{"piece": piece, "nom_piece": "", "description": "Objet mobile", "id": ident, "quantite": qte,
              "chemin": "mobile", "empreinte": [f"obj{obj:X}"], "mobile": obj}
             for piece, obj, ident, qte in MOBILES]
 
 
 def emplacement_couteau(personnage):
-    if personnage != "Chris":                # Jill : pas encore relevée
-        return []
-    return [{"piece": PIECE_INVENTAIRE, "case": 0, "nom_piece": "", "description": "Couteau de départ (inventaire)",
-             "id": ID_COUTEAU, "quantite": 1, "chemin": "inventaire", "empreinte": ["inv0"]}]
+    case = CASE_COUTEAU.get(personnage, 0)
+    return [{"piece": PIECE_INVENTAIRE, "case": case, "nom_piece": "", "description": "Couteau de départ (inventaire)",
+             "id": id_couteau(personnage), "quantite": 1, "chemin": "inventaire", "empreinte": [f"inv{case}"]}]
 
 
 def lire_malle(chemin, personnage="Chris", difficulte="Facile"):
@@ -279,6 +294,29 @@ def garantir_arme_depart(resultat, graine, ids_armes):
         choix["nouveau"] = {"id": oid, "quantite": oqte}
     else:
         choix["nouveau"] = {"id": 17, "quantite": 15}
+    return arme
+
+
+def remplacer_pistolet_jill(resultat, graine, ids_armes):
+    """Arme garantie avec Jill (Jojo, 05/12/2026) : pas une arme en plus, le pistolet de départ (case 1) est remplacé
+    par une des armes mélangées, tirée au sort comme pour Chris ; le pistolet x15 prend sa place dans le monde. La DLL
+    met l'arme en case 1 et passe Jill à mains nues (le pistolet était en main). Le pistolet lui-même fait partie du
+    tirage s'il est coché (même chance que les autres) : s'il sort, rien ne change. Renvoie l'arme, ou None."""
+    armes = sorted((r for r in resultat if r["nouveau"]["id"] in ids_armes - {ID_PISTOLET_JILL}
+                    and r["piece"] not in PIECES_SPECIALES),
+                   key=lambda r: (r["piece"], r.get("case", 0), r["nouveau"]["id"]))
+    if ID_PISTOLET_JILL in ids_armes:
+        armes.append(None)                   # None : le pistolet tiré au sort, Jill le garde
+    if not armes:
+        return None
+    choix = random.Random(graine ^ 0x5EED).choice(armes)
+    if choix is None:
+        return {"id": ID_PISTOLET_JILL, "quantite": QTE_PISTOLET_JILL}
+    arme = dict(choix["nouveau"])
+    choix["nouveau"] = {"id": ID_PISTOLET_JILL, "quantite": QTE_PISTOLET_JILL}
+    resultat.append({"piece": PIECE_INVENTAIRE, "case": 0, "empreinte": ["inv0"],
+                     "ancien": {"id": ID_PISTOLET_JILL, "quantite": QTE_PISTOLET_JILL}, "nouveau": arme,
+                     "description": "Pistolet de départ (inventaire)", "nom_piece": ""})
     return arme
 
 
@@ -418,7 +456,8 @@ def remplir_capsule(resultat, emplacements):
                 break
 
 
-def melanger_cles(resultat, emplacements, graine, serre_dangereuse=False, ids=None, fin_garantie=False):
+def melanger_cles(resultat, emplacements, graine, serre_dangereuse=False, ids=None, fin_garantie=False,
+                  personnage="Chris", avant=()):
     """Option « Clés aléatoires » (25/11/2026) : place les clés (logique_cles.IDS_CLES) pour que la partie reste
     finissable. emplacements : tous les emplacements relevés (ceux qui ne sont pas mélangés gardent leur objet et
     comptent pour la logique). Les clés ne vont que sur des emplacements mélangés, jamais sur les plantes de la serre
@@ -426,9 +465,10 @@ def melanger_cles(resultat, emplacements, graine, serre_dangereuse=False, ids=No
     index = {(r["piece"].lower(), tuple(r["empreinte"])): r for r in resultat}
     emp, contenu, refs = [], [], []
     # couteau de départ non mélangé : la logique doit savoir qu'on l'a dès le début (toile de l'araignée)
-    if not any(e["id"] == ID_COUTEAU and e["piece"] == PIECE_INVENTAIRE for e in emplacements):
-        emp.append((PIECE_INVENTAIRE, ID_COUTEAU))
-        contenu.append((ID_COUTEAU, 1))
+    if not any(e["id"] == id_couteau(personnage) and e["piece"] == PIECE_INVENTAIRE for e in emplacements):
+        couteau = id_couteau(personnage)
+        emp.append((PIECE_INVENTAIRE, couteau))
+        contenu.append((couteau, 1))
         refs.append(None)
     for e in emplacements:
         r = index.get((e["piece"].lower(), tuple(e["empreinte"])))
@@ -439,10 +479,10 @@ def melanger_cles(resultat, emplacements, graine, serre_dangereuse=False, ids=No
     fixes = set(interdits)                   # pas mélangés : leur objet reste (vieille clé décochée…)
     interdits |= {i for i, ((p, o), r) in enumerate(zip(emp, refs))
                   if emplacement_risque(p, o, serre_dangereuse, r["empreinte"] if r else None)}
-    if not logique_cles.placer_cles(emp, contenu, graine, interdits, ids=ids, fixes=fixes):
+    if not logique_cles.placer_cles(emp, contenu, graine, interdits, ids=ids, fixes=fixes, avant=avant):
         return False
     if fin_garantie:                     # « Pour les fous » : on ne garde que la fin atteignable
-        logique_cles.liberer(emp, contenu, graine, interdits, ids)
+        logique_cles.liberer(emp, contenu, graine, interdits, ids, avant=avant)
     for r, (ident, qte) in zip(refs, contenu):
         if r is not None:
             r["nouveau"] = {"id": ident, "quantite": qte}
@@ -699,7 +739,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
              serre_dangereuse=False, cles_aleatoires=False, cles_choisies=None,
              enigmes_aleatoires=False, enigmes_choisies=None, gourde_aleatoire=False,
              gourde_remplie=False, fusees_aleatoires=False, capsule_pleine=False, sans_logique=False, embleme_dore=False,
-             fin_garantie=False, vieilles_choisies=None):
+             fin_garantie=False, vieilles_choisies=None, bouteilles_aleatoires=False, bouteilles_avant_plante=False):
     """Génère une seed et écrit ses fichiers. Partagé par la ligne de commande et l'application.
     Renvoie True si tout s'est bien passé. langue : langue des messages et du spoiler (textes.py).
     dire_spoiler : si donné, reçoit le contenu de la seed (dictionnaire du fichier .json, à afficher avec
@@ -727,11 +767,15 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     placé par la logique ; il faut avoir l'emblème sur soi en le prenant (sinon on reste enfermé).
     serre_dangereuse : option « Pour les fous » : des objets importants peuvent tomber sur les plantes de la serre
     (détruits si on ouvre le mauvais tuyau) ; sinon ils en sont écartés.
+    bouteilles_aleatoires / bouteilles_avant_plante (Jill, 04/12/2026) : les 4 bouteilles vides du V-JOLT (409) sont
+    mélangées comme des objets ordinaires / placées par la logique sur des emplacements qu'on ramasse avant d'entrer
+    dans la salle de la Plante 42 (40C). La seconde suffit (elle mélange aussi).
     une_fois_de_plus : partie « Une fois de plus » (jeu déjà terminé) : le jeu met la clé du placard en case 1 de la
     malle, le contenu de départ est donc décalé d'une case (hypothèse du 22/11/2026, à confirmer en jeu)."""
     dire_brut = dire
     if not messages_differes:
         dire = lambda m: dire_brut(rendre(m, langue))   # noqa: E731
+    logique_cles.choisir_personnage(personnage)
     if not Path(fichier).exists():
         dire(Msg("gen_donnees", fichier=fichier))
         return False
@@ -739,14 +783,14 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     armes_aleatoires = bool(armes_aleatoires and ids_armes)   # aucune arme cochée = option sans effet
     ids_libres = set(IDS_LIBRES_DE_BASE) | (ids_armes if armes_aleatoires else set())
     if couteau_aleatoire:
-        ids_libres.add(ID_COUTEAU)
+        ids_libres.add(id_couteau(personnage))
     ids_logique = set()                      # clés et objets d'énigme placés par la logique
     # couteaux (28/11/2026) : celui de la salle de l'araignée est mélangé avec les armes ; placé par la logique,
     # comme le couteau de départ mélangé : il en faut un pour couper la toile de la salle de l'araignée
     if armes_aleatoires and logique_cles.ID_COUTEAU_ARAIGNEE in ids_armes:
         ids_logique.add(logique_cles.ID_COUTEAU_ARAIGNEE)
     if couteau_aleatoire:
-        ids_logique.add(ID_COUTEAU)
+        ids_logique.add(id_couteau(personnage))
     if cles_aleatoires:
         ids_logique |= logique_cles.IDS_CLES if cles_choisies is None else set(cles_choisies) & logique_cles.IDS_CLES
     if enigmes_aleatoires:
@@ -758,6 +802,12 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
         ids_logique.add(logique_cles.ID_FUSEES)
     if embleme_dore:
         ids_logique.add(EXAMEN_EMBLEME_DORE[1])
+    avant = set()
+    if bouteilles_avant_plante:              # bouteilles vides : avant la Plante 42 (logique)
+        ids_logique.add(logique_cles.ID_BOUTEILLE)
+        avant.add(logique_cles.ID_BOUTEILLE)
+    elif bouteilles_aleatoires:              # bouteilles vides : objets ordinaires
+        ids_libres.add(logique_cles.ID_BOUTEILLE)
     ids_libres |= ids_logique
     if armes_bonus is True:
         armes_bonus = set(IDS_ARMES_BONUS)
@@ -792,7 +842,11 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
         if not r.get("nom_piece"):
             r["nom_piece"] = noms.get(r["piece"].lower(), "")
     verifier(resultat)       # avant l'arme de départ et les armes bonus : elles changent des objets (voulu)
-    depart = garantir_arme_depart(resultat, graine, ids_armes - {logique_cles.ID_COUTEAU_ARAIGNEE}) if arme_depart and armes_aleatoires else None
+    depart = None
+    if arme_depart and armes_aleatoires:
+        armes_depart = ids_armes - {logique_cles.ID_COUTEAU_ARAIGNEE}
+        depart = (remplacer_pistolet_jill(resultat, graine, armes_depart) if personnage == "Jill"
+                  else garantir_arme_depart(resultat, graine, armes_depart))
     if armes_bonus:
         placer_armes_bonus(resultat, graine, armes_bonus)
     # après les armes bonus (elles aussi) : plantes de la serre (sauf option) et emplacements risqués
@@ -800,7 +854,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     if ids_logique and sans_logique:         # « Pour les fous » : au hasard, seulement hors des emplacements risqués
         proteger_serre(resultat, graine, ids_logique, serre_dangereuse)
     elif ids_logique and not melanger_cles(resultat, emplacements, graine, serre_dangereuse, ids_logique,
-                                           fin_garantie):
+                                           fin_garantie, personnage, avant):
         dire(Msg("gen_cles_echec"))          # en dernier : les clés gardent la place que la logique leur donne
         return False
     # la logique déplace les objets ordinaires (dont les armes) pour placer les clés : une arme a pu retomber sur un
@@ -825,6 +879,8 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
                                       "serre_dangereuse": bool(serre_dangereuse),
                                       "fusees_aleatoires": bool(fusees_aleatoires),
                                       "embleme_dore": bool(embleme_dore),
+                                      "bouteilles_aleatoires": bool(bouteilles_aleatoires or bouteilles_avant_plante),
+                                      "bouteilles_avant_plante": bool(bouteilles_avant_plante),
                                       "capsule_pleine": bool(capsule_pleine),
                                       "sans_logique": bool(sans_logique and ids_logique),
                                       "fin_garantie": bool(fin_garantie and ids_logique and not sans_logique),
@@ -854,6 +910,8 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
            f"  objets_visibles = {'true' if objets_visibles else 'false'},",
            # valeur de la difficulté dans le jeu ([partie]+0x24) : la DLL n'applique la seed que dans celle-ci
            f"  difficulte = {DIFFICULTE_JEU[difficulte]},",
+           # personnage ([partie]+0x5110 : 0 Chris, 1 Jill) : la DLL (v0.9.8.5+) n'applique la seed qu'avec lui
+           f"  perso = {1 if personnage == 'Jill' else 0},",
            # clé du placard dès le départ : la DLL (v0.9.7.3+) active aussi la porte de la salle des costumes
            f"  placard = {1 if cle_placard and not une_fois_de_plus else 0},",
            # « Une fois de plus » : la DLL (v0.9.7.3+) retire les armes infinies et remet un départ normal
@@ -926,7 +984,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
         lua.append(f"    {{ inv = {r['case']}, ancien = {r['ancien']['id']}, id = {r['nouveau']['id']}, "
                    f"qte = {r['nouveau']['quantite']} }},")
     lua += ["  },", "  donner = {"]
-    if depart:
+    if depart and personnage != "Jill":      # Jill : l'arme remplace le pistolet (ligne « inv » ci-dessus)
         lua.append(f"    {{ depart = {depart['id']}, qte = {depart['quantite']} }},")
     lua += ["  },", "}"]
     fichier_lua = sortie_dir / f"{nom}.lua"

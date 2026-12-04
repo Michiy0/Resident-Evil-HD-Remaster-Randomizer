@@ -6,6 +6,8 @@ Aucun fichier du jeu n'est distribué : tout est fabriqué sur le PC du joueur, 
 l'installation de la DLL (et supprimé à sa désinstallation). Archives produites dans nativePC\\arc\\model\\item :
   i001p.arc (couteau, depuis arc\\wep\\wep01.arc), i005p.arc (Samurai Edge, wep0b), i014p.arc (lance-roquettes, wep07).
 La DLL emprunte la classe d'un objet de Jill (19, 20, 7) et réécrit son chemin de modèle vers ces archives.
+Jill (04/12/2026, idée du joueur) : i001j.arc = son couteau, le Black Tiger (arc\\wep\\wep11.arc, dossier wep10) ; avec
+une seed Jill, la DLL emprunte la classe de la grenade aveuglante (113, objet de Chris que Jill ne voit jamais).
 
 Format ARC (version 7, celle du jeu ; vérifié octet pour octet le 25/11/2026) : « ARC\\0 », version (2 octets),
 nombre de fichiers (2), puis 80 octets par fichier : nom sur 64 (sans extension), hash du type, taille compressée,
@@ -19,10 +21,11 @@ from pathlib import Path
 
 TYPES = {".tex": 0x241F5DEB, ".mrl": 0x2749C8A8, ".mod": 0x58A15856}
 EXTENSIONS = {v: k for k, v in TYPES.items()}
-# (id de l'objet, archive de l'arme tenue en main, nom de l'arme dans cette archive)
-OBJETS = (("001", "wep01"), ("005", "wep0b"), ("014", "wep07"))
+# (nom de l'archive produite, dossier de l'arme tenue en main, archive de l'arme) : dossier wep00 = Chris, wep10 = Jill
+OBJETS = (("i001p", "wep00", "wep01"), ("i005p", "wep00", "wep0b"), ("i014p", "wep00", "wep07"),
+          ("i001j", "wep10", "wep11"))
 GABARIT = "i112p"            # le poignard : matériau d'objet posé, cubemap et EmiUV
-MARQUE = "model\\wep\\wep00\\"   # nos archives contiennent les textures de l'arme tenue en main
+MARQUES = ("model\\wep\\wep00\\", "model\\wep\\wep10\\")   # nos archives : textures de l'arme tenue en main
 
 
 def lire_arc(chemin):
@@ -131,7 +134,7 @@ def est_notre_archive(chemin):
     try:
         # nos archives : textures de l'arme tenue en main (modèles faits maison) ou modèle « iNNNg » (versions qui
         # brillent) ; le jeu n'a ni l'un ni l'autre dans arc\model\item
-        return any(nom.startswith(MARQUE) or re.fullmatch(r"model\\item\\i\d{3}\\i\d{3}g\.mod", nom)
+        return any(nom.startswith(MARQUES) or re.fullmatch(r"model\\item\\i\d{3}\\i\d{3}g\.mod", nom)
                    for nom, _ in lire_arc(chemin))
     except (OSError, ValueError, zlib.error, struct.error):
         return False
@@ -145,18 +148,21 @@ def fabriquer(dossier_jeu):
     gabarit = dict(lire_arc(item / f"{GABARIT}.arc"))
     mrl_gabarit = gabarit[f"model\\item\\i112\\{GABARIT}.mrl"]
     ecrites = []
-    for n, w in OBJETS:
-        cible = item / f"i{n}p.arc"
+    for nom, dw, w in OBJETS:
+        cible = item / f"{nom}.arc"
         if cible.exists() and not est_notre_archive(cible):
             continue                                   # fichier d'un autre mod : on n'y touche pas
+        if not (wep / f"{w}.arc").exists():
+            continue
         arme = dict(lire_arc(wep / f"{w}.arc"))
-        dossier = f"model\\wep\\wep00\\{w}"
+        dossier = f"model\\wep\\{dw}\\{w}"
+        n = nom[1:4]
         textures = sorted(k for k in arme if k.startswith(dossier + "_") and k.endswith(".tex"))
         fichiers = [(k, arme[k]) for k in textures]
         fichiers += [("scr\\CubeMap\\r106_CM.tex", gabarit["scr\\CubeMap\\r106_CM.tex"]),
                      ("model\\common\\EmiUV_MM.tex", gabarit["model\\common\\EmiUV_MM.tex"]),
-                     (f"model\\item\\i{n}\\i{n}p.mrl", convertir_materiau(arme[dossier + ".mrl"], mrl_gabarit)),
-                     (f"model\\item\\i{n}\\i{n}p.mod", arme[dossier + ".mod"])]
+                     (f"model\\item\\i{n}\\{nom}.mrl", convertir_materiau(arme[dossier + ".mrl"], mrl_gabarit)),
+                     (f"model\\item\\i{n}\\{nom}.mod", arme[dossier + ".mod"])]
         ecrire_arc(cible, fichiers)
         ecrites.append(cible)
     return ecrites
@@ -164,15 +170,15 @@ def fabriquer(dossier_jeu):
 
 def presents(dossier_jeu):
     item = _dossier_item(dossier_jeu)
-    return all((item / f"i{n}p.arc").exists() for n, _ in OBJETS)
+    return all((item / f"{nom}.arc").exists() for nom, _, _ in OBJETS)
 
 
 def retirer(dossier_jeu):
     """Supprime nos archives (seulement les nôtres). Renvoie la liste des fichiers supprimés."""
     item = _dossier_item(dossier_jeu)
     retirees = []
-    for n, _ in OBJETS:
-        cible = item / f"i{n}p.arc"
+    for nom, _, _ in OBJETS:
+        cible = item / f"{nom}.arc"
         if cible.exists() and est_notre_archive(cible):
             cible.unlink()
             retirees.append(cible)

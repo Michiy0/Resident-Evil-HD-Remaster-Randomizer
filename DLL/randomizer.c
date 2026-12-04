@@ -96,6 +96,9 @@ static DWORD   g_depart_id, g_depart_qte;
 /* Difficulté de la partie pour laquelle la seed est faite ([partie]+0x24 : 0 Facile, 1 Normal, 2 Expert,
  * 3 Débutant ; relevé le 22/11/2026). -1 : seed d'avant la v0.9.7, aucune vérification. */
 static LONG    g_difficulte = -1;
+/* Personnage de la seed (« perso = 0/1 », v0.9.8.5 : 0 Chris, 1 Jill = [partie]+0x5110). -1 : seed plus ancienne
+ * (Chris seulement), aucune vérification. */
+static LONG    g_perso = -1;
 /* « placard = 1 » : option Clé du placard dès le départ (v0.9.7.3), voir ADR_PLACARD */
 static int     g_placard;
 /* « ufp = 1 » : seed pour une partie « Une fois de plus » (v0.9.7.3), voir ADR_NP_ARMES */
@@ -201,6 +204,10 @@ static int charger_seed(const char *chemin)
         } else if (strstr(ligne, "placard =")) {
             DWORD v[2];
             if (lire_nombres(ligne, v, 2) == 1) g_placard = v[0] != 0;
+        } else if (strstr(ligne, "perso =")) {
+            DWORD v[2];
+            if (lire_nombres(ligne, v, 2) == 1 && v[0] <= 1) g_perso = (LONG)v[0];
+            else journal("Ligne de seed ignoree (format inattendu) : %.200s", ligne);
         } else if (strstr(ligne, "difficulte =")) {
             DWORD v[2];
             if (lire_nombres(ligne, v, 2) == 1 && v[0] <= 3) g_difficulte = (LONG)v[0];
@@ -342,10 +349,20 @@ static LONG difficulte_jeu(void)
     return (LONG)*(DWORD *)(p + OFF_DIFFICULTE);
 }
 
-/* 1 si la seed peut s'appliquer à la partie en cours (même difficulté, ou seed sans difficulté). */
+static LONG perso_jeu(void)                    /* [partie]+0x5110 : 0 Chris, 1 Jill ; -1 si illisible */
+{
+    DWORD p;
+    if (!lisible((void *)ADR_PTR_PARTIE, 4, 0)) return -1;
+    p = *(DWORD *)ADR_PTR_PARTIE;
+    if (!p || !lisible((void *)(p + 0x5110), 4, 0)) return -1;
+    return (LONG)*(DWORD *)(p + 0x5110);
+}
+
+/* 1 si la seed peut s'appliquer à la partie en cours (même difficulté et même personnage, ou seed sans ces
+ * renseignements). */
 static int bonne_difficulte(void)
 {
-    return g_difficulte < 0 || difficulte_jeu() == g_difficulte;
+    return (g_difficulte < 0 || difficulte_jeu() == g_difficulte) && (g_perso < 0 || perso_jeu() == g_perso);
 }
 
 /* Une ligne dans le journal à chaque changement de difficulté, pour que le joueur sache pourquoi rien ne bouge. */
@@ -353,6 +370,14 @@ static void noter_difficulte(void)
 {
     static LONG derniere = -2;
     LONG d = difficulte_jeu();
+    static LONG perso_note = -2;
+    LONG pj = perso_jeu();
+    if (g_perso >= 0 && pj >= 0 && pj != perso_note && d >= 0 && d != 1) {   /* hors écran titre (Normal) */
+        perso_note = pj;
+        if (pj != g_perso)
+            journal("Personnage du jeu : %s, la seed est faite pour %s : rien n'est melange avec ce personnage.",
+                    pj == 1 ? "Jill" : "Chris", g_perso == 1 ? "Jill" : "Chris");
+    }
     if (g_difficulte < 0 || d < 0 || d == derniere) return;
     derniere = d;
     if (d == g_difficulte)
@@ -498,12 +523,24 @@ static int modele_perso(DWORD id)            /* index dans g_modeles_perso, ou -
     return (k >= 0 && g_modeles_perso[k].actif) ? k : -1;
 }
 
-/* Au lancement (Chris seulement pour l'instant : ces classes servent aux armes de Jill) : réécrit le chemin de modèle
- * des classes empruntées si l'archive est installée et que le texte d'origine est bien là. */
+/* Au lancement (Chris seulement : ces classes servent aux armes de Jill ; seed Jill = « perso = 1 », rien n'est
+ * emprunté) : réécrit le chemin de modèle des classes empruntées si l'archive est installée et que le texte d'origine
+ * est bien là. */
 static void preparer_modeles_perso(void)
 {
-    int k;
-    for (k = 0; k < 3; k++) {
+    int k, nb = 3;
+    if (g_perso == 1) {
+        /* Seed Jill (04/12/2026) : les classes 19, 20, 7 sont ses armes. Couteaux : son couteau (le Black Tiger,
+         * arc\\wep\\wep11.arc -> i001j.arc, fabriqué par l'application) sous la classe de la grenade aveuglante
+         * (113, objet de Chris que Jill ne voit jamais). Samurai Edge et lance-roquettes infinis : pas de modèle. */
+        g_modeles_perso[0].classe = 113;
+        g_modeles_perso[0].rva = 0x856938u;
+        g_modeles_perso[0].ancien = "model\\item\\i113\\i113p";
+        g_modeles_perso[0].nouveau = "model\\item\\i001\\i001j";
+        g_modeles_perso[0].arc = "i001j";
+        nb = 1;
+    }
+    for (k = 0; k < nb; k++) {
         ModelePerso *m = &g_modeles_perso[k];
         char chemin[MAX_PATH];
         char *s = (char *)(BASE_JEU + m->rva);
@@ -1685,6 +1722,11 @@ static void remplacer_malle_depart(void)
  * vides et couteau en case 1 et 8. Vérifié à chaque arrivée dans une pièce ; une fois modifié, l'inventaire ne
  * correspond plus : jamais deux fois. Une partie déjà commencée n'est pas touchée. */
 #define ID_COUTEAU_CHRIS 2u
+/* Jill (relevé de Nefer, TestMalle, 04/12/2026) : case 1 = pistolet (3) x15, case 2 = couteau (id 1), cases 3 à 8
+ * vides, case 10 (cachée) = arme équipée (le pistolet). Le couteau n'est pas en main : le remplacer ne demande aucun
+ * changement d'arme. */
+#define ID_COUTEAU_JILL 1u
+#define ID_PISTOLET 3u
 
 /* Arme en main (trouvé le 21/11/2026) : le personnage est créé avec le couteau en main, quel que soit l'inventaire
  * ([personnage+0x15D0] = 1 : numéro d'arme du couteau, relevé en jeu). Pour l'enlever proprement, on fait comme le jeu
@@ -1700,17 +1742,20 @@ static int   g_retirer_couteau;            /* 1 : demander l'arme g_arme_cible d
 static DWORD g_retirer_depuis;
 static DWORD g_arme_cible;                 /* 0 : mains nues (couteau mélangé) ; ARME_COUTEAU : couteau (« + ») */
 
-/* Case 8 de l'inventaire (cachée) = arme équipée : vidée quand on passe le personnage à mains nues. */
+/* Case cachée de l'arme équipée (case 8 pour Chris, case 10 pour Jill) : vidée quand on passe le personnage à mains
+ * nues. */
 static void vider_case_arme_equipee(void)
 {
-    DWORD partie;
+    DWORD partie, n;
     int verrou;
     if (!lisible((void *)ADR_PTR_PARTIE, 4, 0) || !(partie = *(DWORD *)ADR_PTR_PARTIE)) return;
-    if (!lisible((void *)(partie + 0x38), 10 * 8, 1) || !lisible((void *)partie, 0x20, 0)) return;
+    if (!lisible((void *)(partie + 0x38), 10 * 8, 1) || !lisible((void *)partie, 0x20, 0) ||
+        !lisible((void *)(partie + 0x5110), 4, 0)) return;
+    n = *(DWORD *)(partie + 0x5110) == 1 ? 9 : 7;
     verrou = *(BYTE *)(partie + 0x1C) || (lisible((void *)(BASE_JEU + 0x95978Cu), 1, 0) && *(BYTE *)(BASE_JEU + 0x95978Cu));
     if (verrou) EnterCriticalSection((CRITICAL_SECTION *)(partie + 0x04));
-    ((DWORD *)(partie + 0x38))[7 * 2] = 0;
-    ((DWORD *)(partie + 0x38))[7 * 2 + 1] = 0;
+    ((DWORD *)(partie + 0x38))[n * 2] = 0;
+    ((DWORD *)(partie + 0x38))[n * 2 + 1] = 0;
     if (verrou) LeaveCriticalSection((CRITICAL_SECTION *)(partie + 0x04));
 }
 
@@ -1749,25 +1794,37 @@ static void retirer_couteau_en_main(void)
 static void preparer_inventaire_depart(void)
 {
     DWORD partie, *c, i;
-    int k, verrou, change_couteau = 0;
+    int k, verrou, change_couteau = 0, jill;
     if (g_nb_inv == 0 && g_depart_id == 0) return;
     if (!lisible((void *)ADR_PTR_PARTIE, 4, 0) || !(partie = *(DWORD *)ADR_PTR_PARTIE)) return;
     if (!lisible((void *)(partie + 0x38), 10 * 8, 1) || !lisible((void *)partie, 0x20, 0) ||
-        !lisible((void *)(partie + 0x5110), 4, 0) || *(DWORD *)(partie + 0x5110) == 1) return;   /* Chris seulement */
+        !lisible((void *)(partie + 0x5110), 4, 0)) return;
+    jill = *(DWORD *)(partie + 0x5110) == 1;
     c = (DWORD *)(partie + 0x38);
-    if (c[0] != ID_COUTEAU_CHRIS || c[7 * 2] != ID_COUTEAU_CHRIS) return;
-    for (i = 1; i < 6; i++) if (c[i * 2] != 0) return;
+    if (jill) {                                     /* « nouvelle partie » de Jill : voir ID_COUTEAU_JILL */
+        if (c[0] != ID_PISTOLET || c[1 * 2] != ID_COUTEAU_JILL || c[9 * 2] != ID_PISTOLET) return;
+        for (i = 2; i < 8; i++) if (c[i * 2] != 0) return;
+    } else {
+        if (c[0] != ID_COUTEAU_CHRIS || c[7 * 2] != ID_COUTEAU_CHRIS) return;
+        for (i = 1; i < 6; i++) if (c[i * 2] != 0) return;
+    }
     for (k = 0; k < g_nb_inv; k++) if (c[g_inv[k].caseno * 2] != g_inv[k].ancien) return;
 
     verrou = *(BYTE *)(partie + 0x1C) || (lisible((void *)(BASE_JEU + 0x95978Cu), 1, 0) && *(BYTE *)(BASE_JEU + 0x95978Cu));
     if (verrou) EnterCriticalSection((CRITICAL_SECTION *)(partie + 0x04));
     for (k = 0; k < g_nb_inv; k++) {
-        if (g_inv[k].caseno == 0 && g_inv[k].ancien == ID_COUTEAU_CHRIS && g_inv[k].id != ID_COUTEAU_CHRIS)
+        if (!jill && g_inv[k].caseno == 0 && g_inv[k].ancien == ID_COUTEAU_CHRIS && g_inv[k].id != ID_COUTEAU_CHRIS)
+            change_couteau = 1;
+        /* Jill : arme garantie = le pistolet de départ (en main) remplacé par une autre arme (05/12/2026) */
+        if (jill && g_inv[k].caseno == 0 && g_inv[k].ancien == ID_PISTOLET && g_inv[k].id != ID_PISTOLET)
             change_couteau = 1;
         c[g_inv[k].caseno * 2] = g_inv[k].id;
         c[g_inv[k].caseno * 2 + 1] = g_inv[k].qte;
     }
-    if (change_couteau) { c[7 * 2] = 0; c[7 * 2 + 1] = 0; }   /* plus d'arme équipée : le couteau n'est plus là */
+    if (change_couteau) {                       /* plus d'arme équipée : le couteau (Chris) / pistolet (Jill) est parti */
+        DWORD n = jill ? 9 : 7;
+        c[n * 2] = 0; c[n * 2 + 1] = 0;
+    }
     if (verrou) LeaveCriticalSection((CRITICAL_SECTION *)(partie + 0x04));
     for (k = 0; k < g_nb_inv; k++)
         journal("Inventaire de depart : case %lu, id %lu -> id %lu x%lu%s", (unsigned long)g_inv[k].caseno + 1,
@@ -2212,7 +2269,10 @@ static DWORD WINAPI surveillance(LPVOID inutile)
     AddVectoredExceptionHandler(1, gestionnaire);
     InterlockedExchange(&g_actif, 1);
     journal("Point d'arret pose en bhd.exe+1512ED.");
-    if (g_ufp && poser_int3(ADR_NP_ARMES, g_np_armes_attendu, sizeof g_np_armes_attendu, &g_np_armes_pose, 1,
+    /* Jill (05/12/2026) : pas ce point d'arrêt (chemin de Chris, il mènerait au départ de Chris). Relevé de Nefer sans
+     * armes infinies débloquées : départ normal, clé du placard en case 1 de la malle. Avec des armes infinies, le départ
+     * de Jill n'est pas connu : la malle et l'inventaire ne correspondront pas, la DLL n'y touche pas. */
+    if (g_ufp && g_perso != 1 && poser_int3(ADR_NP_ARMES, g_np_armes_attendu, sizeof g_np_armes_attendu, &g_np_armes_pose, 1,
                             "bhd.exe+EEAF8"))
         journal("Une fois de plus : point d'arret pose en bhd.exe+EEAF8 (armes infinies du depart).");
     if (g_placard && poser_int3(ADR_PLACARD, g_placard_attendu, sizeof g_placard_attendu, &g_placard_pose, 1,
@@ -2274,7 +2334,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.8.4 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.8.5 : demarrage");
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,
          * on ne pose rien (le jeu tourne normalement, XInput reste transmis). */

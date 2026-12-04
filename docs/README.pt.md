@@ -60,7 +60,7 @@ estratégias.
 
 | Disponível | Em breve |
 |---|---|
-| Chris, dificuldade Fácil (jogo inteiro levantado, laboratório incluído) | Jill, outras dificuldades |
+| Chris, dificuldade Fácil (jogo inteiro levantado, laboratório incluído); **Jill, Muito fácil** (jogo inteiro levantado por Nefer, novo jogo e *Mais uma vez*; lógica das chaves adaptada; a testar no jogo) | Outras dificuldades |
 | 164 locais: munição (pistola, espingarda e magnum), ervas verdes, vermelhas e azuis, fitas, adagas, granadas de luz, pistola de autodefesa, sprays e kits de primeiros socorros | — |
 | Opções **Chaves aleatórias** e **Itens de enigma aleatórios**, **com lógica**: o jogo sempre pode ser terminado (uma chave nunca fica atrás da porta que abre). Cada item pode ser marcado ou desmarcado; os 3 discos MO um por um. Mansão, pátio, residência e laboratório, enigmas incluídos | O espécime de abelha e a isca sem anzol (o enigma do aquário trava se forem movidos) |
 | **Itens visíveis no chão**: o novo item aparece na sala e na prévia, inclusive itens largados ou revelados durante o jogo (coleira do cão, emblemas do túmulo), itens obtidos ao examinar algo (emblema da lareira, anzol) e itens pegos durante uma cena curta; opção **Baú inicial aleatório** | — |
@@ -77,9 +77,9 @@ outra versão o randomizer fica inativo e o jogo não é alterado.
 
 O randomizer já é jogável, mas ainda há muito planejado, mais ou menos nesta ordem:
 
-1. **Jill**: registrar todos os seus locais de itens e adaptar a lógica das chaves.
+1. **Jill**: testar no jogo (lógica das chaves, inventário inicial, modelo no chão da faca).
 2. **Outras dificuldades**: os itens mudam com a dificuldade.
-3. **As outras armas**: lança-granadas e lança-chamas.
+3. **O lança-chamas** (só Chris).
 4. **Inimigos aleatórios**.
 5. **Portas aleatórias**: cada porta leva a outra sala.
 6. **Archipelago**: multimundo com outros jogos.
@@ -205,8 +205,8 @@ Veja a [versão em inglês](README.en.md#for-developers) (funcionamento, conteú
 ## Créditos
 
 - **Autor**: **Jojo / Michiyo** (Delage Jordan) — [perfil no GitHub](https://github.com/Michiy0).
+- 🏅 **Grande beta tester**: **Nefer** (Quentin B) — testes beta e boa parte do levantamento dos itens
 - **Testes e levantamento dos itens**: **Nico** (De Oliveira Gomes Nicolas) — “Number One Chris Fan” 👊
-- **Beta teste**: **Nefer** (Quentin B)
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nomes e conexões das salas, uma grande ajuda nos levantamentos.
 - Inspirado em randomizers da comunidade (BioRand, o antigo randomizer de Benn Powell).
 

@@ -381,6 +381,12 @@ T = {
     "disque_mo_95": ("Salle des données visuelles (labo)", "Visual data room (laboratory)", "映像資料室（研究所）",
                      "Sala de datos visuales (laboratorio)", "Sala de dados visuais (laboratório)",
                      "Комната видеоданных (лаборатория)", "影像资料室（研究所）"),
+    "carte_cles_seules": ("Clés", "Keys", "鍵", "Llaves", "Chaves", "Ключи", "钥匙"),
+    "carte_enigmes": ("Objets d'énigme", "Puzzle items", "謎解きアイテム", "Objetos de puzle", "Itens de enigma",
+                      "Предметы для головоломок", "谜题物品"),
+    "carte_bouteilles": ("Bouteilles vides (V-JOLT, Jill)", "Empty bottles (V-JOLT, Jill)", "空き瓶（V-JOLT、ジル）",
+                         "Botellas vacías (V-JOLT, Jill)", "Garrafas vazias (V-JOLT, Jill)",
+                         "Пустые бутылки (V-JOLT, Джилл)", "空瓶（V-JOLT，吉尔）"),
     "carte_gourde": ("Gourde", "Fuel canteen", "水筒", "Cantimplora", "Cantil", "Фляга", "水壶"),
     "gourde_aleatoire": ("Gourde aléatoire", "Random fuel canteen", "水筒もランダム", "Cantimplora aleatoria",
                          "Cantil aleatório", "Случайная фляга", "随机水壶"),
@@ -468,6 +474,10 @@ T = {
     "role_releves": ("Tests et relevés des objets", "Testing and item surveys", "テストとアイテム調査",
                      "Pruebas y registro de objetos", "Testes e levantamento dos itens",
                      "Тестирование и сбор предметов", "测试与物品记录"),
+    "role_beta_releves": ("Bêta-test et relevés des objets", "Beta testing and item surveys",
+                          "ベータテストとアイテム調査", "Pruebas beta y registro de objetos",
+                          "Testes beta e levantamento dos itens", "Бета-тестирование и сбор предметов",
+                          "测试与物品记录"),
     "role_beta": ("Bêta-testeur", "Beta tester", "ベータテスター", "Beta tester", "Beta tester",
                   "Бета-тестер", "测试玩家"),
     "serre_dangereuse": ("Objets importants dans la serre", "Important items in the greenhouse",
@@ -635,6 +645,41 @@ T = {
                     "Ningún arma marcada: las armas se quedan en su sitio.",
                     "Nenhuma arma marcada: as armas ficam no lugar.",
                     "Оружие не выбрано: оно останется на своих местах.", "未勾选任何武器：武器保持原位。"),
+    "bouteilles_aleatoires": ("Bouteilles vides aléatoires (Jill)", "Random empty bottles (Jill)",
+                              "空き瓶をランダム化（ジル）", "Botellas vacías aleatorias (Jill)",
+                              "Garrafas vazias aleatórias (Jill)", "Случайные пустые бутылки (Джилл)",
+                              "随机空瓶（吉尔）"),
+    "note_bouteilles_aleatoires": (
+        "Les 4 bouteilles vides du V-JOLT (arme chimique contre la Plante 42) sont mélangées comme des objets "
+        "ordinaires : elles peuvent arriver trop tard pour le combat.",
+        "The 4 empty bottles for V-JOLT (chemical weapon against Plant 42) are shuffled like ordinary items: they may "
+        "come too late for the fight.",
+        "V-JOLT（植物42用の薬品）の空き瓶4本を普通のアイテムとしてシャッフルします。戦闘に間に合わないことも"
+        "あります。",
+        "Las 4 botellas vacías del V-JOLT (arma química contra la Planta 42) se mezclan como objetos normales: pueden "
+        "llegar demasiado tarde para el combate.",
+        "As 4 garrafas vazias do V-JOLT (arma química contra a Planta 42) são embaralhadas como itens comuns: podem "
+        "chegar tarde demais para a luta.",
+        "4 пустые бутылки для V-JOLT (химическое оружие против Растения 42) перемешиваются как обычные предметы: "
+        "они могут попасться слишком поздно для боя.",
+        "用于V-JOLT（对付植物42的化学武器）的4个空瓶会像普通物品一样随机放置：可能来不及用于战斗。"),
+    "bouteilles_avant_plante": ("Bouteilles vides avant la Plante 42 (Jill)", "Empty bottles before Plant 42 (Jill)",
+                                "植物42より前に空き瓶（ジル）", "Botellas vacías antes de la Planta 42 (Jill)",
+                                "Garrafas vazias antes da Planta 42 (Jill)",
+                                "Пустые бутылки до Растения 42 (Джилл)", "植物42之前的空瓶（吉尔）"),
+    "note_bouteilles_avant_plante": (
+        "Les bouteilles vides sont mélangées, mais toujours ramassables avant d'entrer dans la salle de la Plante 42 : "
+        "le V-JOLT reste possible pour le combat.",
+        "The empty bottles are shuffled, but can always be picked up before entering Plant 42's room: V-JOLT stays "
+        "possible for the fight.",
+        "空き瓶はシャッフルされますが、植物42の部屋に入る前に必ず拾えます。戦闘でV-JOLTを使えます。",
+        "Las botellas vacías se mezclan, pero siempre se pueden recoger antes de entrar en la sala de la Planta 42: "
+        "el V-JOLT sigue siendo posible para el combate.",
+        "As garrafas vazias são embaralhadas, mas sempre podem ser pegas antes de entrar na sala da Planta 42: o "
+        "V-JOLT continua possível para a luta.",
+        "Пустые бутылки перемешиваются, но их всегда можно подобрать до входа в комнату Растения 42: V-JOLT "
+        "останется доступен для боя.",
+        "空瓶会随机放置，但总能在进入植物42的房间之前拿到：战斗中仍可使用V-JOLT。"),
     "malle_aleatoire": ("Malle de départ aléatoire", "Random starting item box", "スタート時のアイテムボックスをランダム化",
                         "Baúl inicial aleatorio", "Baú inicial aleatório", "Случайный стартовый сундук",
                         "随机初始道具箱"),
@@ -757,6 +802,8 @@ T = {
     "onglet_info": ('Info', 'Info', '情報', 'Info', 'Info', 'Инфо', '信息'),
     "carte_projet": ('Projet', 'Project', 'プロジェクト', 'Proyecto', 'Projeto', 'Проект', '项目'),
     "carte_auteur": ('Auteur', 'Author', '作者', 'Autor', 'Autor', 'Автор', '作者'),
+    "carte_grands_testeurs": ("Très gros bêta-testeurs", "Top beta testers", "トップベータテスター",
+                              "Grandes beta testers", "Grandes beta testers", "Главные бета-тестеры", "核心测试玩家"),
     "carte_tests": ('Tests et relevés des objets', 'Testing and item surveys', 'テストとアイテム調査', 'Pruebas y registro de objetos', 'Testes e levantamento de itens', 'Тестирование и сбор данных о предметах', '测试与物品记录'),
     "carte_remerciements": ('Remerciements', 'Thanks', '謝辞', 'Agradecimientos', 'Agradecimentos', 'Благодарности', '致谢'),
     "info_description": ('Mélange les objets du manoir à chaque partie.', "Shuffles the mansion's items for every playthrough.", 'プレイごとに洋館のアイテムをシャッフルします。', 'Mezcla los objetos de la mansión en cada partida.', 'Embaralha os itens da mansão a cada partida.', 'Перемешивает предметы особняка в каждой игре.', '每局打乱洋馆中的物品。'),
@@ -813,6 +860,20 @@ T = {
     "arme_depart": ("Arme garantie au départ", "Guaranteed starting weapon", "序盤に武器を確保",
                     "Arma garantizada al inicio", "Arma garantida no início", "Оружие в начале игры",
                     "开局保证有武器"),
+    "note_arme_depart_jill": (
+        "Avec Jill : le pistolet de départ est remplacé par une des armes mélangées, et le pistolet prend la place de "
+        "cette arme. Jill commence à mains nues : équipe l'arme depuis l'inventaire.",
+        "With Jill: the starting handgun is replaced by one of the shuffled weapons, and the handgun takes that "
+        "weapon's place. Jill starts bare-handed: equip the weapon from the inventory.",
+        "ジルの場合：開始時のハンドガンがシャッフルされた武器のひとつに置き換わり、ハンドガンはその武器の場所に"
+        "移ります。ジルは素手で始まるので、インベントリから武器を装備してください。",
+        "Con Jill: la pistola inicial se sustituye por una de las armas mezcladas, y la pistola ocupa el lugar de esa "
+        "arma. Jill empieza sin arma en la mano: equipa el arma desde el inventario.",
+        "Com Jill: a pistola inicial é trocada por uma das armas embaralhadas, e a pistola fica no lugar dessa arma. "
+        "Jill começa de mãos vazias: equipe a arma pelo inventário.",
+        "С Джилл: стартовый пистолет заменяется одним из перемешанных видов оружия, а пистолет занимает его место. "
+        "Джилл начинает с пустыми руками: экипируйте оружие из инвентаря.",
+        "使用吉尔时：开局手枪会换成一把随机放置的武器，手枪则放到那把武器的位置。吉尔开局空手：请在物品栏中装备武器。"),
     "note_arme_depart": (
         "Une des armes mélangées est donnée dans l'inventaire au début de la partie, avec ses munitions de base. "
         "Son emplacement reçoit un objet au hasard à la place.",
@@ -831,19 +892,34 @@ T = {
                           "Cuchillo inicial aleatorio", "Faca inicial aleatória", "Случайный стартовый нож",
                           "随机初始小刀"),
     "note_difficulte": (
-        "Les seeds sont faites pour la difficulté Facile (la seule relevée pour l'instant) : choisis la même dans le "
-        "jeu, sinon la seed ne s'applique pas.",
-        "Seeds are made for the Easy difficulty (the only one surveyed so far): pick the same one in the game, "
-        "otherwise the seed is not applied.",
-        "シードは難易度イージー用です（現在調査済みはこれだけです）。ゲームでも同じ難易度を選んでください。"
-        "違う場合、シードは適用されません。",
-        "Las semillas están hechas para la dificultad Fácil (la única registrada por ahora): elige la misma en el "
-        "juego; si no, la semilla no se aplica.",
-        "As seeds são feitas para a dificuldade Fácil (a única levantada por enquanto): escolha a mesma no jogo; "
-        "senão, a seed não é aplicada.",
-        "Сиды сделаны для сложности «Легко» (пока собрана только она): выберите её же в игре, иначе сид не "
-        "применяется.",
-        "种子是为“简单”难度制作的（目前只记录了这一难度）：请在游戏中选择相同难度，否则种子不会生效。"),
+        "Les seeds sont faites pour la difficulté relevée : Facile avec Chris, Très facile avec Jill (« III. "
+        "Casual »). Choisis la même dans le jeu, sinon la seed ne s'applique pas.",
+        "Seeds are made for the surveyed difficulty: Easy with Chris, Very Easy with Jill (“III. Casual”). Pick the "
+        "same one in the game, otherwise the seed is not applied.",
+        "シードは調査済みの難易度用です：クリスはイージー、ジルはベリーイージー（「III. Casual」）。ゲームでも同じ"
+        "難易度を選んでください。違う場合、シードは適用されません。",
+        "Las semillas están hechas para la dificultad registrada: Fácil con Chris, Muy fácil con Jill (“III. "
+        "Casual”). Elige la misma en el juego; si no, la semilla no se aplica.",
+        "As seeds são feitas para a dificuldade levantada: Fácil com Chris, Muito fácil com Jill (“III. Casual”). "
+        "Escolha a mesma no jogo; senão, a seed não é aplicada.",
+        "Сиды сделаны для собранной сложности: «Легко» для Криса, «Очень легко» для Джилл («III. Casual»). "
+        "Выберите её же в игре, иначе сид не применяется.",
+        "种子是为已记录的难度制作的：克里斯为“简单”，吉尔为“非常简单”（“III. Casual”）。请在游戏中选择相同难度，"
+        "否则种子不会生效。"),
+    "note_jill": (
+        "Jill en « Une fois de plus » : si tu as débloqué des armes infinies, la malle et l'inventaire de départ ne "
+        "sont pas mélangés (ce départ n'est pas encore relevé).",
+        "Jill in “Once more”: if you have unlocked infinite weapons, the starting item box and inventory are not "
+        "shuffled (this start has not been surveyed yet).",
+        "ジルの「もう一度」：無限武器を解放している場合、開始時のアイテムボックスとインベントリはシャッフルされま"
+        "せん（この開始状態はまだ調査していません）。",
+        "Jill en «Una vez más»: si has desbloqueado armas infinitas, el baúl y el inventario iniciales no se mezclan "
+        "(este inicio aún no se ha registrado).",
+        "Jill em “Mais uma vez”: se você desbloqueou armas infinitas, o baú e o inventário iniciais não são "
+        "embaralhados (esse início ainda não foi levantado).",
+        "Джилл в режиме «Ещё раз»: если у вас открыто бесконечное оружие, стартовый сундук и инвентарь не "
+        "перемешиваются (такой старт ещё не изучен).",
+        "吉尔的“再来一次”：如果已解锁无限武器，开局物品箱和物品栏不会随机（这种开局尚未记录）。"),
     "note_couteau_aleatoire": (
         "Le couteau du début est remplacé par un objet au hasard et se retrouve ailleurs. Sans « Arme garantie au "
         "départ », tu risques de commencer la partie sans aucune arme !",
@@ -1418,6 +1494,7 @@ ALLEMAND_ITALIEN = {
     'gen_cles_echec': ('Die Schlüssel konnten für diesen Seed nicht platziert werden: Versuche einen anderen.',
                        'Impossibile piazzare le chiavi con questo seed: provane un altro.'),
     'role_beta': ('Betatester', 'Beta tester'),
+    'role_beta_releves': ('Betatest und Erfassung der Gegenstände', 'Beta test e rilevamento degli oggetti'),
     'role_releves': ('Tests und Erfassung der Gegenstände', 'Test e rilevamento degli oggetti'),
     'serre_dangereuse': ('Wichtige Gegenstände im Gewächshaus', 'Oggetti importanti nella serra'),
     'capsule_pleine': ('Treibstoffkapsel schon voll', 'Capsula di carburante già piena'),
@@ -1636,6 +1713,7 @@ ALLEMAND_ITALIEN = {
                      'Progetto'),
     'carte_auteur': ('Autor',
                      'Autore'),
+    'carte_grands_testeurs': ('Top-Betatester', 'Grandi beta tester'),
     'carte_tests': ('Tests und Erfassung der Gegenstände',
                     'Test e rilevamento degli oggetti'),
     'carte_remerciements': ('Danke',
@@ -1675,6 +1753,11 @@ ALLEMAND_ITALIEN = {
                           'effetto se nessuna delle due opzioni è spuntata.'),
     'arme_depart': ('Garantierte Startwaffe',
                     "Arma garantita all'inizio"),
+    "note_arme_depart_jill": (
+        "Mit Jill: Die Startpistole wird durch eine der gemischten Waffen ersetzt, und die Pistole nimmt deren Platz "
+        "ein. Jill beginnt mit leeren Händen: Rüste die Waffe im Inventar aus.",
+        "Con Jill: la pistola iniziale è sostituita da una delle armi mescolate, e la pistola prende il posto di "
+        "quell'arma. Jill inizia a mani nude: equipaggia l'arma dall'inventario."),
     'note_arme_depart': ("Eine der gemischten Waffen kommt zu Spielbeginn mit ihrer Grundmunition ins Inventar. "
                          "An ihrem Fundort liegt stattdessen ein zufälliger Gegenstand.",
                          "Una delle armi mescolate viene data nell'inventario all'inizio, con le sue munizioni di "
@@ -1833,10 +1916,15 @@ ALLEMAND_ITALIEN = {
 ALLEMAND_ITALIEN.update({
     "couteau_aleatoire": ("Zufälliges Startmesser", "Coltello iniziale casuale"),
     "note_difficulte": (
-        "Die Seeds sind für den Schwierigkeitsgrad Leicht gemacht (bisher der einzige erfasste): Wähle im Spiel "
-        "denselben, sonst wird der Seed nicht angewendet.",
-        "I seed sono fatti per la difficoltà Facile (l'unica rilevata per ora): scegli la stessa nel gioco, "
-        "altrimenti il seed non viene applicato."),
+        "Die Seeds sind für den erfassten Schwierigkeitsgrad gemacht: Leicht mit Chris, Sehr leicht mit Jill („III. "
+        "Casual“). Wähle im Spiel denselben, sonst wird der Seed nicht angewendet.",
+        "I seed sono fatti per la difficoltà rilevata: Facile con Chris, Molto facile con Jill («III. Casual»). "
+        "Scegli la stessa nel gioco, altrimenti il seed non viene applicato."),
+    "note_jill": (
+        "Jill in „Noch einmal“: Wenn du unendliche Waffen freigeschaltet hast, werden Start-Truhe und Inventar nicht "
+        "gemischt (dieser Start ist noch nicht erfasst).",
+        "Jill in «Ancora una volta»: se hai sbloccato armi infinite, il baule e l'inventario iniziali non vengono "
+        "mescolati (questo inizio non è ancora stato rilevato)."),
     "note_couteau_aleatoire": (
         "Das Messer vom Anfang wird durch einen zufälligen Gegenstand ersetzt und landet woanders. Ohne „Garantierte "
         "Startwaffe“ beginnst du das Spiel eventuell ganz ohne Waffe!",
@@ -1844,6 +1932,21 @@ ALLEMAND_ITALIEN.update({
         "all'inizio» rischi di iniziare la partita senza nessuna arma!"),
     "inventaire_depart": ("Startinventar", "Inventario iniziale"),
     "gen_arme_depart": ("Waffe zu Spielbeginn: {arme}", "Arma data all'inizio: {arme}"),
+    "carte_cles_seules": ("Schlüssel", "Chiavi"),
+    "carte_enigmes": ("Rätselgegenstände", "Oggetti degli enigmi"),
+    "carte_bouteilles": ("Leere Flaschen (V-JOLT, Jill)", "Bottiglie vuote (V-JOLT, Jill)"),
+    "bouteilles_aleatoires": ("Zufällige leere Flaschen (Jill)", "Bottiglie vuote casuali (Jill)"),
+    "note_bouteilles_aleatoires": (
+        "Die 4 leeren Flaschen für V-JOLT (chemische Waffe gegen Pflanze 42) werden wie normale Gegenstände gemischt: "
+        "Sie können für den Kampf zu spät kommen.",
+        "Le 4 bottiglie vuote del V-JOLT (arma chimica contro la Pianta 42) vengono mescolate come oggetti normali: "
+        "possono arrivare troppo tardi per lo scontro."),
+    "bouteilles_avant_plante": ("Leere Flaschen vor Pflanze 42 (Jill)", "Bottiglie vuote prima della Pianta 42 (Jill)"),
+    "note_bouteilles_avant_plante": (
+        "Die leeren Flaschen werden gemischt, sind aber immer vor dem Betreten des Raums von Pflanze 42 erreichbar: "
+        "V-JOLT bleibt für den Kampf möglich.",
+        "Le bottiglie vuote vengono mescolate, ma si possono sempre raccogliere prima di entrare nella stanza della "
+        "Pianta 42: il V-JOLT resta possibile per lo scontro."),
     "malle_aleatoire": ("Zufällige Kiste am Start", "Baule iniziale casuale"),
     "note_malle_aleatoire": (
         "Die Gegenstände in der Kiste zu Spielbeginn werden mit den anderen gemischt.",

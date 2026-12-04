@@ -27,18 +27,22 @@ import progression
 import textes
 import modeles_sol
 
-VERSION = "0.9.8.4"
+VERSION = "0.9.8.5"
 TAILLE_BHD_EXE = 9640360
 URL_DEPOT = "https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer"
 # Crédits (onglet Info) : (pseudo, nom complet, profil GitHub)
 AUTEURS = [("Jojo / Michiyo", "Delage Jordan", "https://github.com/Michiy0")]
 # (pseudo, nom complet, petit mot à côté du pseudo — non traduit)
 # (pseudo, nom, petit mot, rôle : clé de textes.py ou None)
-TESTEURS = [("Nico", "De Oliveira Gomes Nicolas", "Number One Chris Fan", "role_releves"),
-            ("Nefer", "Quentin B", None, "role_beta")]
+TESTEURS = [("Nico", "De Oliveira Gomes Nicolas", "Number One Chris Fan", "role_releves")]
+# Très gros bêta-testeurs (tuile dorée, au-dessus des testeurs ; Jojo, 05/12/2026)
+GRANDS_TESTEURS = [("Nefer", "Quentin B", None, "role_beta_releves")]   # bêta-test et beaucoup de relevés
 SHA256_BHD_EXE = "39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A"
 NOM_APPLI = "Resident Evil HD Remaster Randomizer"
 TITRE = f"{NOM_APPLI} v{VERSION}"
+# Difficultés relevées par personnage (« type:difficulté » de l'onglet Personnage et difficulté) : Chris en Facile
+# (nouvelle partie et « Une fois de plus »), Jill en Très facile (« III. Casual », relevé de Nefer, 04/12/2026)
+DIFFICULTES_DISPO = {"Chris": ("nouvelle:Facile", "ufp:Facile"), "Jill": ("nouvelle:Très facile", "ufp:Très facile")}
 SOUS_WINDOWS = sys.platform == "win32"
 # Appli Windows lancée par Proton / Wine (Steam Deck en mode Jeu, 28/11/2026) : pas de barre de titre non plus
 SOUS_WINE = SOUS_WINDOWS and bool(os.environ.get("STEAM_COMPAT_DATA_PATH") or os.environ.get("WINEPREFIX")
@@ -169,6 +173,7 @@ COULEURS = {
     "ok": "#3fb97a",
     "alerte": "#ff5a5f",      # rouge vif (était orange #e0a43a ; joueur, 27/11/2026 : toutes les alertes en rouge)
     "danger": "#ff5a5f",      # rouge vif, lisible sur fond sombre (messages à ne pas manquer)
+    "or": "#d4af37",          # cadre doré des très gros bêta-testeurs (onglet Info)
     "journal": "#101216",
 }
 POLICE = "Segoe UI"
@@ -420,6 +425,9 @@ def appliquer_style(racine):
 
     s.configure("TFrame", background=c["fond"])
     s.configure("Carte.TFrame", background=c["carte"], relief="solid", borderwidth=1)
+    s.configure("Or.TFrame", background=c["carte"], relief="solid", borderwidth=2,
+                bordercolor=c["or"], lightcolor=c["or"], darkcolor=c["or"])
+    s.configure("SectionOr.TLabel", background=c["carte"], font=(POLICE, 9, "bold"), foreground=c["or"])
     s.configure("TLabel", background=c["fond"])
     s.configure("Carte.TLabel", background=c["carte"])
     s.configure("Titre.TLabel", font=(POLICE, 20, "bold"), foreground="#ffffff")
@@ -697,6 +705,8 @@ class Application(tk.Tk):
         self.armes = tk.BooleanVar(value=False)
         self.visibles = tk.BooleanVar(value=True)              # objets visibles par terre et dans l'aperçu
         self.malle = tk.BooleanVar(value=True)                 # malle de départ mélangée avec les autres objets
+        self.bouteilles = tk.BooleanVar(value=False)           # Jill : bouteilles vides (V-JOLT) mélangées
+        self.bouteilles_avant = tk.BooleanVar(value=False)     # Jill : bouteilles vides avant la Plante 42 (logique)
         self.couteau = tk.BooleanVar(value=False)              # couteau de départ mélangé (risque : partir sans arme)
         self.cle_placard = tk.BooleanVar(value=False)          # clé du placard (costumes) dans la malle de départ
         # une case par arme de base (cochées par défaut, sauf celles pas encore relevées) ; visibles seulement avec « Armes aléatoires »
@@ -745,7 +755,8 @@ class Application(tk.Tk):
         self.construire()
         threading.Thread(target=self.verifier_mise_a_jour, daemon=True).start()
         self.dossier_jeu.trace_add("write", lambda *_: self.actualiser_etat())
-        self.personnage.trace_add("write", lambda *_: self.afficher_liste_armes())
+        self.personnage.trace_add("write", lambda *_: self.maj_personnage())
+        self.maj_personnage()
         self.actualiser_etat()
         self.afficher_resultat()
         if self.dll_prete:                         # sinon on reste sur « Installation »
@@ -771,10 +782,11 @@ class Application(tk.Tk):
         return textes.tr(cle, self.langue.get(), **valeurs)
 
     # ------------------------------------------------------------------ interface
-    def carte(self, parent, titre):
-        """Section à fond légèrement plus clair, avec un petit titre en capitales."""
-        cadre = ttk.Frame(parent, style="Carte.TFrame", padding=(16, 12, 16, 14))
-        ttk.Label(cadre, text=titre.upper(), style="Section.TLabel").pack(anchor="w", pady=(0, 8))
+    def carte(self, parent, titre, doree=False):
+        """Section à fond légèrement plus clair, avec un petit titre en capitales (doree : cadre et titre dorés)."""
+        cadre = ttk.Frame(parent, style="Or.TFrame" if doree else "Carte.TFrame", padding=(16, 12, 16, 14))
+        ttk.Label(cadre, text=titre.upper(), style="SectionOr.TLabel" if doree else "Section.TLabel"
+                  ).pack(anchor="w", pady=(0, 8))
         interieur = ttk.Frame(cadre, style="Carte.TFrame", borderwidth=0)
         interieur.pack(fill="both", expand=True)
         return cadre, interieur
@@ -985,9 +997,8 @@ class Application(tk.Tk):
         p.columnconfigure(3, weight=1)       # colonnes serrées à gauche
         a_venir = f"  · {self.t('a_venir')}"
         ttk.Label(p, text=self.t("personnage"), style="Carte.TLabel").grid(row=0, column=0, sticky="w")
-        for i, (nom, dispo) in enumerate((("Chris", True), ("Jill", False))):
-            ttk.Radiobutton(p, text=nom if dispo else nom + a_venir, value=nom, variable=self.personnage,
-                            state="normal" if dispo else "disabled").grid(row=1 + i, column=0, sticky="w")
+        for i, nom in enumerate(("Chris", "Jill")):
+            ttk.Radiobutton(p, text=nom, value=nom, variable=self.personnage).grid(row=1 + i, column=0, sticky="w")
         # Difficultés en deux colonnes, comme dans le jeu (22/11/2026) : nouvelle partie = réponse au questionnaire
         # (I. Old school = Normal, II. Gamer = Facile, III. Casual = Débutant) ; « Une fois de plus » (jeu déjà
         # terminé) = difficulté choisie par son nom. Nos relevés sont en Facile.
@@ -997,17 +1008,20 @@ class Application(tk.Tk):
             ("ufp", "partie_ufp", "note_partie_ufp",
              tuple((nom, None) for nom in ("Très facile", "Facile", "Normal", "Difficile", "Real Survival"))),
         )
+        self.radios_partie = {}
+        toutes = {v for dispos in DIFFICULTES_DISPO.values() for v in dispos}
         for col, (cle, titre, note, choix) in enumerate(colonnes, start=1):
             ttk.Label(p, text=self.t(titre), style="Carte.TLabel").grid(row=0, column=col, sticky="w", padx=(24, 0))
             ttk.Label(p, text=self.t(note), style="Note.TLabel", wraplength=190, justify="left").grid(
                 row=1, column=col, sticky="w", padx=(24, 0), pady=(0, 4))
             for i, (nom, reponse) in enumerate(choix):
-                dispo = nom == "Facile"
+                dispo = f"{cle}:{nom}" in DIFFICULTES_DISPO[self.personnage.get()]
                 libelle = self.t(f"diff_{nom}") if reponse is None else f"{reponse}  ({self.t(f'diff_{nom}')})"
-                ttk.Radiobutton(p, text=libelle if dispo else libelle + a_venir, value=f"{cle}:{nom}",
-                                variable=self.choix_partie, command=self.choisir_partie,
-                                state="normal" if dispo else "disabled"
-                                ).grid(row=2 + i, column=col, sticky="w", padx=(24, 0))
+                radio = ttk.Radiobutton(p, text=libelle if f"{cle}:{nom}" in toutes else libelle + a_venir,
+                                        value=f"{cle}:{nom}", variable=self.choix_partie, command=self.choisir_partie,
+                                        state="normal" if dispo else "disabled")
+                radio.grid(row=2 + i, column=col, sticky="w", padx=(24, 0))
+                self.radios_partie[f"{cle}:{nom}"] = radio
         # comment choisir la bonne difficulté dans le jeu (la DLL n'applique pas la seed sinon)
         ttk.Label(p, text=self.t("note_difficulte"), style="Alerte.TLabel", wraplength=300,
                   justify="left").grid(row=8, column=0, columnspan=4, sticky="w", pady=(10, 0))
@@ -1016,6 +1030,10 @@ class Application(tk.Tk):
         self.case_cle_placard.grid(row=9, column=0, columnspan=4, sticky="w", pady=(12, 0))
         self.note_cle = ttk.Label(p, style="Note.TLabel", wraplength=300, justify="left")
         self.note_cle.grid(row=10, column=0, columnspan=4, sticky="w", padx=(27, 0))
+        # Jill : « Une fois de plus » relevée sans armes infinies débloquées (note_jill)
+        self.note_jill = ttk.Label(p, text=self.t("note_jill"), style="Alerte.TLabel", wraplength=300,
+                                   justify="left")
+        self.note_jill.grid(row=11, column=0, columnspan=4, sticky="w", pady=(10, 0))
         self.choisir_partie()
 
         # --- Fun : options qui rendent la partie plus facile
@@ -1046,7 +1064,8 @@ class Application(tk.Tk):
         ttk.Checkbutton(o, text=self.t("objets_visibles"), variable=self.visibles).pack(anchor="w")
         ttk.Label(o, text=self.t("note_objets_visibles"), style="Note.TLabel", wraplength=280,
                   justify="left").pack(anchor="w", padx=(27, 0))
-        ttk.Checkbutton(o, text=self.t("malle_aleatoire"), variable=self.malle).pack(anchor="w", pady=(6, 0))
+        self.case_malle = ttk.Checkbutton(o, text=self.t("malle_aleatoire"), variable=self.malle)
+        self.case_malle.pack(anchor="w", pady=(6, 0))
         ttk.Label(o, text=self.t("note_malle_aleatoire"), style="Note.TLabel", wraplength=280,
                   justify="left").pack(anchor="w", padx=(27, 0))
 
@@ -1069,10 +1088,12 @@ class Application(tk.Tk):
         # « Arme garantie au départ » : juste sous les armes aléatoires (grisée sans elles)
         self.case_arme_depart = ttk.Checkbutton(o, text=self.t("arme_depart"), variable=self.arme_depart)
         self.case_arme_depart.pack(anchor="w", pady=(6, 0))
-        ttk.Label(o, text=self.t("note_arme_depart"), style="Note.TLabel", wraplength=280,
-                  justify="left").pack(anchor="w", padx=(27, 0))
+        self.note_arme_depart = ttk.Label(o, text=self.t("note_arme_depart"), style="Note.TLabel", wraplength=280,
+                                          justify="left")
+        self.note_arme_depart.pack(anchor="w", padx=(27, 0))
         # « Couteau de départ aléatoire » : sans arme garantie, on peut commencer sans arme (avertissement en orange)
-        ttk.Checkbutton(o, text=self.t("couteau_aleatoire"), variable=self.couteau).pack(anchor="w", pady=(6, 0))
+        self.case_couteau = ttk.Checkbutton(o, text=self.t("couteau_aleatoire"), variable=self.couteau)
+        self.case_couteau.pack(anchor="w", pady=(6, 0))
         ttk.Label(o, text=self.t("note_couteau_aleatoire"), style="Alerte.TLabel", wraplength=280,
                   justify="left").pack(anchor="w", padx=(27, 0))
         self.afficher_liste_armes()
@@ -1089,26 +1110,37 @@ class Application(tk.Tk):
 
         # --- Clés et objets d'énigme (sous-onglet à part) : chacun son option, avec la liste des objets
         # (décocher = reste à sa place)
-        cles, o = self.carte(pages["carte_cles"], self.t("carte_cles"))
-        cles.pack(fill="x")
+        # une tuile chacun : clés, objets d'énigme, bouteilles vides (Jojo, 04/12/2026)
         self.listes_logique = {}
-        for var, cle_texte, cle_note, choix, cochees in (
-                (self.cles, "cles_aleatoires", "note_cles_aleatoires", gen.logique_cles.CLES_CHOIX, self.cles_cochees),
+        self.blocs_personnage = []           # (cadre, personnage) : objets d'un seul personnage
+        for n, (var, cle_texte, cle_note, choix, cochees, titre) in enumerate((
+                (self.cles, "cles_aleatoires", "note_cles_aleatoires", gen.logique_cles.CLES_CHOIX, self.cles_cochees,
+                 "carte_cles_seules"),
                 (self.enigmes, "enigmes_aleatoires", "note_enigmes_aleatoires", gen.logique_cles.ENIGMES_CHOIX,
-                 self.enigmes_cochees)):
+                 self.enigmes_cochees, "carte_enigmes"))):
+            tuile, o = self.carte(pages["carte_cles"], self.t(titre))
+            tuile.pack(fill="x", pady=(16 if n else 0, 0))
             ttk.Checkbutton(o, text=self.t(cle_texte), variable=var,
-                            command=self.afficher_listes_logique).pack(anchor="w", pady=(6, 0))
+                            command=self.afficher_listes_logique).pack(anchor="w")
             note = ttk.Label(o, text=self.t(cle_note), style="Note.TLabel", wraplength=280, justify="left")
             note.pack(anchor="w", padx=(27, 0))
             liste = ttk.Frame(o, style="Carte.TFrame", borderwidth=0)
             sous_mo = None
             for ident, suffixe in choix:
+                # objet d'un seul personnage : dans son propre cadre, montré seulement avec lui (maj_personnage)
+                if ident in gen.logique_cles.OBJETS_PERSONNAGE:
+                    place = ttk.Frame(liste, style="Carte.TFrame", borderwidth=0, height=1)
+                    place.pack(anchor="w", fill="x")
+                    bloc = ttk.Frame(place, style="Carte.TFrame", borderwidth=0)
+                    self.blocs_personnage.append((bloc, gen.logique_cles.OBJETS_PERSONNAGE[ident]))
+                else:
+                    bloc = liste
                 if suffixe == "vieilles":          # vieilles clés : une case qui déplie les 5 emplacements
-                    ttk.Checkbutton(liste, text=gen.nom_objet(44, self.langue.get()), variable=cochees[ident],
+                    ttk.Checkbutton(bloc, text=gen.nom_objet(44, self.langue.get()), variable=cochees[ident],
                                     command=self.afficher_vieilles).pack(anchor="w")
-                    self.place_vieilles = ttk.Frame(liste, style="Carte.TFrame", borderwidth=0, height=1)
+                    self.place_vieilles = ttk.Frame(bloc, style="Carte.TFrame", borderwidth=0, height=1)
                     self.place_vieilles.pack(anchor="w")
-                    self.liste_vieilles = ttk.Frame(liste, style="Carte.TFrame", borderwidth=0)
+                    self.liste_vieilles = ttk.Frame(bloc, style="Carte.TFrame", borderwidth=0)
                     for piece in VIEILLES_CLES:
                         ttk.Checkbutton(self.liste_vieilles, text=self.t(f"vieille_{piece}"),
                                         variable=self.vieilles_cochees[piece]).pack(anchor="w")
@@ -1129,8 +1161,25 @@ class Application(tk.Tk):
                     nom += " ×5"
                 if suffixe:
                     nom += f" {suffixe}"
-                ttk.Checkbutton(liste, text=nom, variable=cochees[ident]).pack(anchor="w")
+                ttk.Checkbutton(bloc, text=nom, variable=cochees[ident]).pack(anchor="w")
             self.listes_logique[cle_texte] = (var, note, liste)
+        # bouteilles vides du V-JOLT (Jill seulement, 04/12/2026) : mélangées, ou mélangées avant la Plante 42 ; les
+        # deux s'excluent (Jojo) : cocher l'une décoche l'autre
+        tuile, o = self.carte(pages["carte_cles"], self.t("carte_bouteilles"))
+        tuile.pack(fill="x", pady=(16, 0))
+        self.tuile_bouteilles = tuile         # Jill seulement (maj_personnage)
+        self.case_bouteilles = ttk.Checkbutton(
+            o, text=self.t("bouteilles_aleatoires"), variable=self.bouteilles,
+            command=lambda: self.bouteilles.get() and self.bouteilles_avant.set(False))
+        self.case_bouteilles.pack(anchor="w")
+        ttk.Label(o, text=self.t("note_bouteilles_aleatoires"), style="Note.TLabel", wraplength=280,
+                  justify="left").pack(anchor="w", padx=(27, 0))
+        self.case_bouteilles_avant = ttk.Checkbutton(
+            o, text=self.t("bouteilles_avant_plante"), variable=self.bouteilles_avant,
+            command=lambda: self.bouteilles_avant.get() and self.bouteilles.set(False))
+        self.case_bouteilles_avant.pack(anchor="w", pady=(6, 0))
+        ttk.Label(o, text=self.t("note_bouteilles_avant_plante"), style="Note.TLabel", wraplength=280,
+                  justify="left").pack(anchor="w", padx=(27, 0))
         self.afficher_listes_logique()
         self.afficher_disques_mo()
         self.afficher_vieilles()
@@ -1483,6 +1532,37 @@ class Application(tk.Tk):
         if hasattr(self, "case_arme_depart"):
             self.case_arme_depart.state(["!disabled"] if self.armes.get() else ["disabled"])
 
+    def maj_personnage(self):
+        """Personnage choisi (Jill depuis le 04/12/2026) : difficultés relevées pour lui (DIFFICULTES_DISPO) ; avec
+        Jill, « Une fois de plus » n'est pas encore proposée (gen.OPTIONS_CHRIS_SEULEMENT)."""
+        if not hasattr(self, "radios_partie"):
+            return
+        jill = self.personnage.get() == "Jill"
+        dispos = DIFFICULTES_DISPO[self.personnage.get()]
+        for valeur, radio in self.radios_partie.items():
+            radio.state(["!disabled"] if valeur in dispos else ["disabled"])
+        if self.choix_partie.get() not in dispos:
+            self.choix_partie.set(dispos[0])
+        self.choisir_partie()
+        # arme garantie : avec Jill, elle remplace le pistolet de départ (generateur_seed.remplacer_pistolet_jill)
+        self.note_arme_depart.configure(text=self.t("note_arme_depart_jill" if jill else "note_arme_depart"))
+        # ce qui n'existe que dans le jeu d'un personnage n'est montré qu'avec lui (Jojo, 04/12/2026) : tuile des
+        # bouteilles vides et briquet (Jill), vieilles clés (Chris)
+        if jill:
+            self.tuile_bouteilles.pack(fill="x", pady=(16, 0))
+        else:
+            self.tuile_bouteilles.pack_forget()
+        for bloc, perso in self.blocs_personnage:
+            if perso == self.personnage.get():
+                bloc.pack(anchor="w", fill="x")
+            else:
+                bloc.pack_forget()
+        if jill:
+            self.note_jill.grid()
+        else:
+            self.note_jill.grid_remove()
+        self.afficher_liste_armes()
+
     def maj_cases_logique(self):
         """« Fin garantie seulement » et « Sans logique » n'ont d'effet qu'avec les clés ou les objets d'énigme
         aléatoires : grisées (et décochées) sinon (remarque du joueur, 27/11/2026)."""
@@ -1591,9 +1671,12 @@ class Application(tk.Tk):
             if url:
                 self.lien(a, "→  " + self.t("lien_profil"), url).pack(anchor="w", pady=(2, 0))
 
+        # très gros bêta-testeurs (cadre doré), puis les testeurs
+        grands, gt = self.carte(cadre, self.t("carte_grands_testeurs"), doree=True)
+        grands.grid(row=2, column=0, sticky="nsew", pady=(16, 0))
         tests, te = self.carte(cadre, self.t("carte_tests"))
-        tests.grid(row=2, column=0, sticky="nsew", pady=(16, 0))
-        for nom, nom_complet, mot, role in TESTEURS:
+        tests.grid(row=3, column=0, sticky="nsew", pady=(16, 0))
+        for te, nom, nom_complet, mot, role in ([(gt, *x) for x in GRANDS_TESTEURS] + [(te, *x) for x in TESTEURS]):
             ligne = ttk.Frame(te, style="Carte.TFrame", borderwidth=0)
             ligne.pack(anchor="w")
             ttk.Label(ligne, text=nom, style="Nom.TLabel").pack(side="left")
@@ -1606,7 +1689,7 @@ class Application(tk.Tk):
             ttk.Label(te, text=nom_complet, style="Carte.TLabel").pack(anchor="w", pady=(0, 6))
 
         merci, m = self.carte(cadre, self.t("carte_remerciements"))
-        merci.grid(row=3, column=0, sticky="nsew", pady=(16, 0))
+        merci.grid(row=4, column=0, sticky="nsew", pady=(16, 0))
         ttk.Label(m, text=self.t("info_bhdtool"), style="Carte.TLabel", wraplength=660, justify="left"
                   ).pack(anchor="w")
         self.lien(m, "→  github.com/eleval/BhdTool", "https://github.com/eleval/BhdTool").pack(anchor="w", pady=(2, 8))
@@ -1839,7 +1922,7 @@ class Application(tk.Tk):
         type_partie, difficulte = self.choix_partie.get().split(":", 1)
         self.difficulte.set(difficulte)
         self.ufp.set(type_partie == "ufp")
-        # en « Une fois de plus », le jeu donne déjà la clé du placard : l'option n'a pas de sens
+        # en « Une fois de plus », le jeu donne déjà la clé du placard : l'option n'a pas de sens (Jill : pas encore)
         self.case_cle_placard.state(["disabled"] if self.ufp.get() else ["!disabled"])
         self.note_cle.configure(text=self.t("note_cle_placard_ufp" if self.ufp.get() else "note_cle_placard"))
 
@@ -2086,6 +2169,8 @@ class Application(tk.Tk):
                                   une_fois_de_plus=self.ufp.get(), serre_dangereuse=self.serre_dangereuse.get(),
                                   fusees_aleatoires=self.fusees.get(), capsule_pleine=self.capsule.get(),
                                   embleme_dore=self.embleme_dore.get(),
+                                  bouteilles_aleatoires=self.bouteilles.get(),
+                                  bouteilles_avant_plante=self.bouteilles_avant.get(),
                                   sans_logique=self.sans_logique.get(), fin_garantie=self.fin_garantie.get(),
                                   cles_aleatoires=self.cles.get(),
                                   cles_choisies=self.cles_choisies(),

@@ -61,7 +61,7 @@ tempi o strategie.
 
 | Disponibile | In arrivo |
 |---|---|
-| Chris, difficoltà Facile (tutto il gioco rilevato, laboratorio compreso) | Jill, altre difficoltà |
+| Chris, difficoltà Facile (tutto il gioco rilevato, laboratorio compreso); **Jill, Molto facile** (tutto il gioco rilevato da Nefer, nuova partita e *Ancora una volta*; logica delle chiavi adattata; da provare in gioco) | Altre difficoltà |
 | 164 posizioni: munizioni (pistola, fucile e magnum), erbe verdi, rosse e blu, nastri, pugnali, granate accecanti, pistola di autodifesa, spray e kit di pronto soccorso | — |
 | Opzioni **Chiavi casuali** e **Oggetti degli enigmi casuali**, **con logica**: la partita resta sempre completabile (una chiave non finisce mai dietro la porta che apre). Ogni oggetto si può spuntare o togliere; i 3 dischi MO uno per uno. Villa, cortile, residenza e laboratorio, enigmi compresi | Il campione d'ape e l'esca senza amo (l'enigma dell'acquario si blocca se vengono spostati) |
 | **Oggetti visibili a terra**: il nuovo oggetto appare nella stanza e nell'anteprima, anche gli oggetti lasciati cadere o rivelati durante la partita (collare del cane, stemmi della tomba), quelli ottenuti esaminando qualcosa (emblema del camino, amo) e quelli presi durante una breve scena; opzione **Baule iniziale casuale** | — |
@@ -78,9 +78,9 @@ qualsiasi altra versione il randomizer resta inattivo e il gioco non viene tocca
 
 Il randomizer è già giocabile, ma c'è ancora molto in programma, più o meno in quest'ordine:
 
-1. **Jill**: registrare tutte le sue posizioni e adattare la logica delle chiavi.
+1. **Jill**: provare in gioco (logica delle chiavi, inventario iniziale, modello a terra del coltello).
 2. **Altre difficoltà**: gli oggetti cambiano con la difficoltà.
-3. **Le altre armi**: lanciagranate e lanciafiamme.
+3. **Il lanciafiamme** (solo Chris).
 4. **Nemici casuali**.
 5. **Porte casuali**: ogni porta porta in un'altra stanza.
 6. **Archipelago**: multimondo con altri giochi.
@@ -205,8 +205,8 @@ Vedi la [versione inglese](README.en.md#for-developers) (funzionamento, contenut
 ## Ringraziamenti
 
 - **Autore**: **Jojo / Michiyo** (Delage Jordan) — [profilo GitHub](https://github.com/Michiy0).
+- 🏅 **Grande beta tester**: **Nefer** (Quentin B) — beta test e gran parte del rilevamento degli oggetti
 - **Test e rilevamento degli oggetti**: **Nico** (De Oliveira Gomes Nicolas) — «Number One Chris Fan» 👊
-- **Beta test**: **Nefer** (Quentin B)
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nomi e collegamenti delle stanze, un grande aiuto per i rilevamenti.
 - Ispirato ai randomizer della community (BioRand, il precedente randomizer di Benn Powell).
 

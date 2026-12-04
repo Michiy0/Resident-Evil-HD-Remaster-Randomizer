@@ -1,5 +1,5 @@
 """
-Logique des clés (Chris, nouvelle partie) : carte des portes du jeu et placement des clés mélangées pour que la partie
+Logique des clés (Chris et Jill, nouvelle partie) : carte des portes du jeu et placement des clés mélangées pour que la partie
 reste toujours finissable.
 
 Carte des portes : pages des pièces d'evilresource.com (« This place is linked to the following locations », avec la
@@ -13,7 +13,9 @@ Une pièce = un numéro (les étages d'une même pièce, ex. le hall 106, partag
 from collections import Counter
 import random
 
-DEPART = "106"                     # Chris commence dans le hall
+DEPART = "106"                     # Chris et Jill commencent dans le hall
+# Personnage de la logique (choisir_personnage) : Chris par défaut
+PERSONNAGE = "Chris"
 
 # (pièce de départ, pièce d'arrivée, condition) : None = libre ; voir CONDITIONS
 ARETES_SITE = [
@@ -211,6 +213,18 @@ CONDITIONS_EMPLACEMENT = {
     ("20b", 302): (108,),
     ("10b", 53): (21, 125, 126, 127, 128),
 }
+# Jill (relevé de Nefer, Très facile, 03-04/12/2026). Différences avec Chris :
+# - crochet de serrurier (43) donné par Barry dans le hall au tout début (objet examiné en 106) : les portes à vieille
+#   clé sont libres, sans limite ; il n'y a pas de vieilles clés dans son jeu ;
+# - panneau à crochets de la grotte (30D -> 30F) : libre pour Jill (Jojo, 04/12/2026 ; Chris y accroche le
+#   lance-flammes, que Jill n'a pas) ;
+# - briquet (77) : Chris l'a dès le départ, Jill le trouve (206) ; il faut l'allumer dans la cheminée de la salle de
+#   repos (20B) pour la double plaque en bois -> carte du manoir 2F.
+# - petite salle à manger (20F, Small Dining Room ; Nefer, 04/12/2026) : il faut le briquet pour ce qui s'y trouve
+#   (prudence : les 3 emplacements, pages du milieu 129, munitions 17 et 18).
+CONDITIONS_EMPLACEMENT_JILL = {("20b", 302): (108, 77),
+                               ("20f", 129): (77,), ("20f", 17): (77,), ("20f", 18): (77,)}
+ID_BRIQUET = 77
 # But : sortir par l'héliport avec le partenaire (cellule, 3 disques MO ; fusibles)
 BUT = (("512", (93, 94, 95)), ("514", ()), ("303", (97, 106)))   # 106 : fusées de signalisation (appel de l'hélicoptère)
 
@@ -218,9 +232,12 @@ BUT = (("512", (93, 94, 95)), ("514", ()), ("303", (97, 106)))   # 106 : fusées
 # entrée : (id, libellé si le nom du jeu ne suffit pas). Les vieilles clés (5) se cochent ensemble.
 CLES_CHOIX = [(22, "epee"), (46, None), (47, None), (48, None), (44, "vieilles"), (49, None), (50, None), (30, None),
               (110, None), (54, None)]                     # 22 : le Grimoire, qui donne la clé de l'épée
-ENIGMES_CHOIX = [(93, "mo"), (94, "mo"), (95, "mo"), (109, None), (97, None), (111, None), (117, None), (72, None), (74, None), (100, None), (76, None), (57, None), (59, None), (58, None), (56, None), (32, None), (129, None), (75, None), (96, None), (24, None), (90, None), (107, None), (69, None), (73, None), (108, None), (21, None), (53, None), (67, None), (60, None), (61, None), (65, None), (122, None), (123, None),
+ENIGMES_CHOIX = [(77, None), (93, "mo"), (94, "mo"), (95, "mo"), (109, None), (97, None), (111, None), (117, None), (72, None), (74, None), (100, None), (76, None), (57, None), (59, None), (58, None), (56, None), (32, None), (129, None), (75, None), (96, None), (24, None), (90, None), (107, None), (69, None), (73, None), (108, None), (21, None), (53, None), (67, None), (60, None), (61, None), (65, None), (122, None), (123, None),
                  (126, None), (127, None), (128, None), (91, None), (103, "1"), (102, "2"), (99, "3")]
 IDS_CLES = {i for i, _ in CLES_CHOIX}
+# Objets d'un seul personnage (l'appli ne les montre qu'avec lui) : vieilles clés (Chris ; Jill a le crochet),
+# briquet (Jill ; Chris l'a dès le départ)
+OBJETS_PERSONNAGE = {VIEILLE_CLE: "Chris", ID_BRIQUET: "Jill"}
 IDS_ENIGMES = {i for i, _ in ENIGMES_CHOIX}
 # Jamais de clé ni d'objet d'énigme ici : pièces de la fin (joueur, 26/11/2026). On peut remonter du labo au manoir
 # autant qu'on veut, sauf une fois le Tyran tué dans le labo principal : la porte de l'ascenseur vers la fontaine est
@@ -243,6 +260,11 @@ ID_FUSEES = 106
 PIECES_INTERDITES_OBJET[ID_FUSEES] = PIECES_INTERDITES_OBJET[93] - {"501", "303"}
 # unité de fusibles : peut rester dans le passage vers l'héliport (501), où elle sert
 PIECES_INTERDITES_OBJET[97] = PIECES_INTERDITES_OBJET[93] - {"501"}
+# Bouteilles vides (80, Jill, x4 en 409 : V-JOLT contre la Plante 42 ; option « avant la Plante 42 », 04/12/2026) :
+# placées par la logique sur des emplacements qu'on peut ramasser sans être entré dans la salle de la Plante 42 (40C)
+ID_BOUTEILLE = 80
+PIECE_PLANTE_42 = "40c"
+PIECES_INTERDITES_OBJET[ID_BOUTEILLE] = set(PIECES_FIN) | {PIECE_PLANTE_42}
 # Malle et inventaire de départ : disponibles dès le début
 PIECES_DE_DEPART = {"inventaire"}
 # Malle de départ (joueur, 27/11/2026) : ses objets ne sont accessibles qu'en atteignant une salle avec une malle. Dans
@@ -296,6 +318,8 @@ def _aretes():
     liste = [(a, b, c) for (a, b), c in sens.items() if c not in ("autre_cote", "impossible")]
     for a, b, c in ARETES_EN_PLUS:
         liste = [x for x in liste if (x[0], x[1]) != (a, b)] + [(a, b, c)]
+    if PERSONNAGE == "Jill":               # crochet de serrurier dès le départ ; panneau de la grotte libre
+        liste = [(a, b, None if c == "vieille" or (a, b) == ("30d", "30f") else c) for a, b, c in liste]
     # Couloir nord 103 (joueur, 27/11/2026, seed 551645 bloquée) : deux couloirs séparés par une fausse porte de
     # chargement, qui ne s'ouvre que depuis le côté nord (« verrouillée depuis l'autre côté » vu de la salle à manger),
     # puis reste ouverte. Côté salle à manger (103) : bar, escalier extérieur ouest, cuisine. Côté nord (103b) :
@@ -310,7 +334,8 @@ def _aretes():
 COTE_103B_PIECES = {"10e", "10d", "10c", "101"}
 COTE_103B = {"103": "103b"}
 # emplacements de la pièce 103 situés côté nord (103b) : (pièce, objet d'origine) -> pièce logique
-EMPLACEMENTS_103B = {("103", 113), ("103", 112)}   # grenade aveuglante et poignard (joueur, 27/11/2026)
+EMPLACEMENTS_103B = {("103", 113), ("103", 112),  # grenade aveuglante et poignard (joueur, 27/11/2026)
+                     ("103", 121)}                  # Jill : batterie au lithium à la place de la grenade aveuglante
 
 
 # Objets qui n'apparaissent qu'après un événement ailleurs : les 4 objets que Wesker laisse dans l'abri de jardin après
@@ -327,6 +352,17 @@ def piece_logique(piece, origine):
 
 
 ARETES = _aretes()
+CONDITIONS = dict(CONDITIONS_EMPLACEMENT)
+
+
+def choisir_personnage(personnage="Chris"):
+    """Règle la logique pour Chris ou Jill (portes et conditions des emplacements)."""
+    global PERSONNAGE, ARETES, CONDITIONS
+    PERSONNAGE = personnage
+    ARETES = _aretes()
+    CONDITIONS = dict(CONDITIONS_EMPLACEMENT)
+    if personnage == "Jill":
+        CONDITIONS.update(CONDITIONS_EMPLACEMENT_JILL)
 
 
 def _ouvre(cond, possede, vieilles_utilisees):
@@ -355,10 +391,11 @@ def _ouvre(cond, possede, vieilles_utilisees):
     return possede[CLE[cond]] >= 1
 
 
-def parcourir(emplacements, contenu, depart_possede=(), sans_vieilles=False):
+def parcourir(emplacements, contenu, depart_possede=(), sans_vieilles=False, bloquees=()):
     """Joue la partie : depuis le hall, ouvre tout ce qui peut l'être, ramasse tout ce qui est atteignable, et
     recommence tant que ça avance. emplacements : liste des emplacements (piece, id d'origine) ; contenu : index ->
-    objet posé (id). Renvoie (pièces atteintes, index des emplacements ramassés, objets possédés)."""
+    objet posé (id). bloquees : pièces où l'on n'entre pas (ex. la salle de la Plante 42, pour savoir ce qu'on a
+    avant de la tuer). Renvoie (pièces atteintes, index des emplacements ramassés, objets possédés)."""
     possede = Counter(depart_possede)
     ramasses, pieces = set(), {DEPART} | PIECES_DE_DEPART
     vieilles_portes = set()            # portes à vieille clé déjà ouvertes (une clé chacune, deux sens)
@@ -372,7 +409,7 @@ def parcourir(emplacements, contenu, depart_possede=(), sans_vieilles=False):
         for _ in range(200):
             nouvelles = False
             for a, b, c in ARETES:
-                if a in pieces and b not in pieces:
+                if a in pieces and b not in pieces and b not in bloquees:
                     if c == "vieille":
                         porte = frozenset((a, b))
                         if porte in vieilles_portes:
@@ -388,7 +425,7 @@ def parcourir(emplacements, contenu, depart_possede=(), sans_vieilles=False):
                 continue
             if piece in PIECES_APRES and PIECES_APRES[piece] not in pieces:
                 continue
-            besoin = CONDITIONS_EMPLACEMENT.get((piece, origine), ())
+            besoin = CONDITIONS.get((piece, origine), ())
             if all(possede[x] >= 1 for x in besoin):
                 ramasses.add(i); possede[_id(contenu[i])] += 1; avance = True
         for k, (piece, objet, besoin) in enumerate(DONS):
@@ -400,25 +437,36 @@ def parcourir(emplacements, contenu, depart_possede=(), sans_vieilles=False):
             return pieces, ramasses, possede
         # plus rien : on dépense une vieille clé sur une porte qui mène à une pièce nouvelle
         for a, b, c in ARETES:
-            if c == "vieille" and a in pieces and b not in pieces and possede[VIEILLE_CLE] > len(vieilles_portes):
+            if (c == "vieille" and a in pieces and b not in pieces and b not in bloquees
+                    and possede[VIEILLE_CLE] > len(vieilles_portes)):
                 vieilles_portes.add(frozenset((a, b))); avance = True
                 break
         if not avance or sans_vieilles:
             return pieces, ramasses, possede
 
 
-def finissable(emplacements, contenu, ids=None, but_seulement=False):
+def avant_plante_ok(emplacements, contenu, avant):
+    """Les objets « avant » (ids, ex. bouteilles vides) se ramassent tous sans entrer dans la salle de la Plante 42."""
+    if not avant:
+        return True
+    _, ramasses, _ = parcourir(emplacements, contenu, bloquees={PIECE_PLANTE_42})
+    return all(i in ramasses for i, objet in enumerate(contenu) if _id(objet) in avant)
+
+
+def finissable(emplacements, contenu, ids=None, but_seulement=False, avant=()):
     """La partie est finissable : but atteint et tous les objets mélangés (ids) ramassables (but_seulement : le but
-    suffit, option « Fin garantie seulement »)."""
+    suffit, option « Fin garantie seulement ») ; les objets « avant » se ramassent avant la Plante 42."""
     ids = IDS_CLES if ids is None else ids
     pieces, ramasses, possede = parcourir(emplacements, contenu)
     for piece, besoin in BUT:
         if piece not in pieces or not all(possede[x] >= 1 for x in besoin):
             return False
+    if not avant_plante_ok(emplacements, contenu, avant):
+        return False
     return but_seulement or all(i in ramasses for i, objet in enumerate(contenu) if _id(objet) in ids)
 
 
-def liberer(emplacements, contenu, graine, interdits=(), ids=None):
+def liberer(emplacements, contenu, graine, interdits=(), ids=None, avant=()):
     """Option « Fin garantie seulement » (27/11/2026, idée du joueur) : après un placement avec logique, chaque clé /
     objet d'énigme (ordre tiré au sort) est échangé avec un emplacement pris au hasard, n'importe où (même derrière
     une porte qu'on n'ouvrira jamais) ; l'échange est gardé si l'on peut encore finir le jeu. contenu est modifié
@@ -431,34 +479,35 @@ def liberer(emplacements, contenu, graine, interdits=(), ids=None):
     for _ in range(PASSES_LIBERER):          # plusieurs passes : plus de désordre (une seule en laisse peu)
         cles = [i for i in libres if _id(contenu[i]) in ids]
         rng.shuffle(cles)
-        gardes += _liberer_passe(emplacements, contenu, rng, libres, cles, ids)
+        gardes += _liberer_passe(emplacements, contenu, rng, libres, cles, ids, avant)
     return gardes
 
 
 PASSES_LIBERER = 3
 
 
-def _liberer_passe(emplacements, contenu, rng, libres, cles, ids):
+def _liberer_passe(emplacements, contenu, rng, libres, cles, ids, avant=()):
     gardes = 0
     for i in cles:
         j = rng.choice(libres)
         if j == i:
             continue
         contenu[i], contenu[j] = contenu[j], contenu[i]
-        if finissable(emplacements, contenu, ids, but_seulement=True):
+        if finissable(emplacements, contenu, ids, but_seulement=True, avant=avant):
             gardes += 1
         else:
             contenu[i], contenu[j] = contenu[j], contenu[i]
     return gardes
 
 
-def placer_cles(emplacements, contenu, graine, interdits=(), essais=2000, ids=None, fixes=()):
+def placer_cles(emplacements, contenu, graine, interdits=(), essais=2000, ids=None, fixes=(), avant=()):
     """Mélange les clés (IDS_CLES) parmi les emplacements, en gardant la partie finissable. emplacements : liste
     (piece, id d'origine) ; contenu : objets posés (même ordre), modifié sur place. interdits : index où une clé ne
     doit pas aller (ex. plantes de la serre). Méthode : on retire les clés, puis on les replace une à une sur un
     emplacement atteignable en supposant qu'on a toutes celles pas encore placées (« remplissage supposé »).
-    Renvoie True si réussi."""
+    avant : objets qui doivent se ramasser avant la Plante 42 (bouteilles vides). Renvoie True si réussi."""
     rng = random.Random(graine ^ 0xC1E5)
+    avant = set(avant)
     ids = IDS_CLES if ids is None else set(ids)
     interdits = set(interdits)
     # pièces interdites selon l'objet (labo et héliport pour presque tous)
@@ -472,6 +521,9 @@ def placer_cles(emplacements, contenu, graine, interdits=(), essais=2000, ids=No
         essai = list(contenu)
         a_placer = list(cles)
         rng.shuffle(a_placer)
+        # objets « avant la Plante 42 » placés en dernier (pop prend la fin) : on sait alors exactement ce qui se
+        # ramasse sans entrer chez la Plante 42
+        a_placer.sort(key=lambda x: _id(x) not in avant)
         # les clés libèrent leur emplacement : un objet ordinaire tiré au hasard parmi ceux mélangés prendra la place
         libres = {i for i, o in enumerate(essai) if _id(o) not in ids and i not in interdits}
         for i in cles_idx:
@@ -489,6 +541,9 @@ def placer_cles(emplacements, contenu, graine, interdits=(), essais=2000, ids=No
             pieces, ramasses, _ = parcourir(emplacements, hypo, depart_possede=[_id(x) for x in a_placer],
                                             sans_vieilles=vieille)
             exclus = hors_piece.get(_id(cle), hors_piece[None])
+            if _id(cle) in avant:           # seulement ce qu'on ramasse sans entrer chez la Plante 42
+                _, ramasses, _ = parcourir(emplacements, hypo, depart_possede=[_id(x) for x in a_placer],
+                                           bloquees={PIECE_PLANTE_42})
             candidats = [i for i in ramasses if i not in interdits and i not in exclus
                          and (essai[i] is None or i in libres)
                          and (essai[i] is None or _id(essai[i]) not in ids)]
@@ -500,7 +555,7 @@ def placer_cles(emplacements, contenu, graine, interdits=(), essais=2000, ids=No
                 trou = next(j for j in cles_idx if essai[j] is None)
                 essai[trou] = essai[i]
             essai[i] = cle
-        if ok and None not in essai and finissable(emplacements, essai, ids):
+        if ok and None not in essai and finissable(emplacements, essai, ids, avant=avant):
             contenu[:] = essai
             return True
     return False

@@ -53,15 +53,15 @@ or strategies.
 </tr>
 </table>
 
-## Status: version 0.9.8.3.3 (test)
+## Status: version 0.9.8.5 (test)
 
 | Supported | Coming |
 |---|---|
-| Chris, Easy difficulty (whole game surveyed, laboratory included) | Jill, other difficulties |
+| Chris, Easy difficulty (whole game surveyed, laboratory included); **Jill, Very Easy difficulty** (whole game surveyed by Nefer, new game and *Once Again*; keys logic adapted: lock pick, lighter, grenade launcher; empty V-JOLT bottles option, random or always before Plant 42; to be tested in game) | Other difficulties; Jill in *Once Again* with unlocked infinite weapons |
 | 164 placed-item locations: ammo (handgun, shotgun and magnum), green, red and blue herbs, ink ribbons, daggers, flash grenades, self-defense gun, first aid sprays and boxes | — |
 | **Random keys** and **random puzzle items** options, **with logic**: the game always stays completable (a key never ends up behind the door it opens). Each key and puzzle item can be ticked or unticked; the 3 MO disks can be chosen one by one. Mansion, courtyard, residence and laboratory, including puzzles (tiger statue, dog collar, grave crests, fish tank, insecticide, slide filter, MO terminals, fuse, fuel capsule…) | The bee specimen and the hookless lure of the fish tank puzzle (the puzzle locks up if they are moved, so they stay in place) |
 | **Items visible on the ground**: the new item appears in the room and in the preview before pickup, including items dropped or revealed during the game (dog collar, grave crests), items obtained by examining something (fireplace emblem, fish hook) and items taken during a short scene (fuel capsule machine, Enrico's room); **random starting item box** option (also in *Once Again*); **Closet Key from the start** option | — |
-| **Random weapons** option, with a choice of which weapons to shuffle (handgun, shotgun, assault shotgun, magnum) and a **guaranteed starting weapon** option (given in the inventory at the start, with its ammo); **random starting knife** option (you may start with no weapon!); real ground models for the knife, the unlimited Samurai Edge and the unlimited rocket launcher | The other weapons (grenade launcher, flamethrower), random enemies, random doors |
+| **Random weapons** option, with a choice of which weapons to shuffle (handgun, shotgun, assault shotgun, magnum; grenade launcher with Jill) and a **guaranteed starting weapon** option (given in the inventory at the start, with its ammo; with Jill, it replaces the starting handgun); **random starting knife** option (you may start with no weapon!); real ground models for the knife (Jill's own knife with Jill), the unlimited Samurai Edge and the unlimited rocket launcher | The flamethrower, random enemies, random doors |
 | **Fuel canteen**: random canteen (always findable) and canteen already filled (2 charges) | — |
 | **Fun** section: **bonus weapons** (unlimited Samurai Edge and rocket launcher, each replacing a random item) and **fuel capsule already full** (it explodes if you run, get hit or shoot!). **For the crazy ones**: important items in the greenhouse, **signal rockets anywhere**, **golden emblem shuffled**, **ending guaranteed only** (only the ending is checked: some keys or items may never be found) and **no logic** (pure chaos, the game is almost always blocked) | — |
 | **Hints** tab: where is each important item (area, then exact room) and does each room hide something, every hint hidden until you click it, with a search bar | — |
@@ -75,11 +75,11 @@ version the randomizer stays inactive and the game is untouched.
 
 The randomizer is already playable, but a lot is still planned. Roughly in order:
 
-1. **Jill**: survey all of her item locations (she has a bigger inventory, her own weapons and some different
-   items), and adapt the keys logic to her.
+1. **Jill**: test her support in game (keys logic, starting inventory, knife ground model), and survey her
+   start in *Once Again* with unlocked infinite weapons.
 2. **Other difficulties**: survey Very Easy, Normal and Hard (items change with the difficulty), and maybe set the
    difficulty automatically at the start of the game.
-3. **The other weapons**: grenade launcher and flamethrower (each one can only be used by one character).
+3. **The flamethrower** (Chris only): it is also a key (hung on a panel in the caves).
 4. **Random enemies**: shuffle which enemies appear in each room.
 5. **Random doors**: each door leads to a different room than usual.
 6. **[Archipelago](#archipelago-coming-soon)**: play in a multiworld with other games.
@@ -123,7 +123,7 @@ Percentage of rooms surveyed in a **new game**, for each character and difficult
 | Jill | Hard | 0/118 (0%) | 0 | 0 |
 | Jill | Real Survival | 0/118 (0%) | 0 | 0 |
 
-Bonus weapons: 2/2 identified. Updated 2026-12-04.
+Bonus weapons: 2/2 identified. Updated 2026-12-05.
 
 </details>
 
@@ -319,8 +319,8 @@ The code, file names and command-line options are in French (the project's worki
 ## Credits
 
 - **Author**: **Jojo / Michiyo** (Delage Jordan) — [GitHub profile](https://github.com/Michiy0).
+- 🏅 **Top beta tester**: **Nefer** (Quentin B) — beta testing and a big share of the item surveys
 - **Testing and item surveys**: **Nico** (De Oliveira Gomes Nicolas) — “Number One Chris Fan” 👊
-- **Beta testing**: **Nefer** (Quentin B)
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): its `rooms.json` provides the room names and connections, and
   the tool is a great help for surveys (see [Help the project](#help-the-project)).
 - Inspired by community randomizers (BioRand, Benn Powell's former randomizer).
