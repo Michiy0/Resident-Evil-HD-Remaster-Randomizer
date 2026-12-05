@@ -353,6 +353,18 @@ def piece_logique(piece, origine):
 
 ARETES = _aretes()
 CONDITIONS = dict(CONDITIONS_EMPLACEMENT)
+# Passage du rocher (30B, Chris ; Nefer, 05/12/2026) : ramasser l'objet du lance-flammes referme la porte derrière
+# Chris ; il ne ressort que par la toile de l'araignée (couteau) puis le panneau du lance-flammes. Cet objet ne compte
+# donc qu'avec un couteau (« couteau » : n'importe lequel, voir _possede).
+CONDITIONS_EMPLACEMENT_CHRIS = {("30b", 12): ("couteau",)}
+CONDITIONS.update(CONDITIONS_EMPLACEMENT_CHRIS)
+
+
+def _possede(possede, x):
+    """Objet x possédé ; « couteau » : n'importe quel couteau."""
+    if x == "couteau":
+        return any(possede[k] >= 1 for k in IDS_COUTEAUX)
+    return possede[x] >= 1
 
 
 def choisir_personnage(personnage="Chris"):
@@ -363,6 +375,8 @@ def choisir_personnage(personnage="Chris"):
     CONDITIONS = dict(CONDITIONS_EMPLACEMENT)
     if personnage == "Jill":
         CONDITIONS.update(CONDITIONS_EMPLACEMENT_JILL)
+    else:
+        CONDITIONS.update(CONDITIONS_EMPLACEMENT_CHRIS)
 
 
 def _ouvre(cond, possede, vieilles_utilisees):
@@ -426,7 +440,7 @@ def parcourir(emplacements, contenu, depart_possede=(), sans_vieilles=False, blo
             if piece in PIECES_APRES and PIECES_APRES[piece] not in pieces:
                 continue
             besoin = CONDITIONS.get((piece, origine), ())
-            if all(possede[x] >= 1 for x in besoin):
+            if all(_possede(possede, x) for x in besoin):
                 ramasses.add(i); possede[_id(contenu[i])] += 1; avance = True
         for k, (piece, objet, besoin) in enumerate(DONS):
             if k not in dons_faits and (piece is None or piece in pieces) and all(possede[x] >= 1 for x in besoin):

@@ -27,7 +27,7 @@ import progression
 import textes
 import modeles_sol
 
-VERSION = "0.9.8.5"
+VERSION = "0.9.8.6.1"
 TAILLE_BHD_EXE = 9640360
 URL_DEPOT = "https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer"
 # Crédits (onglet Info) : (pseudo, nom complet, profil GitHub)
@@ -728,6 +728,7 @@ class Application(tk.Tk):
         self.serre_dangereuse = tk.BooleanVar(value=False)     # « Pour les fous » : objets importants dans la serre
         self.fusees = tk.BooleanVar(value=False)               # « Pour les fous » : fusées de signalisation mélangées
         self.embleme_dore = tk.BooleanVar(value=False)         # « Pour les fous » : emblème doré mélangé
+        self.lance_flammes = tk.BooleanVar(value=False)        # « Pour les fous » : lance-flammes mélangé (Chris)
         self.capsule = tk.BooleanVar(value=False)              # « Fun » : capsule de carburant pleine au ramassage
         self.ennemis = tk.BooleanVar(value=False)              # option à venir (grisée)
         self.portes = tk.BooleanVar(value=False)               # option à venir (grisée)
@@ -1132,7 +1133,7 @@ class Application(tk.Tk):
                     place = ttk.Frame(liste, style="Carte.TFrame", borderwidth=0, height=1)
                     place.pack(anchor="w", fill="x")
                     bloc = ttk.Frame(place, style="Carte.TFrame", borderwidth=0)
-                    self.blocs_personnage.append((bloc, gen.logique_cles.OBJETS_PERSONNAGE[ident]))
+                    self.blocs_personnage.append((bloc, gen.logique_cles.OBJETS_PERSONNAGE[ident], place))
                 else:
                     bloc = liste
                 if suffixe == "vieilles":          # vieilles clés : une case qui déplie les 5 emplacements
@@ -1214,6 +1215,13 @@ class Application(tk.Tk):
         ttk.Checkbutton(fo, text=self.t("embleme_dore"), variable=self.embleme_dore).pack(anchor="w", pady=(8, 0))
         ttk.Label(fo, text=self.t("note_embleme_dore"), style="Danger.TLabel", wraplength=280,
                   justify="left").pack(anchor="w", padx=(27, 0))
+        # lance-flammes (Chris seulement, 05/12/2026) : à tester en jeu ; caché avec Jill (maj_personnage)
+        self.bloc_lance_flammes = ttk.Frame(fo, style="Carte.TFrame", borderwidth=0)
+        self.bloc_lance_flammes.pack(anchor="w", fill="x")
+        ttk.Checkbutton(self.bloc_lance_flammes, text=self.t("lance_flammes_aleatoire"),
+                        variable=self.lance_flammes).pack(anchor="w", pady=(8, 0))
+        ttk.Label(self.bloc_lance_flammes, text=self.t("note_lance_flammes_aleatoire"), style="Danger.TLabel",
+                  wraplength=280, justify="left").pack(anchor="w", padx=(27, 0))
 
         # --- Ennemis
         ennemis, en = self.carte(pages["carte_ennemis"], self.t("carte_ennemis"))
@@ -1552,11 +1560,18 @@ class Application(tk.Tk):
             self.tuile_bouteilles.pack(fill="x", pady=(16, 0))
         else:
             self.tuile_bouteilles.pack_forget()
-        for bloc, perso in self.blocs_personnage:
+        if jill:                             # lance-flammes : Chris seulement
+            self.bloc_lance_flammes.pack_forget()
+        else:
+            self.bloc_lance_flammes.pack(anchor="w", fill="x")
+        for bloc, perso, place in self.blocs_personnage:
             if perso == self.personnage.get():
                 bloc.pack(anchor="w", fill="x")
             else:
                 bloc.pack_forget()
+                # sans enfant, Tk garde l'ancienne taille du cadre (grand vide à la place des vieilles clés, Jojo
+                # 05/12/2026) : on la remet à 1 pixel
+                place.configure(height=1)
         if jill:
             self.note_jill.grid()
         else:
@@ -2169,6 +2184,7 @@ class Application(tk.Tk):
                                   une_fois_de_plus=self.ufp.get(), serre_dangereuse=self.serre_dangereuse.get(),
                                   fusees_aleatoires=self.fusees.get(), capsule_pleine=self.capsule.get(),
                                   embleme_dore=self.embleme_dore.get(),
+                                  lance_flammes_aleatoire=self.lance_flammes.get(),
                                   bouteilles_aleatoires=self.bouteilles.get(),
                                   bouteilles_avant_plante=self.bouteilles_avant.get(),
                                   sans_logique=self.sans_logique.get(), fin_garantie=self.fin_garantie.get(),

@@ -65,7 +65,6 @@ ARMES = [
     ("arme_fusil_pompe", 6, None),          # salon (116), x6 : récompense de l'énigme du piège, pas un objet de quête
     ("arme_fusil_assaut", 13, None),        # réservoir de l'Aqua Ring (412), x10 : sans risque (joueur, 19/11/2026)
     ("arme_lance_grenades", 7, "Jill"),     # salle des armes (212), x6 (relevé de Nefer, 03/12/2026)
-    ("arme_lance_flammes", None, "Chris"),
     # Magnum : une seule case pour les deux personnages. Chris a le revolver Magnum (11, en 312, x6 : ajouté le
     # 21/11/2026), Jill le .44 Magnum de Barry (15, à relever). Test du joueur (21/11/2026) : Chris peut équiper le
     # Magnum de Barry, identique à son revolver ; le mélange ne crée pas d'objet, il n'y a donc qu'un Magnum par partie.
@@ -193,6 +192,15 @@ EXAMENS_LIES = [("50f", 111),                # capsule de carburant dans la mach
 # Modèles décoratifs à ne jamais remplacer : ils montrent l'objet une fois installé (test du 27/11/2026 : l'unité de
 # fusibles posée dans la machine du passage vers l'héliport avait le modèle des munitions de fusil de la seed).
 DECORS_EXCLUS = {("501", 97), ("50f", 111), ("50f", 31)}                # capsule de carburant dans la machine du labyrinthe électrique A
+
+
+# Lance-flammes de Chris (option « Pour les fous », 05/12/2026, à tester en jeu) : arme ET clé (accroché au panneau du
+# couloir droit, 30D -> 30F ; il y reste). Nefer : le ramasser dans le passage du rocher (30B) referme la porte derrière
+# Chris, qui ne peut ressortir que par ce panneau. Mélangé, un autre objet est en 30B (le piège se déclenche sans doute
+# pareil) : la logique le place ailleurs, atteignable sans l'objet de 30B (condition (30b, 12) -> 12) ; le joueur doit
+# l'avoir sur lui avant de ramasser l'objet de 30B (avertissement dans l'appli).
+ID_LANCE_FLAMMES = 12
+PIECE_LANCE_FLAMMES = "30b"
 
 
 # Emblème doré (option « Pour les fous », 28/11/2026, à tester en jeu) : dans la cachette du bar (10F), on prend
@@ -739,7 +747,8 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
              serre_dangereuse=False, cles_aleatoires=False, cles_choisies=None,
              enigmes_aleatoires=False, enigmes_choisies=None, gourde_aleatoire=False,
              gourde_remplie=False, fusees_aleatoires=False, capsule_pleine=False, sans_logique=False, embleme_dore=False,
-             fin_garantie=False, vieilles_choisies=None, bouteilles_aleatoires=False, bouteilles_avant_plante=False):
+             fin_garantie=False, vieilles_choisies=None, bouteilles_aleatoires=False, bouteilles_avant_plante=False,
+             lance_flammes_aleatoire=False):
     """Génère une seed et écrit ses fichiers. Partagé par la ligne de commande et l'application.
     Renvoie True si tout s'est bien passé. langue : langue des messages et du spoiler (textes.py).
     dire_spoiler : si donné, reçoit le contenu de la seed (dictionnaire du fichier .json, à afficher avec
@@ -767,6 +776,8 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     placé par la logique ; il faut avoir l'emblème sur soi en le prenant (sinon on reste enfermé).
     serre_dangereuse : option « Pour les fous » : des objets importants peuvent tomber sur les plantes de la serre
     (détruits si on ouvre le mauvais tuyau) ; sinon ils en sont écartés.
+    lance_flammes_aleatoire : option « Pour les fous » (Chris, à tester en jeu) : le lance-flammes est placé par la
+    logique ailleurs que dans le passage du rocher (30B) ; il faut l'avoir sur soi avant d'y ramasser l'objet.
     bouteilles_aleatoires / bouteilles_avant_plante (Jill, 04/12/2026) : les 4 bouteilles vides du V-JOLT (409) sont
     mélangées comme des objets ordinaires / placées par la logique sur des emplacements qu'on ramasse avant d'entrer
     dans la salle de la Plante 42 (40C). La seconde suffit (elle mélange aussi).
@@ -802,6 +813,10 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
         ids_logique.add(logique_cles.ID_FUSEES)
     if embleme_dore:
         ids_logique.add(EXAMEN_EMBLEME_DORE[1])
+    if lance_flammes_aleatoire and personnage == "Chris":
+        ids_logique.add(ID_LANCE_FLAMMES)
+        # l'objet du passage du rocher ne compte qu'une fois le lance-flammes en main (piège de la porte)
+        logique_cles.CONDITIONS[(PIECE_LANCE_FLAMMES, ID_LANCE_FLAMMES)] = (ID_LANCE_FLAMMES, "couteau")
     avant = set()
     if bouteilles_avant_plante:              # bouteilles vides : avant la Plante 42 (logique)
         ids_logique.add(logique_cles.ID_BOUTEILLE)
@@ -879,6 +894,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
                                       "serre_dangereuse": bool(serre_dangereuse),
                                       "fusees_aleatoires": bool(fusees_aleatoires),
                                       "embleme_dore": bool(embleme_dore),
+                                      "lance_flammes_aleatoire": bool(lance_flammes_aleatoire and personnage == "Chris"),
                                       "bouteilles_aleatoires": bool(bouteilles_aleatoires or bouteilles_avant_plante),
                                       "bouteilles_avant_plante": bool(bouteilles_avant_plante),
                                       "capsule_pleine": bool(capsule_pleine),

@@ -507,6 +507,34 @@ T = {
         "(мгновенная смерть). Скорее уберите её в сундук и идите шагом к генератору лаборатории.",
         "通常，研究所的燃料舱是空的，需要在那里装满。勾选后：拾取时它已经装满。注意：携带它时奔跑、被攻击或开枪，"
         "它会爆炸（立即死亡）。尽快把它放进物品箱，然后步行到研究所的发电机。"),
+    "lance_flammes_aleatoire": ("Lance-flammes mélangé (Chris)", "Flamethrower shuffled (Chris)",
+                                "火炎放射器をシャッフル（クリス）", "Lanzallamas mezclado (Chris)",
+                                "Lança-chamas embaralhado (Chris)", "Огнемёт перемешан (Крис)", "火焰喷射器随机放置（克里斯）"),
+    "note_lance_flammes_aleatoire": (
+        "Le lance-flammes s'accroche au panneau du couloir droit de la grotte pour ouvrir la porte. Coché : il est "
+        "caché ailleurs, et un autre objet est à sa place dans le passage du rocher. Attention : ramasser cet objet "
+        "referme la porte derrière toi. Aie le lance-flammes dans ton inventaire avant de passer cette porte, sinon tu "
+        "restes bloqué.",
+        "The flamethrower is hung on the panel in the cave's straight passage to open the door. Ticked: it is hidden "
+        "elsewhere, and another item takes its place in the boulder passage. Warning: picking up that item closes the "
+        "door behind you. Have the flamethrower in your inventory before going through that door, or you will be "
+        "stuck.",
+        "火炎放射器は洞窟の一本道のパネルに掛けて扉を開けます。オン：別の場所に隠され、岩の通路には別のアイテムが置か"
+        "れます。注意：そのアイテムを拾うと背後の扉が閉まります。その扉を通る前に火炎放射器をインベントリに入れておか"
+        "ないと、出られなくなります。",
+        "El lanzallamas se cuelga en el panel del pasillo recto de la cueva para abrir la puerta. Marcado: está "
+        "escondido en otro lugar, y otro objeto ocupa su sitio en el pasillo de la roca. Atención: recoger ese objeto "
+        "cierra la puerta detrás de ti. Lleva el lanzallamas en el inventario antes de cruzar esa puerta o te quedarás "
+        "atrapado.",
+        "O lança-chamas é pendurado no painel do corredor reto da caverna para abrir a porta. Marcado: ele fica "
+        "escondido em outro lugar, e outro item ocupa o lugar dele no corredor da rocha. Atenção: pegar esse item "
+        "fecha a porta atrás de você. Tenha o lança-chamas no inventário antes de passar por essa porta, ou ficará "
+        "preso.",
+        "Огнемёт вешают на панель в прямом коридоре пещеры, чтобы открыть дверь. Включено: он спрятан в другом месте, "
+        "а в коридоре с валуном лежит другой предмет. Осторожно: если подобрать этот предмет, дверь за вами "
+        "закроется. Возьмите огнемёт в инвентарь до того, как пройти эту дверь, иначе застрянете.",
+        "火焰喷射器要挂在洞穴直道的面板上才能开门。勾选后：它藏在别处，巨石通道里换成另一件物品。注意：拿起那件物品会"
+        "关上身后的门。通过那扇门之前，物品栏里必须有火焰喷射器，否则会被困住。"),
     "embleme_dore": ("Emblème doré mélangé", "Golden emblem shuffled", "金のエンブレムをシャッフル",
                      "Emblema dorado mezclado", "Emblema dourado embaralhado", "Золотая эмблема перемешана",
                      "金色徽章随机放置"),
@@ -1506,6 +1534,16 @@ ALLEMAND_ITALIEN = {
                             "Attivato: è già piena quando la raccogli. Attenzione: se corri, vieni attaccato o spari "
                             "mentre la porti, esplode (morte immediata). Mettila subito in un baule e cammina fino al "
                             "generatore del laboratorio."),
+    'lance_flammes_aleatoire': ('Flammenwerfer gemischt (Chris)', 'Lanciafiamme mescolato (Chris)'),
+    'note_lance_flammes_aleatoire': (
+        'Der Flammenwerfer wird an die Halterung im geraden Gang der Höhle gehängt, um die Tür zu öffnen. Aktiviert: '
+        'Er ist woanders versteckt, und ein anderer Gegenstand liegt an seiner Stelle im Felsgang. Achtung: Nimmst du '
+        'diesen Gegenstand, schließt sich die Tür hinter dir. Hab den Flammenwerfer im Inventar, bevor du durch diese '
+        'Tür gehst, sonst sitzt du fest.',
+        "Il lanciafiamme si appende al pannello del corridoio dritto della grotta per aprire la porta. Attivato: è "
+        "nascosto altrove, e un altro oggetto prende il suo posto nel corridoio del masso. Attenzione: raccogliere "
+        "quell'oggetto chiude la porta dietro di te. Tieni il lanciafiamme nell'inventario prima di passare quella "
+        "porta, altrimenti resti bloccato."),
     'embleme_dore': ('Goldenes Emblem gemischt', 'Emblema dorato mescolato'),
     'note_embleme_dore': ('Im Versteck der Bar nimmt man das goldene Emblem und muss dort das Emblem einsetzen, um '
                           'wieder hinauszukommen. Aktiviert: Dort bekommt man einen anderen Gegenstand, und das '
