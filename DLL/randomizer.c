@@ -747,6 +747,31 @@ static int ajouter_modeles_piece(DWORD piece, int *sans_modele)
     return 0;
 }
 
+/* Animations du couteau de Jill (05/12/2026, plantage de Nefer « Failed open file motion\pl\pl01\pl01_2w01.lmt ») :
+ * à mains nues, le personnage utilise les animations du couteau (pl0X_2w01). Chris commence couteau en main, elles
+ * sont chargées ; Jill commence pistolet en main ([partie]+0xE4714 = 2) et elles ne le sont pas : la passer à mains nues
+ * (arme garantie qui remplace son pistolet) faisait planter le jeu. Elles sont dans arc\wep\wep11.arc (son couteau) :
+ * on ajoute « wep11 » à la liste des archives de chaque pièce (les listes contiennent déjà des wepNN). */
+static int ajouter_arc_partout(const char *nom)
+{
+    int z, s, ajouts = 0;
+    for (z = 0; z < 5; z++)
+        for (s = 0; s <= (int)g_tables_pieces[z].dernier; s++) {
+            DWORD *case_table = (DWORD *)(g_tables_pieces[z].table + s * 4), *ancienne, *neuve;
+            int n = 0;
+            if (!lisible(case_table, 4, 1) || !(ancienne = (DWORD *)*case_table)) continue;
+            while (n < 256 && lisible(&ancienne[n], 4, 0) && ancienne[n]) n++;
+            if (liste_contient(ancienne, n, nom)) continue;
+            neuve = (DWORD *)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, (n + 2) * sizeof(DWORD));
+            if (!neuve) continue;
+            memcpy(neuve, ancienne, n * sizeof(DWORD));
+            neuve[n] = (DWORD)nom;
+            *case_table = (DWORD)neuve;
+            ajouts++;
+        }
+    return ajouts;
+}
+
 static void ajouter_modeles(void)
 {
     int i, j, k, charge, pieces = 0, ajouts = 0, sans_modele = 0, n;
@@ -2266,6 +2291,13 @@ static DWORD WINAPI surveillance(LPVOID inutile)
     preparer_eclats();                                 /* avant les listes : les noms iNNNp restent ceux du jeu */
     if (g_visible || g_nb_examens) ajouter_modeles();   /* écran titre : aucune pièce n'est encore chargée */
     ajouter_eclats_pieces();
+    if (g_perso == 1) {                                /* seed Jill : pistolet de départ remplacé -> mains nues */
+        int k, pistolet = 0;
+        for (k = 0; k < g_nb_inv; k++) if (g_inv[k].caseno == 0 && g_inv[k].ancien == 3 && g_inv[k].id != 3) pistolet = 1;
+        if (pistolet)
+            journal("Mains nues de Jill : animations du couteau (wep11) ajoutees a %d piece(s).",
+                    ajouter_arc_partout("wep11"));
+    }
     AddVectoredExceptionHandler(1, gestionnaire);
     InterlockedExchange(&g_actif, 1);
     journal("Point d'arret pose en bhd.exe+1512ED.");
@@ -2334,7 +2366,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.8.6.1 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.8.6.2 : demarrage");
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,
          * on ne pose rien (le jeu tourne normalement, XInput reste transmis). */
