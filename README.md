@@ -54,11 +54,11 @@ or strategies.
 </tr>
 </table>
 
-## Status: version 0.9.8.6.6 (test)
+## Status: version 0.9.8.7 (test)
 
 | Supported | Coming |
 |---|---|
-| Chris, Easy difficulty (whole game surveyed, laboratory included); **Jill, Very Easy difficulty** (whole game surveyed by Nefer, new game and *Once Again*; keys logic adapted: lock pick, lighter, grenade launcher; empty V-JOLT bottles option, random or always before Plant 42; to be tested in game) | Other difficulties |
+| Chris, Easy difficulty (whole game surveyed, laboratory included); **Chris, Normal and Hard: provisional** (our Easy survey plus Benn Powell's data, checked with short surveys; keys and important items only go to safe locations); **Jill, Very Easy difficulty** (whole game surveyed by Nefer, new game and *Once Again*; keys logic adapted: lock pick, lighter, grenade launcher; empty V-JOLT bottles option, random or always before Plant 42; to be tested in game) | Other difficulties |
 | 164 placed-item locations: ammo (handgun, shotgun and magnum), green, red and blue herbs, ink ribbons, daggers, flash grenades, self-defense gun, first aid sprays and boxes | — |
 | **Random keys** and **random puzzle items** options, **with logic**: the game always stays completable (a key never ends up behind the door it opens). Each key and puzzle item can be ticked or unticked; the 3 MO disks can be chosen one by one. Mansion, courtyard, residence and laboratory, including puzzles (tiger statue, dog collar, grave crests, fish tank, insecticide, slide filter, MO terminals, fuse, fuel capsule…) | The bee specimen and the hookless lure of the fish tank puzzle (the puzzle locks up if they are moved, so they stay in place) |
 | **Items visible on the ground**: the new item appears in the room and in the preview before pickup, including items dropped or revealed during the game (dog collar, grave crests), items obtained by examining something (fireplace emblem, fish hook) and items taken during a short scene (fuel capsule machine, Enrico's room); **random starting item box** option (also in *Once Again*); **Closet Key from the start** option | — |
@@ -78,8 +78,8 @@ The randomizer is already playable, but a lot is still planned. Roughly in order
 
 1. **Jill**: test her support in game (keys logic, knife ground model, V-JOLT bottles).
 2. **Quality of Life tab**: built into the randomizer, so nothing else to install: **door skip**, resolution, frame rate, borderless window and hiding the mouse cursor (like [Resident Evil Fusion Fix](#resident-evil-fusion-fix), which may not work with every game version).
-3. **Other difficulties**: survey Very Easy, Normal and Hard (items change with the difficulty), and maybe set the
-   difficulty automatically at the start of the game.
+3. **Other difficulties**: Chris Normal and Hard are already playable (provisional); next, Jill in Normal and Hard
+   (from Benn Powell's data, checked in game), then Chris Very Easy and Jill Easy, which need a survey.
 4. **The flamethrower** (Chris only): test the *For the crazy ones* option in game.
 5. **Random enemies**: shuffle which enemies appear in each room.
 6. **Random doors**: each door leads to a different room than usual.
@@ -115,16 +115,14 @@ Percentage of rooms surveyed in a **new game**, for each character and difficult
 |---|---|---|---|---|
 | Chris | Very Easy | 0/118 (0%) | 0 | 0 |
 | Chris | Easy | 118/118 (100%) | 0 | 260 |
-| Chris | Normal | 0/118 (0%) | 0 | 0 |
-| Chris | Hard | 0/118 (0%) | 0 | 0 |
-| Chris | Real Survival | 0/118 (0%) | 0 | 0 |
+| Chris | Normal | 0/118 (0%) | 12 | 24 |
+| Chris | Hard | 0/118 (0%) | 11 | 24 |
 | Jill | Very Easy | 118/118 (100%) | 0 | 258 |
 | Jill | Easy | 0/118 (0%) | 0 | 0 |
 | Jill | Normal | 0/118 (0%) | 0 | 0 |
 | Jill | Hard | 0/118 (0%) | 0 | 0 |
-| Jill | Real Survival | 0/118 (0%) | 0 | 0 |
 
-Bonus weapons: 2/2 identified. Updated 2026-12-06.
+Bonus weapons: 2/2 identified. Updated 2026-12-07.
 
 </details>
 
@@ -328,7 +326,7 @@ The code, file names and command-line options are in French (the project's worki
 - **Testing and item surveys**: **Nico** (De Oliveira Gomes Nicolas) — “Number One Chris Fan” 👊
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): its `rooms.json` provides the room names and connections, and
   the tool is a great help for surveys (see [Help the project](#help-the-project)).
-- Inspired by community randomizers (BioRand, Benn Powell's former randomizer).
+- Inspired by community randomizers (BioRand, Benn Powell's former randomizer). The provisional difficulties use the item data from Benn Powell's randomizer.
 
 ## License
 

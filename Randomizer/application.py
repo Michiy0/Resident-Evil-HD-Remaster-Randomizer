@@ -27,7 +27,7 @@ import progression
 import textes
 import modeles_sol
 
-VERSION = "0.9.8.6.6"
+VERSION = "0.9.8.7"
 TAILLE_BHD_EXE = 9640360
 URL_DEPOT = "https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer"
 # Crédits (onglet Info) : (pseudo, nom complet, profil GitHub)
@@ -45,7 +45,11 @@ TITRE = f"{NOM_APPLI} v{VERSION}"
 VERIF_MAJ_MS = 10 * 60 * 1000
 # Difficultés relevées par personnage (« type:difficulté » de l'onglet Personnage et difficulté) : Chris en Facile
 # (nouvelle partie et « Une fois de plus »), Jill en Très facile (« III. Casual », relevé de Nefer, 04/12/2026)
-DIFFICULTES_DISPO = {"Chris": ("nouvelle:Facile", "ufp:Facile"), "Jill": ("nouvelle:Très facile", "ufp:Très facile")}
+DIFFICULTES_DISPO = {"Chris": ("nouvelle:Facile", "ufp:Facile", "nouvelle:Normal", "ufp:Normal", "ufp:Difficile"),
+                     "Jill": ("nouvelle:Très facile", "ufp:Très facile")}
+# Difficultés « provisoires » (06/12/2026) : objets repris des données du randomizer de Benn (et de notre relevé dans
+# une autre difficulté), pas encore entièrement relevées
+DIFFICULTES_PROVISOIRES = {"Chris": ("Normal", "Difficile"), "Jill": ()}
 SOUS_WINDOWS = sys.platform == "win32"
 # Appli Windows lancée par Proton / Wine (Steam Deck en mode Jeu, 28/11/2026) : pas de barre de titre non plus
 SOUS_WINE = SOUS_WINDOWS and bool(os.environ.get("STEAM_COMPAT_DATA_PATH") or os.environ.get("WINEPREFIX")
@@ -1077,9 +1081,11 @@ class Application(tk.Tk):
             ("nouvelle", "partie_nouvelle", "note_partie_nouvelle",
              (("Très facile", "III. Casual"), ("Facile", "II. Gamer"), ("Normal", "I. Old school"))),
             ("ufp", "partie_ufp", "note_partie_ufp",
-             tuple((nom, None) for nom in ("Très facile", "Facile", "Normal", "Difficile", "Real Survival"))),
+             # Real Survival : reporté en fin de projet (Jojo, 06/12/2026 : peu de joueurs), retiré de la liste
+             tuple((nom, None) for nom in ("Très facile", "Facile", "Normal", "Difficile"))),
         )
         self.radios_partie = {}
+        self.libelles_partie = {}
         toutes = {v for dispos in DIFFICULTES_DISPO.values() for v in dispos}
         for col, (cle, titre, note, choix) in enumerate(colonnes, start=1):
             ttk.Label(p, text=self.t(titre), style="Carte.TLabel").grid(row=0, column=col, sticky="w", padx=(24, 0))
@@ -1088,14 +1094,18 @@ class Application(tk.Tk):
             for i, (nom, reponse) in enumerate(choix):
                 dispo = f"{cle}:{nom}" in DIFFICULTES_DISPO[self.personnage.get()]
                 libelle = self.t(f"diff_{nom}") if reponse is None else f"{reponse}  ({self.t(f'diff_{nom}')})"
-                radio = ttk.Radiobutton(p, text=libelle if f"{cle}:{nom}" in toutes else libelle + a_venir,
-                                        value=f"{cle}:{nom}", variable=self.choix_partie, command=self.choisir_partie,
-                                        state="normal" if dispo else "disabled")
+                radio = ttk.Radiobutton(p, text=libelle, value=f"{cle}:{nom}", variable=self.choix_partie,
+                                        command=self.choisir_partie, state="normal" if dispo else "disabled")
                 radio.grid(row=2 + i, column=col, sticky="w", padx=(24, 0))
                 self.radios_partie[f"{cle}:{nom}"] = radio
+                self.libelles_partie[f"{cle}:{nom}"] = libelle
         # comment choisir la bonne difficulté dans le jeu (la DLL n'applique pas la seed sinon)
         ttk.Label(p, text=self.t("note_difficulte"), style="Alerte.TLabel", wraplength=300,
                   justify="left").grid(row=8, column=0, columnspan=4, sticky="w", pady=(10, 0))
+        # difficulté provisoire choisie : petite note (affichée par choisir_partie)
+        self.note_provisoire = ttk.Label(p, text=self.t("note_provisoire"), style="Note.TLabel", wraplength=300,
+                                         justify="left")
+        self.note_provisoire.grid(row=7, column=0, columnspan=4, sticky="w", pady=(8, 0))
         # clé du placard (salle des costumes) dès le départ, sans avoir fini le jeu (nouvelle partie seulement)
         self.case_cle_placard = ttk.Checkbutton(p, text=self.t("cle_placard"), variable=self.cle_placard)
         self.case_cle_placard.grid(row=9, column=0, columnspan=4, sticky="w", pady=(12, 0))
@@ -1615,6 +1625,13 @@ class Application(tk.Tk):
         dispos = DIFFICULTES_DISPO[self.personnage.get()]
         for valeur, radio in self.radios_partie.items():
             radio.state(["!disabled"] if valeur in dispos else ["disabled"])
+            # libellé selon le personnage : « à venir » si pas relevée, « provisoire » si reprise des données de Benn
+            suffixe = ("" if valeur not in dispos else
+                       f"  · {self.t('provisoire')}" if valeur.split(":", 1)[1] in DIFFICULTES_PROVISOIRES[self.personnage.get()]
+                       else "")
+            if valeur not in dispos:
+                suffixe = f"  · {self.t('a_venir')}"
+            radio.configure(text=self.libelles_partie[valeur] + suffixe)
         if self.choix_partie.get() not in dispos:
             self.choix_partie.set(dispos[0])
         self.choisir_partie()
@@ -2054,6 +2071,11 @@ class Application(tk.Tk):
         type_partie, difficulte = self.choix_partie.get().split(":", 1)
         self.difficulte.set(difficulte)
         self.ufp.set(type_partie == "ufp")
+        if hasattr(self, "note_provisoire"):
+            if difficulte in DIFFICULTES_PROVISOIRES[self.personnage.get()]:
+                self.note_provisoire.grid()
+            else:
+                self.note_provisoire.grid_remove()
         # en « Une fois de plus », le jeu donne déjà la clé du placard : l'option n'a pas de sens (Jill : pas encore)
         self.case_cle_placard.state(["disabled"] if self.ufp.get() else ["!disabled"])
         self.note_cle.configure(text=self.t("note_cle_placard_ufp" if self.ufp.get() else "note_cle_placard"))

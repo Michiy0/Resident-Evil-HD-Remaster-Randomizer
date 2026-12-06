@@ -97,8 +97,15 @@ MOTIF_EMPREINTE = re.compile(r"brut \+0x10\.\.\+0x2C = ((?:[0-9A-Fa-f]{8}\s*){8}
 DIFFICULTE_JEU = {"Facile": 0, "Normal": 1, "Difficile": 2, "Très facile": 3, "Real Survival": 2}
 
 
+# Difficultés provisoires (Chris Normal, 06/12/2026 : relevé Facile + table de Benn) : les emplacements « provisoire
+# non confirmé » (objet ordinaire hors des données de Benn, peut-être un bonus du Facile) ne reçoivent jamais d'objet
+# important (voir emplacement_risque). Rempli par lire_emplacements : (pièce, 1re valeur de l'empreinte).
+ZONES_NON_SURES = set()
+
+
 def lire_emplacements(chemin, personnage="Chris", difficulte="Facile"):
     wb = load_workbook(chemin, data_only=True)
+    ZONES_NON_SURES.clear()
     # Noms des pièces lus directement dans l'onglet « Pièces » : la colonne « Pièce » d'Emplacements est
     # une formule, dont le résultat peut manquer si le fichier a été enregistré par un autre programme.
     noms_pieces = {}
@@ -127,6 +134,8 @@ def lire_emplacements(chemin, personnage="Chris", difficulte="Facile"):
             "empreinte": m.group(1).split() if m else None,
         }
         zone = (fiche["piece"], tuple(fiche["empreinte"] or ()))
+        if statut and "non confirmé" in str(statut) and fiche["empreinte"]:
+            ZONES_NON_SURES.add((fiche["piece"], str(fiche["empreinte"][0]).upper()))
         # « événement (énigme) » : objet qui apparaît après une énigme puis se ramasse comme un objet posé (lance-flammes
         # cassé du compacteur, disque MO de la statue du tigre) ; la logique sait ce qu'il faut pour l'obtenir
         if fiche["chemin"] not in ("posé", "événement (énigme)") or not fiche["empreinte"]:
@@ -393,7 +402,7 @@ def piece_pour_logique(e):
 def emplacement_risque(piece, ancien, serre_dangereuse=False, empreinte=None):
     if (piece.lower(), ancien) in EMPLACEMENTS_RISQUES:
         return True
-    if empreinte and (piece.lower(), str(empreinte[0]).upper()) in ZONES_TARDIVES:
+    if empreinte and (piece.lower(), str(empreinte[0]).upper()) in ZONES_TARDIVES | ZONES_NON_SURES:
         return True
     return not serre_dangereuse and piece.lower() == PIECE_SERRE and ancien not in IDS_SANS_RISQUE_SERRE
 

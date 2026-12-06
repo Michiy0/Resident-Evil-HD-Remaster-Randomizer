@@ -56,11 +56,11 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 </tr>
 </table>
 
-## État : version 0.9.8.6.6 (test)
+## État : version 0.9.8.7 (test)
 
 | Pris en charge | À venir |
 |---|---|
-| Chris, difficulté Facile (tout le jeu relevé, laboratoire compris) ; **Jill, difficulté Très facile** (tout le jeu relevé par Nefer, nouvelle partie et *Une fois de plus* ; logique des clés adaptée : crochet, briquet, lance-grenades ; option bouteilles vides du V-JOLT, aléatoires ou toujours avant la Plante 42 ; à tester en jeu) | Autres difficultés |
+| Chris, difficulté Facile (tout le jeu relevé, laboratoire compris) ; **Chris, Normal et Expert : provisoires** (notre relevé Facile et les données de Benn Powell, vérifiés par de petits relevés ; les clés et objets importants ne vont que sur des emplacements sûrs) ; **Jill, difficulté Très facile** (tout le jeu relevé par Nefer, nouvelle partie et *Une fois de plus* ; logique des clés adaptée : crochet, briquet, lance-grenades ; option bouteilles vides du V-JOLT, aléatoires ou toujours avant la Plante 42 ; à tester en jeu) | Autres difficultés |
 | 164 emplacements d'objets posés : munitions (pistolet, fusil et Magnum), herbes vertes, rouges et bleues, rubans encreurs, poignards, grenades aveuglantes, pistolet d'autodéfense, sprays et trousses de premiers secours | — |
 | Options **clés aléatoires** et **objets d'énigme aléatoires**, **avec logique** : la partie reste toujours finissable (une clé ne se retrouve jamais derrière la porte qu'elle ouvre). Chaque clé et chaque objet d'énigme se coche ou se décoche ; les 3 disques MO se choisissent un par un. Manoir, cour, résidence et laboratoire, énigmes comprises (statue du tigre, collier du chien, symboles de la tombe, aquarium, insecticide, filtre à diapos, terminaux MO, fusibles, capsule de carburant…) | Le spécimen d'abeille et le leurre sans hameçon de l'énigme de l'aquarium (l'énigme se bloque s'ils sont déplacés : ils restent à leur place) |
 | **Objets visibles par terre** : le nouvel objet s'affiche dans le décor et dans l'aperçu avant ramassage, y compris les objets lâchés ou révélés pendant la partie (collier du chien, symboles de la tombe), les objets obtenus en examinant quelque chose (emblème de la cheminée, hameçon) et ceux pris pendant une petite scène (machine de la capsule, salle d'Enrico) ; option **malle de départ aléatoire** (aussi en *Une fois de plus*) ; option **clé du placard dès le départ** | — |
@@ -80,8 +80,8 @@ Le randomizer est déjà jouable, mais il reste beaucoup de choses prévues. À 
 
 1. **Jill** : tester en jeu la logique des clés, le modèle au sol du couteau et les bouteilles du V-JOLT.
 2. **Onglet Qualité de vie** : intégré au randomizer, sans rien installer d'autre : **saut des portes**, résolution, fréquence d'images, fenêtre sans bordure et curseur de la souris caché (comme [Resident Evil Fusion Fix](#resident-evil-fusion-fix), qui ne marche peut-être pas avec toutes les versions du jeu).
-3. **Les autres difficultés** : relever Débutant, Normal et Expert (les objets changent selon la difficulté), et
-   peut-être régler la difficulté automatiquement au début de la partie.
+3. **Les autres difficultés** : Chris Normal et Expert sont déjà jouables (provisoires) ; ensuite Jill en Normal et
+   Expert (d'après les données de Benn Powell, vérifiées en jeu), puis Chris Débutant et Jill Facile, à relever.
 4. **Le lance-flammes** (Chris seulement) : tester en jeu l'option *Pour les fous*.
 5. **Ennemis aléatoires** : mélanger les ennemis de chaque pièce.
 6. **Portes aléatoires** : chaque porte mène vers une autre pièce que d'habitude.
@@ -119,16 +119,14 @@ Pourcentage de pièces relevées en **nouvelle partie** pour chaque personnage e
 |---|---|---|---|---|
 | Chris | Très facile | 0/118 (0 %) | 0 | 0 |
 | Chris | Facile | 118/118 (100 %) | 0 | 260 |
-| Chris | Normal | 0/118 (0 %) | 0 | 0 |
-| Chris | Difficile | 0/118 (0 %) | 0 | 0 |
-| Chris | Real Survival | 0/118 (0 %) | 0 | 0 |
+| Chris | Normal | 0/118 (0 %) | 12 | 24 |
+| Chris | Difficile | 0/118 (0 %) | 11 | 24 |
 | Jill | Très facile | 118/118 (100 %) | 0 | 258 |
 | Jill | Facile | 0/118 (0 %) | 0 | 0 |
 | Jill | Normal | 0/118 (0 %) | 0 | 0 |
 | Jill | Difficile | 0/118 (0 %) | 0 | 0 |
-| Jill | Real Survival | 0/118 (0 %) | 0 | 0 |
 
-Armes bonus : 2/2 identifiées. Mis à jour le 06/12/2026.
+Armes bonus : 2/2 identifiées. Mis à jour le 07/12/2026.
 
 </details>
 
@@ -345,7 +343,7 @@ preparer_publication.py       prépare le dépôt, le zip Windows et l'archive L
 - **Tests et relevés des objets** : **Nico** (De Oliveira Gomes Nicolas) — « Number One Chris Fan » 👊
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3) : son `rooms.json` fournit les noms et liaisons des pièces, et
   l'outil aide beaucoup pour les relevés (voir [Aider le projet](#aider-le-projet)).
-- Inspiré des randomizers de la communauté (BioRand, ancien randomizer de Benn Powell).
+- Inspiré des randomizers de la communauté (BioRand, ancien randomizer de Benn Powell). Les difficultés provisoires utilisent les données d'objets du randomizer de Benn Powell.
 
 ## Licence
 

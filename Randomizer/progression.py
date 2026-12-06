@@ -25,7 +25,8 @@ from openpyxl import load_workbook
 
 RACINE = Path(__file__).resolve().parent.parent
 PERSONNAGES = ("Chris", "Jill")
-DIFFICULTES = ("Très facile", "Facile", "Normal", "Difficile", "Real Survival")
+# Real Survival : reporté en fin de projet (Jojo, 06/12/2026), pas de barres pour l'instant
+DIFFICULTES = ("Très facile", "Facile", "Normal", "Difficile")
 BALISES = {"fr": ("<!-- progression:debut -->", "<!-- progression:fin -->"),
            "en": ("<!-- progression-en:debut -->", "<!-- progression-en:fin -->")}
 
@@ -51,7 +52,7 @@ TEXTES = {
         "visitees": "+{n} visited", "objets": "{n} items",
         "bonus": "Bonus weapons", "identifiees": "identified", "a_completer": "list to be completed",
         "pct": "{p}%",
-        "difficultes": dict(zip(DIFFICULTES, ("Very Easy", "Easy", "Normal", "Hard", "Real Survival"))),
+        "difficultes": dict(zip(DIFFICULTES, ("Very Easy", "Easy", "Normal", "Hard"))),
         "detail": "Details (text)",
         "entete": "| Character | Difficulty | Complete rooms | Visited (game in progress) | Items surveyed |",
         "pied": "Bonus weapons: {bonus}. Updated {date}.",
@@ -79,7 +80,8 @@ def calculer(fichier):
     for ligne in wb["Emplacements"].iter_rows(min_row=2, values_only=True):
         ligne = tuple(ligne) + (None,) * 14
         s = scenarios.get((str(ligne[12] or "Chris"), str(ligne[13] or "Facile")))
-        if ligne[1] and ligne[4] is not None and s is not None:
+        # les emplacements « provisoires » (données de Benn, 07/12/2026) ne sont pas des relevés
+        if ligne[1] and ligne[4] is not None and s is not None and "provisoire" not in str(ligne[9] or ""):
             s["objets"] += 1
 
     bonus = []

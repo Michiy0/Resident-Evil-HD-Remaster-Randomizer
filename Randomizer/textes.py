@@ -945,21 +945,29 @@ T = {
     "couteau_aleatoire": ("Couteau de départ aléatoire", "Random starting knife", "初期装備のナイフをランダム化",
                           "Cuchillo inicial aleatorio", "Faca inicial aleatória", "Случайный стартовый нож",
                           "随机初始小刀"),
+    "provisoire": ("provisoire", "provisional", "暫定", "provisional", "provisório", "предварительно", "临时"),
+    "note_provisoire": (
+        "Difficulté provisoire : les objets viennent de notre relevé dans une autre difficulté et des données de "
+        "l'ancien randomizer de Benn Powell. Les clés et objets importants ne vont que sur les emplacements sûrs.",
+        "Provisional difficulty: items come from our survey in another difficulty and from Benn Powell's former "
+        "randomizer data. Keys and important items only go to safe locations.",
+        "暫定の難易度：アイテムは別の難易度での調査と、Benn Powell 氏の以前のランダマイザーのデータによるものです。"
+        "鍵や重要なアイテムは安全な場所にしか置かれません。",
+        "Dificultad provisional: los objetos vienen de nuestro registro en otra dificultad y de los datos del antiguo "
+        "randomizer de Benn Powell. Las llaves y objetos importantes solo van a lugares seguros.",
+        "Dificuldade provisória: os itens vêm do nosso levantamento em outra dificuldade e dos dados do antigo "
+        "randomizer de Benn Powell. Chaves e itens importantes só vão para locais seguros.",
+        "Предварительная сложность: предметы взяты из нашего сбора на другой сложности и из данных прежнего "
+        "рандомайзера Benn Powell. Ключи и важные предметы попадают только в надёжные места.",
+        "临时难度：物品来自我们在另一难度下的记录，以及 Benn Powell 旧版随机器的数据。钥匙和重要物品只会放在可靠的位置。"),
     "note_difficulte": (
-        "Les seeds sont faites pour la difficulté relevée : Facile avec Chris, Très facile avec Jill (« III. "
-        "Casual »). Choisis la même dans le jeu, sinon la seed ne s'applique pas.",
-        "Seeds are made for the surveyed difficulty: Easy with Chris, Very Easy with Jill (“III. Casual”). Pick the "
-        "same one in the game, otherwise the seed is not applied.",
-        "シードは調査済みの難易度用です：クリスはイージー、ジルはベリーイージー（「III. Casual」）。ゲームでも同じ"
-        "難易度を選んでください。違う場合、シードは適用されません。",
-        "Las semillas están hechas para la dificultad registrada: Fácil con Chris, Muy fácil con Jill (“III. "
-        "Casual”). Elige la misma en el juego; si no, la semilla no se aplica.",
-        "As seeds são feitas para a dificuldade levantada: Fácil com Chris, Muito fácil com Jill (“III. Casual”). "
-        "Escolha a mesma no jogo; senão, a seed não é aplicada.",
-        "Сиды сделаны для собранной сложности: «Легко» для Криса, «Очень легко» для Джилл («III. Casual»). "
-        "Выберите её же в игре, иначе сид не применяется.",
-        "种子是为已记录的难度制作的：克里斯为“简单”，吉尔为“非常简单”（“III. Casual”）。请在游戏中选择相同难度，"
-        "否则种子不会生效。"),
+        "Choisis dans le jeu la même difficulté et le même personnage que la seed, sinon elle ne s'applique pas.",
+        "Pick the same difficulty and character in the game as the seed, otherwise it is not applied.",
+        "ゲームではシードと同じ難易度とキャラクターを選んでください。違う場合、シードは適用されません。",
+        "Elige en el juego la misma dificultad y el mismo personaje que la semilla; si no, no se aplica.",
+        "Escolha no jogo a mesma dificuldade e o mesmo personagem da seed; senão, ela não é aplicada.",
+        "Выберите в игре ту же сложность и того же персонажа, что и у сида, иначе он не применяется.",
+        "请在游戏中选择与种子相同的难度和角色，否则种子不会生效。"),
     "note_couteau_aleatoire": (
         "Le couteau du début est remplacé par un objet au hasard et se retrouve ailleurs. Sans « Arme garantie au "
         "départ », tu risques de commencer la partie sans aucune arme !",
@@ -1976,11 +1984,17 @@ ALLEMAND_ITALIEN = {
 }
 ALLEMAND_ITALIEN.update({
     "couteau_aleatoire": ("Zufälliges Startmesser", "Coltello iniziale casuale"),
+    "provisoire": ("vorläufig", "provvisorio"),
+    "note_provisoire": (
+        "Vorläufiger Schwierigkeitsgrad: Die Gegenstände stammen aus unserer Erfassung in einem anderen "
+        "Schwierigkeitsgrad und aus den Daten des früheren Randomizers von Benn Powell. Schlüssel und wichtige "
+        "Gegenstände kommen nur an sichere Orte.",
+        "Difficoltà provvisoria: gli oggetti vengono dal nostro rilevamento in un'altra difficoltà e dai dati del "
+        "precedente randomizer di Benn Powell. Chiavi e oggetti importanti vanno solo in posizioni sicure."),
     "note_difficulte": (
-        "Die Seeds sind für den erfassten Schwierigkeitsgrad gemacht: Leicht mit Chris, Sehr leicht mit Jill („III. "
-        "Casual“). Wähle im Spiel denselben, sonst wird der Seed nicht angewendet.",
-        "I seed sono fatti per la difficoltà rilevata: Facile con Chris, Molto facile con Jill («III. Casual»). "
-        "Scegli la stessa nel gioco, altrimenti il seed non viene applicato."),
+        "Wähle im Spiel denselben Schwierigkeitsgrad und denselben Charakter wie der Seed, sonst wird er nicht "
+        "angewendet.",
+        "Scegli nel gioco la stessa difficoltà e lo stesso personaggio del seed, altrimenti non viene applicato."),
     "note_couteau_aleatoire": (
         "Das Messer vom Anfang wird durch einen zufälligen Gegenstand ersetzt und landet woanders. Ohne „Garantierte "
         "Startwaffe“ beginnst du das Spiel eventuell ganz ohne Waffe!",
