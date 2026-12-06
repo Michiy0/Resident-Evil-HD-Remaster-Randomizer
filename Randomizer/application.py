@@ -27,7 +27,7 @@ import progression
 import textes
 import modeles_sol
 
-VERSION = "0.9.8.6.5.1"
+VERSION = "0.9.8.6.6"
 TAILLE_BHD_EXE = 9640360
 URL_DEPOT = "https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer"
 # Crédits (onglet Info) : (pseudo, nom complet, profil GitHub)
@@ -40,7 +40,9 @@ GRANDS_TESTEURS = [("Nefer", "Quentin B", None, "role_beta_releves")]   # bêta-
 SHA256_BHD_EXE = "39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A"
 NOM_APPLI = "Resident Evil HD Remaster Randomizer"
 TITRE = f"{NOM_APPLI} v{VERSION}"
-VERIF_MAJ_MS = 30 * 60 * 1000              # vérification des mises à jour pendant que l'appli est ouverte
+# vérification des mises à jour pendant que l'appli est ouverte (10 min depuis le 06/12/2026, 30 avant : trop long
+# pour Nefer ; GitHub accepte 60 demandes par heure et par adresse sans compte)
+VERIF_MAJ_MS = 10 * 60 * 1000
 # Difficultés relevées par personnage (« type:difficulté » de l'onglet Personnage et difficulté) : Chris en Facile
 # (nouvelle partie et « Une fois de plus »), Jill en Très facile (« III. Casual », relevé de Nefer, 04/12/2026)
 DIFFICULTES_DISPO = {"Chris": ("nouvelle:Facile", "ufp:Facile"), "Jill": ("nouvelle:Très facile", "ufp:Très facile")}
@@ -472,16 +474,24 @@ def appliquer_style(racine):
           foreground=[("disabled", c["grise"])])
     s.configure("Accent.TButton", background=c["accent"], foreground="#ffffff", bordercolor=c["accent"],
                 lightcolor=c["accent"], darkcolor=c["accent"], font=(POLICE, 11, "bold"), padding=(26, 10))
-    s.configure("Maj.Accent.TButton", font=(POLICE, 10, "bold"), padding=(12, 5))   # bouton de mise à jour (en-tête)
+    # boutons de l'en-tête (Jojo, 06/12/2026) : plus petits, tous de la même hauteur (voir aussi fill="y")
+    s.configure("Maj.Accent.TButton", font=(POLICE, 9, "bold"), padding=(10, 2))   # bouton de mise à jour (en-tête)
     # version de test (pré-version) : bouton orange, pour ne pas la confondre avec une version stable
     s.configure("MajTest.TButton", background=c["test"], foreground="#15171c", bordercolor=c["test"],
-                lightcolor=c["test"], darkcolor=c["test"], font=(POLICE, 10, "bold"), padding=(12, 5))
+                lightcolor=c["test"], darkcolor=c["test"], font=(POLICE, 9, "bold"), padding=(10, 2))
     s.map("MajTest.TButton", background=[("disabled", c["champ"]), ("active", c["test_survol"])],
           lightcolor=[("active", c["test_survol"])], darkcolor=[("active", c["test_survol"])],
           bordercolor=[("active", c["test_survol"])])
-    s.configure("Actualiser.TButton", font=(POLICE, 11), padding=(6, 3))
-    s.configure("Entete.TCheckbutton", background=c["fond"])
-    s.map("Entete.TCheckbutton", background=[("active", c["fond"])])
+    s.configure("Actualiser.TButton", font=(POLICE, 10), padding=(6, 2))
+    # sélecteur « Stable | Test » de l'en-tête (Jojo, 06/12/2026) : même hauteur que ⟳ ; choix actif éclairé
+    # (gris clair pour Stable, orange comme le bouton des versions de test pour Test)
+    for nom, fond, texte, survol in (("Segment", c["champ"], c["discret"], c["survol"]),
+                                     ("SegmentStable", "#4a505c", "#ffffff", "#565d6a"),
+                                     ("SegmentTest", c["test"], "#15171c", c["test_survol"])):
+        s.configure(f"{nom}.TButton", background=fond, foreground=texte, bordercolor=fond, lightcolor=fond,
+                    darkcolor=fond, font=(POLICE, 9, "bold"), padding=(10, 2))
+        s.map(f"{nom}.TButton", background=[("active", survol)], lightcolor=[("active", survol)],
+              darkcolor=[("active", survol)], bordercolor=[("active", survol)], foreground=[("active", texte)])
     # boutons des fenêtres d'alerte : même police et même marge pour le bouton rouge et le bouton gris
     s.configure("Dialogue.Accent.TButton", font=(POLICE, 10, "bold"), padding=(16, 8))
     s.configure("Dialogue.TButton", font=(POLICE, 10, "bold"), padding=(16, 8))
@@ -786,7 +796,7 @@ class Application(tk.Tk):
         self.dll_prete = False                     # DLL du randomizer installée et à jour
         self.construire()
         threading.Thread(target=self.verifier_mise_a_jour, daemon=True).start()
-        # l'appli peut rester ouverte longtemps (Nefer, 06/12/2026) : nouvelle vérification toutes les 30 min
+        # l'appli peut rester ouverte longtemps (Nefer, 06/12/2026) : nouvelle vérification toutes les 10 min
         self.after(VERIF_MAJ_MS, self.verification_reguliere)
         self.dossier_jeu.trace_add("write", lambda *_: self.actualiser_etat())
         self.personnage.trace_add("write", lambda *_: self.maj_personnage())
@@ -833,9 +843,13 @@ class Application(tk.Tk):
         self.racine = racine = ttk.Frame(self, padding=(20, 16, 20, 20))
         racine.pack(fill="both", expand=True)
 
+        # En-tête (Jojo, 06/12/2026), en grille : à gauche le logo et le nom ; à droite [☐ Versions de test] [⟳]
+        # [Mise à jour] (toujours visible, grisé s'il n'y a rien), et en dessous [info] [🌐 langue]
         entete = ttk.Frame(racine)
-        entete.pack(fill="x", pady=(0, 2))
-        # logo (le zombie qui croque un dé) : logo_entete.png, déjà réduit à 40 px pour rester net
+        entete.pack(fill="x", pady=(0, 10))
+        entete.columnconfigure(0, weight=1)
+        titre = ttk.Frame(entete)
+        titre.grid(row=0, column=0, sticky="w")
         if not getattr(self, "_logo_entete", None):
             self._logo_entete = None
             logo = trouver_ressource("logo_entete.png", ("",))
@@ -845,41 +859,53 @@ class Application(tk.Tk):
             except tk.TclError:
                 pass
         if self._logo_entete:
-            ttk.Label(entete, image=self._logo_entete).pack(side="left", padx=(0, 10), pady=(3, 0))
-        ttk.Label(entete, text=NOM_APPLI, style="Titre.TLabel").pack(side="left")
-        # le sous-titre est placé en dernier : si la fenêtre est étroite, c'est lui qui est raccourci
-        self.sous_titre = ttk.Label(entete, text=f"v{VERSION}",
-                                    style="SousTitre.TLabel")
-        # sélecteur de langue, en haut à droite
+            ttk.Label(titre, image=self._logo_entete).pack(side="left", padx=(0, 10), pady=(3, 0))
+        ttk.Label(titre, text=NOM_APPLI, style="Titre.TLabel").pack(side="left")
+        # mises à jour : ⟳, la case et le bouton
+        maj_haut = ttk.Frame(entete)
+        maj_haut.grid(row=0, column=1, sticky="e", padx=(12, 0))
+        self.bouton_actualiser = ttk.Button(maj_haut, text="⟳", style="Actualiser.TButton", width=3,
+                                            command=lambda: self.lancer_verification(manuelle=True))
+        Infobulle(self.bouton_actualiser, self.t("maj_verifier"))
+        # sélecteur [ Stable | Test ] (remplace la case « Versions de test », Jojo, 06/12/2026)
+        self.case_test = ttk.Frame(maj_haut)
+        self.segment_stable = ttk.Button(self.case_test, text=self.t("seg_stable"),
+                                         command=lambda: self.choisir_versions_test(False))
+        self.segment_test = ttk.Button(self.case_test, text=self.t("seg_test"),
+                                       command=lambda: self.choisir_versions_test(True))
+        self.segment_stable.pack(side="left", fill="y")
+        self.segment_test.pack(side="left", fill="y", padx=(1, 0))
+        for segment in (self.segment_stable, self.segment_test):
+            Infobulle(segment, self.t("info_versions_test"))
+        # ordre (Jojo, 06/12/2026) : [☐ Versions de test] [⟳] [Mise à jour]
+        self.case_test.pack(side="left", fill="y")
+        self.bouton_actualiser.pack(side="left", fill="y", padx=(10, 0))
+        self.bouton_maj = ttk.Button(maj_haut, style="Maj.Accent.TButton", command=self.mettre_a_jour)
+        self.bouton_maj.pack(side="left", fill="y", padx=(10, 0))
+        # en dessous, à droite : l'info (version de test disponible, À jour…) puis les langues (et Quitter sous Linux)
+        langues = ttk.Frame(entete)
+        langues.grid(row=1, column=0, columnspan=2, sticky="e", pady=(6, 0))
+        self.zone_bouton_maj = langues
+        self.info_maj = ttk.Label(langues, style="SousTitre.TLabel")
+        self.info_maj_place = ttk.Frame(langues, width=1)        # repère : l'info se place juste avant
+        self.info_maj_place.pack(side="left")
+        if SOUS_WINDOWS:                            # sous Linux, pas toujours de police d'emoji
+            ttk.Label(langues, text="🌐", style="SousTitre.TLabel").pack(side="left", padx=(16, 6))
         auto = f"{self.t('langue_auto')} ({textes.LANGUES[textes.langue_systeme()]})"
         noms = [auto] + list(textes.LANGUES.values())
-        self.choix_langue = ttk.Combobox(entete, values=noms, state="readonly", font=(POLICE, 10),
+        self.choix_langue = ttk.Combobox(langues, values=noms, state="readonly", font=(POLICE, 10),
                                          width=max(12, len(auto) + 2))
         self.choix_langue.set(auto if self.preference_langue == "auto" else textes.LANGUES[self.langue.get()])
+        self.choix_langue.pack(side="left")
+        self.choix_langue.bind("<<ComboboxSelected>>", lambda _: self.changer_langue())
         if not SOUS_WINDOWS or SOUS_WINE or os.environ.get("RANDOMIZER_LINUX"):
             # Steam Deck en mode Jeu : la fenêtre n'a pas de barre de titre, donc pas de croix pour fermer
-            ttk.Button(entete, text=self.t("quitter"), style="Danger.TButton",
-                       command=self.destroy).pack(side="right", padx=(12, 0), pady=(8, 0))
-        self.choix_langue.pack(side="right", pady=(8, 0))
-        self.choix_langue.bind("<<ComboboxSelected>>", lambda _: self.changer_langue())
-        if SOUS_WINDOWS:                            # sous Linux, pas toujours de police d'emoji
-            ttk.Label(entete, text="🌐", style="SousTitre.TLabel").pack(side="right", padx=(0, 6), pady=(8, 0))
-        # bouton de mise à jour, à gauche des langues ; affiché seulement si une version plus récente existe
-        self.bouton_maj = ttk.Button(entete, style="Maj.Accent.TButton", command=self.mettre_a_jour)
-        self.sous_titre.pack(side="left", padx=(12, 0), pady=(10, 0))
-        # petite ligne sous l'en-tête, à droite (06/12/2026) : [info] [⟳] [☐ Versions de test]
-        zone_maj = ttk.Frame(racine)
-        zone_maj.pack(fill="x", pady=(0, 8))
-        self.info_maj = ttk.Label(zone_maj, style="SousTitre.TLabel")
-        case_test = ttk.Checkbutton(zone_maj, text=self.t("versions_test"), variable=self.versions_test,
-                                    style="Entete.TCheckbutton", command=self.choisir_versions_test)
-        case_test.pack(side="right")
-        Infobulle(case_test, self.t("info_versions_test"))
-        self.bouton_actualiser = ttk.Button(zone_maj, text="⟳", style="Actualiser.TButton", width=3,
-                                            command=lambda: self.lancer_verification(manuelle=True))
-        self.bouton_actualiser.pack(side="right", padx=(0, 10))
-        Infobulle(self.bouton_actualiser, self.t("maj_verifier"))
+            ttk.Button(langues, text=self.t("quitter"), style="Danger.TButton",
+                       command=self.destroy).pack(side="left", padx=(12, 0))
         self.actualiser_bouton_maj()
+        # numéro de version en bas à gauche de la fenêtre (Jojo, 06/12/2026 : plus de place dans l'en-tête)
+        self.sous_titre = ttk.Label(racine, text=f"v{VERSION}", style="SousTitre.TLabel")
+        self.sous_titre.pack(side="bottom", anchor="w", pady=(6, 0))
 
         self.onglets = ttk.Notebook(racine)
         self.onglets.pack(fill="both", expand=True)
@@ -1947,12 +1973,14 @@ class Application(tk.Tk):
             self.message_maj(self.t("maj_a_jour"))
 
     def message_maj(self, texte):
-        """Petit message à côté du bouton ⟳ (À jour, hors ligne), effacé après quelques secondes."""
+        """Petit message sous le bouton ⟳ (À jour, hors ligne), effacé après quelques secondes."""
         self.info_maj.configure(text=texte)
-        self.info_maj.pack(side="right", padx=(0, 10))
+        self.info_maj.pack(side="left", before=self.info_maj_place)
         self.after(4000, self.actualiser_bouton_maj)
 
-    def choisir_versions_test(self):
+    def choisir_versions_test(self, test=None):
+        if test is not None:
+            self.versions_test.set(test)
         self.test_choisi = True
         enregistrer_preference("versions_test", "1" if self.versions_test.get() else "0")
         self.actualiser_bouton_maj()
@@ -1963,14 +1991,18 @@ class Application(tk.Tk):
         r = self.resultat_maj
         if r is not None:
             self.maj = r["test"] if self.versions_test.get() else r["stable"]
+        test = self.versions_test.get()                 # sélecteur Stable | Test : le choix actif est éclairé
+        self.segment_stable.configure(style="Segment.TButton" if test else "SegmentStable.TButton")
+        self.segment_test.configure(style="SegmentTest.TButton" if test else "Segment.TButton")
         self.info_maj.pack_forget()
-        if r and not self.versions_test.get() and r["test"] and r["test"]["test"]:
-            self.info_maj.configure(text=self.t("maj_test_info", version=r["test"]["version"]))
-            self.info_maj.pack(side="right", padx=(0, 10))
         if self.maj:
             self.afficher_bouton_maj()
-        else:
-            self.bouton_maj.pack_forget()
+        else:                                  # toujours visible (Jojo, 06/12/2026) : grisé s'il n'y a rien
+            self.bouton_maj.configure(text=self.t("maj_aucune"), style="Maj.Accent.TButton")
+            self.bouton_maj.state(["disabled"])
+        if r and not self.versions_test.get() and r["test"] and r["test"]["test"]:
+            self.info_maj.configure(text=self.t("maj_test_info", version=r["test"]["version"]))
+            self.info_maj.pack(side="left", before=self.info_maj_place)
 
     def afficher_bouton_maj(self):
         test = self.maj.get("test")
@@ -1978,8 +2010,6 @@ class Application(tk.Tk):
                                               version=self.maj["version"]),
                                   style="MajTest.TButton" if test else "Maj.Accent.TButton")
         self.bouton_maj.state(["!disabled"])
-        if not self.bouton_maj.winfo_ismapped():
-            self.bouton_maj.pack(side="right", padx=(0, 12), pady=(8, 0), before=self.sous_titre)
 
     def mettre_a_jour(self):
         info, cible = self.maj, mise_a_jour.programme_actuel()

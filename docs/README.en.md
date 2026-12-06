@@ -54,7 +54,7 @@ or strategies.
 </tr>
 </table>
 
-## Status: version 0.9.8.6.5.1 (test)
+## Status: version 0.9.8.6.6 (test)
 
 | Supported | Coming |
 |---|---|
