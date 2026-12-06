@@ -368,25 +368,30 @@ static int bonne_difficulte(void)
 /* Une ligne dans le journal à chaque changement de difficulté, pour que le joueur sache pourquoi rien ne bouge. */
 static void noter_difficulte(void)
 {
-    static LONG derniere = -2;
-    LONG d = difficulte_jeu();
-    static LONG perso_note = -2;
-    LONG pj = perso_jeu();
-    if (g_perso >= 0 && pj >= 0 && pj != perso_note && d >= 0 && d != 1) {   /* hors écran titre (Normal) */
-        perso_note = pj;
-        if (pj != g_perso)
-            journal("Personnage du jeu : %s, la seed est faite pour %s : rien n'est melange avec ce personnage.",
-                    pj == 1 ? "Jill" : "Chris", g_perso == 1 ? "Jill" : "Chris");
-    }
-    if (g_difficulte < 0 || d < 0 || d == derniere) return;
+    /* Une ligne à chaque changement de difficulté ou de personnage (hors écran titre, qui compte comme Normal avec
+     * Chris). « la seed s'applique » seulement si la difficulté ET le personnage sont ceux de la seed (06/12/2026 :
+     * la ligne le disait aussi quand le personnage différait). */
+    static LONG derniere = -2, perso_note = -2;
+    LONG d = difficulte_jeu(), pj = perso_jeu();
+    int perso_ok = g_perso < 0 || pj < 0 || pj == g_perso;
+    if (d < 0 || (d == derniere && (g_perso < 0 || pj == perso_note))) return;
+    if (g_difficulte < 0 && g_perso < 0) return;
     derniere = d;
-    if (d == g_difficulte)
-        journal("Difficulte du jeu : %s (%ld), celle de la seed : la seed s'applique.",
-                d <= 3 ? g_noms_difficulte[d] : "?", d);
-    else
+    perso_note = pj;
+    if (g_difficulte >= 0 && d != g_difficulte)
         journal("Difficulte du jeu : %s (%ld), la seed est faite pour %s (%ld) : rien n'est melange tant que la "
                 "difficulte differe (l'ecran titre compte comme Normal).", d <= 3 ? g_noms_difficulte[d] : "?", d,
                 g_noms_difficulte[g_difficulte], g_difficulte);
+    else if (!perso_ok)
+        journal("Difficulte du jeu : %s (%ld), celle de la seed, mais personnage %s alors que la seed est faite pour "
+                "%s : rien n'est melange avec ce personnage.", d <= 3 ? g_noms_difficulte[d] : "?", d,
+                pj == 1 ? "Jill" : "Chris", g_perso == 1 ? "Jill" : "Chris");
+    else if (g_perso < 0)                       /* seed d'avant la v0.9.8.5 : pas de personnage */
+        journal("Difficulte du jeu : %s (%ld), celle de la seed : la seed s'applique.",
+                d <= 3 ? g_noms_difficulte[d] : "?", d);
+    else
+        journal("Difficulte du jeu : %s (%ld), personnage %s : ceux de la seed, la seed s'applique.",
+                d <= 3 ? g_noms_difficulte[d] : "?", d, pj == 1 ? "Jill" : "Chris");
 }
 
 /* ------------------------------------------------- traitement du ramassage */
@@ -2413,7 +2418,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.8.6.5 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.8.6.5.1 : demarrage");
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,
          * on ne pose rien (le jeu tourne normalement, XInput reste transmis). */
