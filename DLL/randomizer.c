@@ -528,19 +528,28 @@ static int modele_perso(DWORD id)            /* index dans g_modeles_perso, ou -
  * est bien là. */
 static void preparer_modeles_perso(void)
 {
-    int k, nb = 3;
+    int k;
     if (g_perso == 1) {
         /* Seed Jill (04/12/2026) : les classes 19, 20, 7 sont ses armes. Couteaux : son couteau (le Black Tiger,
          * arc\\wep\\wep11.arc -> i001j.arc, fabriqué par l'application) sous la classe de la grenade aveuglante
-         * (113, objet de Chris que Jill ne voit jamais). Samurai Edge et lance-roquettes infinis : pas de modèle. */
+         * (113, objet de Chris que Jill ne voit jamais). Samurai Edge infini (Jojo, 06/12/2026 : même arme que pour
+         * Chris) : même modèle i005p, sous la classe du lance-flammes (12, Chris seulement). Pas la vieille clé (44) :
+         * le jeu ne place jamais d'objet 44 avec Jill (bhd.exe+81A44). Lance-roquettes infini : même modèle i014p, sous
+         * la classe de l'objet 89 (« Elle n'a pas été utilisée », jamais utilisé par le jeu) ; le substitut 14 -> 10
+         * (lance-roquettes de fin) n'apparaissait pas (test de Jojo, 06/12/2026, seed 5314, chambre 209). */
         g_modeles_perso[0].classe = 113;
         g_modeles_perso[0].rva = 0x856938u;
         g_modeles_perso[0].ancien = "model\\item\\i113\\i113p";
         g_modeles_perso[0].nouveau = "model\\item\\i001\\i001j";
         g_modeles_perso[0].arc = "i001j";
-        nb = 1;
+        g_modeles_perso[1].classe = 12;
+        g_modeles_perso[1].rva = 0x852DA8u;
+        g_modeles_perso[1].ancien = "model\\item\\i012\\i012p";
+        g_modeles_perso[2].classe = 89;
+        g_modeles_perso[2].rva = 0x8557B4u;
+        g_modeles_perso[2].ancien = "model\\item\\i089\\i089p";
     }
-    for (k = 0; k < nb; k++) {
+    for (k = 0; k < 3; k++) {
         ModelePerso *m = &g_modeles_perso[k];
         char chemin[MAX_PATH];
         char *s = (char *)(BASE_JEU + m->rva);
@@ -2404,7 +2413,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.8.6.4 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.8.6.5 : demarrage");
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,
          * on ne pose rien (le jeu tourne normalement, XInput reste transmis). */
