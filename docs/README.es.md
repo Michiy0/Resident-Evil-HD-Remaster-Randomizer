@@ -80,11 +80,12 @@ con cualquier otra versión el randomizer queda inactivo y el juego no se toca.
 El randomizer ya se puede jugar, pero aún hay mucho previsto, más o menos en este orden:
 
 1. **Jill**: probar en el juego (lógica de las llaves, modelo en el suelo del cuchillo, botellas del V-JOLT).
-2. **Otras dificultades**: los objetos cambian según la dificultad.
-3. **El lanzallamas** (solo Chris).
-4. **Enemigos aleatorios**.
-5. **Puertas aleatorias**: cada puerta lleva a otra sala.
-6. **Archipelago**: multimundo con otros juegos.
+2. **Pestaña Calidad de vida**: integrada en el randomizer, sin instalar nada más: **saltar puertas**, resolución, fotogramas por segundo, ventana sin bordes y ocultar el cursor del ratón.
+3. **Otras dificultades**: los objetos cambian según la dificultad.
+4. **El lanzallamas** (solo Chris).
+5. **Enemigos aleatorios**.
+6. **Puertas aleatorias**: cada puerta lleva a otra sala.
+7. **Archipelago**: multimundo con otros juegos. Los objetos recibidos de otros jugadores se mostrarán **en el juego**.
 
 ## Archipelago (próximamente)
 

@@ -27,7 +27,7 @@ import progression
 import textes
 import modeles_sol
 
-VERSION = "0.9.8.6.3"
+VERSION = "0.9.8.6.4"
 TAILLE_BHD_EXE = 9640360
 URL_DEPOT = "https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer"
 # Crédits (onglet Info) : (pseudo, nom complet, profil GitHub)
@@ -40,6 +40,7 @@ GRANDS_TESTEURS = [("Nefer", "Quentin B", None, "role_beta_releves")]   # bêta-
 SHA256_BHD_EXE = "39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A"
 NOM_APPLI = "Resident Evil HD Remaster Randomizer"
 TITRE = f"{NOM_APPLI} v{VERSION}"
+VERIF_MAJ_MS = 30 * 60 * 1000              # vérification des mises à jour pendant que l'appli est ouverte
 # Difficultés relevées par personnage (« type:difficulté » de l'onglet Personnage et difficulté) : Chris en Facile
 # (nouvelle partie et « Une fois de plus »), Jill en Très facile (« III. Casual », relevé de Nefer, 04/12/2026)
 DIFFICULTES_DISPO = {"Chris": ("nouvelle:Facile", "ufp:Facile"), "Jill": ("nouvelle:Très facile", "ufp:Très facile")}
@@ -174,6 +175,8 @@ COULEURS = {
     "alerte": "#ff5a5f",      # rouge vif (était orange #e0a43a ; joueur, 27/11/2026 : toutes les alertes en rouge)
     "danger": "#ff5a5f",      # rouge vif, lisible sur fond sombre (messages à ne pas manquer)
     "or": "#d4af37",          # cadre doré des très gros bêta-testeurs (onglet Info)
+    "test": "#e0a43a",        # bouton des versions de test (pré-versions)
+    "test_survol": "#f0b752",
     "journal": "#101216",
 }
 POLICE = "Segoe UI"
@@ -470,6 +473,15 @@ def appliquer_style(racine):
     s.configure("Accent.TButton", background=c["accent"], foreground="#ffffff", bordercolor=c["accent"],
                 lightcolor=c["accent"], darkcolor=c["accent"], font=(POLICE, 11, "bold"), padding=(26, 10))
     s.configure("Maj.Accent.TButton", font=(POLICE, 10, "bold"), padding=(12, 5))   # bouton de mise à jour (en-tête)
+    # version de test (pré-version) : bouton orange, pour ne pas la confondre avec une version stable
+    s.configure("MajTest.TButton", background=c["test"], foreground="#15171c", bordercolor=c["test"],
+                lightcolor=c["test"], darkcolor=c["test"], font=(POLICE, 10, "bold"), padding=(12, 5))
+    s.map("MajTest.TButton", background=[("disabled", c["champ"]), ("active", c["test_survol"])],
+          lightcolor=[("active", c["test_survol"])], darkcolor=[("active", c["test_survol"])],
+          bordercolor=[("active", c["test_survol"])])
+    s.configure("Actualiser.TButton", font=(POLICE, 11), padding=(6, 3))
+    s.configure("Entete.TCheckbutton", background=c["fond"])
+    s.map("Entete.TCheckbutton", background=[("active", c["fond"])])
     # boutons des fenêtres d'alerte : même police et même marge pour le bouton rouge et le bouton gris
     s.configure("Dialogue.Accent.TButton", font=(POLICE, 10, "bold"), padding=(16, 8))
     s.configure("Dialogue.TButton", font=(POLICE, 10, "bold"), padding=(16, 8))
@@ -575,17 +587,35 @@ def fichier_preferences():
     return fichier
 
 
-def lire_langue():
-    """Préférence enregistrée : « auto » (langue de Windows) ou un code de langue. « auto » par défaut."""
+def lire_preferences():
+    """Préférences enregistrées (« clé=valeur » par ligne) : langue, versions_test…"""
+    prefs = {}
     try:
         for ligne in fichier_preferences().read_text(encoding="utf-8").splitlines():
-            if ligne.startswith("langue="):
-                code = ligne.split("=", 1)[1].strip()
-                if code == "auto" or code in textes.LANGUES:
-                    return code
+            if "=" in ligne:
+                cle, valeur = ligne.split("=", 1)
+                prefs[cle.strip()] = valeur.strip()
     except OSError:
         pass
-    return "auto"
+    return prefs
+
+
+def enregistrer_preference(cle, valeur):
+    """Enregistre une préférence en gardant les autres."""
+    prefs = lire_preferences()
+    prefs[cle] = str(valeur)
+    try:
+        f = fichier_preferences()
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("".join(f"{k}={v}\n" for k, v in prefs.items()), encoding="utf-8")
+    except OSError:
+        pass                        # préférence perdue, sans gravité
+
+
+def lire_langue():
+    """Préférence enregistrée : « auto » (langue de Windows) ou un code de langue. « auto » par défaut."""
+    code = lire_preferences().get("langue", "auto")
+    return code if code == "auto" or code in textes.LANGUES else "auto"
 
 
 def langue_effective(preference):
@@ -594,12 +624,7 @@ def langue_effective(preference):
 
 
 def enregistrer_langue(code):
-    try:
-        f = fichier_preferences()
-        f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(f"langue={code}\n", encoding="utf-8")
-    except OSError:
-        pass                        # préférence perdue, sans gravité
+    enregistrer_preference("langue", code)
 
 
 class Infobulle:
@@ -752,9 +777,17 @@ class Application(tk.Tk):
         self.dernier_resultat = None               # (messages, spoiler, ok) de la dernière génération
 
         self.maj = None                            # mise à jour disponible (infos GitHub) ou None
+        self.resultat_maj = None                   # dernière réponse de GitHub (mise_a_jour.chercher_tout)
+        # versions de test (pré-versions) proposées ? Choix enregistré ; sinon, coché d'office si la version
+        # installée est elle-même une version de test (testeurs)
+        pref_test = lire_preferences().get("versions_test")
+        self.test_choisi = pref_test in ("0", "1")
+        self.versions_test = tk.BooleanVar(value=pref_test == "1")
         self.dll_prete = False                     # DLL du randomizer installée et à jour
         self.construire()
         threading.Thread(target=self.verifier_mise_a_jour, daemon=True).start()
+        # l'appli peut rester ouverte longtemps (Nefer, 06/12/2026) : nouvelle vérification toutes les 30 min
+        self.after(VERIF_MAJ_MS, self.verification_reguliere)
         self.dossier_jeu.trace_add("write", lambda *_: self.actualiser_etat())
         self.personnage.trace_add("write", lambda *_: self.maj_personnage())
         self.maj_personnage()
@@ -801,7 +834,7 @@ class Application(tk.Tk):
         racine.pack(fill="both", expand=True)
 
         entete = ttk.Frame(racine)
-        entete.pack(fill="x", pady=(0, 12))
+        entete.pack(fill="x", pady=(0, 2))
         # logo (le zombie qui croque un dé) : logo_entete.png, déjà réduit à 40 px pour rester net
         if not getattr(self, "_logo_entete", None):
             self._logo_entete = None
@@ -834,8 +867,19 @@ class Application(tk.Tk):
         # bouton de mise à jour, à gauche des langues ; affiché seulement si une version plus récente existe
         self.bouton_maj = ttk.Button(entete, style="Maj.Accent.TButton", command=self.mettre_a_jour)
         self.sous_titre.pack(side="left", padx=(12, 0), pady=(10, 0))
-        if self.maj:
-            self.afficher_bouton_maj()
+        # petite ligne sous l'en-tête, à droite (06/12/2026) : [info] [⟳] [☐ Versions de test]
+        zone_maj = ttk.Frame(racine)
+        zone_maj.pack(fill="x", pady=(0, 8))
+        self.info_maj = ttk.Label(zone_maj, style="SousTitre.TLabel")
+        case_test = ttk.Checkbutton(zone_maj, text=self.t("versions_test"), variable=self.versions_test,
+                                    style="Entete.TCheckbutton", command=self.choisir_versions_test)
+        case_test.pack(side="right")
+        Infobulle(case_test, self.t("info_versions_test"))
+        self.bouton_actualiser = ttk.Button(zone_maj, text="⟳", style="Actualiser.TButton", width=3,
+                                            command=lambda: self.lancer_verification(manuelle=True))
+        self.bouton_actualiser.pack(side="right", padx=(0, 10))
+        Infobulle(self.bouton_actualiser, self.t("maj_verifier"))
+        self.actualiser_bouton_maj()
 
         self.onglets = ttk.Notebook(racine)
         self.onglets.pack(fill="both", expand=True)
@@ -1868,22 +1912,71 @@ class Application(tk.Tk):
             self.dossier_jeu.set(str(Path(d)))
 
     # ------------------------------------------------------------------ mise à jour de l'application
-    def verifier_mise_a_jour(self):
-        """(fil secondaire) Demande à GitHub s'il existe une version plus récente."""
+    def verifier_mise_a_jour(self, manuelle=False):
+        """(fil secondaire) Demande à GitHub s'il existe une version plus récente (stable et de test)."""
         mise_a_jour.nettoyer()                 # restes d'une mise à jour précédente
-        info = mise_a_jour.chercher(VERSION)
-        if info:
-            try:
-                self.after(0, lambda: self.signaler_mise_a_jour(info))
-            except (RuntimeError, tk.TclError):    # fenêtre déjà fermée
-                pass
+        resultat = mise_a_jour.chercher_tout(VERSION)
+        try:
+            self.after(0, lambda: self.recevoir_mise_a_jour(resultat, manuelle))
+        except (RuntimeError, tk.TclError):    # fenêtre déjà fermée
+            pass
 
-    def signaler_mise_a_jour(self, info):
-        self.maj = info
-        self.afficher_bouton_maj()
+    def lancer_verification(self, manuelle=False):
+        if manuelle:
+            self.bouton_actualiser.state(["disabled"])
+        threading.Thread(target=self.verifier_mise_a_jour, args=(manuelle,), daemon=True).start()
+
+    def verification_reguliere(self):
+        if not getattr(self, "telechargement", False):      # pas pendant un téléchargement
+            self.lancer_verification()
+        self.after(VERIF_MAJ_MS, self.verification_reguliere)
+
+    def recevoir_mise_a_jour(self, resultat, manuelle=False):
+        self.bouton_actualiser.state(["!disabled"])
+        if getattr(self, "telechargement", False):
+            return                             # téléchargement en cours : on ne touche pas au bouton
+        if resultat is None:                   # hors ligne : on garde ce qu'on savait
+            if manuelle:
+                self.message_maj(self.t("maj_hors_ligne"))
+            return
+        self.resultat_maj = resultat
+        if not self.test_choisi and resultat["locale_test"]:
+            self.versions_test.set(True)       # testeur : déjà sur une version de test
+        self.actualiser_bouton_maj()
+        if manuelle and not self.maj:
+            self.message_maj(self.t("maj_a_jour"))
+
+    def message_maj(self, texte):
+        """Petit message à côté du bouton ⟳ (À jour, hors ligne), effacé après quelques secondes."""
+        self.info_maj.configure(text=texte)
+        self.info_maj.pack(side="right", padx=(0, 10))
+        self.after(4000, self.actualiser_bouton_maj)
+
+    def choisir_versions_test(self):
+        self.test_choisi = True
+        enregistrer_preference("versions_test", "1" if self.versions_test.get() else "0")
+        self.actualiser_bouton_maj()
+
+    def actualiser_bouton_maj(self):
+        """Bouton rouge (version stable) ou orange (version de test) selon la case « Versions de test » ; case
+        décochée : une version de test plus récente est seulement signalée par une ligne discrète."""
+        r = self.resultat_maj
+        if r is not None:
+            self.maj = r["test"] if self.versions_test.get() else r["stable"]
+        self.info_maj.pack_forget()
+        if r and not self.versions_test.get() and r["test"] and r["test"]["test"]:
+            self.info_maj.configure(text=self.t("maj_test_info", version=r["test"]["version"]))
+            self.info_maj.pack(side="right", padx=(0, 10))
+        if self.maj:
+            self.afficher_bouton_maj()
+        else:
+            self.bouton_maj.pack_forget()
 
     def afficher_bouton_maj(self):
-        self.bouton_maj.configure(text=self.t("maj_disponible", version=self.maj["version"]))
+        test = self.maj.get("test")
+        self.bouton_maj.configure(text=self.t("maj_test_disponible" if test else "maj_disponible",
+                                              version=self.maj["version"]),
+                                  style="MajTest.TButton" if test else "Maj.Accent.TButton")
         self.bouton_maj.state(["!disabled"])
         if not self.bouton_maj.winfo_ismapped():
             self.bouton_maj.pack(side="right", padx=(0, 12), pady=(8, 0), before=self.sous_titre)
@@ -1896,6 +1989,7 @@ class Application(tk.Tk):
             return
         if not messagebox.askyesno(TITRE, self.t("maj_confirmer", version=info["version"], actuelle=VERSION)):
             return
+        self.telechargement = True
         self.bouton_maj.state(["disabled"])
         self.bouton_maj.configure(text=self.t("maj_telechargement", pct=0))
 
@@ -1920,6 +2014,7 @@ class Application(tk.Tk):
         self.destroy()
 
     def echec_mise_a_jour(self, erreur):
+        self.telechargement = False
         self.afficher_bouton_maj()
         if messagebox.askyesno(TITRE, self.t("maj_erreur", e=erreur)):
             webbrowser.open(self.maj.get("page") or URL_DEPOT + "/releases/latest")

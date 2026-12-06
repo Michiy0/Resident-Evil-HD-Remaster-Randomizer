@@ -56,7 +56,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 </tr>
 </table>
 
-## État : version 0.9.8.6.3 (test)
+## État : version 0.9.8.6.4 (test)
 
 | Pris en charge | À venir |
 |---|---|
@@ -79,12 +79,13 @@ autre version, le randomizer se met en veille et le jeu reste intact.
 Le randomizer est déjà jouable, mais il reste beaucoup de choses prévues. À peu près dans l'ordre :
 
 1. **Jill** : tester en jeu la logique des clés, le modèle au sol du couteau et les bouteilles du V-JOLT.
-2. **Les autres difficultés** : relever Débutant, Normal et Expert (les objets changent selon la difficulté), et
+2. **Onglet Qualité de vie** : intégré au randomizer, sans rien installer d'autre : **saut des portes**, résolution, fréquence d'images, fenêtre sans bordure et curseur de la souris caché (comme [Resident Evil Fusion Fix](#resident-evil-fusion-fix), qui ne marche peut-être pas avec toutes les versions du jeu).
+3. **Les autres difficultés** : relever Débutant, Normal et Expert (les objets changent selon la difficulté), et
    peut-être régler la difficulté automatiquement au début de la partie.
-3. **Le lance-flammes** (Chris seulement) : tester en jeu l'option *Pour les fous*.
-4. **Ennemis aléatoires** : mélanger les ennemis de chaque pièce.
-5. **Portes aléatoires** : chaque porte mène vers une autre pièce que d'habitude.
-6. **[Archipelago](#archipelago-à-venir)** : jouer en multi-mondes avec d'autres jeux.
+4. **Le lance-flammes** (Chris seulement) : tester en jeu l'option *Pour les fous*.
+5. **Ennemis aléatoires** : mélanger les ennemis de chaque pièce.
+6. **Portes aléatoires** : chaque porte mène vers une autre pièce que d'habitude.
+7. **[Archipelago](#archipelago-à-venir)** : jouer en multi-mondes avec d'autres jeux. Les objets reçus des autres joueurs s'afficheront **dans le jeu**.
 
 Tu peux aider dès maintenant en relevant les emplacements d'objets : voir [Aider le projet](#aider-le-projet).
 

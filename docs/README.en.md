@@ -54,7 +54,7 @@ or strategies.
 </tr>
 </table>
 
-## Status: version 0.9.8.6.3 (test)
+## Status: version 0.9.8.6.4 (test)
 
 | Supported | Coming |
 |---|---|
@@ -77,12 +77,13 @@ version the randomizer stays inactive and the game is untouched.
 The randomizer is already playable, but a lot is still planned. Roughly in order:
 
 1. **Jill**: test her support in game (keys logic, knife ground model, V-JOLT bottles).
-2. **Other difficulties**: survey Very Easy, Normal and Hard (items change with the difficulty), and maybe set the
+2. **Quality of Life tab**: built into the randomizer, so nothing else to install: **door skip**, resolution, frame rate, borderless window and hiding the mouse cursor (like [Resident Evil Fusion Fix](#resident-evil-fusion-fix), which may not work with every game version).
+3. **Other difficulties**: survey Very Easy, Normal and Hard (items change with the difficulty), and maybe set the
    difficulty automatically at the start of the game.
-3. **The flamethrower** (Chris only): test the *For the crazy ones* option in game.
-4. **Random enemies**: shuffle which enemies appear in each room.
-5. **Random doors**: each door leads to a different room than usual.
-6. **[Archipelago](#archipelago-coming-soon)**: play in a multiworld with other games.
+4. **The flamethrower** (Chris only): test the *For the crazy ones* option in game.
+5. **Random enemies**: shuffle which enemies appear in each room.
+6. **Random doors**: each door leads to a different room than usual.
+7. **[Archipelago](#archipelago-coming-soon)**: play in a multiworld with other games. Items received from other players will be shown **in game**.
 
 You can help right now by surveying item locations: see [Help the project](#help-the-project).
 

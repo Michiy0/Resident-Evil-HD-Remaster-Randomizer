@@ -87,8 +87,23 @@ def _ouvrir(url, delai):
     return urllib.request.urlopen(req, timeout=delai, context=contexte_ssl())
 
 
-def chercher(version_locale, delai=6):
-    """Infos de la mise à jour disponible, ou None (à jour, hors ligne, pas d'archive pour ce système…)."""
+def _info(rel):
+    """Infos d'une version qui a une archive pour ce système, ou None."""
+    for a in rel.get("assets", []):
+        if a.get("name", "").endswith(SUFFIXE):
+            digest = a.get("digest") or ""
+            return {"version": rel["tag_name"].lstrip("v"), "page": rel.get("html_url"),
+                    "url": a.get("browser_download_url"), "nom": a["name"], "taille": a.get("size"),
+                    "sha256": digest[7:].lower() if digest.startswith("sha256:") else None,
+                    "test": bool(rel.get("prerelease"))}
+    return None
+
+
+def chercher_tout(version_locale, delai=6):
+    """(Jojo, 06/12/2026) Une seule demande à GitHub. Renvoie None (hors ligne…) ou
+    {"stable": infos de la version stable plus récente ou None, "test": infos de la version la plus récente,
+    versions de test comprises (« pré-version »), ou None, "locale_test": la version installée est une version de
+    test}. Les brouillons sont toujours ignorés."""
     if os.environ.get("RANDOMIZER_SANS_MAJ"):
         return None
     try:
@@ -96,18 +111,31 @@ def chercher(version_locale, delai=6):
             versions = json.load(r)
     except Exception:
         return None
-    # les versions de test sont publiées en « pré-version » : on les prend aussi (pas les brouillons)
-    candidates = [v for v in versions if isinstance(v, dict) and not v.get("draft")
-                  and version_vers_tuple(v.get("tag_name")) and plus_recente(v["tag_name"], version_locale)]
-    candidates.sort(key=lambda v: version_vers_tuple(v["tag_name"]), reverse=True)
+    versions = [v for v in versions if isinstance(v, dict) and not v.get("draft")
+                and version_vers_tuple(v.get("tag_name"))]
+    locale = version_vers_tuple(version_locale)
+    resultat = {"stable": None, "test": None,
+                "locale_test": any(v.get("prerelease") and version_vers_tuple(v["tag_name"]) == locale
+                                   for v in versions)}
+    candidates = sorted((v for v in versions if plus_recente(v["tag_name"], version_locale)),
+                        key=lambda v: version_vers_tuple(v["tag_name"]), reverse=True)
     for rel in candidates:                     # la plus récente qui a une archive pour ce système
-        for a in rel.get("assets", []):
-            if a.get("name", "").endswith(SUFFIXE):
-                digest = a.get("digest") or ""
-                return {"version": rel["tag_name"].lstrip("v"), "page": rel.get("html_url"),
-                        "url": a.get("browser_download_url"), "nom": a["name"], "taille": a.get("size"),
-                        "sha256": digest[7:].lower() if digest.startswith("sha256:") else None}
-    return None
+        info = _info(rel)
+        if not info:
+            continue
+        if resultat["test"] is None:
+            resultat["test"] = info
+        if not info["test"]:
+            resultat["stable"] = info
+            break
+    return resultat
+
+
+def chercher(version_locale, delai=6, tests=True):
+    """Infos de la mise à jour disponible, ou None (à jour, hors ligne, pas d'archive pour ce système…).
+    tests : les versions de test (« pré-version ») comptent aussi."""
+    r = chercher_tout(version_locale, delai)
+    return (r["test"] if tests else r["stable"]) if r else None
 
 
 def telecharger(info, cible, progres=lambda fraction: None):

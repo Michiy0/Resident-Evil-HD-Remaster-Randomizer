@@ -79,11 +79,12 @@ outra versão o randomizer fica inativo e o jogo não é alterado.
 O randomizer já é jogável, mas ainda há muito planejado, mais ou menos nesta ordem:
 
 1. **Jill**: testar no jogo (lógica das chaves, modelo no chão da faca, garrafas do V-JOLT).
-2. **Outras dificuldades**: os itens mudam com a dificuldade.
-3. **O lança-chamas** (só Chris).
-4. **Inimigos aleatórios**.
-5. **Portas aleatórias**: cada porta leva a outra sala.
-6. **Archipelago**: multimundo com outros jogos.
+2. **Aba Qualidade de vida**: integrada ao randomizer, sem instalar mais nada: **pular portas**, resolução, taxa de quadros, janela sem bordas e esconder o cursor do mouse.
+3. **Outras dificuldades**: os itens mudam com a dificuldade.
+4. **O lança-chamas** (só Chris).
+5. **Inimigos aleatórios**.
+6. **Portas aleatórias**: cada porta leva a outra sala.
+7. **Archipelago**: multimundo com outros jogos. Os itens recebidos de outros jogadores aparecerão **no jogo**.
 
 ## Archipelago (em breve)
 

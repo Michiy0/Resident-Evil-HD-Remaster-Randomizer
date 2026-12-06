@@ -80,11 +80,12 @@ anderen Version bleibt der Randomizer inaktiv und das Spiel unverändert.
 Der Randomizer ist schon spielbar, aber vieles ist noch geplant, ungefähr in dieser Reihenfolge:
 
 1. **Jill**: im Spiel testen (Schlüssellogik, Bodenmodell des Messers, V-JOLT-Flaschen).
-2. **Weitere Schwierigkeitsgrade**: die Gegenstände ändern sich mit dem Schwierigkeitsgrad.
-3. **Der Flammenwerfer** (nur Chris).
-4. **Zufällige Gegner**.
-5. **Zufällige Türen**: jede Tür führt in einen anderen Raum.
-6. **Archipelago**: Multiworld mit anderen Spielen.
+2. **Tab Komfort (Quality of Life)**: direkt im Randomizer, ohne weitere Installation: **Türen überspringen**, Auflösung, Bildrate, randloses Fenster und Mauszeiger ausblenden.
+3. **Weitere Schwierigkeitsgrade**: die Gegenstände ändern sich mit dem Schwierigkeitsgrad.
+4. **Der Flammenwerfer** (nur Chris).
+5. **Zufällige Gegner**.
+6. **Zufällige Türen**: jede Tür führt in einen anderen Raum.
+7. **Archipelago**: Multiworld mit anderen Spielen. Von anderen Spielern erhaltene Gegenstände werden **im Spiel** angezeigt.
 
 ## Archipelago (demnächst)
 
