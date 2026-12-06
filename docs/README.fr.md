@@ -25,6 +25,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
   c'est prêt. Un clic suffit pour revenir au jeu d'origine.
 - **Rien d'autre à installer** : une petite DLL se charge avec le jeu et fait le travail. Le code du jeu n'est
   jamais modifié.
+- **Chris et Jill** : Chris en Facile, Jill en Très facile, en nouvelle partie et en *Une fois de plus*.
 - **Windows et Steam Deck** : application Windows, et application Linux native pour le Steam Deck.
 - **9 langues** : français, anglais, allemand, italien, japonais, espagnol, portugais, russe et chinois (langue du système
   par défaut).
@@ -77,7 +78,7 @@ autre version, le randomizer se met en veille et le jeu reste intact.
 
 Le randomizer est déjà jouable, mais il reste beaucoup de choses prévues. À peu près dans l'ordre :
 
-1. **Jill** : tester en jeu (logique des clés, modèle au sol du couteau, bouteilles du V-JOLT).
+1. **Jill** : tester en jeu la logique des clés, le modèle au sol du couteau et les bouteilles du V-JOLT.
 2. **Les autres difficultés** : relever Débutant, Normal et Expert (les objets changent selon la difficulté), et
    peut-être régler la difficulté automatiquement au début de la partie.
 3. **Le lance-flammes** (Chris seulement) : tester en jeu l'option *Pour les fous*.
@@ -191,7 +192,8 @@ système, anglais sinon).
   jour / désinstaller la DLL (et l'option de lancement sur Steam Deck). L'application s'ouvre ici tant
   que la DLL n'est pas installée et à jour.
 - **Générer une seed** — débloqué une fois la DLL en place, avec huit sous-onglets :
-  - *Personnage et difficulté* : la difficulté en deux colonnes, *Nouvelle partie* (réponse à la première
+  - *Personnage et difficulté* : Chris (Facile) ou Jill (Très facile) ; ce qui n'existe que pour un personnage
+    n'est montré qu'avec lui. La difficulté en deux colonnes, *Nouvelle partie* (réponse à la première
     question : I. Old school, II. Gamer, III. Casual) et *Une fois de plus* (jeu déjà terminé, difficulté
     choisie par son nom ; les armes infinies débloquées ne sont pas données, passer par *Armes bonus*), et l'option
     *Clé du placard dès le départ* (la clé de la salle des costumes est dans la malle dès le début, et sa porte
@@ -199,11 +201,13 @@ système, anglais sinon).
   - *Options* : objets visibles par terre (cochée d'office ; décochée, on voit l'objet d'origine jusqu'au ramassage) et malle de départ aléatoire (cochée d'office) ;
   - *Armes* : armes aléatoires (cocher la case affiche la liste des armes, dont le couteau de la salle de l'araignée ; décoche celles qui doivent rester à
     leur place), arme garantie au départ (donnée dans l'inventaire, avec ses munitions ; son emplacement reçoit un
-    objet au hasard) et couteau de départ aléatoire (le couteau se retrouve ailleurs : sans arme garantie, on peut
+    objet au hasard ; avec Jill, elle remplace son pistolet de départ, qui prend sa place) et couteau de départ aléatoire (le couteau se retrouve ailleurs : sans arme garantie, on peut
     commencer sans arme) ; en dessous, la carte *Gourde* : gourde aléatoire et gourde remplie au ramassage ;
   - *Clés et objets d'énigme* : clés aléatoires et objets d'énigme aléatoires, chacun avec sa liste (décoche un
-    objet pour le laisser à sa place ; *Disque MO* déplie les 3 disques, *Vieille clé* les 5 vieilles clés). La logique garde la partie finissable ;
-  - *Pour les fous* : fin garantie seulement (seule la fin est vérifiée) et sans logique (hasard pur ; les deux demandent les clés ou objets d'énigme aléatoires), objets importants dans la serre (y ouvrir le mauvais tuyau tue les plantes et peut détruire les objets mis à leur place ; décochée, seuls des objets ordinaires remplacent les plantes) fusées de signalisation n'importe où (pour appeler l'hélicoptère à la fin, il faut d'abord ramasser l'objet posé à leur place sur l'héliport) et emblème doré mélangé (dans la cachette du bar, on reçoit un autre objet ; il faut avoir l'emblème sur soi en le prenant, sinon on reste enfermé) ;
+    objet pour le laisser à sa place ; *Disque MO* déplie les 3 disques, *Vieille clé* les 5 vieilles clés), en deux
+    tuiles ; avec Jill, une troisième tuile, *Bouteilles vides (V-JOLT)* : aléatoires, ou aléatoires mais toujours
+    trouvées avant la Plante 42. La logique garde la partie finissable ;
+  - *Pour les fous* : fin garantie seulement (seule la fin est vérifiée) et sans logique (hasard pur ; les deux demandent les clés ou objets d'énigme aléatoires), objets importants dans la serre (y ouvrir le mauvais tuyau tue les plantes et peut détruire les objets mis à leur place ; décochée, seuls des objets ordinaires remplacent les plantes) fusées de signalisation n'importe où (pour appeler l'hélicoptère à la fin, il faut d'abord ramasser l'objet posé à leur place sur l'héliport) emblème doré mélangé (dans la cachette du bar, on reçoit un autre objet ; il faut avoir l'emblème sur soi en le prenant, sinon on reste enfermé) et lance-flammes mélangé (Chris : ramasser l'objet du passage du rocher referme la porte derrière soi, il faut avoir le lance-flammes sur soi avant) ;
   - *Ennemis* : ennemis aléatoires (à venir) ;
   - *Portes* : portes aléatoires, chaque porte mène vers une autre pièce (à venir) ;
   - *Fun* : armes bonus (au choix le Samurai Edge, le lance-roquettes ou les deux) et capsule de carburant pleine
@@ -217,7 +221,7 @@ système, anglais sinon).
   pièce cache quelque chose ; chaque case reste cachée jusqu'au clic, avec une barre de recherche.
 - **Archipelago** — à venir : le formulaire de connexion (grisé) et ce qu'il reste à faire.
 - **Aider le projet** — le mode relevé et les barres d'avancement (voir plus bas).
-- **Info** — les crédits (auteur, testeurs, remerciements) et le lien vers cette page.
+- **Info** — les crédits (auteur, très gros bêta-testeurs dans une tuile dorée, testeurs, remerciements) et le lien vers cette page.
 
 Les options marquées « à venir » (ennemis, portes, Archipelago…) sont visibles mais grisées.
 

@@ -67,6 +67,7 @@ oder Strategien zu vergleichen.
 | **Gegenstände am Boden sichtbar**: Der neue Gegenstand erscheint im Raum und in der Vorschau, auch fallengelassene oder enthüllte Gegenstände (Hundehalsband, Grabsymbole), untersuchte Gegenstände (Emblem am Kamin, Angelhaken) und in kurzen Szenen erhaltene; Option **Zufällige Kiste am Start** | — |
 | Option **Zufällige Waffen** (Pistole, Gewehr, Kampfgewehr, Magnum) und **Garantierte Startwaffe** (zu Spielbeginn ins Inventar, mit Munition); Option **Zufälliges Startmesser** (du kannst ohne Waffe beginnen!); echte Bodenmodelle für Messer, Samurai Edge und Raketenwerfer mit unendlicher Munition | Weitere Waffen (Granatwerfer, Flammenwerfer), zufällige Gegner, zufällige Türen |
 | **Feldflasche**: zufällige Feldflasche (immer auffindbar) und schon gefüllte Feldflasche (2 Ladungen) | — |
+| **Jill**: leere V-JOLT-Flaschen (zufällig oder immer vor Pflanze 42), Feuerzeug, Granatwerfer und Granaten, Batterien des Elektroschockers, Bodenmodell ihres eigenen Messers; die garantierte Startwaffe ersetzt ihre Pistole | — |
 | Bereich **Spaß**: **Bonuswaffen** (Samurai Edge und Raketenwerfer mit unendlicher Munition) und **schon volle Treibstoffkapsel** (sie explodiert, wenn du rennst, getroffen wirst oder schießt!). **Für Verrückte**: wichtige Gegenstände im Gewächshaus, **Signalraketen überall**, **Nur das Ende garantiert** und **Ohne Logik** (reines Chaos) | — |
 | Tab **Hinweise**: wo jeder wichtige Gegenstand ist (Bereich, dann genauer Raum) und ob ein Raum etwas verbirgt, jeder Hinweis bis zum Klick verborgen, mit Suchleiste | — |
 | Windows und **Steam Deck** (im Spiel unter Proton getestet, auch SD-Karte); Linux | **[Archipelago](#archipelago-demnächst)** |
@@ -78,7 +79,7 @@ anderen Version bleibt der Randomizer inaktiv und das Spiel unverändert.
 
 Der Randomizer ist schon spielbar, aber vieles ist noch geplant, ungefähr in dieser Reihenfolge:
 
-1. **Jill**: im Spiel testen (Schlüssellogik, Startinventar, Bodenmodell des Messers).
+1. **Jill**: im Spiel testen (Schlüssellogik, Bodenmodell des Messers, V-JOLT-Flaschen).
 2. **Weitere Schwierigkeitsgrade**: die Gegenstände ändern sich mit dem Schwierigkeitsgrad.
 3. **Der Flammenwerfer** (nur Chris).
 4. **Zufällige Gegner**.
@@ -146,13 +147,14 @@ Die App hat sieben Tabs und oben rechts eine Sprachauswahl („Automatisch“ = 
 - **Installation** — Spielordner, Status von Randomizer und installiertem Seed, DLL installieren /
   aktualisieren / deinstallieren (und die Startoption auf dem Steam Deck).
 - **Seed erstellen** — mit acht Untertabs:
-  - *Charakter und Schwierigkeit*;
+  - *Charakter und Schwierigkeit*: Chris (Leicht) oder Jill (Sehr leicht); was es nur für eine Figur gibt, wird nur mit ihr angezeigt;
   - *Optionen*: Gegenstände am Boden sichtbar, Zufällige Kiste am Start;
   - *Waffen*: Zufällige Waffen (mit Waffenliste), Garantierte Startwaffe, Zufälliges Startmesser; darunter die
     *Feldflasche* (zufällig, schon gefüllt);
   - *Schlüssel und Rätselgegenstände*: zufällige Schlüssel und Rätselgegenstände, jeweils mit Liste (*MO-Disk*
     klappt die 3 Disks auf, *Alter Schlüssel* die 5 alten Schlüssel);
-  - *Für Verrückte*: nur das Ende garantiert; ohne Logik; wichtige Gegenstände im Gewächshaus; Signalraketen überall;
+    Mit Jill eine dritte Kachel: *Leere Flaschen (V-JOLT)*.
+  - *Für Verrückte*: nur das Ende garantiert; ohne Logik; wichtige Gegenstände im Gewächshaus; Signalraketen überall; goldenes Emblem gemischt; Flammenwerfer gemischt (Chris: den Gegenstand im Felsgang erst mit dem Flammenwerfer aufheben, die Tür schließt sich hinter dir);
   - *Gegner*: Zufällige Gegner (demnächst);
   - *Türen*: Zufällige Türen, jede Tür führt in einen anderen Raum (demnächst);
   - *Spaß*: Bonuswaffen (Samurai Edge, Raketenwerfer oder beide) und schon volle Treibstoffkapsel;

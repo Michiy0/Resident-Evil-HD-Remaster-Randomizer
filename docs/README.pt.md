@@ -66,6 +66,7 @@ estratégias.
 | **Itens visíveis no chão**: o novo item aparece na sala e na prévia, inclusive itens largados ou revelados durante o jogo (coleira do cão, emblemas do túmulo), itens obtidos ao examinar algo (emblema da lareira, anzol) e itens pegos durante uma cena curta; opção **Baú inicial aleatório** | — |
 | Opção **Armas aleatórias** (pistola, espingarda, espingarda de assalto, magnum) e **Arma garantida no início** (no inventário ao começar, com munição); opção **Faca inicial aleatória** (você pode começar sem arma!); modelos reais no chão para a faca, a Samurai Edge e o lança-foguetes ilimitados | Outras armas (lança-granadas, lança-chamas), inimigos aleatórios, portas aleatórias |
 | **Cantil**: cantil aleatório (sempre encontrável) e cantil já cheio (2 cargas) | — |
+| **Jill**: garrafas vazias do V-JOLT (aleatórias ou sempre antes da Planta 42), isqueiro, lança-granadas e granadas, baterias da arma de choque, modelo no chão da própria faca; a arma garantida substitui a pistola dela | — |
 | Seção **Diversão**: **armas bônus** (Samurai Edge e lança-foguetes com munição ilimitada) e **cápsula de combustível já cheia** (explode se você correr, for atingido ou atirar!). **Para os loucos**: itens importantes na estufa, **sinalizadores em qualquer lugar**, **só o final garantido** e **sem lógica** (caos puro) | — |
 | Aba **Dicas**: onde está cada item importante (área, depois sala exata) e se cada sala esconde algo, cada dica oculta até o clique, com barra de busca | — |
 | Windows e **Steam Deck** (testado no jogo com Proton, inclusive no cartão SD); Linux | **[Archipelago](#archipelago-em-breve)** |
@@ -77,7 +78,7 @@ outra versão o randomizer fica inativo e o jogo não é alterado.
 
 O randomizer já é jogável, mas ainda há muito planejado, mais ou menos nesta ordem:
 
-1. **Jill**: testar no jogo (lógica das chaves, inventário inicial, modelo no chão da faca).
+1. **Jill**: testar no jogo (lógica das chaves, modelo no chão da faca, garrafas do V-JOLT).
 2. **Outras dificuldades**: os itens mudam com a dificuldade.
 3. **O lança-chamas** (só Chris).
 4. **Inimigos aleatórios**.
@@ -143,13 +144,14 @@ O app tem sete abas e um seletor de idioma no canto superior direito (“Automá
 - **Instalação** — pasta do jogo, estado do randomizer e da seed instalada, instalar / atualizar /
   desinstalar a DLL (e a opção de inicialização no Steam Deck).
 - **Gerar uma semente** — com oito subabas:
-  - *Personagem e dificuldade*;
+  - *Personagem e dificuldade*: Chris (Fácil) ou Jill (Muito fácil); o que só existe para um personagem só aparece com ele;
   - *Opções*: itens visíveis no chão, baú inicial aleatório;
   - *Armas*: armas aleatórias (com a lista de armas), arma garantida no início, faca inicial aleatória; abaixo, o
     *Cantil* (aleatório, já cheio);
   - *Chaves e itens de enigma*: chaves e itens de enigma aleatórios, cada um com sua lista (*Disco MO* abre os
     3 discos, *Old Key* as 5 chaves velhas);
-  - *Para os loucos*: só o final garantido; sem lógica; itens importantes na estufa; sinalizadores em qualquer lugar;
+    Com Jill, um terceiro cartão: *Garrafas vazias (V-JOLT)*.
+  - *Para os loucos*: só o final garantido; sem lógica; itens importantes na estufa; sinalizadores em qualquer lugar; emblema dourado embaralhado; lança-chamas embaralhado (Chris: pegue o item do corredor da rocha só com o lança-chamas, a porta se fecha atrás de você);
   - *Inimigos*: inimigos aleatórios (em breve);
   - *Portas*: portas aleatórias, cada porta leva a outra sala (em breve);
   - *Diversão*: armas bônus (Samurai Edge, lança-foguetes ou os dois) e cápsula de combustível já cheia;

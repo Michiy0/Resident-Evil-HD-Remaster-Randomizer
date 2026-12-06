@@ -67,6 +67,7 @@ o estrategias.
 | **Objetos visibles en el suelo**: el nuevo objeto aparece en la sala y en la vista previa, también los objetos que caen o aparecen durante la partida (collar del perro, emblemas de la tumba), los que se obtienen al examinar algo (emblema de la chimenea, anzuelo) y los que se toman en una breve escena; opción **Baúl inicial aleatorio** | — |
 | Opción **Armas aleatorias** (pistola, escopeta, escopeta de asalto, magnum) y **Arma garantizada al inicio** (en el inventario al empezar, con su munición); opción **Cuchillo inicial aleatorio** (¡puedes empezar sin arma!); modelos reales en el suelo para el cuchillo, la Samurai Edge y el lanzacohetes ilimitados | Otras armas (lanzagranadas, lanzallamas), enemigos aleatorios, puertas aleatorias |
 | **Cantimplora**: cantimplora aleatoria (siempre se encuentra) y cantimplora ya llena (2 cargas) | — |
+| **Jill**: botellas vacías del V-JOLT (aleatorias o siempre antes de la Planta 42), mechero, lanzagranadas y granadas, baterías de la pistola eléctrica, modelo en el suelo de su propio cuchillo; el arma garantizada sustituye su pistola | — |
 | Sección **Diversión**: **armas extra** (Samurai Edge y lanzacohetes con munición ilimitada) y **cápsula de combustible ya llena** (¡explota si corres, te golpean o disparas!). **Para los locos**: objetos importantes en el invernadero, **bengalas en cualquier lugar**, **solo el final garantizado** y **sin lógica** (caos puro) | — |
 | Pestaña **Pistas**: dónde está cada objeto importante (zona, luego sala exacta) y si cada sala esconde algo, cada pista oculta hasta el clic, con barra de búsqueda | — |
 | Windows y **Steam Deck** (probado en el juego con Proton, también en tarjeta SD); Linux | **[Archipelago](#archipelago-próximamente)** |
@@ -78,7 +79,7 @@ con cualquier otra versión el randomizer queda inactivo y el juego no se toca.
 
 El randomizer ya se puede jugar, pero aún hay mucho previsto, más o menos en este orden:
 
-1. **Jill**: probar en el juego (lógica de las llaves, inventario inicial, modelo en el suelo del cuchillo).
+1. **Jill**: probar en el juego (lógica de las llaves, modelo en el suelo del cuchillo, botellas del V-JOLT).
 2. **Otras dificultades**: los objetos cambian según la dificultad.
 3. **El lanzallamas** (solo Chris).
 4. **Enemigos aleatorios**.
@@ -145,13 +146,14 @@ La aplicación tiene siete pestañas y un selector de idioma arriba a la derecha
 - **Instalación** — carpeta del juego, estado del randomizer y de la seed instalada, instalar / actualizar /
   desinstalar la DLL (y la opción de lanzamiento en Steam Deck).
 - **Generar una semilla** — con ocho subpestañas:
-  - *Personaje y dificultad*;
+  - *Personaje y dificultad*: Chris (Fácil) o Jill (Muy fácil); lo que solo existe para un personaje solo se muestra con él;
   - *Opciones*: objetos visibles en el suelo, baúl inicial aleatorio;
   - *Armas*: armas aleatorias (con la lista de armas), arma garantizada al inicio, cuchillo inicial aleatorio;
     debajo, la *Cantimplora* (aleatoria, ya llena);
   - *Llaves y objetos de puzle*: llaves y objetos de puzle aleatorios, cada uno con su lista (*Disco MO*
     despliega los 3 discos, *Llave vieja* las 5 llaves viejas);
-  - *Para los locos*: solo el final garantizado; sin lógica; objetos importantes en el invernadero; bengalas en cualquier lugar;
+    Con Jill, una tercera tarjeta: *Botellas vacías (V-JOLT)*.
+  - *Para los locos*: solo el final garantizado; sin lógica; objetos importantes en el invernadero; bengalas en cualquier lugar; emblema dorado mezclado; lanzallamas mezclado (Chris: recoge el objeto del pasillo de la roca solo con el lanzallamas, la puerta se cierra detrás de ti);
   - *Enemigos*: enemigos aleatorios (próximamente);
   - *Puertas*: puertas aleatorias, cada puerta lleva a otra sala (próximamente);
   - *Diversión*: armas extra (Samurai Edge, lanzacohetes o ambos) y cápsula de combustible ya llena;

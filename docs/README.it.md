@@ -67,6 +67,7 @@ tempi o strategie.
 | **Oggetti visibili a terra**: il nuovo oggetto appare nella stanza e nell'anteprima, anche gli oggetti lasciati cadere o rivelati durante la partita (collare del cane, stemmi della tomba), quelli ottenuti esaminando qualcosa (emblema del camino, amo) e quelli presi durante una breve scena; opzione **Baule iniziale casuale** | — |
 | Opzione **Armi casuali** (pistola, fucile, fucile d'assalto, magnum) e **Arma garantita all'inizio** (nell'inventario all'avvio, con le munizioni); opzione **Coltello iniziale casuale** (puoi iniziare senza armi!); veri modelli a terra per il coltello, la Samurai Edge e il lanciarazzi illimitati | Altre armi (lanciagranate, lanciafiamme), nemici casuali, porte casuali |
 | **Borraccia**: borraccia casuale (sempre trovabile) e borraccia già piena (2 cariche) | — |
+| **Jill**: bottiglie vuote del V-JOLT (casuali o sempre prima della Pianta 42), accendino, lanciagranate e granate, batterie dello storditore, modello a terra del suo coltello; l'arma garantita sostituisce la sua pistola | — |
 | Sezione **Divertimento**: **armi bonus** (Samurai Edge e lanciarazzi con munizioni illimitate) e **capsula di carburante già piena** (esplode se corri, vieni colpito o spari!). **Per i pazzi**: oggetti importanti nella serra, **razzi di segnalazione ovunque**, **solo il finale garantito** e **senza logica** (caos puro) | — |
 | Scheda **Indizi**: dove si trova ogni oggetto importante (zona, poi stanza esatta) e se ogni stanza nasconde qualcosa, ogni indizio nascosto fino al clic, con barra di ricerca | — |
 | Windows e **Steam Deck** (testato in gioco con Proton, anche su scheda SD); Linux | **[Archipelago](#archipelago-in-arrivo)** |
@@ -78,7 +79,7 @@ qualsiasi altra versione il randomizer resta inattivo e il gioco non viene tocca
 
 Il randomizer è già giocabile, ma c'è ancora molto in programma, più o meno in quest'ordine:
 
-1. **Jill**: provare in gioco (logica delle chiavi, inventario iniziale, modello a terra del coltello).
+1. **Jill**: provare in gioco (logica delle chiavi, modello a terra del coltello, bottiglie del V-JOLT).
 2. **Altre difficoltà**: gli oggetti cambiano con la difficoltà.
 3. **Il lanciafiamme** (solo Chris).
 4. **Nemici casuali**.
@@ -143,13 +144,14 @@ L'app ha sette schede e un selettore della lingua in alto a destra («Automatica
 - **Installazione** — cartella del gioco, stato del randomizer e del seed installato, installare / aggiornare
   / disinstallare la DLL (e l'opzione di avvio su Steam Deck).
 - **Genera un seed** — con otto sottoschede:
-  - *Personaggio e difficoltà*;
+  - *Personaggio e difficoltà*: Chris (Facile) o Jill (Molto facile); ciò che esiste solo per un personaggio si vede solo con lui;
   - *Opzioni*: oggetti visibili a terra, baule iniziale casuale;
   - *Armi*: armi casuali (con l'elenco delle armi), arma garantita all'inizio, coltello iniziale casuale; sotto, la
     *Borraccia* (casuale, già piena);
   - *Chiavi e oggetti degli enigmi*: chiavi e oggetti degli enigmi casuali, ognuno con il suo elenco (*Disco MO*
     apre i 3 dischi, *Vecchia chiave* le 5 vecchie chiavi);
-  - *Per i pazzi*: solo il finale garantito; senza logica; oggetti importanti nella serra; razzi di segnalazione ovunque;
+    Con Jill, una terza scheda: *Bottiglie vuote (V-JOLT)*.
+  - *Per i pazzi*: solo il finale garantito; senza logica; oggetti importanti nella serra; razzi di segnalazione ovunque; emblema dorato mescolato; lanciafiamme mescolato (Chris: raccogli l'oggetto del corridoio del masso solo con il lanciafiamme, la porta si chiude dietro di te);
   - *Nemici*: nemici casuali (in arrivo);
   - *Porte*: porte casuali, ogni porta porta a un'altra stanza (in arrivo);
   - *Divertimento*: armi bonus (Samurai Edge, lanciarazzi o entrambi) e capsula di carburante già piena;
