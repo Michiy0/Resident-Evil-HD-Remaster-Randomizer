@@ -934,20 +934,6 @@ T = {
         "Выберите её же в игре, иначе сид не применяется.",
         "种子是为已记录的难度制作的：克里斯为“简单”，吉尔为“非常简单”（“III. Casual”）。请在游戏中选择相同难度，"
         "否则种子不会生效。"),
-    "note_jill": (
-        "Jill en « Une fois de plus » : si tu as débloqué des armes infinies, la malle et l'inventaire de départ ne "
-        "sont pas mélangés (ce départ n'est pas encore relevé).",
-        "Jill in “Once more”: if you have unlocked infinite weapons, the starting item box and inventory are not "
-        "shuffled (this start has not been surveyed yet).",
-        "ジルの「もう一度」：無限武器を解放している場合、開始時のアイテムボックスとインベントリはシャッフルされま"
-        "せん（この開始状態はまだ調査していません）。",
-        "Jill en «Una vez más»: si has desbloqueado armas infinitas, el baúl y el inventario iniciales no se mezclan "
-        "(este inicio aún no se ha registrado).",
-        "Jill em “Mais uma vez”: se você desbloqueou armas infinitas, o baú e o inventário iniciais não são "
-        "embaralhados (esse início ainda não foi levantado).",
-        "Джилл в режиме «Ещё раз»: если у вас открыто бесконечное оружие, стартовый сундук и инвентарь не "
-        "перемешиваются (такой старт ещё не изучен).",
-        "吉尔的“再来一次”：如果已解锁无限武器，开局物品箱和物品栏不会随机（这种开局尚未记录）。"),
     "note_couteau_aleatoire": (
         "Le couteau du début est remplacé par un objet au hasard et se retrouve ailleurs. Sans « Arme garantie au "
         "départ », tu risques de commencer la partie sans aucune arme !",
@@ -1958,11 +1944,6 @@ ALLEMAND_ITALIEN.update({
         "Casual“). Wähle im Spiel denselben, sonst wird der Seed nicht angewendet.",
         "I seed sono fatti per la difficoltà rilevata: Facile con Chris, Molto facile con Jill («III. Casual»). "
         "Scegli la stessa nel gioco, altrimenti il seed non viene applicato."),
-    "note_jill": (
-        "Jill in „Noch einmal“: Wenn du unendliche Waffen freigeschaltet hast, werden Start-Truhe und Inventar nicht "
-        "gemischt (dieser Start ist noch nicht erfasst).",
-        "Jill in «Ancora una volta»: se hai sbloccato armi infinite, il baule e l'inventario iniziali non vengono "
-        "mescolati (questo inizio non è ancora stato rilevato)."),
     "note_couteau_aleatoire": (
         "Das Messer vom Anfang wird durch einen zufälligen Gegenstand ersetzt und landet woanders. Ohne „Garantierte "
         "Startwaffe“ beginnst du das Spiel eventuell ganz ohne Waffe!",

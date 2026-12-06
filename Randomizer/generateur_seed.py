@@ -332,7 +332,9 @@ def placer_armes_bonus(resultat, graine, ids_bonus=None):
     """Option « Armes bonus » (Fun) : chaque arme bonus choisie (Samurai Edge, lance-roquettes illimité) remplace un
     objet ordinaire choisi selon la graine (jamais une arme, ni l'emplacement de départ du hall). ids_bonus : ids
     à placer (None = toutes). Chaque arme garde sa place, qu'on coche l'autre ou non. Renvoie les pièces."""
-    candidats = [r for r in resultat if r["nouveau"]["id"] not in IDS_ARMES
+    # jamais dans l'inventaire ni la malle de départ (Nefer, 05/12/2026 : couteau de départ remplacé par le lance-
+    # roquettes infini) : une arme bonus se trouve en jouant
+    candidats = [r for r in resultat if r["nouveau"]["id"] not in IDS_ARMES and r["piece"] not in PIECES_SPECIALES
                  # jamais perdus : clés, objets d'énigme, gourde et fusées (placées par la logique)
                  and r["nouveau"]["id"] not in (logique_cles.IDS_CLES | logique_cles.IDS_ENIGMES
                                                 | {ID_GOURDE, logique_cles.ID_FUSEES} | set(logique_cles.IDS_COUTEAUX))
@@ -862,9 +864,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
         armes_depart = ids_armes - {logique_cles.ID_COUTEAU_ARAIGNEE}
         depart = (remplacer_pistolet_jill(resultat, graine, armes_depart) if personnage == "Jill"
                   else garantir_arme_depart(resultat, graine, armes_depart))
-    if armes_bonus:
-        placer_armes_bonus(resultat, graine, armes_bonus)
-    # après les armes bonus (elles aussi) : plantes de la serre (sauf option) et emplacements risqués
+    # plantes de la serre (sauf option) et emplacements risqués (armes bonus : au dernier passage, plus bas)
     proteger_serre(resultat, graine, IDS_ARMES | IDS_ARMES_BONUS, serre_dangereuse)
     if ids_logique and sans_logique:         # « Pour les fous » : au hasard, seulement hors des emplacements risqués
         proteger_serre(resultat, graine, ids_logique, serre_dangereuse)
@@ -872,6 +872,10 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
                                            fin_garantie, personnage, avant):
         dire(Msg("gen_cles_echec"))          # en dernier : les clés gardent la place que la logique leur donne
         return False
+    # armes bonus après la logique (05/12/2026) : elle déplace les objets ordinaires et pouvait en remettre une dans la
+    # malle de départ ; elles remplacent un objet ordinaire, sans effet sur la logique
+    if armes_bonus:
+        placer_armes_bonus(resultat, graine, armes_bonus)
     # la logique déplace les objets ordinaires (dont les armes) pour placer les clés : une arme a pu retomber sur un
     # emplacement risqué. On la rééchange avec un objet ordinaire (jamais avec un objet placé par la logique).
     proteger_serre(resultat, graine, IDS_ARMES | IDS_ARMES_BONUS | ids_logique, serre_dangereuse)

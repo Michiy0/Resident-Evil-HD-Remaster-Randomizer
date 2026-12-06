@@ -27,7 +27,7 @@ import progression
 import textes
 import modeles_sol
 
-VERSION = "0.9.8.6.2"
+VERSION = "0.9.8.6.3"
 TAILLE_BHD_EXE = 9640360
 URL_DEPOT = "https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer"
 # Crédits (onglet Info) : (pseudo, nom complet, profil GitHub)
@@ -1031,10 +1031,6 @@ class Application(tk.Tk):
         self.case_cle_placard.grid(row=9, column=0, columnspan=4, sticky="w", pady=(12, 0))
         self.note_cle = ttk.Label(p, style="Note.TLabel", wraplength=300, justify="left")
         self.note_cle.grid(row=10, column=0, columnspan=4, sticky="w", padx=(27, 0))
-        # Jill : « Une fois de plus » relevée sans armes infinies débloquées (note_jill)
-        self.note_jill = ttk.Label(p, text=self.t("note_jill"), style="Alerte.TLabel", wraplength=300,
-                                   justify="left")
-        self.note_jill.grid(row=11, column=0, columnspan=4, sticky="w", pady=(10, 0))
         self.choisir_partie()
 
         # --- Fun : options qui rendent la partie plus facile
@@ -1572,10 +1568,6 @@ class Application(tk.Tk):
                 # sans enfant, Tk garde l'ancienne taille du cadre (grand vide à la place des vieilles clés, Jojo
                 # 05/12/2026) : on la remet à 1 pixel
                 place.configure(height=1)
-        if jill:
-            self.note_jill.grid()
-        else:
-            self.note_jill.grid_remove()
         self.afficher_liste_armes()
 
     def maj_cases_logique(self):

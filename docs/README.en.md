@@ -53,11 +53,11 @@ or strategies.
 </tr>
 </table>
 
-## Status: version 0.9.8.6.2 (test)
+## Status: version 0.9.8.6.3 (test)
 
 | Supported | Coming |
 |---|---|
-| Chris, Easy difficulty (whole game surveyed, laboratory included); **Jill, Very Easy difficulty** (whole game surveyed by Nefer, new game and *Once Again*; keys logic adapted: lock pick, lighter, grenade launcher; empty V-JOLT bottles option, random or always before Plant 42; to be tested in game) | Other difficulties; Jill in *Once Again* with unlocked infinite weapons |
+| Chris, Easy difficulty (whole game surveyed, laboratory included); **Jill, Very Easy difficulty** (whole game surveyed by Nefer, new game and *Once Again*; keys logic adapted: lock pick, lighter, grenade launcher; empty V-JOLT bottles option, random or always before Plant 42; to be tested in game) | Other difficulties |
 | 164 placed-item locations: ammo (handgun, shotgun and magnum), green, red and blue herbs, ink ribbons, daggers, flash grenades, self-defense gun, first aid sprays and boxes | — |
 | **Random keys** and **random puzzle items** options, **with logic**: the game always stays completable (a key never ends up behind the door it opens). Each key and puzzle item can be ticked or unticked; the 3 MO disks can be chosen one by one. Mansion, courtyard, residence and laboratory, including puzzles (tiger statue, dog collar, grave crests, fish tank, insecticide, slide filter, MO terminals, fuse, fuel capsule…) | The bee specimen and the hookless lure of the fish tank puzzle (the puzzle locks up if they are moved, so they stay in place) |
 | **Items visible on the ground**: the new item appears in the room and in the preview before pickup, including items dropped or revealed during the game (dog collar, grave crests), items obtained by examining something (fireplace emblem, fish hook) and items taken during a short scene (fuel capsule machine, Enrico's room); **random starting item box** option (also in *Once Again*); **Closet Key from the start** option | — |
@@ -75,8 +75,7 @@ version the randomizer stays inactive and the game is untouched.
 
 The randomizer is already playable, but a lot is still planned. Roughly in order:
 
-1. **Jill**: test her support in game (keys logic, starting inventory, knife ground model), and survey her
-   start in *Once Again* with unlocked infinite weapons.
+1. **Jill**: test her support in game (keys logic, knife ground model, V-JOLT bottles).
 2. **Other difficulties**: survey Very Easy, Normal and Hard (items change with the difficulty), and maybe set the
    difficulty automatically at the start of the game.
 3. **The flamethrower** (Chris only): test the *For the crazy ones* option in game.
@@ -123,7 +122,7 @@ Percentage of rooms surveyed in a **new game**, for each character and difficult
 | Jill | Hard | 0/118 (0%) | 0 | 0 |
 | Jill | Real Survival | 0/118 (0%) | 0 | 0 |
 
-Bonus weapons: 2/2 identified. Updated 2026-12-05.
+Bonus weapons: 2/2 identified. Updated 2026-12-06.
 
 </details>
 

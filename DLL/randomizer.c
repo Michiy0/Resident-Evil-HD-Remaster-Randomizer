@@ -1974,6 +1974,16 @@ static volatile LONG g_placard_pose;
 #define ADR_NP_SAUT     (BASE_JEU + 0xEEBE9u)   /* cible du jne (modes spéciaux) */
 static const BYTE g_np_armes_attendu[10] = { 0xF6, 0x47, 0x28, 0x14, 0x0F, 0x85, 0xE7, 0x00, 0x00, 0x00 };
 static volatile LONG g_np_armes_pose;
+/* Jill (05/12/2026, relevé avec les 2 armes infinies débloquées : lance-roquettes en main, pistolet en case 2, couteau
+ * et Samurai Edge dans la malle) : même fonction, chemin de Jill en bhd.exe+EE861 (même test du mode, puis bits 3 et 4
+ * de [partie]+0x5124). Départ normal de Jill en EE951 (pistolet x15 en case 1, couteau en case 2, pistolet en main),
+ * atteint naturellement après « push 1 » (EE876), « mov ecx,edi » (EE8EB) et « push 0xF » (EE8ED) : on fait pareil. */
+#define ADR_NP_ARMES_JILL    (BASE_JEU + 0xEE861u)
+#define ADR_NP_PISTOLET_JILL (BASE_JEU + 0xEE951u)
+#define ADR_NP_SUITE_JILL    (BASE_JEU + 0xEE86Bu)
+#define ADR_NP_SAUT_JILL     (BASE_JEU + 0xEE985u)
+static const BYTE g_np_armes_jill_attendu[10] = { 0xF6, 0x47, 0x28, 0x14, 0x0F, 0x85, 0x1A, 0x01, 0x00, 0x00 };
+static volatile LONG g_np_armes_jill_pose;
 
 static int poser_examen(int poser)
 {
@@ -2086,6 +2096,30 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
             journal("Une fois de plus : depart normal (couteau), armes infinies non donnees.");
         } else {
             c->Eip = ADR_NP_SUITE;
+        }
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
+        (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_NP_ARMES_JILL) {
+        DWORD edi = c->Edi;
+        if (!g_np_armes_jill_pose || !lisible((void *)(edi + 0x28), 1, 0)) {
+            poser_int3(ADR_NP_ARMES_JILL, g_np_armes_jill_attendu, sizeof g_np_armes_jill_attendu,
+                       &g_np_armes_jill_pose, 0, "");
+            c->Eip = ADR_NP_ARMES_JILL;        /* instruction d'origine rendue : on la laisse s'exécuter */
+            return EXCEPTION_CONTINUE_EXECUTION;
+        }
+        if (*(BYTE *)(edi + 0x28) & 0x14) {    /* test $0x14,[edi+0x28] ; jne EE985 */
+            c->Eip = ADR_NP_SAUT_JILL;
+        } else if (!g_coupe && bonne_difficulte()) {
+            c->Esp -= 4;
+            *(DWORD *)c->Esp = 1;              /* EE876 : push 1 */
+            c->Esp -= 4;
+            *(DWORD *)c->Esp = 0xF;            /* EE8ED : push 0xF (15 balles) */
+            c->Ecx = edi;                      /* EE8EB : mov ecx,edi */
+            c->Eip = ADR_NP_PISTOLET_JILL;
+            journal("Une fois de plus (Jill) : depart normal (pistolet), armes infinies non donnees.");
+        } else {
+            c->Eip = ADR_NP_SUITE_JILL;
         }
         return EXCEPTION_CONTINUE_EXECUTION;
     }
@@ -2301,9 +2335,10 @@ static DWORD WINAPI surveillance(LPVOID inutile)
     AddVectoredExceptionHandler(1, gestionnaire);
     InterlockedExchange(&g_actif, 1);
     journal("Point d'arret pose en bhd.exe+1512ED.");
-    /* Jill (05/12/2026) : pas ce point d'arrêt (chemin de Chris, il mènerait au départ de Chris). Relevé de Nefer sans
-     * armes infinies débloquées : départ normal, clé du placard en case 1 de la malle. Avec des armes infinies, le départ
-     * de Jill n'est pas connu : la malle et l'inventaire ne correspondront pas, la DLL n'y touche pas. */
+    /* Jill (05/12/2026) : son propre point d'arrêt (ADR_NP_ARMES_JILL) : départ normal comme sans armes infinies */
+    if (g_ufp && g_perso == 1 && poser_int3(ADR_NP_ARMES_JILL, g_np_armes_jill_attendu, sizeof g_np_armes_jill_attendu,
+                                            &g_np_armes_jill_pose, 1, "bhd.exe+EE861"))
+        journal("Une fois de plus (Jill) : point d'arret pose en bhd.exe+EE861 (armes infinies du depart).");
     if (g_ufp && g_perso != 1 && poser_int3(ADR_NP_ARMES, g_np_armes_attendu, sizeof g_np_armes_attendu, &g_np_armes_pose, 1,
                             "bhd.exe+EEAF8"))
         journal("Une fois de plus : point d'arret pose en bhd.exe+EEAF8 (armes infinies du depart).");
@@ -2320,6 +2355,9 @@ static DWORD WINAPI surveillance(LPVOID inutile)
                 poser_int3(ADR_PLACARD, g_placard_attendu, sizeof g_placard_attendu, &g_placard_pose, 0, "");
             if (g_np_armes_pose)
                 poser_int3(ADR_NP_ARMES, g_np_armes_attendu, sizeof g_np_armes_attendu, &g_np_armes_pose, 0, "");
+            if (g_np_armes_jill_pose)
+                poser_int3(ADR_NP_ARMES_JILL, g_np_armes_jill_attendu, sizeof g_np_armes_jill_attendu,
+                           &g_np_armes_jill_pose, 0, "");
             parcourir_threads(0);
             journal("Points d'arret retires de tous les threads.");
             return 0;
@@ -2366,7 +2404,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.8.6.2 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.8.6.3 : demarrage");
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,
          * on ne pose rien (le jeu tourne normalement, XInput reste transmis). */
