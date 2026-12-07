@@ -60,7 +60,7 @@ estratégias.
 
 | Disponível | Em breve |
 |---|---|
-| Chris, dificuldade Fácil (jogo inteiro levantado, laboratório incluído); **Jill, Muito fácil** (jogo inteiro levantado por Nefer, novo jogo e *Mais uma vez*; lógica das chaves adaptada; a testar no jogo) | Outras dificuldades |
+| Chris, dificuldade Fácil (jogo inteiro levantado, laboratório incluído); **Chris, Normal e Difícil: provisórias** (nosso levantamento no Fácil mais os dados de Benn Powell, conferidos com levantamentos curtos; chaves e itens importantes só vão para locais seguros); **Jill, Muito fácil** (jogo inteiro levantado por Nefer, novo jogo e *Mais uma vez*; lógica das chaves adaptada; a testar no jogo) | Outras dificuldades |
 | 164 locais: munição (pistola, espingarda e magnum), ervas verdes, vermelhas e azuis, fitas, adagas, granadas de luz, pistola de autodefesa, sprays e kits de primeiros socorros | — |
 | Opções **Chaves aleatórias** e **Itens de enigma aleatórios**, **com lógica**: o jogo sempre pode ser terminado (uma chave nunca fica atrás da porta que abre). Cada item pode ser marcado ou desmarcado; os 3 discos MO um por um. Mansão, pátio, residência e laboratório, enigmas incluídos | O espécime de abelha e a isca sem anzol (o enigma do aquário trava se forem movidos) |
 | **Itens visíveis no chão**: o novo item aparece na sala e na prévia, inclusive itens largados ou revelados durante o jogo (coleira do cão, emblemas do túmulo), itens obtidos ao examinar algo (emblema da lareira, anzol) e itens pegos durante uma cena curta; opção **Baú inicial aleatório** | — |
@@ -80,7 +80,9 @@ O randomizer já é jogável, mas ainda há muito planejado, mais ou menos nesta
 
 1. **Jill**: testar no jogo (lógica das chaves, modelo no chão da faca, garrafas do V-JOLT).
 2. **Aba Qualidade de vida**: integrada ao randomizer, sem instalar mais nada: **pular portas**, resolução, taxa de quadros, janela sem bordas e esconder o cursor do mouse.
-3. **Outras dificuldades**: os itens mudam com a dificuldade.
+3. **Outras dificuldades**: Chris Normal e Difícil já são jogáveis (provisórias); depois, Jill no Normal e no Difícil
+   (a partir dos dados de Benn Powell, conferidos no jogo), e então Chris Muito fácil e Jill Fácil, que ainda precisam
+   de levantamento.
 4. **O lança-chamas** (só Chris).
 5. **Inimigos aleatórios**.
 6. **Portas aleatórias**: cada porta leva a outra sala.
@@ -213,7 +215,7 @@ Veja a [versão em inglês](README.en.md#for-developers) (funcionamento, conteú
 - 🏅 **Grande beta tester**: **Nefer** (Quentin B) — testes beta e boa parte do levantamento dos itens
 - **Testes e levantamento dos itens**: **Nico** (De Oliveira Gomes Nicolas) — “Number One Chris Fan” 👊
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nomes e conexões das salas, uma grande ajuda nos levantamentos.
-- Inspirado em randomizers da comunidade (BioRand, o antigo randomizer de Benn Powell).
+- Inspirado em randomizers da comunidade (BioRand, o antigo randomizer de Benn Powell). As dificuldades provisórias usam os dados de itens do randomizer de Benn Powell.
 
 ## Licença
 

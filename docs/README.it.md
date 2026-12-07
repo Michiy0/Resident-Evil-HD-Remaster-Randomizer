@@ -61,7 +61,7 @@ tempi o strategie.
 
 | Disponibile | In arrivo |
 |---|---|
-| Chris, difficoltà Facile (tutto il gioco rilevato, laboratorio compreso); **Jill, Molto facile** (tutto il gioco rilevato da Nefer, nuova partita e *Ancora una volta*; logica delle chiavi adattata; da provare in gioco) | Altre difficoltà |
+| Chris, difficoltà Facile (tutto il gioco rilevato, laboratorio compreso); **Chris, Normale e Difficile: provvisorie** (il nostro rilevamento in Facile più i dati di Benn Powell, verificati con brevi rilevamenti; chiavi e oggetti importanti vanno solo in posizioni sicure); **Jill, Molto facile** (tutto il gioco rilevato da Nefer, nuova partita e *Ancora una volta*; logica delle chiavi adattata; da provare in gioco) | Altre difficoltà |
 | 164 posizioni: munizioni (pistola, fucile e magnum), erbe verdi, rosse e blu, nastri, pugnali, granate accecanti, pistola di autodifesa, spray e kit di pronto soccorso | — |
 | Opzioni **Chiavi casuali** e **Oggetti degli enigmi casuali**, **con logica**: la partita resta sempre completabile (una chiave non finisce mai dietro la porta che apre). Ogni oggetto si può spuntare o togliere; i 3 dischi MO uno per uno. Villa, cortile, residenza e laboratorio, enigmi compresi | Il campione d'ape e l'esca senza amo (l'enigma dell'acquario si blocca se vengono spostati) |
 | **Oggetti visibili a terra**: il nuovo oggetto appare nella stanza e nell'anteprima, anche gli oggetti lasciati cadere o rivelati durante la partita (collare del cane, stemmi della tomba), quelli ottenuti esaminando qualcosa (emblema del camino, amo) e quelli presi durante una breve scena; opzione **Baule iniziale casuale** | — |
@@ -81,7 +81,8 @@ Il randomizer è già giocabile, ma c'è ancora molto in programma, più o meno 
 
 1. **Jill**: provare in gioco (logica delle chiavi, modello a terra del coltello, bottiglie del V-JOLT).
 2. **Scheda Qualità della vita**: integrata nel randomizer, senza installare altro: **salto delle porte**, risoluzione, frame rate, finestra senza bordi e cursore del mouse nascosto.
-3. **Altre difficoltà**: gli oggetti cambiano con la difficoltà.
+3. **Altre difficoltà**: Chris Normale e Difficile sono già giocabili (provvisorie); poi Jill in Normale e Difficile
+   (dai dati di Benn Powell, verificati in gioco), quindi Chris Molto facile e Jill Facile, ancora da rilevare.
 4. **Il lanciafiamme** (solo Chris).
 5. **Nemici casuali**.
 6. **Porte casuali**: ogni porta porta in un'altra stanza.
@@ -213,7 +214,7 @@ Vedi la [versione inglese](README.en.md#for-developers) (funzionamento, contenut
 - 🏅 **Grande beta tester**: **Nefer** (Quentin B) — beta test e gran parte del rilevamento degli oggetti
 - **Test e rilevamento degli oggetti**: **Nico** (De Oliveira Gomes Nicolas) — «Number One Chris Fan» 👊
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nomi e collegamenti delle stanze, un grande aiuto per i rilevamenti.
-- Ispirato ai randomizer della community (BioRand, il precedente randomizer di Benn Powell).
+- Ispirato ai randomizer della community (BioRand, il precedente randomizer di Benn Powell). Le difficoltà provvisorie usano i dati degli oggetti del randomizer di Benn Powell.
 
 ## Licenza
 

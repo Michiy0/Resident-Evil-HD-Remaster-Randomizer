@@ -61,7 +61,7 @@ o estrategias.
 
 | Disponible | Próximamente |
 |---|---|
-| Chris, dificultad Fácil (todo el juego registrado, laboratorio incluido); **Jill, Muy fácil** (todo el juego registrado por Nefer, partida nueva y *Una vez más*; lógica de las llaves adaptada; por probar en el juego) | Otras dificultades |
+| Chris, dificultad Fácil (todo el juego registrado, laboratorio incluido); **Chris, Normal y Difícil: provisionales** (nuestro registro en Fácil más los datos de Benn Powell, comprobados con registros cortos; las llaves y los objetos importantes solo van a ubicaciones seguras); **Jill, Muy fácil** (todo el juego registrado por Nefer, partida nueva y *Una vez más*; lógica de las llaves adaptada; por probar en el juego) | Otras dificultades |
 | 164 ubicaciones: munición (pistola, escopeta y magnum), hierbas verdes, rojas y azules, cintas, puñales, granadas cegadoras, pistola de autodefensa, sprays y botiquines | — |
 | Opciones **Llaves aleatorias** y **Objetos de puzle aleatorios**, **con lógica**: la partida siempre se puede terminar (una llave nunca acaba detrás de la puerta que abre). Cada objeto se puede marcar o desmarcar; los 3 discos MO uno a uno. Mansión, patio, residencia y laboratorio, puzles incluidos | El espécimen de abeja y el señuelo sin anzuelo (el puzle del acuario se bloquea si se mueven) |
 | **Objetos visibles en el suelo**: el nuevo objeto aparece en la sala y en la vista previa, también los objetos que caen o aparecen durante la partida (collar del perro, emblemas de la tumba), los que se obtienen al examinar algo (emblema de la chimenea, anzuelo) y los que se toman en una breve escena; opción **Baúl inicial aleatorio** | — |
@@ -81,7 +81,9 @@ El randomizer ya se puede jugar, pero aún hay mucho previsto, más o menos en e
 
 1. **Jill**: probar en el juego (lógica de las llaves, modelo en el suelo del cuchillo, botellas del V-JOLT).
 2. **Pestaña Calidad de vida**: integrada en el randomizer, sin instalar nada más: **saltar puertas**, resolución, fotogramas por segundo, ventana sin bordes y ocultar el cursor del ratón.
-3. **Otras dificultades**: los objetos cambian según la dificultad.
+3. **Otras dificultades**: Chris Normal y Difícil ya se pueden jugar (provisionales); después, Jill en Normal y
+   Difícil (a partir de los datos de Benn Powell, comprobados en el juego), y luego Chris Muy fácil y Jill Fácil,
+   que hay que registrar.
 4. **El lanzallamas** (solo Chris).
 5. **Enemigos aleatorios**.
 6. **Puertas aleatorias**: cada puerta lleva a otra sala.
@@ -215,7 +217,7 @@ Ver la [versión en inglés](README.en.md#for-developers) (funcionamiento, conte
 - 🏅 **Gran beta tester**: **Nefer** (Quentin B) — pruebas beta y gran parte del registro de objetos
 - **Pruebas y registro de objetos**: **Nico** (De Oliveira Gomes Nicolas) — «Number One Chris Fan» 👊
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nombres y conexiones de las salas, gran ayuda para los registros.
-- Inspirado en randomizers de la comunidad (BioRand, el antiguo randomizer de Benn Powell).
+- Inspirado en randomizers de la comunidad (BioRand, el antiguo randomizer de Benn Powell). Las dificultades provisionales usan los datos de objetos del randomizer de Benn Powell.
 
 ## Licencia
 

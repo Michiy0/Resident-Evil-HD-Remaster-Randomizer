@@ -61,7 +61,7 @@ oder Strategien zu vergleichen.
 
 | Unterstützt | Demnächst |
 |---|---|
-| Chris, Schwierigkeit Leicht (ganzes Spiel erfasst, Labor inklusive); **Jill, Sehr leicht** (ganzes Spiel von Nefer erfasst, neues Spiel und *Noch einmal*; Schlüssellogik angepasst; im Spiel zu testen) | Weitere Schwierigkeitsgrade |
+| Chris, Schwierigkeit Leicht (ganzes Spiel erfasst, Labor inklusive); **Chris, Normal und Schwer: vorläufig** (unsere Erfassung in Leicht plus die Daten von Benn Powell, mit kurzen Erfassungen überprüft; Schlüssel und wichtige Gegenstände kommen nur an sichere Fundorte); **Jill, Sehr leicht** (ganzes Spiel von Nefer erfasst, neues Spiel und *Noch einmal*; Schlüssellogik angepasst; im Spiel zu testen) | Weitere Schwierigkeitsgrade |
 | 164 Fundorte: Munition (Pistole, Gewehr, Magnum), grüne, rote und blaue Kräuter, Farbbänder, Dolche, Blendgranaten, Selbstverteidigungswaffe, Erste-Hilfe-Sprays und -Kästen | — |
 | Optionen **Zufällige Schlüssel** und **Zufällige Rätselgegenstände**, **mit Logik**: Das Spiel bleibt immer schaffbar (ein Schlüssel landet nie hinter der Tür, die er öffnet). Jeder Gegenstand lässt sich an- oder abwählen, die 3 MO-Disks einzeln. Villa, Hof, Wohnheim und Labor, Rätsel inklusive | Bienenpräparat und Köder ohne Haken (das Aquariumrätsel blockiert, wenn sie verschoben werden) |
 | **Gegenstände am Boden sichtbar**: Der neue Gegenstand erscheint im Raum und in der Vorschau, auch fallengelassene oder enthüllte Gegenstände (Hundehalsband, Grabsymbole), untersuchte Gegenstände (Emblem am Kamin, Angelhaken) und in kurzen Szenen erhaltene; Option **Zufällige Kiste am Start** | — |
@@ -81,7 +81,9 @@ Der Randomizer ist schon spielbar, aber vieles ist noch geplant, ungefähr in di
 
 1. **Jill**: im Spiel testen (Schlüssellogik, Bodenmodell des Messers, V-JOLT-Flaschen).
 2. **Tab Komfort (Quality of Life)**: direkt im Randomizer, ohne weitere Installation: **Türen überspringen**, Auflösung, Bildrate, randloses Fenster und Mauszeiger ausblenden.
-3. **Weitere Schwierigkeitsgrade**: die Gegenstände ändern sich mit dem Schwierigkeitsgrad.
+3. **Weitere Schwierigkeitsgrade**: Chris Normal und Schwer sind bereits spielbar (vorläufig); danach Jill in Normal
+   und Schwer (nach den Daten von Benn Powell, im Spiel überprüft), dann Chris Sehr leicht und Jill Leicht, die noch
+   erfasst werden müssen.
 4. **Der Flammenwerfer** (nur Chris).
 5. **Zufällige Gegner**.
 6. **Zufällige Türen**: jede Tür führt in einen anderen Raum.
@@ -217,7 +219,7 @@ Siehe die [englische Fassung](README.en.md#for-developers) (Funktionsweise, Inha
 - 🏅 **Top-Betatester**: **Nefer** (Quentin B) — Betatest und ein großer Teil der Erfassung der Gegenstände
 - **Tests und Erfassung der Gegenstände**: **Nico** (De Oliveira Gomes Nicolas) — „Number One Chris Fan“ 👊
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): Raumnamen und -verbindungen, große Hilfe bei der Erfassung.
-- Inspiriert von Community-Randomizern (BioRand, der frühere Randomizer von Benn Powell).
+- Inspiriert von Community-Randomizern (BioRand, der frühere Randomizer von Benn Powell). Die vorläufigen Schwierigkeitsgrade verwenden die Gegenstandsdaten aus dem Randomizer von Benn Powell.
 
 ## Lizenz
 
