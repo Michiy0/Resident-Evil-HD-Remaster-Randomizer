@@ -56,7 +56,7 @@ or strategies.
 </tr>
 </table>
 
-## Status: version 0.9.8.8.1
+## Status: version 0.9.8.8.2
 
 | Supported | Coming |
 |---|---|
@@ -126,7 +126,7 @@ Percentage of rooms surveyed in a **new game**, for each character and difficult
 | Jill | Normal | 0/118 (0%) | 0 | 0 |
 | Jill | Hard | 0/118 (0%) | 0 | 0 |
 
-Bonus weapons: 2/2 identified. Updated 2026-12-07.
+Bonus weapons: 2/2 identified. Updated 2026-12-08.
 
 </details>
 

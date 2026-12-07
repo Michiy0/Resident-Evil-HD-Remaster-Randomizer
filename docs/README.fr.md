@@ -60,7 +60,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 </tr>
 </table>
 
-## État : version 0.9.8.8.1
+## État : version 0.9.8.8.2
 
 | Pris en charge | À venir |
 |---|---|
@@ -132,7 +132,7 @@ Pourcentage de pièces relevées en **nouvelle partie** pour chaque personnage e
 | Jill | Normal | 0/118 (0 %) | 0 | 0 |
 | Jill | Difficile | 0/118 (0 %) | 0 | 0 |
 
-Armes bonus : 2/2 identifiées. Mis à jour le 07/12/2026.
+Armes bonus : 2/2 identifiées. Mis à jour le 08/12/2026.
 
 </details>
 

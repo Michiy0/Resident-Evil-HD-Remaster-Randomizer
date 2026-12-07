@@ -29,7 +29,7 @@ import modeles_sol
 import qualite_vie
 import steam_raccourci
 
-VERSION = "0.9.8.8.1"
+VERSION = "0.9.8.8.2"
 TAILLE_BHD_EXE = 9640360
 URL_DEPOT = "https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer"
 # Crédits (onglet Info) : (pseudo, nom complet, profil GitHub)
@@ -739,6 +739,9 @@ class Application(tk.Tk):
             except (OSError, AttributeError):
                 pass
         super().__init__()
+        # cachée pendant sa construction, montrée d'un coup à la fin (Jojo, 08/12/2026 : à l'ouverture, les textes
+        # s'affichaient par morceaux, avec des rectangles noirs)
+        self.withdraw()
         self.title(TITRE)
         # taille adaptée à l'écran : le Steam Deck (1280×800, barre des tâches comprise) laisse ~720 px
         largeur_ecran, hauteur_ecran = self.winfo_screenwidth(), self.winfo_screenheight()
@@ -841,6 +844,9 @@ class Application(tk.Tk):
         self.bind_all("<MouseWheel>", lambda e: self.molette(e, -1 if e.delta > 0 else 1))
         self.bind_all("<Button-4>", lambda e: self.molette(e, -1))
         self.bind_all("<Button-5>", lambda e: self.molette(e, 1))
+        # tout est construit et mis en page (fenêtre encore cachée) : on la montre d'un coup
+        self.update_idletasks()
+        self.deiconify()
 
     def molette(self, evenement, sens):
         w = self.winfo_containing(evenement.x_root, evenement.y_root)
@@ -2175,13 +2181,20 @@ class Application(tk.Tk):
         self.toile.pack(fill="both", expand=True)
         self.note_avancement = ttk.Label(a, style="Note.TLabel", wraplength=660, justify="left")
         self.note_avancement.pack(anchor="w", pady=(6, 0))
-        self.avancement = None
-        if self.donnees:
-            try:
-                self.avancement = progression.calculer(self.donnees)
-            except Exception as e:  # données illisibles : on l'affiche sans bloquer l'application
-                self.note_avancement.configure(text=self.t("avancement_indispo", e=e))
+        # barres d'avancement : le calcul relit tout le tableur (~0,3 s). Fait une seule fois, juste APRÈS l'ouverture
+        # (Jojo, 08/12/2026 : ouverture lente), puis gardé (changement de langue : rien à recalculer)
+        self.avancement = getattr(self, "_avancement_calcule", None)
+        if self.donnees and self.avancement is None:
+            self.after(150, self.calculer_avancement)
         self.toile.bind("<Configure>", lambda _: self.dessiner_avancement())
+
+    def calculer_avancement(self):
+        try:
+            self.avancement = self._avancement_calcule = progression.calculer(self.donnees)
+        except Exception as e:  # données illisibles : on l'affiche sans bloquer l'application
+            self.note_avancement.configure(text=self.t("avancement_indispo", e=e))
+            return
+        self.dessiner_avancement()
 
     def dessiner_avancement(self):
         """Mêmes barres que sur la page GitHub (calculées par progression.py)."""

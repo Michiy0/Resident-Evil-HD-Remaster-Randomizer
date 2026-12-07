@@ -69,6 +69,7 @@ FICHIERS = {
     "Randomizer/qualite_vie.py": "Randomizer/qualite_vie.py",  # onglet Qualité de vie (réglages config.ini du jeu)
     "Randomizer/steam_raccourci.py": "Randomizer/steam_raccourci.py",  # bouton « Ajouter à Steam »
     "Randomizer/creer_art_steam.py": "Randomizer/creer_art_steam.py",  # images Steam (faites depuis notre logo)
+    "Randomizer/creer_version_exe.py": "Randomizer/creer_version_exe.py",  # informations de version de l'exe
     "Randomizer/steam_jaquette.png": "Randomizer/steam_jaquette.png",
     "Randomizer/steam_banniere.png": "Randomizer/steam_banniere.png",
     "Randomizer/steam_fond.png": "Randomizer/steam_fond.png",
