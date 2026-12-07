@@ -56,7 +56,8 @@ oder Strategien zu vergleichen.
 <td align="center"><img src="../images/appli_armes_en.png" alt="Waffen: zufällige Waffen, Startwaffe und Messer, Feldflasche" width="420"><br><sub>Waffen: zufällige Waffen, Startwaffe und Messer, Feldflasche</sub></td>
 </tr>
 <tr>
-<td align="center" colspan="2"><img src="../images/appli_indices_en.png" alt="Hinweise: einer nach dem anderen" width="640"><br><sub>Hinweise: einer nach dem anderen</sub></td>
+<td align="center"><img src="../images/appli_indices_en.png" alt="Hinweise: einer nach dem anderen" width="420"><br><sub>Hinweise: einer nach dem anderen</sub></td>
+<td align="center"><img src="../images/appli_qualite_en.png" alt="Komfort: Anzeigeeinstellungen, Türen überspringen, ausgeblendeter Mauszeiger" width="420"><br><sub>Komfort: Anzeigeeinstellungen, Türen überspringen, ausgeblendeter Mauszeiger</sub></td>
 </tr>
 </table>
 

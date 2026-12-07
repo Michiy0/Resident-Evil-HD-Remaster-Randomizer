@@ -55,7 +55,8 @@ estratégias.
 <td align="center"><img src="../images/appli_armes_en.png" alt="Armas: armas aleatórias, arma e faca iniciais, cantil" width="420"><br><sub>Armas: armas aleatórias, arma e faca iniciais, cantil</sub></td>
 </tr>
 <tr>
-<td align="center" colspan="2"><img src="../images/appli_indices_en.png" alt="Dicas: uma de cada vez" width="640"><br><sub>Dicas: uma de cada vez</sub></td>
+<td align="center"><img src="../images/appli_indices_en.png" alt="Dicas: uma de cada vez" width="420"><br><sub>Dicas: uma de cada vez</sub></td>
+<td align="center"><img src="../images/appli_qualite_en.png" alt="Qualidade de vida: configurações de tela, pular portas, cursor escondido" width="420"><br><sub>Qualidade de vida: configurações de tela, pular portas, cursor escondido</sub></td>
 </tr>
 </table>
 

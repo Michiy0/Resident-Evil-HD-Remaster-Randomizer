@@ -91,6 +91,8 @@ FICHIERS = {
     "images/appli_armes_en.png": "images/appli_armes_en.png",
     "images/appli_indices_fr.png": "images/appli_indices_fr.png",
     "images/appli_indices_en.png": "images/appli_indices_en.png",
+    "images/appli_qualite_fr.png": "images/appli_qualite_fr.png",
+    "images/appli_qualite_en.png": "images/appli_qualite_en.png",
     "images/avant_apres.gif": "images/avant_apres.gif",
     "images/messages_archipelago.gif": "images/messages_archipelago.gif",
     "Randomizer/creer_icone.py": "Randomizer/creer_icone.py",

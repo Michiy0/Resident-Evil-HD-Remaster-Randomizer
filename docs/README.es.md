@@ -56,7 +56,8 @@ o estrategias.
 <td align="center"><img src="../images/appli_armes_en.png" alt="Armas: armas aleatorias, arma y cuchillo iniciales, cantimplora" width="420"><br><sub>Armas: armas aleatorias, arma y cuchillo iniciales, cantimplora</sub></td>
 </tr>
 <tr>
-<td align="center" colspan="2"><img src="../images/appli_indices_en.png" alt="Pistas: una a la vez" width="640"><br><sub>Pistas: una a la vez</sub></td>
+<td align="center"><img src="../images/appli_indices_en.png" alt="Pistas: una a la vez" width="420"><br><sub>Pistas: una a la vez</sub></td>
+<td align="center"><img src="../images/appli_qualite_en.png" alt="Calidad de vida: ajustes de pantalla, saltar puertas, cursor oculto" width="420"><br><sub>Calidad de vida: ajustes de pantalla, saltar puertas, cursor oculto</sub></td>
 </tr>
 </table>
 

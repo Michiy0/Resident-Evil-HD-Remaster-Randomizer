@@ -47,7 +47,8 @@ Steam Deck 上玩同一局游戏，比较用时或打法。
 <td align="center"><img src="../images/appli_armes_en.png" alt="武器：随机武器、开局武器和小刀、水壶" width="420"><br><sub>武器：随机武器、开局武器和小刀、水壶</sub></td>
 </tr>
 <tr>
-<td align="center" colspan="2"><img src="../images/appli_indices_en.png" alt="提示：一次揭示一条" width="640"><br><sub>提示：一次揭示一条</sub></td>
+<td align="center"><img src="../images/appli_indices_en.png" alt="提示：一次揭示一条" width="420"><br><sub>提示：一次揭示一条</sub></td>
+<td align="center"><img src="../images/appli_qualite_en.png" alt="便利设置：显示设置、跳过开门动画、隐藏指针" width="420"><br><sub>便利设置：显示设置、跳过开门动画、隐藏指针</sub></td>
 </tr>
 </table>
 

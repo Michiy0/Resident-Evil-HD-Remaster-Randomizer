@@ -51,7 +51,8 @@ or strategies.
 <td align="center"><img src="images/appli_armes_en.png" alt="Weapons: random weapons, starting weapon and knife, fuel canteen" width="420"><br><sub>Weapons: random weapons, starting weapon and knife, fuel canteen</sub></td>
 </tr>
 <tr>
-<td align="center" colspan="2"><img src="images/appli_indices_en.png" alt="Hints: reveal one clue at a time" width="640"><br><sub>Hints: reveal one clue at a time</sub></td>
+<td align="center"><img src="images/appli_indices_en.png" alt="Hints: reveal one clue at a time" width="420"><br><sub>Hints: reveal one clue at a time</sub></td>
+<td align="center"><img src="images/appli_qualite_en.png" alt="Quality of Life: display settings, door skip, hidden cursor" width="420"><br><sub>Quality of Life: display settings, door skip, hidden cursor</sub></td>
 </tr>
 </table>
 

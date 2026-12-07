@@ -55,7 +55,8 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 <td align="center"><img src="../images/appli_armes_fr.png" alt="Armes : armes aléatoires, arme et couteau de départ, gourde" width="420"><br><sub>Armes : armes aléatoires, arme et couteau de départ, gourde</sub></td>
 </tr>
 <tr>
-<td align="center" colspan="2"><img src="../images/appli_indices_fr.png" alt="Indices : un indice à la fois" width="640"><br><sub>Indices : un indice à la fois</sub></td>
+<td align="center"><img src="../images/appli_indices_fr.png" alt="Indices : un indice à la fois" width="420"><br><sub>Indices : un indice à la fois</sub></td>
+<td align="center"><img src="../images/appli_qualite_fr.png" alt="Qualité de vie : réglages d'affichage, saut des portes, curseur caché" width="420"><br><sub>Qualité de vie : réglages d'affichage, saut des portes, curseur caché</sub></td>
 </tr>
 </table>
 

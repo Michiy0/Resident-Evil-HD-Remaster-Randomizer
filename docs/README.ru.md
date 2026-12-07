@@ -55,7 +55,8 @@
 <td align="center"><img src="../images/appli_armes_en.png" alt="Оружие: случайное оружие, стартовое оружие и нож, фляга" width="420"><br><sub>Оружие: случайное оружие, стартовое оружие и нож, фляга</sub></td>
 </tr>
 <tr>
-<td align="center" colspan="2"><img src="../images/appli_indices_en.png" alt="Подсказки: по одной" width="640"><br><sub>Подсказки: по одной</sub></td>
+<td align="center"><img src="../images/appli_indices_en.png" alt="Подсказки: по одной" width="420"><br><sub>Подсказки: по одной</sub></td>
+<td align="center"><img src="../images/appli_qualite_en.png" alt="Удобство: настройки изображения, пропуск дверей, скрытый курсор" width="420"><br><sub>Удобство: настройки изображения, пропуск дверей, скрытый курсор</sub></td>
 </tr>
 </table>
 

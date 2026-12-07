@@ -52,7 +52,8 @@
 <td align="center"><img src="../images/appli_armes_en.png" alt="武器：武器のランダム化、開始時の武器とナイフ、水筒" width="420"><br><sub>武器：武器のランダム化、開始時の武器とナイフ、水筒</sub></td>
 </tr>
 <tr>
-<td align="center" colspan="2"><img src="../images/appli_indices_en.png" alt="ヒント：1 つずつ表示" width="640"><br><sub>ヒント：1 つずつ表示</sub></td>
+<td align="center"><img src="../images/appli_indices_en.png" alt="ヒント：1 つずつ表示" width="420"><br><sub>ヒント：1 つずつ表示</sub></td>
+<td align="center"><img src="../images/appli_qualite_en.png" alt="快適さ：表示設定、ドア演出のスキップ、カーソルの非表示" width="420"><br><sub>快適さ：表示設定、ドア演出のスキップ、カーソルの非表示</sub></td>
 </tr>
 </table>
 
