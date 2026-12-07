@@ -93,6 +93,8 @@ You can help right now by surveying item locations: see [Help the project](#help
 players' games (and the other way round), each on their own game, at the same time. Support for Resident Evil
 HD Remaster is being prepared.
 
+<p align="center"><img src="images/messages_archipelago.gif" alt="In-game messages: items received from and sent to other players, with the game's item icons" width="720"><br><sub>Already working in the game (demo with sample messages): items received from other players and items you send them appear in the top-left corner, with the game's own item icon — no need to look at the app while playing</sub></p>
+
 - **Already in the app**: an *Archipelago* tab with the connection form (server, player name, password,
   DeathLink), greyed out for now, and the list of what is left to do.
 - **Still to do**: reporting each picked-up location to the server, receiving other players' items (into the item box, then a waiting list when it is full), the game's Archipelago "world"

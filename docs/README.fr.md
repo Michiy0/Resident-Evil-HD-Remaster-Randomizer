@@ -91,6 +91,8 @@ Tu peux aider dès maintenant en relevant les emplacements d'objets : voir [Aide
 
 ## Archipelago (à venir)
 
+<p align="center"><img src="../images/messages_archipelago.gif" alt="Messages en jeu : objets reçus et envoyés aux autres joueurs, avec les icônes d'objets du jeu" width="720"><br><sub>Déjà fonctionnel dans le jeu (démonstration avec des messages d'exemple) : les objets reçus des autres joueurs et ceux que tu leur envoies s'affichent en haut à gauche, avec l'icône de l'objet du jeu — pas besoin de regarder l'appli pendant la partie</sub></p>
+
 [Archipelago](https://archipelago.gg) est un randomizer multi-jeux : les objets de ta partie peuvent se
 retrouver dans le jeu d'autres joueurs (et inversement), chacun sur son propre jeu, en même temps. Le support
 de Resident Evil HD Remaster est en préparation.

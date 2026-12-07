@@ -83,6 +83,7 @@ FICHIERS = {
     "images/appli_indices_fr.png": "images/appli_indices_fr.png",
     "images/appli_indices_en.png": "images/appli_indices_en.png",
     "images/avant_apres.gif": "images/avant_apres.gif",
+    "images/messages_archipelago.gif": "images/messages_archipelago.gif",
     "Randomizer/creer_icone.py": "Randomizer/creer_icone.py",
     "Randomizer/construire_exe.bat": "Randomizer/construire_exe.bat",
     "Randomizer/construire_linux.sh": "Randomizer/construire_linux.sh",

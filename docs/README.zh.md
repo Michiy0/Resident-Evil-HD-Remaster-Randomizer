@@ -80,6 +80,8 @@ Steam Deck 上玩同一局游戏，比较用时或打法。
 
 ## Archipelago（即将推出）
 
+<p align="center"><img src="../images/messages_archipelago.gif" alt="游戏内消息：从其他玩家收到和发送给他们的物品，带有游戏中的物品图标" width="720"><br><sub>已经可以在游戏中运行（使用示例消息的演示）：从其他玩家收到的物品和你发送给他们的物品会显示在左上角，并带有游戏中的物品图标——游戏时无需查看应用</sub></p>
+
 [Archipelago](https://archipelago.gg) 是一个多游戏随机器：你游戏中的物品可能出现在其他玩家的游戏里（反之亦然），
 大家各玩各的游戏，同时进行。对 Resident Evil HD Remaster 的支持正在准备中：应用的 *Archipelago* 标签页已经显示了
 连接表单（暂不可用）以及剩余的工作。带逻辑的钥匙随机化已在 v0.9.8 完成。

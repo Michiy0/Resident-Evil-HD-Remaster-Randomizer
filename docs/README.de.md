@@ -89,6 +89,8 @@ Der Randomizer ist schon spielbar, aber vieles ist noch geplant, ungefähr in di
 
 ## Archipelago (demnächst)
 
+<p align="center"><img src="../images/messages_archipelago.gif" alt="Meldungen im Spiel: erhaltene und gesendete Gegenstände mit den Gegenstandssymbolen des Spiels" width="720"><br><sub>Funktioniert bereits im Spiel (Demo mit Beispielmeldungen): Gegenstände von anderen Spielern und Gegenstände, die du ihnen schickst, erscheinen oben links mit dem Symbol des Gegenstands aus dem Spiel — ohne während des Spielens in die App schauen zu müssen</sub></p>
+
 [Archipelago](https://archipelago.gg) ist ein Multi-Game-Randomizer: Die Gegenstände deines Spiels können in
 den Spielen anderer Spieler landen (und umgekehrt), jeder in seinem eigenen Spiel, gleichzeitig. Die
 Unterstützung für Resident Evil HD Remaster ist in Vorbereitung: Der Tab *Archipelago* der App zeigt bereits

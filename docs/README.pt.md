@@ -88,6 +88,8 @@ O randomizer já é jogável, mas ainda há muito planejado, mais ou menos nesta
 
 ## Archipelago (em breve)
 
+<p align="center"><img src="../images/messages_archipelago.gif" alt="Mensagens no jogo: itens recebidos e enviados a outros jogadores, com os ícones de itens do jogo" width="720"><br><sub>Já funciona no jogo (demonstração com mensagens de exemplo): os itens recebidos de outros jogadores e os que você envia aparecem no canto superior esquerdo, com o ícone do item do jogo — sem precisar olhar o app durante a partida</sub></p>
+
 [Archipelago](https://archipelago.gg) é um randomizer multijogos: os itens do seu jogo podem ir parar nos jogos
 de outros jogadores (e vice-versa), cada um no seu próprio jogo, ao mesmo tempo. O suporte a Resident Evil HD
 Remaster está em preparação: a aba *Archipelago* do app já mostra o formulário de conexão (desativado) e o que
