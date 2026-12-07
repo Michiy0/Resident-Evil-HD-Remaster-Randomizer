@@ -159,7 +159,11 @@ DONS = [
     (None, 125, (103,)),                # boîte à bijoux 1 (salle des armures) -> masque sans visage
     (None, 45, (22,)),                  # Grimoire (Livre maudit) examiné -> clé de l'épée (joueur, 25/11/2026)
     (None, 51, (91,)),                  # dernier livre vol. 1 -> médaillon de l'aigle
-    ("216", 52, ()),                    # serpent vaincu -> dernier livre vol. 2 -> médaillon du loup
+    # dernier livre vol. 2 -> médaillon du loup. Le livre est lâché par le serpent vaincu en 216 ; mélangeable depuis
+    # le 07/12/2026 (Jojo) là où cet emplacement est relevé : on a alors la médaille en ayant le livre, où qu'il soit.
+    # Sinon (emplacement pas relevé, ex. Chris Normal), on l'a en atteignant 216 (voir parcourir).
+    (None, 52, (92,)),
+    ("216", 52, ()),
     (None, "anneau", (99,)),            # boîte à bijoux 3 (chambre de Lisa) -> anneau de pierre
     (None, "objet_mp_2", (65, "anneau")),  # objet métallique + anneau de pierre -> 2e objet en métal et pierre
     # caisse de la réserve souterraine (318) mise sur la plateforme, amenée au compacteur (316) et écrasée : lance-
@@ -233,7 +237,7 @@ BUT = (("512", (93, 94, 95)), ("514", ()), ("303", (97, 106)))   # 106 : fusées
 CLES_CHOIX = [(22, "epee"), (46, None), (47, None), (48, None), (44, "vieilles"), (49, None), (50, None), (30, None),
               (110, None), (54, None)]                     # 22 : le Grimoire, qui donne la clé de l'épée
 ENIGMES_CHOIX = [(77, None), (93, "mo"), (94, "mo"), (95, "mo"), (109, None), (97, None), (111, None), (117, None), (72, None), (74, None), (100, None), (76, None), (57, None), (59, None), (58, None), (56, None), (32, None), (129, None), (75, None), (96, None), (24, None), (90, None), (107, None), (69, None), (73, None), (108, None), (21, None), (53, None), (67, None), (60, None), (61, None), (65, None), (122, None), (123, None),
-                 (126, None), (127, None), (128, None), (91, None), (103, "1"), (102, "2"), (99, "3")]
+                 (126, None), (127, None), (128, None), (91, None), (92, None), (103, "1"), (102, "2"), (99, "3")]
 IDS_CLES = {i for i, _ in CLES_CHOIX}
 # Objets d'un seul personnage (l'appli ne les montre qu'avec lui) : vieilles clés (Chris ; Jill a le crochet),
 # briquet (Jill ; Chris l'a dès le départ)
@@ -417,6 +421,9 @@ def parcourir(emplacements, contenu, depart_possede=(), sans_vieilles=False, blo
     # emblème doré mélangé : son emplacement remplace le don (sinon il serait compté deux fois)
     if ("10f", 70) in emplacements:
         dons_faits |= {k for k, (p, o, _) in enumerate(DONS) if (p, o) == ("10f", 70)}
+    # dernier livre vol. 2 : relevé (216, 92) -> la médaille vient du livre (mélangé ou non) ; sinon de la pièce 216
+    don_inutile = ("216", 52) if ("216", 92) in emplacements else (None, 52)
+    dons_faits |= {k for k, (p, o, _) in enumerate(DONS) if (p, o) == don_inutile}
     while True:
         avance = False
         # pièces : on ouvre d'abord tout ce qui ne coûte pas de vieille clé

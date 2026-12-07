@@ -60,7 +60,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 </tr>
 </table>
 
-## État : version 0.9.8.8
+## État : version 0.9.8.8.1
 
 | Pris en charge | À venir |
 |---|---|

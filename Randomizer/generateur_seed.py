@@ -137,8 +137,10 @@ def lire_emplacements(chemin, personnage="Chris", difficulte="Facile"):
         if statut and "non confirmé" in str(statut) and fiche["empreinte"]:
             ZONES_NON_SURES.add((fiche["piece"], str(fiche["empreinte"][0]).upper()))
         # « événement (énigme) » : objet qui apparaît après une énigme puis se ramasse comme un objet posé (lance-flammes
-        # cassé du compacteur, disque MO de la statue du tigre) ; la logique sait ce qu'il faut pour l'obtenir
-        if fiche["chemin"] not in ("posé", "événement (énigme)") or not fiche["empreinte"]:
+        # cassé du compacteur, disque MO de la statue du tigre) ; la logique sait ce qu'il faut pour l'obtenir.
+        # « événement (boss) » : pareil, lâché par un boss (dernier livre vol. 2 du serpent, 216 ; 07/12/2026) ; la DLL
+        # le voit passer à sa création comme un objet posé (journal de Nefer : « Placement non reconnu piece=216 id=92 »)
+        if fiche["chemin"] not in ("posé", "événement (énigme)", "événement (boss)") or not fiche["empreinte"]:
             ignores.append((fiche, "pas de valeurs fixes complètes ou pas un objet posé"))
         elif zone in zones_vues:
             # plusieurs objets dans la même zone (ex. les symboles d'une tombe) : la DLL reconnaît un emplacement
@@ -197,7 +199,10 @@ EXAMENS_SPECIAUX = [("105", 69, 1),         # emblème au-dessus de la cheminée
 # mais la scène donne l'objet d'origine (test du 27/11/2026, seed 261126 : grenade posée à la machine du labyrinthe
 # électrique A, capsule vide reçue). La ligne « examen » donne le même objet que l'emplacement posé. (pièce, id)
 EXAMENS_LIES = [("50f", 111),                # capsule de carburant dans la machine du labyrinthe électrique A
-                ("30a", 61)]                 # manivelle hexagonale de la salle d'Enrico (test du 27/11/2026)
+                ("30a", 61),                 # manivelle hexagonale de la salle d'Enrico (test du 27/11/2026)
+                # lance-grenades de Jill (212, journal de Nefer du 07/12/2026, seed 658302) : modèle remplacé au sol,
+                # mais pris par une petite scène qui donnait le lance-grenades d'origine (« Objet examine id=7 »)
+                ("212", 7)]
 # Modèles décoratifs à ne jamais remplacer : ils montrent l'objet une fois installé (test du 27/11/2026 : l'unité de
 # fusibles posée dans la machine du passage vers l'héliport avait le modèle des munitions de fusil de la seed).
 DECORS_EXCLUS = {("501", 97), ("50f", 111), ("50f", 31)}                # capsule de carburant dans la machine du labyrinthe électrique A

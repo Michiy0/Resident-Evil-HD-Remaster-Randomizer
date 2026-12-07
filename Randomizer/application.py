@@ -29,7 +29,7 @@ import modeles_sol
 import qualite_vie
 import steam_raccourci
 
-VERSION = "0.9.8.8"
+VERSION = "0.9.8.8.1"
 TAILLE_BHD_EXE = 9640360
 URL_DEPOT = "https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer"
 # Crédits (onglet Info) : (pseudo, nom complet, profil GitHub)
