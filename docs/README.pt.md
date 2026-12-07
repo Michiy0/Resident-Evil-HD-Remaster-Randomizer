@@ -25,8 +25,11 @@ estratégias.
   enigma**, com uma lógica que mantém o jogo sempre terminável.
 - **Um app simples**: instale o randomizer, escolha as opções, gere uma seed e pronto. Um clique traz de volta
   o jogo original.
-- **Nada mais para instalar**: uma pequena DLL é carregada com o jogo e faz o trabalho. O código do jogo nunca
+- **Nada mais para instalar**: uma pequena DLL é carregada com o jogo e faz o trabalho. Nenhum arquivo do jogo
   é modificado.
+- **Qualidade de vida**: pular portas, janela sem bordas, 120 FPS, cursor do mouse escondido e as configurações
+  de tela do jogo, integrados; além dos botões **Iniciar o jogo** e **Adicionar à Steam** (com imagens próprias
+  da Steam).
 - **Windows e Steam Deck**: um app para Windows e um app Linux nativo para o Steam Deck.
 - **9 idiomas**: inglês, francês, alemão, italiano, japonês, espanhol, português, russo e chinês (por padrão,
   o idioma do sistema).
@@ -69,6 +72,7 @@ estratégias.
 | **Jill**: garrafas vazias do V-JOLT (aleatórias ou sempre antes da Planta 42), isqueiro, lança-granadas e granadas, baterias da arma de choque, modelo no chão da própria faca; a arma garantida substitui a pistola dela | — |
 | Seção **Diversão**: **armas bônus** (Samurai Edge e lança-foguetes com munição ilimitada) e **cápsula de combustível já cheia** (explode se você correr, for atingido ou atirar!). **Para os loucos**: itens importantes na estufa, **sinalizadores em qualquer lugar**, **só o final garantido** e **sem lógica** (caos puro) | — |
 | Aba **Dicas**: onde está cada item importante (área, depois sala exata) e se cada sala esconde algo, cada dica oculta até o clique, com barra de busca | — |
+| Aba **Qualidade de vida**: **pular portas** (sem animação de abertura), **janela sem bordas**, **120 FPS** (sem bordas ou em janela), **cursor do mouse escondido** e as configurações de tela do jogo (resolução, taxa de atualização, sincronização vertical); botões **Iniciar o jogo** e **Adicionar à Steam** (atalho não Steam com imagens próprias, prático no Steam Deck) | — |
 | Windows e **Steam Deck** (testado no jogo com Proton, inclusive no cartão SD); Linux | **[Archipelago](#archipelago-em-breve)** |
 
 **Versão do jogo necessária**: o `bhd.exe` atual da Steam (9.640.360 bytes). O app verifica isso; com qualquer
@@ -79,14 +83,13 @@ outra versão o randomizer fica inativo e o jogo não é alterado.
 O randomizer já é jogável, mas ainda há muito planejado, mais ou menos nesta ordem:
 
 1. **Jill**: testar no jogo (lógica das chaves, modelo no chão da faca, garrafas do V-JOLT).
-2. **Aba Qualidade de vida**: integrada ao randomizer, sem instalar mais nada: **pular portas**, resolução, taxa de quadros, janela sem bordas e esconder o cursor do mouse.
-3. **Outras dificuldades**: Chris Normal e Difícil já são jogáveis (provisórias); depois, Jill no Normal e no Difícil
+2. **Outras dificuldades**: Chris Normal e Difícil já são jogáveis (provisórias); depois, Jill no Normal e no Difícil
    (a partir dos dados de Benn Powell, conferidos no jogo), e então Chris Muito fácil e Jill Fácil, que ainda precisam
    de levantamento.
-4. **O lança-chamas** (só Chris).
-5. **Inimigos aleatórios**.
-6. **Portas aleatórias**: cada porta leva a outra sala.
-7. **Archipelago**: multimundo com outros jogos. Os itens recebidos de outros jogadores aparecerão **no jogo**.
+3. **O lança-chamas** (só Chris).
+4. **Inimigos aleatórios**.
+5. **Portas aleatórias**: cada porta leva a outra sala.
+6. **Archipelago**: multimundo com outros jogos. Os itens recebidos de outros jogadores aparecerão **no jogo**.
 
 ## Archipelago (em breve)
 
@@ -144,7 +147,7 @@ no canto superior direito, fecha o app corretamente.
 
 ## Uso
 
-O app tem sete abas e um seletor de idioma no canto superior direito (“Automático” = idioma do sistema).
+O app tem oito abas e um seletor de idioma no canto superior direito (“Automático” = idioma do sistema).
 
 - **Instalação** — pasta do jogo, estado do randomizer e da seed instalada, instalar / atualizar /
   desinstalar a DLL (e a opção de inicialização no Steam Deck).
@@ -165,9 +168,15 @@ O app tem sete abas e um seletor de idioma no canto superior direito (“Automá
   *Mostrar o spoiler*.
 - **Dicas** — onde está cada item importante e se cada sala esconde algo; cada célula fica oculta até o clique,
   com barra de busca.
+- **Qualidade de vida** — as configurações de tela do jogo (resolução, taxa de atualização, tela cheia / janela /
+  janela sem bordas, 30 / 60 / 120 FPS, sincronização vertical; o que não vale para o modo escolhido fica cinza),
+  depois pular portas e cursor escondido. Aplicado na próxima vez que o jogo for iniciado.
 - **Archipelago** — em breve.
 - **Ajudar o projeto** — modo levantamento e barras de progresso.
 - **Info** — os créditos e um link para esta página.
+
+Na parte de baixo da janela, **Iniciar o jogo** abre o jogo pela Steam, e **Adicionar à Steam** adiciona o app à
+sua biblioteca da Steam com as imagens (feche a Steam antes).
 
 ### Compatibilidade
 
@@ -176,16 +185,15 @@ O app tem sete abas e um seletor de idioma no canto superior direito (“Automá
 
 ## Mods recomendados
 
-### Resident Evil Fusion Fix
+Pular portas, janela sem bordas, 120 FPS e cursor escondido agora estão integrados ao randomizer (aba
+**Qualidade de vida**): não é mais preciso um mod de conforto à parte.
 
-[Resident Evil Fusion Fix](https://github.com/ThirteenAG/WidescreenFixesPack/releases/tag/re1) (ThirteenAG)
-deixa o jogo mais confortável: todas as resoluções, janela sem bordas, pular a animação das portas, taxa de
-quadros destravada (opcional)… Instalação: extraia `ResidentEvil.FusionFix.zip` na pasta do jogo.
+### RESCALE 2.0
 
-- Funciona junto com o randomizer.
-- Usa `dinput8.dll`, **como o BhdTool**: não dá para ter os dois ao mesmo tempo. Fusion Fix para **jogar**,
-  BhdTool para os **levantamentos**.
-- No Steam Deck, marque também *Carregar também dinput8.dll*.
+[RESCALE 2.0](https://www.nexusmods.com/residentevilbiohazardhdremaster/mods/102) (Arcturium) restaura os 2.500
+fundos do jogo, os cenários pré-renderizados por onde o personagem anda: muito mais detalhes e uma imagem mais
+limpa, na resolução original do jogo. Instalação: copie a pasta `nativePC` dele para a pasta do jogo,
+substituindo os arquivos.
 
 ## Ajudar o projeto
 
@@ -214,7 +222,7 @@ Veja a [versão em inglês](README.en.md#for-developers) (funcionamento, conteú
 - **Autor**: **Jojo / Michiyo** (Delage Jordan) — [perfil no GitHub](https://github.com/Michiy0).
 - 🏅 **Grande beta tester**: **Nefer** (Quentin B) — testes beta e boa parte do levantamento dos itens
 - **Testes e levantamento dos itens**: **Nico** (De Oliveira Gomes Nicolas) — “Number One Chris Fan” 👊
-- **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nomes e conexões das salas, uma grande ajuda nos levantamentos.
+- **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nomes e conexões das salas, o pular portas da aba *Qualidade de vida*, uma grande ajuda nos levantamentos. A correção do som do elevador do laboratório vem do mod Door Skip de FluffyQuack.
 - Inspirado em randomizers da comunidade (BioRand, o antigo randomizer de Benn Powell). As dificuldades provisórias usam os dados de itens do randomizer de Benn Powell.
 
 ## Licença

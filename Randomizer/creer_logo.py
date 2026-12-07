@@ -100,11 +100,54 @@ def dessiner():
     return im
 
 
+def dessiner_petit(n):
+    """Version « petite taille » (16 à 48 px, barre des tâches et titre ; Jojo, 07/12/2026 : le grand dessin réduit
+    à 24 px était flou). Même dé mordu, mais simplifié et calé sur la grille de pixels : bord rouge plein, points
+    carrés, morsure en encoche, coulures d'un pixel. Dessiné 8 fois plus grand avec des coordonnées entières, puis
+    réduit par moyenne de blocs : les bords tombent pile sur les pixels."""
+    f = 8
+    im = Image.new("RGBA", (n * f, n * f), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+
+    def r(x0, y0, x1, y1, couleur, rayon=0):     # rectangle en pixels de l'icône (x1, y1 exclus)
+        box = (x0 * f, y0 * f, x1 * f - 1, y1 * f - 1)
+        if rayon:
+            d.rounded_rectangle(box, radius=rayon * f, fill=couleur)
+        else:
+            d.rectangle(box, fill=couleur)
+
+    bord = 1 if n <= 24 else 2
+    r(0, 0, n, n, ROUGE, rayon=max(2, n // 6))                          # tuile : bord rouge
+    r(bord, bord, n - bord, n - bord, FOND, rayon=max(1, n // 6 - bord))
+    m = round(n * 0.18)                                                 # dé
+    cote = n - 2 * m
+    r(m, m, n - m, n - m, (232, 229, 222), rayon=max(1, n // 12))
+    r(m, n - m - max(1, n // 12), n - m, n - m, (205, 200, 191))        # ombre en bas du dé
+    morsure = max(2, round(cote * 0.26))                                # encoche en haut à droite
+    r(n - m - morsure, m, n - m, m + morsure, FOND)
+    r(n - m - morsure, m, n - m - morsure + 1, m + morsure, SANG_FONCE)  # liseré de chair : bord gauche…
+    r(n - m - morsure, m + morsure - 1, n - m, m + morsure, SANG_FONCE)  # … et bas de la morsure
+    point = max(2, round(cote * 0.16))
+    marge = max(1, round(cote * 0.14))
+    gauche, droite = m + marge, n - m - marge - point                   # colonnes et lignes des points
+    milieu = (gauche + droite + 1) // 2
+    for x0, y0 in ((gauche, gauche), (milieu, milieu), (gauche, droite), (droite, droite)):  # le 5e est mangé
+        r(x0, y0, x0 + point, y0 + point, ROUGE)
+    if n >= 24:                                                         # coulures sous les points du bas
+        for x0 in (gauche, droite):
+            x = x0 + (point - 1) // 2
+            r(x, droite + point, x + 1, min(n - bord - 1, n - m + max(1, n // 10)), ROUGE)
+    return im.resize((n, n), Image.BOX)
+
+
 if __name__ == "__main__":
     grand = dessiner()
     reduire = lambda n: grand.resize((n, n), Image.LANCZOS)
     reduire(512).save(ICI / "logo.png", optimize=True)
     reduire(256).save(ICI / "icone.png", optimize=True)
     reduire(40).save(ICI / "logo_entete.png", optimize=True)
-    reduire(256).save(ICI / "icone.ico", sizes=[(n, n) for n in (16, 24, 32, 48, 64, 128, 256)])
+    # .ico : version petite taille calée sur les pixels jusqu'à 48 px, grand dessin au-delà
+    tailles = (16, 24, 32, 48, 64, 128, 256)
+    images = [dessiner_petit(n) if n <= 48 else reduire(n) for n in tailles]
+    images[-1].save(ICI / "icone.ico", sizes=[(n, n) for n in tailles], append_images=images[:-1])
     print("logo.png, icone.png, icone.ico et logo_entete.png écrits dans", ICI)

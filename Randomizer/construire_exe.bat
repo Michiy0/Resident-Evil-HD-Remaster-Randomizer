@@ -11,6 +11,8 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed --name "Resident 
     --distpath "%~dp0dist" --workpath "%TEMP%\rehdr_randomizer_build" --specpath "%TEMP%\rehdr_randomizer_build" ^
     --add-data "%~dp0..\donnees_randomizer_RE1.xlsx;." ^
     --add-data "%~dp0..\DLL\xinput1_4.dll;." ^
+    --add-data "%~dp0icone.png;." --add-data "%~dp0steam_jaquette.png;." --add-data "%~dp0steam_banniere.png;." ^
+    --add-data "%~dp0steam_fond.png;." --add-data "%~dp0steam_logo.png;." ^
     application.py
 if errorlevel 1 (
     echo ECHEC de la construction.

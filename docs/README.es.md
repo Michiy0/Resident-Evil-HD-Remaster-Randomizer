@@ -26,8 +26,11 @@ o estrategias.
   objetos de puzle**, con una lógica que mantiene la partida siempre terminable.
 - **Una aplicación sencilla**: instala el randomizer, elige tus opciones, genera una seed y listo. Un clic
   devuelve el juego original.
-- **Nada más que instalar**: una pequeña DLL se carga con el juego y hace el trabajo. El código del juego
-  nunca se modifica.
+- **Nada más que instalar**: una pequeña DLL se carga con el juego y hace el trabajo. No se modifica ningún
+  archivo del juego.
+- **Calidad de vida**: saltar puertas, ventana sin bordes, 120 FPS, cursor del ratón oculto y los ajustes de
+  pantalla del juego, integrados; además, los botones **Iniciar el juego** y **Añadir a Steam** (con sus propias
+  imágenes de Steam).
 - **Windows y Steam Deck**: una aplicación para Windows y una aplicación Linux nativa para la Steam Deck.
 - **9 idiomas**: inglés, francés, alemán, italiano, japonés, español, portugués, ruso y chino (por defecto,
   el idioma del sistema).
@@ -70,6 +73,7 @@ o estrategias.
 | **Jill**: botellas vacías del V-JOLT (aleatorias o siempre antes de la Planta 42), mechero, lanzagranadas y granadas, baterías de la pistola eléctrica, modelo en el suelo de su propio cuchillo; el arma garantizada sustituye su pistola | — |
 | Sección **Diversión**: **armas extra** (Samurai Edge y lanzacohetes con munición ilimitada) y **cápsula de combustible ya llena** (¡explota si corres, te golpean o disparas!). **Para los locos**: objetos importantes en el invernadero, **bengalas en cualquier lugar**, **solo el final garantizado** y **sin lógica** (caos puro) | — |
 | Pestaña **Pistas**: dónde está cada objeto importante (zona, luego sala exacta) y si cada sala esconde algo, cada pista oculta hasta el clic, con barra de búsqueda | — |
+| Pestaña **Calidad de vida**: **saltar puertas** (sin animación de apertura), **ventana sin bordes**, **120 FPS** (sin bordes o en ventana), **cursor del ratón oculto** y los ajustes de pantalla del juego (resolución, frecuencia de la pantalla, sincronización vertical); botones **Iniciar el juego** y **Añadir a Steam** (acceso directo no Steam con sus propias imágenes, práctico en Steam Deck) | — |
 | Windows y **Steam Deck** (probado en el juego con Proton, también en tarjeta SD); Linux | **[Archipelago](#archipelago-próximamente)** |
 
 **Versión del juego necesaria**: el `bhd.exe` actual de Steam (9.640.360 bytes). La aplicación lo comprueba;
@@ -80,14 +84,13 @@ con cualquier otra versión el randomizer queda inactivo y el juego no se toca.
 El randomizer ya se puede jugar, pero aún hay mucho previsto, más o menos en este orden:
 
 1. **Jill**: probar en el juego (lógica de las llaves, modelo en el suelo del cuchillo, botellas del V-JOLT).
-2. **Pestaña Calidad de vida**: integrada en el randomizer, sin instalar nada más: **saltar puertas**, resolución, fotogramas por segundo, ventana sin bordes y ocultar el cursor del ratón.
-3. **Otras dificultades**: Chris Normal y Difícil ya se pueden jugar (provisionales); después, Jill en Normal y
+2. **Otras dificultades**: Chris Normal y Difícil ya se pueden jugar (provisionales); después, Jill en Normal y
    Difícil (a partir de los datos de Benn Powell, comprobados en el juego), y luego Chris Muy fácil y Jill Fácil,
    que hay que registrar.
-4. **El lanzallamas** (solo Chris).
-5. **Enemigos aleatorios**.
-6. **Puertas aleatorias**: cada puerta lleva a otra sala.
-7. **Archipelago**: multimundo con otros juegos. Los objetos recibidos de otros jugadores se mostrarán **en el juego**.
+3. **El lanzallamas** (solo Chris).
+4. **Enemigos aleatorios**.
+5. **Puertas aleatorias**: cada puerta lleva a otra sala.
+6. **Archipelago**: multimundo con otros juegos. Los objetos recibidos de otros jugadores se mostrarán **en el juego**.
 
 ## Archipelago (próximamente)
 
@@ -146,7 +149,7 @@ de lanzamiento).
 
 ## Uso
 
-La aplicación tiene siete pestañas y un selector de idioma arriba a la derecha («Automático» = idioma del sistema).
+La aplicación tiene ocho pestañas y un selector de idioma arriba a la derecha («Automático» = idioma del sistema).
 
 - **Instalación** — carpeta del juego, estado del randomizer y de la seed instalada, instalar / actualizar /
   desinstalar la DLL (y la opción de lanzamiento en Steam Deck).
@@ -167,9 +170,15 @@ La aplicación tiene siete pestañas y un selector de idioma arriba a la derecha
   *Mostrar el spoiler*.
 - **Pistas** — dónde está cada objeto importante y si cada sala esconde algo; cada casilla queda oculta hasta el
   clic, con barra de búsqueda.
+- **Calidad de vida** — los ajustes de pantalla del juego (resolución, frecuencia de la pantalla, pantalla
+  completa / ventana / ventana sin bordes, 30 / 60 / 120 FPS, sincronización vertical; lo que no se aplica al modo
+  elegido aparece en gris), luego saltar puertas y cursor oculto. Se aplica la próxima vez que inicies el juego.
 - **Archipelago** — próximamente.
 - **Ayudar al proyecto** — modo registro y barras de progreso.
 - **Info** — los créditos y un enlace a esta página.
+
+Abajo en la ventana, **Iniciar el juego** lo abre con Steam, y **Añadir a Steam** añade la aplicación a tu
+biblioteca de Steam con sus imágenes (cierra Steam antes).
 
 ### Compatibilidad
 
@@ -178,16 +187,15 @@ La aplicación tiene siete pestañas y un selector de idioma arriba a la derecha
 
 ## Mods recomendados
 
-### Resident Evil Fusion Fix
+Saltar puertas, ventana sin bordes, 120 FPS y cursor oculto ya están integrados en el randomizer (pestaña
+**Calidad de vida**): ya no hace falta un mod de comodidad aparte.
 
-[Resident Evil Fusion Fix](https://github.com/ThirteenAG/WidescreenFixesPack/releases/tag/re1) (ThirteenAG)
-hace el juego más cómodo: todas las resoluciones, ventana sin bordes, saltar la animación de las puertas,
-fotogramas desbloqueados (opcional)… Instalación: descomprime `ResidentEvil.FusionFix.zip` en la carpeta del juego.
+### RESCALE 2.0
 
-- Funciona junto con el randomizer.
-- Usa `dinput8.dll`, **como BhdTool**: no se pueden tener los dos a la vez. Fusion Fix para **jugar**,
-  BhdTool para **registrar**.
-- En Steam Deck, marca también *Cargar también dinput8.dll*.
+[RESCALE 2.0](https://www.nexusmods.com/residentevilbiohazardhdremaster/mods/102) (Arcturium) restaura los
+2500 fondos del juego, los escenarios prerrenderizados por los que se mueve el personaje: mucho más detalle y
+una imagen más limpia, a la resolución original del juego. Instalación: copia su carpeta `nativePC` en la carpeta
+del juego y reemplaza los archivos.
 
 ## Ayudar al proyecto
 
@@ -216,7 +224,7 @@ Ver la [versión en inglés](README.en.md#for-developers) (funcionamiento, conte
 - **Autor**: **Jojo / Michiyo** (Delage Jordan) — [perfil de GitHub](https://github.com/Michiy0).
 - 🏅 **Gran beta tester**: **Nefer** (Quentin B) — pruebas beta y gran parte del registro de objetos
 - **Pruebas y registro de objetos**: **Nico** (De Oliveira Gomes Nicolas) — «Number One Chris Fan» 👊
-- **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nombres y conexiones de las salas, gran ayuda para los registros.
+- **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nombres y conexiones de las salas, el salto de puertas de la pestaña *Calidad de vida*, gran ayuda para los registros. La corrección del sonido del ascensor del laboratorio viene del mod Door Skip de FluffyQuack.
 - Inspirado en randomizers de la comunidad (BioRand, el antiguo randomizer de Benn Powell). Las dificultades provisionales usan los datos de objetos del randomizer de Benn Powell.
 
 ## Licencia

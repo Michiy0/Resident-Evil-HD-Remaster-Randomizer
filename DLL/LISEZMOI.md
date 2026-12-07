@@ -62,6 +62,9 @@ d'avancement du README, calculées par `Randomizer\progression.py`).
   point d'arrêt matériel (DR0).
 - Le point d'arrêt est posé ~3 s après l'apparition de la fenêtre du jeu.
 - Compatible BhdTool (qui reste `dinput8.dll`).
+- Messages en jeu (Archipelago, en préparation) : `messages_jeu.c`. Inactifs par défaut ; seulement avec
+  `MessagesJeu=1` dans `randomizer.ini` (une partie solo ne les affiche jamais).
 
 ## Compiler
-`compiler.bat` (GCC 32 bits de MSYS2 : `C:\msys64\usr\bin\pacman.exe -S mingw-w64-i686-gcc`).
+`compiler.bat` (GCC 32 bits de MSYS2 : `C:\msys64\usr\bin\pacman.exe -S mingw-w64-i686-gcc`) ou `compiler.sh`
+sous Linux. Les deux compilent `randomizer.c` et `messages_jeu.c` ensemble.

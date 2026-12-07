@@ -1,0 +1,166 @@
+"""Onglet « Qualité de vie » : réglages d'affichage du jeu (07/12/2026).
+
+Le jeu range ses réglages dans config.ini, lu à son démarrage :
+  Windows        : %LOCALAPPDATA%\\CAPCOM\\Resident Evil - biohazard@HD REMASTER\\config.ini
+  Linux (Proton) : <bibliothèque Steam>/steamapps/compatdata/304240/pfx/drive_c/users/steamuser/AppData/Local/CAPCOM/
+                   Resident Evil - biohazard@HD REMASTER/config.ini
+Section [DISPLAY] : Resolution=2560x1440, RefreshRate=60.00Hz, FullScreen=ON|OFF, VSYNC=ON|OFF,
+FrameRate=30FPS|60FPS|VARIABLE (valeurs relevées dans le code du jeu). Le reste du fichier (graphismes, manette) n'est
+jamais touché ; une copie config.ini.avant_randomizer est faite la première fois.
+"""
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ID_STEAM = "304240"
+DOSSIER_CAPCOM = "Resident Evil - biohazard@HD REMASTER"
+SECTION = "DISPLAY"
+FREQUENCES_IMAGES = ("60FPS", "30FPS", "VARIABLE")
+RESOLUTIONS_COURANTES = ("3840x2160", "2560x1440", "1920x1200", "1920x1080", "1680x1050", "1600x900", "1366x768",
+                         "1280x800", "1280x720")
+
+
+def chemin_config(dossier_jeu=None):
+    """config.ini du jeu, ou None s'il n'existe pas encore (jeu jamais lancé).
+    Le vrai nom du dossier contient un caractère invisible (U+0081 avant le « @ », vu le 07/12/2026) : on cherche
+    donc le dossier CAPCOM dont le nom ressemble, au lieu de l'écrire en dur."""
+    capcoms = []
+    if sys.platform == "win32" and os.environ.get("LOCALAPPDATA"):
+        capcoms.append(Path(os.environ["LOCALAPPDATA"]) / "CAPCOM")
+    if dossier_jeu:                              # Proton : préfixe du jeu, à côté de sa bibliothèque Steam
+        steamapps = Path(dossier_jeu).parent.parent
+        capcoms.append(steamapps / "compatdata" / ID_STEAM / "pfx" / "drive_c" / "users" / "steamuser" / "AppData"
+                       / "Local" / "CAPCOM")
+    for capcom in capcoms:
+        try:
+            for dossier in sorted(capcom.iterdir()):
+                if re.search(r"biohazard.*HD REMASTER", dossier.name, re.I) and (dossier / "config.ini").is_file():
+                    return dossier / "config.ini"
+        except OSError:
+            pass
+    return None
+
+
+def lire(chemin):
+    """Valeurs de la section [DISPLAY] (clés telles qu'écrites par le jeu)."""
+    valeurs, section = {}, None
+    for ligne in Path(chemin).read_text(encoding="utf-8", errors="replace").splitlines():
+        m = re.match(r"\s*\[(.+?)\]\s*$", ligne)
+        if m:
+            section = m.group(1)
+        elif section == SECTION and "=" in ligne:
+            cle, valeur = ligne.split("=", 1)
+            valeurs[cle.strip()] = valeur.strip()
+    return valeurs
+
+
+def ecrire(chemin, nouvelles):
+    """Remplace seulement les clés données dans [DISPLAY] ; le reste du fichier est gardé tel quel."""
+    chemin = Path(chemin)
+    brut = chemin.read_bytes()
+    fin_ligne = "\r\n" if b"\r\n" in brut else "\n"
+    lignes = brut.decode("utf-8", errors="replace").splitlines()
+    sauvegarde = chemin.with_name(chemin.name + ".avant_randomizer")
+    if not sauvegarde.exists():
+        sauvegarde.write_bytes(brut)
+    restantes, section, sortie, fin_section = dict(nouvelles), None, [], None
+    for ligne in lignes:
+        m = re.match(r"\s*\[(.+?)\]\s*$", ligne)
+        if m:
+            if section == SECTION:
+                fin_section = len(sortie)
+            section = m.group(1)
+        elif section == SECTION and "=" in ligne:
+            cle = ligne.split("=", 1)[0].strip()
+            if cle in restantes:
+                ligne = f"{cle}={restantes.pop(cle)}"
+        sortie.append(ligne)
+    if section == SECTION:
+        fin_section = len(sortie)
+    if restantes:                                # clés absentes : ajoutées à la fin de la section (ou section créée)
+        ajout = [f"{c}={v}" for c, v in restantes.items()]
+        if fin_section is None:
+            sortie += [f"[{SECTION}]"] + ajout
+        else:
+            sortie[fin_section:fin_section] = ajout
+    temporaire = chemin.with_name(chemin.name + ".tmp")
+    temporaire.write_bytes((fin_ligne.join(sortie) + fin_ligne).encode("utf-8"))
+    os.replace(temporaire, chemin)
+
+
+def modes_ecran():
+    """{"2560x1440": ["144.00Hz", "60.00Hz", …]} d'après les modes de l'écran principal (Windows), sinon une liste
+    de résolutions courantes avec 60 Hz."""
+    modes = {}
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            class DEVMODEW(ctypes.Structure):
+                _fields_ = [("dmDeviceName", wintypes.WCHAR * 32), ("dmSpecVersion", wintypes.WORD),
+                            ("dmDriverVersion", wintypes.WORD), ("dmSize", wintypes.WORD),
+                            ("dmDriverExtra", wintypes.WORD), ("dmFields", wintypes.DWORD),
+                            ("dmPositionX", ctypes.c_long), ("dmPositionY", ctypes.c_long),
+                            ("dmDisplayOrientation", wintypes.DWORD), ("dmDisplayFixedOutput", wintypes.DWORD),
+                            ("dmColor", ctypes.c_short), ("dmDuplex", ctypes.c_short),
+                            ("dmYResolution", ctypes.c_short), ("dmTTOption", ctypes.c_short),
+                            ("dmCollate", ctypes.c_short), ("dmFormName", wintypes.WCHAR * 32),
+                            ("dmLogPixels", wintypes.WORD), ("dmBitsPerPel", wintypes.DWORD),
+                            ("dmPelsWidth", wintypes.DWORD), ("dmPelsHeight", wintypes.DWORD),
+                            ("dmDisplayFlags", wintypes.DWORD), ("dmDisplayFrequency", wintypes.DWORD),
+                            ("dmICMMethod", wintypes.DWORD), ("dmICMIntent", wintypes.DWORD),
+                            ("dmMediaType", wintypes.DWORD), ("dmDitherType", wintypes.DWORD),
+                            ("dmReserved1", wintypes.DWORD), ("dmReserved2", wintypes.DWORD),
+                            ("dmPanningWidth", wintypes.DWORD), ("dmPanningHeight", wintypes.DWORD)]
+
+            dm = DEVMODEW()
+            dm.dmSize = ctypes.sizeof(DEVMODEW)
+            i = 0
+            while ctypes.windll.user32.EnumDisplaySettingsW(None, i, ctypes.byref(dm)):
+                i += 1
+                if dm.dmBitsPerPel != 32 or dm.dmPelsWidth < 800:
+                    continue
+                cle = f"{dm.dmPelsWidth}x{dm.dmPelsHeight}"
+                frequence = f"{dm.dmDisplayFrequency}.00Hz"
+                if frequence not in modes.setdefault(cle, []):
+                    modes[cle].append(frequence)
+        except (OSError, AttributeError, ValueError):
+            modes = {}
+    if not modes:
+        modes = {r: ["60.00Hz"] for r in RESOLUTIONS_COURANTES}
+    for cle in modes:
+        modes[cle].sort(key=lambda f: -float(f[:-2]))
+    return dict(sorted(modes.items(), key=lambda kv: [-int(x) for x in kv[0].split("x")]))
+
+
+def resolution_bureau():
+    """Résolution actuelle de l'écran principal (« 2560x1440 »), ou None hors Windows."""
+    if sys.platform != "win32":
+        return None
+    try:
+        import ctypes
+        u = ctypes.windll.user32
+        return f"{u.GetSystemMetrics(0)}x{u.GetSystemMetrics(1)}"
+    except (OSError, AttributeError):
+        return None
+
+
+def jeu_lance():
+    """Vrai si bhd.exe tourne (le jeu réécrit config.ini en quittant : on n'y touche pas pendant ce temps)."""
+    try:
+        if sys.platform == "win32":
+            sortie = subprocess.run(["tasklist", "/fi", "imagename eq bhd.exe", "/nh"], capture_output=True,
+                                    text=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
+            return "bhd.exe" in sortie.lower()
+        for proc in Path("/proc").glob("[0-9]*/cmdline"):
+            try:
+                if b"bhd.exe" in proc.read_bytes().lower():
+                    return True
+            except OSError:
+                pass
+    except OSError:
+        pass
+    return False

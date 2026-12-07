@@ -130,6 +130,14 @@ static volatile LONG g_actif;            /* 1 : point d'arrêt armé */
 static volatile LONG g_coupe;            /* 1 : garde-fou déclenché, on désarme tout */
 static DWORD g_fenetre_debut, g_fenetre_compte, g_messages;
 
+/* Messages affichés par-dessus l'image du jeu (messages_jeu.c, Archipelago, 07/12/2026). */
+typedef void (*FonctionJournal)(const char *fmt, ...);
+int  messages_demarrer(const char *dossier, FonctionJournal noter);
+void messages_ajouter(const char *utf8);
+void messages_lire_fichier(void);
+void messages_bilan(LONG *present, LONG *present_chaine, LONG *fin_scene);
+static int g_messages_jeu;               /* MessagesJeu=1 dans randomizer.ini */
+
 /* ------------------------------------------------------------------ journal */
 
 static void journal(const char *fmt, ...)
@@ -558,18 +566,39 @@ static void preparer_modeles_perso(void)
         ModelePerso *m = &g_modeles_perso[k];
         char chemin[MAX_PATH];
         char *s = (char *)(BASE_JEU + m->rva);
-        DWORD ancienne, inutile;
         _snprintf(chemin, MAX_PATH, "%snativePC\\arc\\model\\item\\%s.arc", g_dossier, m->arc);
         if (GetFileAttributesA(chemin) == INVALID_FILE_ATTRIBUTES) continue;
         if (!lisible(s, 24, 0) || lstrcmpA(s, m->ancien) != 0) {
             journal("Modele %s : texte inattendu en bhd.exe+%lX, rien n'est change.", m->arc, (unsigned long)m->rva);
             continue;
         }
-        if (!VirtualProtect(s, 24, PAGE_READWRITE, &ancienne)) continue;
-        lstrcpyA(s, m->nouveau);                /* même longueur */
-        VirtualProtect(s, 24, ancienne, &inutile);
+        /* Le chemin n'est PAS réécrit ici : basculer_modeles_perso le fait seulement quand la partie correspond à la
+         * seed (crash de Jojo, 07/12/2026 : seed Jill Débutant, partie en Normal, grenade aveuglante 113 d'origine
+         * créée avec le modèle i001j, dont l'archive n'est ajoutée qu'aux pièces de la seed -> « Failed open file
+         * ...i001j.mod »). */
         InterlockedExchange(&m->actif, 1);
-        journal("Modele au sol %s : classe de l'objet %lu empruntee.", m->arc, (unsigned long)m->classe);
+        journal("Modele au sol %s : classe de l'objet %lu empruntee (seulement dans la partie de la seed).", m->arc,
+                (unsigned long)m->classe);
+    }
+}
+
+/* Met le chemin emprunté (voulu = 1) ou celui d'origine (voulu = 0) dans les classes empruntées. Appelé juste avant
+ * chaque création d'objet posé (point d'arrêt bhd.exe+819E0) et 4 fois par seconde : un objet d'origine de la classe
+ * (grenade aveuglante, lance-flammes…) créé hors de la partie de la seed garde toujours son vrai modèle. */
+static void basculer_modeles_perso(int voulu)
+{
+    static volatile LONG etat = 0;            /* 0 : chemins d'origine (au lancement) */
+    int k;
+    if (InterlockedExchange(&etat, voulu) == voulu) return;
+    for (k = 0; k < 3; k++) {
+        ModelePerso *m = &g_modeles_perso[k];
+        char *s = (char *)(BASE_JEU + m->rva);
+        const char *texte = voulu ? m->nouveau : m->ancien;
+        DWORD ancienne, inutile;
+        if (!m->actif || !lisible(s, 24, 0) || lstrcmpA(s, texte) == 0) continue;
+        if (!VirtualProtect(s, 24, PAGE_READWRITE, &ancienne)) continue;
+        lstrcpyA(s, texte);                   /* même longueur */
+        VirtualProtect(s, 24, ancienne, &inutile);
     }
 }
 
@@ -2178,6 +2207,7 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
     if ((c->Eip == ADR_SPAWN && g_veille[0] == ADR_SPAWN)    /* placement d'un objet (Visible=1) */
         || (c->Eip == ADR_SPAWN2 && g_veille[1] == ADR_SPAWN2)) {
         c->Dr6 = 0;
+        basculer_modeles_perso(!g_coupe && bonne_difficulte());    /* avant la création : bon modèle de la classe */
         if (!g_coupe && bonne_difficulte()) remplacer_au_placement(c);
         c->EFlags |= 0x10000;
         return EXCEPTION_CONTINUE_EXECUTION;
@@ -2346,6 +2376,8 @@ static DWORD WINAPI surveillance(LPVOID inutile)
             journal("Mains nues de Jill : animations du couteau (wep11) ajoutees a %d piece(s).",
                     ajouter_arc_partout("wep11"));
     }
+    /* Pas de message d'accueil : c'est le client Archipelago qui annoncera la connexion (07/12/2026). */
+    if (g_messages_jeu) messages_demarrer(g_dossier, journal);
     AddVectoredExceptionHandler(1, gestionnaire);
     InterlockedExchange(&g_actif, 1);
     journal("Point d'arret pose en bhd.exe+1512ED.");
@@ -2401,12 +2433,243 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         }
         if ((g_test_donner_id || g_test_malle || g_test_malle_id) && !g_coupe)
             test_donner();
+        if (g_visible) basculer_modeles_perso(!g_coupe && bonne_difficulte());
         if (g_visible && !g_coupe && bonne_difficulte()) mettre_a_jour_evenements();
+        if (g_messages_jeu) {
+            messages_lire_fichier();
+            if (tour % 40 == 0) {   /* toutes les ~10 s : images par seconde mesurées (étude du + de 60 i/s) */
+                static LONG avant_p = -1;
+                static DWORD avant_t;
+                LONG p, pc, fs;
+                DWORD t = GetTickCount();
+                messages_bilan(&p, &pc, &fs);
+                if (avant_p >= 0 && t > avant_t && p != avant_p)
+                    journal("Images par seconde : %.1f (%ld images en %lu ms).", (p - avant_p) * 1000.0 / (t - avant_t),
+                            p - avant_p, (unsigned long)(t - avant_t));
+                avant_p = p;
+                avant_t = t;
+            }
+        }
         Sleep(250);
     }
 }
 
 /* ------------------------------------------------------------ démarrage */
+
+/* ------------------------------------------------------- qualité de vie */
+
+/* Door skip (onglet Qualité de vie, 07/12/2026) : les animations de portes sont sautées. Repris du BhdTool d'Eleval
+ * (github.com/eleval/BhdTool, GPL v3, OptionsTool.cpp, adresses « September 2026 build ») ; correctif du son de
+ * l'ascenseur du labo : mod Door Skip de FluffyQuack. Octets d'origine relevés en jeu (door skip du BhdTool décoché).
+ * Les 5 endroits sont vérifiés AVANT d'écrire : tous d'origine ou déjà modifiés (BhdTool avec son door skip), sinon
+ * rien n'est touché. Indépendant de la seed : marche aussi sans seed installée. DoorSkip=1 dans randomizer.ini. */
+typedef struct {
+    DWORD rva;
+    DWORD taille;
+    BYTE  origine[6];
+    BYTE  remplace[6];
+    const char *role;
+} Retouche;
+
+static const Retouche g_door_skip_code[] = {
+    { 0x7C8DD, 3, { 0x83, 0xF8, 0x01 }, { 0xEB, 0x0E, 0x90 }, "animation de la porte" },
+    { 0x7C8ED, 5, { 0x83, 0x7F, 0x1C, 0x03, 0x8B }, { 0xE9, 0x2D, 0x00, 0x00, 0x00 }, "sons de la porte" },
+    { 0x8B8B8, 6, { 0x0F, 0x82, 0x51, 0x07, 0x00, 0x00 }, { 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 },
+      "porte affichee 5 images" },
+    { 0x8B5BE, 6, { 0x0F, 0x84, 0x4B, 0x0A, 0x00, 0x00 }, { 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 },
+      "debut de l'animation" },
+    { 0x268A9A, 1, { 0xFB }, { 0xFA }, "son de l'ascenseur du labo (sans boucle)" },
+};
+#define NB_DOOR_SKIP (int)(sizeof g_door_skip_code / sizeof *g_door_skip_code)
+static int g_door_skip;
+
+static void appliquer_door_skip(void)
+{
+    int i, deja = 0;
+    for (i = 0; i < NB_DOOR_SKIP; i++) {
+        const Retouche *r = &g_door_skip_code[i];
+        BYTE *p = (BYTE *)(BASE_JEU + r->rva);
+        if (!lisible(p, r->taille, 0)) {
+            journal("Door skip : bhd.exe+%lX illisible, rien n'est change.", (unsigned long)r->rva);
+            return;
+        }
+        if (memcmp(p, r->remplace, r->taille) == 0) deja++;
+        else if (memcmp(p, r->origine, r->taille) != 0) {
+            journal("Door skip : code inattendu en bhd.exe+%lX (%s), rien n'est change.", (unsigned long)r->rva,
+                    r->role);
+            return;
+        }
+    }
+    if (deja == NB_DOOR_SKIP) {
+        journal("Door skip : deja actif (door skip du BhdTool ?), rien a faire.");
+        return;
+    }
+    for (i = 0; i < NB_DOOR_SKIP; i++) {
+        const Retouche *r = &g_door_skip_code[i];
+        BYTE *p = (BYTE *)(BASE_JEU + r->rva);
+        DWORD ancienne, inutile;
+        if (memcmp(p, r->remplace, r->taille) == 0) continue;
+        if (!VirtualProtect(p, r->taille, PAGE_EXECUTE_READWRITE, &ancienne)) {
+            journal("Door skip : bhd.exe+%lX non modifiable (%s).", (unsigned long)r->rva, r->role);
+            continue;
+        }
+        memcpy(p, r->remplace, r->taille);
+        VirtualProtect(p, r->taille, ancienne, &inutile);
+        FlushInstructionCache(GetCurrentProcess(), p, r->taille);
+    }
+    journal("Door skip actif : animations de portes sautees (%d endroit(s) du code, %d deja modifie(s)).",
+            NB_DOOR_SKIP, deja);
+}
+
+/* Curseur caché et fenêtre sans bordure (onglet Qualité de vie, 07/12/2026). Rien dans le code du jeu : on ajoute
+ * notre traitement des messages Windows de sa fenêtre, avant le sien (sous-classement), et on règle son style.
+ *   - CurseurCache=1 : après 2 s sans bouger la souris au-dessus du jeu, le curseur disparaît ; il revient dès qu'elle
+ *     bouge (toujours là pour les menus).
+ *   - SansBordure=1 : jeu en mode fenêtré seulement (FullScreen=OFF dans config.ini) : plus de cadre ni de barre de
+ *     titre, fenêtre à la taille de l'écran ; si le jeu ou Windows remet le cadre ou change la taille, on l'en empêche.
+ *     En plein écran, rien n'est touché. */
+#define DELAI_CURSEUR_MS  2000
+#define WM_CACHER_CURSEUR (WM_APP + 0x52D)
+#define STYLE_CADRE       (WS_CAPTION | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_BORDER | \
+                           WS_DLGFRAME)
+#define STYLE_EX_CADRE    (WS_EX_DLGMODALFRAME | WS_EX_CLIENTEDGE | WS_EX_STATICEDGE | WS_EX_WINDOWEDGE)
+static int  g_curseur_cache, g_sans_bordure;
+static HWND g_fenetre_jeu;
+static WNDPROC g_proc_jeu;
+static volatile LONG g_curseur_masque, g_sans_bordure_actif;
+static volatile DWORD g_derniere_souris;
+
+static BOOL CALLBACK chercher_hwnd(HWND w, LPARAM sortie)
+{
+    DWORD pid;
+    GetWindowThreadProcessId(w, &pid);
+    if (pid == GetCurrentProcessId() && IsWindowVisible(w) && !GetWindow(w, GW_OWNER)) {
+        *(HWND *)sortie = w;
+        return FALSE;
+    }
+    return TRUE;
+}
+
+static int rect_ecran(HWND w, RECT *r)
+{
+    MONITORINFO mi;
+    mi.cbSize = sizeof mi;
+    if (!GetMonitorInfoA(MonitorFromWindow(w, MONITOR_DEFAULTTONEAREST), &mi)) return 0;
+    *r = mi.rcMonitor;
+    return 1;
+}
+
+/* Montre ou cache le curseur par le compteur d'affichage de Windows (ShowCursor), dans le fil de la fenêtre du jeu :
+ * 1er essai du 07/12/2026 avec SetCursor(NULL) : le jeu remettait son curseur lui-même. Compteur négatif = caché,
+ * même si le jeu rappelle SetCursor. */
+static void compteur_curseur(int montrer)
+{
+    int i;
+    if (montrer) { for (i = 0; i < 64 && ShowCursor(TRUE) < 0; i++) {} }
+    else         { for (i = 0; i < 64 && ShowCursor(FALSE) >= 0; i++) {} }
+}
+
+static LRESULT CALLBACK proc_confort(HWND w, UINT msg, WPARAM wp, LPARAM lp)
+{
+    if (g_curseur_cache) {
+        if (msg == WM_CACHER_CURSEUR) {                  /* envoyés par le fil confort (position de la souris) */
+            if (wp) { if (InterlockedExchange(&g_curseur_masque, 0)) compteur_curseur(1); }
+            else if (!InterlockedExchange(&g_curseur_masque, 1)) compteur_curseur(0);
+            return 0;
+        }
+        if (msg == WM_SETCURSOR && LOWORD(lp) == HTCLIENT && g_curseur_masque) {
+            SetCursor(NULL);
+            return TRUE;
+        }
+    }
+    if (g_sans_bordure_actif) {
+        if (msg == WM_STYLECHANGING && (int)wp == GWL_STYLE) {
+            STYLESTRUCT *s = (STYLESTRUCT *)lp;
+            s->styleNew = (s->styleNew & ~STYLE_CADRE) | WS_POPUP;
+        } else if (msg == WM_STYLECHANGING && (int)wp == GWL_EXSTYLE) {
+            STYLESTRUCT *s = (STYLESTRUCT *)lp;
+            s->styleNew &= ~STYLE_EX_CADRE;
+        } else if (msg == WM_WINDOWPOSCHANGING && !IsIconic(w)) {
+            WINDOWPOS *p = (WINDOWPOS *)lp;
+            RECT e;
+            if (rect_ecran(w, &e)) {
+                if (!(p->flags & SWP_NOMOVE)) { p->x = e.left; p->y = e.top; }
+                if (!(p->flags & SWP_NOSIZE)) { p->cx = e.right - e.left; p->cy = e.bottom - e.top; }
+            }
+        }
+    }
+    return CallWindowProcA(g_proc_jeu, w, msg, wp, lp);
+}
+
+static void appliquer_sans_bordure(HWND w)
+{
+    LONG style = GetWindowLongA(w, GWL_STYLE);
+    RECT e;
+    if (!(style & WS_CAPTION)) {
+        journal("Fenetre sans bordure : le jeu est en plein ecran (FullScreen=ON), rien n'est change.");
+        return;
+    }
+    if (!rect_ecran(w, &e)) return;
+    {
+        RECT f, cl;
+        if (GetWindowRect(w, &f) && GetClientRect(w, &cl))
+            journal("Fenetre du jeu avant sans bordure : %ldx%ld (zone de dessin %ldx%ld).", f.right - f.left,
+                    f.bottom - f.top, cl.right, cl.bottom);
+    }
+    InterlockedExchange(&g_sans_bordure_actif, 1);
+    SetWindowLongA(w, GWL_STYLE, (style & ~STYLE_CADRE) | WS_POPUP);
+    SetWindowLongA(w, GWL_EXSTYLE, GetWindowLongA(w, GWL_EXSTYLE) & ~STYLE_EX_CADRE);
+    SetWindowPos(w, HWND_TOP, e.left, e.top, e.right - e.left, e.bottom - e.top,
+                 SWP_FRAMECHANGED | SWP_NOOWNERZORDER | SWP_SHOWWINDOW);
+    journal("Fenetre sans bordure : %ldx%ld a la position %ld,%ld.", e.right - e.left, e.bottom - e.top, e.left, e.top);
+}
+
+/* Fil des options de confort : il attend la fenêtre du jeu (code déchiffré par la protection Steam), comme
+ * surveillance, mais ne dépend pas de la seed. */
+static DWORD WINAPI confort(LPVOID inutile)
+{
+    HWND w = NULL;
+    (void)inutile;
+    while (!w) {
+        Sleep(500);
+        EnumWindows(chercher_hwnd, (LPARAM)&w);
+    }
+    Sleep(3000);                                       /* même délai que surveillance : code bien déchiffré */
+    if (g_door_skip) appliquer_door_skip();
+    if (!g_curseur_cache && !g_sans_bordure) return 0;
+
+    g_fenetre_jeu = w;
+    g_derniere_souris = GetTickCount();
+    /* notre traitement des messages passe avant celui du jeu (qui reste appelé ensuite) */
+    g_proc_jeu = (WNDPROC)GetWindowLongPtrA(w, GWLP_WNDPROC);
+    if (!g_proc_jeu || !SetWindowLongPtrA(w, GWLP_WNDPROC, (LONG_PTR)proc_confort)) {
+        journal("Confort : fenetre du jeu introuvable ou non modifiable, curseur et bordure inchanges.");
+        return 0;
+    }
+    if (g_curseur_cache) journal("Curseur cache : il disparait apres %d s sans bouger la souris.", DELAI_CURSEUR_MS / 1000);
+    if (g_sans_bordure) appliquer_sans_bordure(w);
+    {
+        POINT avant = { 0, 0 }, maintenant;
+        GetCursorPos(&avant);
+        for (;;) {
+            Sleep(250);
+            if (!IsWindow(w)) return 0;
+            if (!g_curseur_cache) continue;
+            /* la souris a bougé : le curseur revient (message traité dans le fil de la fenêtre) */
+            if (GetCursorPos(&maintenant) && (maintenant.x != avant.x || maintenant.y != avant.y)) {
+                avant = maintenant;
+                g_derniere_souris = GetTickCount();
+                if (g_curseur_masque) PostMessageA(w, WM_CACHER_CURSEUR, 1, 0);
+            } else if (!g_curseur_masque && GetForegroundWindow() == w &&
+                       GetTickCount() - g_derniere_souris > DELAI_CURSEUR_MS) {
+                RECT r;                                   /* seulement si la souris est au-dessus du jeu */
+                if (GetWindowRect(w, &r) && PtInRect(&r, maintenant)) PostMessageA(w, WM_CACHER_CURSEUR, 0, 0);
+            } else if (g_curseur_masque && GetForegroundWindow() != w) {
+                PostMessageA(w, WM_CACHER_CURSEUR, 1, 0); /* alt-tab : le curseur revient pour le bureau */
+            }
+        }
+    }
+}
 
 static void demarrer(void)
 {
@@ -2418,7 +2681,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.8.7 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.8.8 : demarrage");
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,
          * on ne pose rien (le jeu tourne normalement, XInput reste transmis). */
@@ -2436,6 +2699,13 @@ static void demarrer(void)
         journal("Desactive dans randomizer.ini (Actif=0).");
         return;
     }
+    /* Options de confort (onglet Qualité de vie) : avant la seed, elles marchent aussi sans elle */
+    g_door_skip = GetPrivateProfileIntA("Randomizer", "DoorSkip", 0, ini);
+    g_curseur_cache = GetPrivateProfileIntA("Randomizer", "CurseurCache", 0, ini);
+    g_sans_bordure = GetPrivateProfileIntA("Randomizer", "SansBordure", 0, ini);
+    if (g_door_skip) journal("DoorSkip actif : les animations de portes seront sautees.");
+    if (g_door_skip || g_curseur_cache || g_sans_bordure)
+        CloseHandle(CreateThread(NULL, 0, confort, NULL, 0, NULL));
     GetPrivateProfileStringA("Randomizer", "Seed", "randomizer_seed.lua", seed, MAX_PATH, ini);
     if (seed[0] && (seed[1] == ':' || seed[0] == '\\'))
         lstrcpynA(chemin_seed, seed, MAX_PATH);
@@ -2449,6 +2719,8 @@ static void demarrer(void)
     }
     g_pieges = g_diagnostic && GetPrivateProfileIntA("Randomizer", "Pieges", 0, ini);
     g_releve = GetPrivateProfileIntA("Randomizer", "Releve", 0, ini);
+    g_messages_jeu = GetPrivateProfileIntA("Randomizer", "MessagesJeu", 0, ini);
+    if (g_messages_jeu) journal("MessagesJeu actif : messages lus dans randomizer_messages.txt.");
     g_test_malle = GetPrivateProfileIntA("Randomizer", "TestMalle", 0, ini);
     if (g_test_malle) journal("TestMalle : la structure de partie sera copiee au debut de la partie.");
     {   /* TestMalleDonner=id,quantité (recherche : mettre un objet dans la malle) */

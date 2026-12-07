@@ -52,6 +52,7 @@ FICHIERS = {
     "preparer_publication.py": "preparer_publication.py",
     "donnees_randomizer_RE1.xlsx": "donnees_randomizer_RE1.xlsx",
     "DLL/randomizer.c": "DLL/randomizer.c",
+    "DLL/messages_jeu.c": "DLL/messages_jeu.c",          # messages en jeu (Archipelago), compilé avec randomizer.c
     "DLL/xinput1_4.def": "DLL/xinput1_4.def",
     "DLL/compiler.bat": "DLL/compiler.bat",
     "DLL/compiler.sh": "DLL/compiler.sh",
@@ -64,6 +65,14 @@ FICHIERS = {
     "Randomizer/noms_objets.py": "Randomizer/noms_objets.py",
     "Randomizer/logique_cles.py": "Randomizer/logique_cles.py",
     "Randomizer/modeles_sol.py": "Randomizer/modeles_sol.py",
+    "Randomizer/icones_jeu.py": "Randomizer/icones_jeu.py",  # planche d'icônes fabriquée depuis le jeu du joueur
+    "Randomizer/qualite_vie.py": "Randomizer/qualite_vie.py",  # onglet Qualité de vie (réglages config.ini du jeu)
+    "Randomizer/steam_raccourci.py": "Randomizer/steam_raccourci.py",  # bouton « Ajouter à Steam »
+    "Randomizer/creer_art_steam.py": "Randomizer/creer_art_steam.py",  # images Steam (faites depuis notre logo)
+    "Randomizer/steam_jaquette.png": "Randomizer/steam_jaquette.png",
+    "Randomizer/steam_banniere.png": "Randomizer/steam_banniere.png",
+    "Randomizer/steam_fond.png": "Randomizer/steam_fond.png",
+    "Randomizer/steam_logo.png": "Randomizer/steam_logo.png",
     "Randomizer/mise_a_jour.py": "Randomizer/mise_a_jour.py",
     "Randomizer/noms_jeu.py": "Randomizer/noms_jeu.py",
     "images/progression.svg": "images/progression.svg",

@@ -26,8 +26,10 @@ import mise_a_jour
 import progression
 import textes
 import modeles_sol
+import qualite_vie
+import steam_raccourci
 
-VERSION = "0.9.8.7"
+VERSION = "0.9.8.8"
 TAILLE_BHD_EXE = 9640360
 URL_DEPOT = "https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer"
 # Crédits (onglet Info) : (pseudo, nom complet, profil GitHub)
@@ -353,6 +355,11 @@ def dessiner_icone(nom, couleur, taille=16):
         if nom == "info":
             return min(abs(cercle(x, y, 8, 8, 6.3)) - trait, cercle(x, y, 8, 5.2, 1.0),
                        seg(x, y, (8, 7.6), (8, 11.3)) - trait)
+        if nom == "reglages":                        # onglet « Qualité de vie » : trois curseurs
+            rails = min(seg(x, y, (2.5, 4), (13.5, 4)), seg(x, y, (2.5, 8), (13.5, 8)),
+                        seg(x, y, (2.5, 12), (13.5, 12))) - trait * 0.7
+            boutons = min(cercle(x, y, 5.5, 4, 1.9), cercle(x, y, 10.5, 8, 1.9), cercle(x, y, 7, 12, 1.9))
+            return min(rails, boutons)
         if nom == "ampoule":                         # onglet « Indices »
             return min(abs(cercle(x, y, 8, 6.2, 4.3)) - trait, seg(x, y, (6.2, 11.6), (9.8, 11.6)) - trait,
                        seg(x, y, (6.8, 13.9), (9.2, 13.9)) - trait)
@@ -376,7 +383,7 @@ def creer_icones_onglets(racine):
     if getattr(racine, "_icones_onglets", None):
         return racine._icones_onglets
     garde, specs = [], {}
-    for nom in ("telechargement", "de", "oeil", "ampoule", "reseau", "coeur", "info"):
+    for nom in ("telechargement", "de", "oeil", "ampoule", "reglages", "reseau", "coeur", "info"):
         normal, blanc, grise = (tk.PhotoImage(master=racine, data=dessiner_icone(nom, coul))
                                 for coul in (c["discret"], "#ffffff", c["grise"]))
         garde += [normal, blanc, grise]
@@ -480,6 +487,12 @@ def appliquer_style(racine):
                 lightcolor=c["accent"], darkcolor=c["accent"], font=(POLICE, 11, "bold"), padding=(26, 10))
     # boutons de l'en-tête (Jojo, 06/12/2026) : plus petits, tous de la même hauteur (voir aussi fill="y")
     s.configure("Maj.Accent.TButton", font=(POLICE, 9, "bold"), padding=(10, 2))   # bouton de mise à jour (en-tête)
+    # bouton rouge compact (Enregistrer de l'onglet Qualité de vie ; Jojo, 07/12/2026 : le grand était trop gros)
+    s.configure("Petit.Accent.TButton", font=(POLICE, 10, "bold"), padding=(16, 5))
+    # boutons de la tuile du bas (Lancer le jeu, Ajouter à Steam) : un peu plus grands que le compact
+    s.configure("Pied.Accent.TButton", font=(POLICE, 10, "bold"), padding=(20, 8))
+    s.configure("Pied.TButton", font=(POLICE, 10, "bold"), padding=(18, 8))
+    s.configure("Pied.Danger.TButton", font=(POLICE, 10, "bold"), padding=(18, 8), foreground="#f08a8f")
     # version de test (pré-version) : bouton orange, pour ne pas la confondre avec une version stable
     s.configure("MajTest.TButton", background=c["test"], foreground="#15171c", bordercolor=c["test"],
                 lightcolor=c["test"], darkcolor=c["test"], font=(POLICE, 9, "bold"), padding=(10, 2))
@@ -538,9 +551,14 @@ def appliquer_style(racine):
     s.configure("TCombobox", fieldbackground=c["champ"], background=c["champ"], foreground=c["texte"],
                 arrowcolor=c["texte"], bordercolor=c["bord"], lightcolor=c["champ"], darkcolor=c["champ"],
                 padding=(8, 4))
-    s.map("TCombobox", fieldbackground=[("readonly", c["champ"])], foreground=[("readonly", c["texte"])],
-          selectbackground=[("readonly", c["champ"])], selectforeground=[("readonly", c["texte"])],
-          background=[("active", c["survol"])], bordercolor=[("focus", c["accent"])])
+    # grisée : fond de la carte, texte et flèche gris foncé (Jojo, 07/12/2026 : on ne voyait pas qu'elle l'était)
+    s.map("TCombobox", fieldbackground=[("disabled", c["carte"]), ("readonly", c["champ"])],
+          foreground=[("disabled", c["grise"]), ("readonly", c["texte"])],
+          selectbackground=[("disabled", c["carte"]), ("readonly", c["champ"])],
+          selectforeground=[("disabled", c["grise"]), ("readonly", c["texte"])],
+          background=[("disabled", c["carte"]), ("active", c["survol"])],
+          arrowcolor=[("disabled", c["grise"])],
+          bordercolor=[("disabled", c["bord"]), ("focus", c["accent"])])
     racine.option_add("*TCombobox*Listbox.background", c["champ"])
     racine.option_add("*TCombobox*Listbox.foreground", c["texte"])
     racine.option_add("*TCombobox*Listbox.selectBackground", c["accent"])
@@ -712,6 +730,14 @@ def barre_titre_sombre(fenetre):
 
 class Application(tk.Tk):
     def __init__(self):
+        if SOUS_WINDOWS:
+            # Identité propre dans la barre des tâches (Jojo, 07/12/2026 : lancée par pythonw, l'appli y montrait
+            # l'icône de Python) ; à faire AVANT de créer la fenêtre.
+            try:
+                import ctypes
+                ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Michiy0.ResidentEvilHDRandomizer")
+            except (OSError, AttributeError):
+                pass
         super().__init__()
         self.title(TITRE)
         # taille adaptée à l'écran : le Steam Deck (1280×800, barre des tâches comprise) laisse ~720 px
@@ -723,6 +749,7 @@ class Application(tk.Tk):
             try:
                 if SOUS_WINDOWS:
                     self.iconbitmap(default=str(icone))   # barre de titre et barre des tâches
+                    self.icones_nettes(icone)
                 else:
                     self._icone = tk.PhotoImage(file=str(icone))
                     self.iconphoto(True, self._icone)
@@ -825,6 +852,30 @@ class Application(tk.Tk):
                 return
             w = w.master
 
+    def icones_nettes(self, ico):
+        """Icône nette dans la barre des tâches (Jojo, 07/12/2026 : floue). La barre des tâches de Windows 11 affiche
+        les icônes en 24 px (à 100 %) et réduisait notre 32 px (ou 64 px) : flou. On donne à la fenêtre les versions
+        exactes du .ico (16 à 256 px) : 24 px × échelle pour la barre des tâches, 16 px × échelle pour le titre."""
+        try:
+            import ctypes
+            user32 = ctypes.windll.user32
+            user32.LoadImageW.restype = ctypes.c_void_p
+            user32.SendMessageW.argtypes = (ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_void_p)
+            self.update_idletasks()                          # la fenêtre doit exister
+            fenetre = int(self.wm_frame(), 16)
+            try:
+                echelle = user32.GetDpiForWindow(ctypes.c_void_p(fenetre)) / 96 or 1
+            except AttributeError:                           # Windows trop ancien
+                echelle = 1
+            self._hicones = []
+            for genre, taille in ((1, round(24 * echelle)), (0, round(16 * echelle))):   # ICON_BIG, ICON_SMALL
+                hicone = user32.LoadImageW(None, str(ico), 1, taille, taille, 0x10)   # IMAGE_ICON, LR_LOADFROMFILE
+                if hicone:
+                    self._hicones.append(hicone)              # gardées tant que la fenêtre vit
+                    user32.SendMessageW(fenetre, 0x80, genre, hicone)               # WM_SETICON
+        except (OSError, AttributeError, ValueError, tk.TclError):
+            pass
+
     def t(self, cle, **valeurs):
         """Texte dans la langue choisie."""
         return textes.tr(cle, self.langue.get(), **valeurs)
@@ -908,8 +959,20 @@ class Application(tk.Tk):
                        command=self.destroy).pack(side="left", padx=(12, 0))
         self.actualiser_bouton_maj()
         # numéro de version en bas à gauche de la fenêtre (Jojo, 06/12/2026 : plus de place dans l'en-tête)
-        self.sous_titre = ttk.Label(racine, text=f"v{VERSION}", style="SousTitre.TLabel")
-        self.sous_titre.pack(side="bottom", anchor="w", pady=(6, 0))
+        # bas de la fenêtre : la version à gauche ; à droite, lancer le jeu et l'ajouter à Steam (Jojo, 07/12/2026)
+        pied = ttk.Frame(racine)
+        pied.pack(side="bottom", fill="x", pady=(8, 0))
+        self.sous_titre = ttk.Label(pied, text=f"v{VERSION}", style="SousTitre.TLabel")
+        self.sous_titre.pack(side="left", anchor="s")
+        # les deux boutons dans une tuile (Jojo, 07/12/2026), comme les cartes des onglets
+        tuile = ttk.Frame(pied, style="Carte.TFrame", padding=(10, 8))
+        tuile.pack(side="right")
+        ttk.Button(tuile, text=self.t("ajouter_steam"), style="Pied.TButton",
+                   command=self.ajouter_a_steam).pack(side="left")
+        # petite ligne de séparation entre les deux boutons (Jojo, 07/12/2026)
+        tk.Frame(tuile, width=1, bg=COULEURS["bord"]).pack(side="left", fill="y", padx=12, pady=4)
+        ttk.Button(tuile, text="▶  " + self.t("lancer_jeu"), style="Pied.Accent.TButton",
+                   command=self.lancer_jeu).pack(side="left", fill="y")
 
         self.onglets = ttk.Notebook(racine)
         self.onglets.pack(fill="both", expand=True)
@@ -923,10 +986,12 @@ class Application(tk.Tk):
         icones = creer_icones_onglets(self)
         page_info = ttk.Frame(self.onglets, padding=(0, 14, 0, 0))
         page_archipelago = ttk.Frame(self.onglets, padding=(0, 14, 0, 0))
+        page_qualite = ttk.Frame(self.onglets, padding=(0, 14, 0, 0))
         for page, cle, icone in ((self.page_install, "onglet_installation", "telechargement"),
                                  (self.page_generer, "onglet_generer", "de"),
                                  (self.page_spoiler, "onglet_spoiler", "oeil"),
                                  (self.page_indices, "onglet_indices", "ampoule"),
+                                 (page_qualite, "onglet_qualite", "reglages"),
                                  (page_archipelago, "onglet_archipelago", "reseau"),
                                  (page_aide, "onglet_aide", "coeur"),
                                  (page_info, "onglet_info", "info")):
@@ -935,6 +1000,9 @@ class Application(tk.Tk):
         self.construire_generation(self.page_generer)
         self.construire_spoiler(self.page_spoiler)
         self.construire_indices(self.page_indices)
+        self.construire_qualite_vie(page_qualite)
+        self.page_qualite = page_qualite
+        self.onglets.bind("<<NotebookTabChanged>>", self.onglet_change, add="+")
         self.construire_archipelago(page_archipelago)
         self.construire_aide(page_aide)
         self.construire_info(page_info)
@@ -1317,26 +1385,29 @@ class Application(tk.Tk):
             self.notes_pleine_largeur(interieur)
 
         # --- Actions
-        boutons = ttk.Frame(page)
+        # (Jojo, 07/12/2026 : zone mal alignée, boutons de tailles différentes) : tout dans une tuile, mêmes
+        # police et hauteur pour tous les boutons, champ de la graine à la même hauteur, écarts réguliers
+        boutons = ttk.Frame(page, style="Carte.TFrame", padding=(12, 10))
         boutons.grid(row=1, column=0, sticky="ew", pady=(14, 0))
-        self.bouton_generer = ttk.Button(boutons, text=self.t("generer"), style="Accent.TButton",
+        self.bouton_generer = ttk.Button(boutons, text=self.t("generer"), style="Pied.Accent.TButton",
                                          command=self.generer)
-        self.bouton_generer.pack(side="left")
+        self.bouton_generer.pack(side="left", fill="y")
         # graine juste à côté du bouton Générer (même graine + mêmes options = même résultat)
-        ttk.Label(boutons, text=self.t("graine")).pack(side="left", padx=(16, 6))
+        ttk.Label(boutons, text=self.t("graine"), style="Carte.TLabel").pack(side="left", padx=(20, 8))
         champ_graine = ttk.Entry(boutons, textvariable=self.graine, width=10, font=(POLICE, 11))
-        champ_graine.pack(side="left")
-        ttk.Button(boutons, text=self.t("au_hasard"),
-                   command=lambda: self.graine.set(str(gen.tirer_graine()))).pack(side="left", padx=(8, 0))
+        champ_graine.pack(side="left", fill="y")
+        ttk.Button(boutons, text=self.t("au_hasard"), style="Pied.TButton",
+                   command=lambda: self.graine.set(str(gen.tirer_graine()))).pack(side="left", fill="y",
+                                                                                   padx=(8, 0))
         Infobulle(champ_graine, self.t("note_graine"))
-        ttk.Checkbutton(boutons, text=self.t("installer_seed_case"), style="Fond.TCheckbutton",
-                        variable=self.installer).pack(side="left", padx=(16, 0))
-        ttk.Button(boutons, text=self.t("dossier_seeds"),
-                   command=self.ouvrir_seeds).pack(side="right")
+        ttk.Checkbutton(boutons, text=self.t("installer_seed_case"),
+                        variable=self.installer).pack(side="left", padx=(20, 0))
+        ttk.Button(boutons, text=self.t("dossier_seeds"), style="Pied.TButton",
+                   command=self.ouvrir_seeds).pack(side="right", fill="y")
         # supprimer la seed installée : juste à gauche de « Dossier des seeds »
         self.bouton_retirer_seed = ttk.Button(boutons, text=self.t("supprimer_seed"),
-                                              style="Danger.TButton", command=self.retirer_seed)
-        self.bouton_retirer_seed.pack(side="right", padx=(0, 8))
+                                              style="Pied.Danger.TButton", command=self.retirer_seed)
+        self.bouton_retirer_seed.pack(side="right", fill="y", padx=(0, 8))
 
         # --- Journal de l'application
         zone = tk.Frame(page, bg=COULEURS["bord"], padx=1, pady=1)
@@ -1843,6 +1914,231 @@ class Application(tk.Tk):
             ttk.Label(ligne, text=self.t(etape), style="Carte.TLabel", wraplength=560, justify="left"
                       ).pack(side="left")
 
+    # --- onglet « Qualité de vie » (07/12/2026) : réglages d'affichage du jeu (config.ini), puis le confort en jeu
+    # (DLL, à venir)
+    def construire_qualite_vie(self, page):
+        page.columnconfigure(0, weight=1)
+        page.rowconfigure(0, weight=1)
+        defile = Defilable(page)
+        defile.grid(row=0, column=0, sticky="nsew")
+        cadre = defile.interieur
+        cadre.columnconfigure(0, weight=1)
+
+        affichage, a = self.carte(cadre, self.t("carte_qdv_affichage"))
+        affichage.grid(row=0, column=0, sticky="nsew")
+        ttk.Label(a, text=self.t("qdv_intro"), style="Carte.TLabel", wraplength=640, justify="left"
+                  ).pack(anchor="w", fill="x")
+        grille = ttk.Frame(a, style="Carte.TFrame", borderwidth=0)
+        grille.pack(anchor="w", pady=(12, 0))
+        self.qdv_modes = qualite_vie.modes_ecran()
+        self.qdv_resolution = tk.StringVar()
+        self.qdv_frequence = tk.StringVar()
+        self.qdv_mode = tk.StringVar(value="ON")
+        self.qdv_images = tk.StringVar()
+        self.qdv_vsync = tk.BooleanVar(value=True)
+        self.qdv_libelles_images = {"30FPS": self.t("qdv_30"), "60FPS": self.t("qdv_60"),
+                                    "VARIABLE": self.t("qdv_variable")}
+        self.qdv_widgets = []
+
+        def ligne(n, cle):
+            ttk.Label(grille, text=self.t(cle), style="Carte.TLabel").grid(row=n, column=0, sticky="w", pady=4,
+                                                                         padx=(0, 16))
+
+        ligne(0, "qdv_resolution")
+        choix_res = ttk.Combobox(grille, textvariable=self.qdv_resolution, values=list(self.qdv_modes),
+                                 state="readonly", width=14, font=(POLICE, 10))
+        choix_res.grid(row=0, column=1, sticky="w", pady=4)
+        choix_res.bind("<<ComboboxSelected>>", lambda e: self.qdv_frequences())
+        ligne(1, "qdv_frequence")
+        # liste et mention dans la même case : la mention reste collée à la liste (Jojo, 07/12/2026)
+        case_frequence = ttk.Frame(grille, style="Carte.TFrame", borderwidth=0)
+        case_frequence.grid(row=1, column=1, sticky="w", pady=4)
+        self.qdv_choix_frequence = ttk.Combobox(case_frequence, textvariable=self.qdv_frequence, state="readonly",
+                                                width=14, font=(POLICE, 10))
+        self.qdv_choix_frequence.pack(side="left")
+        # mentions affichées seulement quand l'option est grisée (Jojo, 07/12/2026)
+        self.qdv_mention_frequence = ttk.Label(case_frequence, text="", style="Note.TLabel")
+        self.qdv_mention_frequence.pack(side="left", padx=(10, 0))
+        ligne(2, "qdv_mode")
+        modes = ttk.Frame(grille, style="Carte.TFrame", borderwidth=0)
+        modes.grid(row=2, column=1, sticky="w", pady=4)
+        # fenêtre sans bordure : le jeu ne la propose pas, c'est la DLL qui la fait (SansBordure=1, jeu en fenêtré)
+        radios = [ttk.Radiobutton(modes, text=self.t("qdv_plein_ecran"), value="ON", variable=self.qdv_mode,
+                                  command=self.qdv_maj_disponibles),
+                  ttk.Radiobutton(modes, text=self.t("qdv_fenetre"), value="OFF", variable=self.qdv_mode,
+                                  command=self.qdv_maj_disponibles),
+                  ttk.Radiobutton(modes, text=self.t("qdv_sans_bordure"), value="SANS", variable=self.qdv_mode,
+                                  command=self.qdv_choisir_sans_bordure)]
+        for r in radios:
+            r.pack(side="left", padx=(0, 14))
+        # images par seconde : des boutons (et non une liste) pour pouvoir griser 120 en plein écran (Jojo, 07/12/2026)
+        ligne(3, "qdv_images")
+        images = ttk.Frame(grille, style="Carte.TFrame", borderwidth=0)
+        images.grid(row=3, column=1, sticky="w", pady=4)
+        self.qdv_radios_images = {}
+        for valeur, libelle in self.qdv_libelles_images.items():
+            radio = ttk.Radiobutton(images, text=libelle, value=valeur, variable=self.qdv_images)
+            radio.pack(side="left", padx=(0, 14))
+            self.qdv_radios_images[valeur] = radio
+        self.qdv_mention_120 = ttk.Label(images, text="", style="Note.TLabel")
+        self.qdv_mention_120.pack(side="left")
+        case_vsync = ttk.Checkbutton(grille, text=self.t("qdv_vsync"), variable=self.qdv_vsync)
+        case_vsync.grid(row=4, column=0, columnspan=2, sticky="w", pady=(8, 0))
+        self.qdv_widgets = ([choix_res, self.qdv_choix_frequence, case_vsync] + radios
+                            + list(self.qdv_radios_images.values()))
+        ttk.Label(a, text=self.t("qdv_note_sans_bordure"), style="Note.TLabel", wraplength=640, justify="left"
+                  ).pack(anchor="w", fill="x", pady=(8, 0))
+        ttk.Label(a, text=self.t("qdv_note_images"), style="Note.TLabel", wraplength=640, justify="left"
+                  ).pack(anchor="w", fill="x", pady=(4, 0))
+
+        bas = ttk.Frame(a, style="Carte.TFrame", borderwidth=0)
+        bas.pack(anchor="w", fill="x", pady=(14, 0))
+        self.qdv_bouton = ttk.Button(bas, text=self.t("qdv_appliquer"), style="Petit.Accent.TButton",
+                                     command=self.qdv_appliquer)
+        self.qdv_bouton.pack(side="left")
+        # plus de bouton « Relire » (Jojo, 07/12/2026 : pas clair) : l'onglet relit config.ini à chaque ouverture
+        # (le jeu réécrit ses réglages en quittant, ex. 60 Hz en plein écran)
+        self.qdv_etat = ttk.Label(a, style="Note.TLabel", wraplength=640, justify="left")
+        self.qdv_etat.pack(anchor="w", fill="x", pady=(8, 0))
+        self.qdv_charger()
+
+        # confort en jeu : options de la DLL (randomizer.ini, lues au lancement du jeu)
+        confort, c = self.carte(cadre, self.t("carte_qdv_confort"))
+        confort.grid(row=1, column=0, sticky="nsew", pady=(16, 0))
+        dossier = self.dossier_jeu.get()
+        self.qdv_options = {}
+        for option, cle, note in (("DoorSkip", "qdv_door_skip", "qdv_note_door_skip"),
+                                  ("CurseurCache", "qdv_curseur", "qdv_note_curseur")):
+            variable = tk.BooleanVar(value=bool(dossier) and lire_option_ini(dossier, option) == "1")
+            self.qdv_options[option] = variable
+            ttk.Checkbutton(c, text=self.t(cle), variable=variable,
+                            command=lambda o=option: self.qdv_basculer_option(o)).pack(anchor="w")
+            ttk.Label(c, text=self.t(note), style="Note.TLabel", wraplength=610, justify="left"
+                      ).pack(anchor="w", padx=(27, 0), pady=(0, 6))
+        self.qdv_etat_confort = ttk.Label(c, style="Note.TLabel", wraplength=610, justify="left")
+        self.qdv_etat_confort.pack(anchor="w", padx=(27, 0), pady=(0, 8))
+        ttk.Label(c, text=self.t("qdv_note_confort"), style="Note.TLabel", wraplength=640, justify="left"
+                  ).pack(anchor="w", fill="x", pady=(4, 0))
+
+    def onglet_change(self, _evenement=None):
+        """Onglet Qualité de vie ouvert : relit les réglages du jeu (il a pu les changer en quittant)."""
+        try:
+            if self.onglets.select() == str(self.page_qualite):
+                self.qdv_charger()
+        except (tk.TclError, AttributeError):
+            pass
+
+    def qdv_basculer_option(self, option):
+        """DoorSkip / CurseurCache = 1 (ou retirée) dans randomizer.ini : la DLL les lit au lancement du jeu."""
+        variable = self.qdv_options[option]
+        voulu = variable.get()
+        dossier = self.dossier_jeu.get()
+        if not dossier or not Path(dossier).is_dir():
+            variable.set(not voulu)
+            self.qdv_etat_confort.configure(text=self.t("qdv_pas_de_jeu"), style="Alerte.TLabel")
+            return
+        if qualite_vie.jeu_lance():                         # jamais toucher au dossier du jeu pendant qu'il tourne
+            variable.set(not voulu)
+            self.qdv_etat_confort.configure(text=self.t("qdv_jeu_lance_option"), style="Alerte.TLabel")
+            return
+        try:
+            ecrire_option_ini(dossier, option, "1" if voulu else None)
+        except OSError as e:
+            variable.set(not voulu)
+            self.qdv_etat_confort.configure(text=self.t("qdv_erreur", erreur=str(e)), style="Alerte.TLabel")
+            return
+        self.qdv_etat_confort.configure(text=self.t("qdv_enregistre"), style="Ok.TLabel")
+
+    def qdv_choisir_sans_bordure(self):
+        """Sans bordure : la fenêtre prend tout l'écran, donc la résolution de l'écran donne l'image la plus nette."""
+        bureau = qualite_vie.resolution_bureau()
+        if bureau and bureau in self.qdv_modes:
+            self.qdv_resolution.set(bureau)
+            self.qdv_frequences()
+        self.qdv_maj_disponibles()
+
+    def qdv_maj_disponibles(self):
+        """Grise ce qui ne sert pas dans le mode choisi (mesures du 07/12/2026, écran 120 Hz) :
+        plein écran -> le jeu reste à 60 images/s (120 grisé, ramené à 60) ;
+        fenêtré / sans bordure -> la fréquence de l'écran est celle de Windows (liste grisée)."""
+        if not getattr(self, "qdv_chemin", None):
+            return                                          # pas de fichier de réglages : tout est déjà grisé
+        plein = self.qdv_mode.get() == "ON"
+        self.qdv_radios_images["VARIABLE"].state(["disabled"] if plein else ["!disabled"])
+        if plein and self.qdv_images.get() == "VARIABLE":
+            self.qdv_images.set("60FPS")
+        self.qdv_choix_frequence.state(["!disabled", "readonly"] if plein else ["disabled"])
+        self.qdv_mention_frequence.configure(text="" if plein else self.t("qdv_seulement_plein_ecran"))
+        self.qdv_mention_120.configure(text=self.t("qdv_pas_plein_ecran") if plein else "")
+
+    def qdv_frequences(self):
+        """Fréquences proposées pour la résolution choisie (la plus haute par défaut si l'actuelle n'existe pas)."""
+        frequences = self.qdv_modes.get(self.qdv_resolution.get(), ["60.00Hz"])
+        self.qdv_choix_frequence.configure(values=frequences)
+        if self.qdv_frequence.get() not in frequences:
+            self.qdv_frequence.set("60.00Hz" if "60.00Hz" in frequences else frequences[0])
+
+    def qdv_charger(self):
+        """Lit config.ini du jeu et remplit l'onglet ; tout est grisé si le fichier n'existe pas encore."""
+        chemin = qualite_vie.chemin_config(self.dossier_jeu.get() if hasattr(self, "dossier_jeu") else None)
+        self.qdv_chemin = chemin
+        actif = chemin is not None
+        for w in self.qdv_widgets + [self.qdv_bouton]:
+            w.state(["!disabled"] if actif else ["disabled"])
+            if actif and isinstance(w, ttk.Combobox):
+                w.state(["readonly"])
+        if not actif:
+            self.qdv_etat.configure(text=self.t("qdv_pas_de_config"), style="Alerte.TLabel")
+            return
+        try:
+            valeurs = qualite_vie.lire(chemin)
+        except OSError:
+            valeurs = {}
+        resolution = valeurs.get("Resolution", "1920x1080")
+        if resolution not in self.qdv_modes:                 # résolution inconnue de l'écran : on la garde quand même
+            self.qdv_modes = {resolution: [valeurs.get("RefreshRate", "60.00Hz")], **self.qdv_modes}
+        self.qdv_resolution.set(resolution)
+        self.qdv_frequence.set(valeurs.get("RefreshRate", "60.00Hz"))
+        self.qdv_frequences()
+        fenetre = valeurs.get("FullScreen", "ON").upper() == "OFF"
+        dossier = self.dossier_jeu.get()
+        sans_bordure = bool(dossier) and lire_option_ini(dossier, "SansBordure") == "1"
+        self.qdv_mode.set(("SANS" if sans_bordure else "OFF") if fenetre else "ON")
+        self.qdv_vsync.set(valeurs.get("VSYNC", "ON").upper() != "OFF")
+        images = valeurs.get("FrameRate", "60FPS").upper()
+        self.qdv_images.set(images if images in self.qdv_libelles_images else "60FPS")
+        self.qdv_maj_disponibles()
+        self.qdv_etat.configure(text=self.t("qdv_fichier", chemin=str(chemin)), style="Note.TLabel")
+
+    def qdv_appliquer(self):
+        if not self.qdv_chemin:
+            return
+        if qualite_vie.jeu_lance():                         # le jeu réécrit ses réglages en quittant
+            self.qdv_etat.configure(text=self.t("qdv_jeu_lance"), style="Alerte.TLabel")
+            return
+        mode = self.qdv_mode.get()
+        dossier = self.dossier_jeu.get()
+        try:
+            qualite_vie.ecrire(self.qdv_chemin, {
+                "Resolution": self.qdv_resolution.get(), "RefreshRate": self.qdv_frequence.get(),
+                "FullScreen": "ON" if mode == "ON" else "OFF", "VSYNC": "ON" if self.qdv_vsync.get() else "OFF",
+                "FrameRate": self.qdv_images.get()})
+            # sans bordure : le jeu reste en fenêtré, la DLL retire le cadre (SansBordure=1 dans randomizer.ini)
+            if dossier and Path(dossier).is_dir():
+                ecrire_option_ini(dossier, "SansBordure", "1" if mode == "SANS" else None)
+            elif mode == "SANS":
+                self.qdv_etat.configure(text=self.t("qdv_pas_de_jeu"), style="Alerte.TLabel")
+                return
+        except OSError as e:
+            self.qdv_etat.configure(text=self.t("qdv_erreur", erreur=str(e)), style="Alerte.TLabel")
+            return
+        if mode == "ON" and self.qdv_images.get() == "VARIABLE":
+            # mesuré le 07/12/2026 (écran 120 Hz) : en plein écran, le jeu se remet à 60 Hz et reste à 60 images/s,
+            # avec ou sans synchro verticale ; 120 seulement en fenêtré ou sans bordure
+            self.qdv_etat.configure(text=self.t("qdv_alerte_120"), style="Alerte.TLabel")
+        else:
+            self.qdv_etat.configure(text=self.t("qdv_enregistre"), style="Ok.TLabel")
+
     # --- onglet « Aider le projet » : mode relevé et avancement des relevés
     def construire_aide(self, page):
         page.columnconfigure(0, weight=1)
@@ -2279,6 +2575,31 @@ class Application(tk.Tk):
             ouvrir(journal)
         else:
             messagebox.showinfo(TITRE, self.t("pas_de_journal"))
+
+    def lancer_jeu(self):
+        """Lance le jeu par Steam (comme son bouton Jouer : options de lancement et Proton compris)."""
+        if qualite_vie.jeu_lance():
+            messagebox.showinfo(TITRE, self.t("jeu_deja_lance"))
+            return
+        try:
+            ouvrir("steam://rungameid/" + qualite_vie.ID_STEAM)
+        except OSError as e:
+            messagebox.showerror(TITRE, self.t("lancer_jeu_erreur", e=e))
+
+    def ajouter_a_steam(self):
+        """Ajoute l'appli à Steam comme jeu hors Steam, avec ses images (steam_raccourci.py)."""
+        if SOUS_WINE:                                       # exe Windows sous Proton : Steam est celui de Linux
+            messagebox.showinfo(TITRE, self.t("steam_version_linux"))
+            return
+        try:
+            steam_raccourci.ajouter(__file__, lambda nom: trouver_ressource(nom, ("",)))
+        except RuntimeError as e:
+            messagebox.showwarning(TITRE, self.t(str(e)))
+            return
+        except (OSError, ValueError) as e:
+            messagebox.showerror(TITRE, self.t("steam_erreur", e=e))
+            return
+        messagebox.showinfo(TITRE, self.t("steam_ajoute"))
 
     def ouvrir_seeds(self):
         self.dossier_seeds.mkdir(parents=True, exist_ok=True)

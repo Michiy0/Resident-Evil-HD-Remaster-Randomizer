@@ -23,8 +23,11 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
   ramassage (option « Objets visibles par terre »).
 - **Une application simple** : on installe le randomizer, on choisit ses options, on génère une seed, et
   c'est prêt. Un clic suffit pour revenir au jeu d'origine.
-- **Rien d'autre à installer** : une petite DLL se charge avec le jeu et fait le travail. Le code du jeu n'est
-  jamais modifié.
+- **Rien d'autre à installer** : une petite DLL se charge avec le jeu et fait le travail. Aucun fichier du jeu
+  n'est modifié.
+- **Qualité de vie** : saut des portes, fenêtre sans bordure, 120 images/s, curseur de la souris caché et
+  réglages d'affichage du jeu, intégrés ; plus des boutons **Lancer le jeu** et **Ajouter à Steam** (avec ses
+  propres images Steam).
 - **Chris et Jill** : Chris en Facile, Jill en Très facile, en nouvelle partie et en *Une fois de plus*.
 - **Windows et Steam Deck** : application Windows, et application Linux native pour le Steam Deck.
 - **9 langues** : français, anglais, allemand, italien, japonais, espagnol, portugais, russe et chinois (langue du système
@@ -56,7 +59,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 </tr>
 </table>
 
-## État : version 0.9.8.7 (test)
+## État : version 0.9.8.8
 
 | Pris en charge | À venir |
 |---|---|
@@ -68,6 +71,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 | **Gourde** : gourde aléatoire (toujours trouvable) et gourde remplie au ramassage (2 charges) | — |
 | Section **Fun** : **armes bonus** (Samurai Edge et lance-roquettes illimités, chacun à la place d'un objet au hasard) et **capsule de carburant pleine au ramassage** (elle explose si on court, si on se fait attaquer ou si on tire !). **Pour les fous** : objets importants dans la serre, **fusées de signalisation n'importe où**, **emblème doré mélangé**, **lance-flammes mélangé** (Chris : l'avoir sur soi avant de ramasser l'objet du passage du rocher, la porte se referme derrière soi), **fin garantie seulement** (seule la fin est vérifiée : des clés ou objets peuvent rester introuvables) et **sans logique** (hasard pur, la partie est presque toujours bloquée) | — |
 | Onglet **Indices** : où est chaque objet important (zone, puis pièce exacte) et si chaque pièce cache quelque chose, chaque indice caché jusqu'au clic, avec une barre de recherche | — |
+| Onglet **Qualité de vie** : **saut des portes** (plus d'animation d'ouverture), **fenêtre sans bordure**, **120 images/s** (sans bordure ou fenêtré), **curseur de la souris caché**, et réglages d'affichage du jeu (résolution, fréquence de l'écran, synchronisation verticale) ; boutons **Lancer le jeu** et **Ajouter à Steam** (raccourci hors Steam avec ses propres images, pratique sur Steam Deck) | — |
 | Windows et **Steam Deck** (testé en jeu sous Proton, carte SD comprise) ; Linux | Support d'**[Archipelago](#archipelago-à-venir)** |
 
 **Version du jeu requise** : la version Steam actuelle de `bhd.exe` (9 640 360 octets, SHA-256
@@ -79,13 +83,12 @@ autre version, le randomizer se met en veille et le jeu reste intact.
 Le randomizer est déjà jouable, mais il reste beaucoup de choses prévues. À peu près dans l'ordre :
 
 1. **Jill** : tester en jeu la logique des clés, le modèle au sol du couteau et les bouteilles du V-JOLT.
-2. **Onglet Qualité de vie** : intégré au randomizer, sans rien installer d'autre : **saut des portes**, résolution, fréquence d'images, fenêtre sans bordure et curseur de la souris caché (comme [Resident Evil Fusion Fix](#resident-evil-fusion-fix), qui ne marche peut-être pas avec toutes les versions du jeu).
-3. **Les autres difficultés** : Chris Normal et Expert sont déjà jouables (provisoires) ; ensuite Jill en Normal et
+2. **Les autres difficultés** : Chris Normal et Expert sont déjà jouables (provisoires) ; ensuite Jill en Normal et
    Expert (d'après les données de Benn Powell, vérifiées en jeu), puis Chris Débutant et Jill Facile, à relever.
-4. **Le lance-flammes** (Chris seulement) : tester en jeu l'option *Pour les fous*.
-5. **Ennemis aléatoires** : mélanger les ennemis de chaque pièce.
-6. **Portes aléatoires** : chaque porte mène vers une autre pièce que d'habitude.
-7. **[Archipelago](#archipelago-à-venir)** : jouer en multi-mondes avec d'autres jeux. Les objets reçus des autres joueurs s'afficheront **dans le jeu**.
+3. **Le lance-flammes** (Chris seulement) : tester en jeu l'option *Pour les fous*.
+4. **Ennemis aléatoires** : mélanger les ennemis de chaque pièce.
+5. **Portes aléatoires** : chaque porte mène vers une autre pièce que d'habitude.
+6. **[Archipelago](#archipelago-à-venir)** : jouer en multi-mondes avec d'autres jeux. Les objets reçus des autres joueurs s'afficheront **dans le jeu**.
 
 Tu peux aider dès maintenant en relevant les emplacements d'objets : voir [Aider le projet](#aider-le-projet).
 
@@ -220,9 +223,15 @@ système, anglais sinon).
   spoiler*.
 - **Indices** — débloqué avec le spoiler : où est chaque objet important (zone, puis pièce exacte) et si chaque
   pièce cache quelque chose ; chaque case reste cachée jusqu'au clic, avec une barre de recherche.
+- **Qualité de vie** — les réglages d'affichage du jeu (résolution, fréquence de l'écran, plein écran / fenêtré /
+  fenêtre sans bordure, 30 / 60 / 120 images/s, synchronisation verticale ; ce qui ne s'applique pas au mode
+  choisi est grisé), puis le saut des portes et le curseur caché. Pris en compte au prochain lancement du jeu.
 - **Archipelago** — à venir : le formulaire de connexion (grisé) et ce qu'il reste à faire.
 - **Aider le projet** — le mode relevé et les barres d'avancement (voir plus bas).
 - **Info** — les crédits (auteur, très gros bêta-testeurs dans une tuile dorée, testeurs, remerciements) et le lien vers cette page.
+
+En bas de la fenêtre, **Lancer le jeu** le démarre par Steam, et **Ajouter à Steam** ajoute l'application à ta
+bibliothèque Steam avec ses images (ferme Steam d'abord).
 
 Les options marquées « à venir » (ennemis, portes, Archipelago…) sont visibles mais grisées.
 
@@ -236,18 +245,15 @@ Les options marquées « à venir » (ennemis, portes, Archipelago…) sont visi
 
 Des mods facultatifs qui rendent le jeu plus agréable avec le randomizer. Aucun n'est obligatoire.
 
-### Resident Evil Fusion Fix
+Le saut des portes, la fenêtre sans bordure, les 120 images/s et le curseur caché sont maintenant intégrés au
+randomizer (onglet **Qualité de vie**) : plus besoin d'un mod de confort à part.
 
-[Resident Evil Fusion Fix](https://github.com/ThirteenAG/WidescreenFixesPack/releases/tag/re1) (ThirteenAG)
-améliore le confort de jeu : toutes les résolutions de l'écran, fenêtre sans bordure, saut des animations de
-porte, images par seconde débloquées (option), filtre de bruit et correction des couleurs désactivables.
-Installation : extraire l'archive `ResidentEvil.FusionFix.zip` dans le dossier du jeu (réglages dans
-`scripts/ResidentEvil.FusionFix.ini`).
+### RESCALE 2.0
 
-- Il fonctionne à côté du randomizer (ce ne sont pas les mêmes DLL).
-- Il utilise `dinput8.dll`, **comme BhdTool** : on ne peut pas avoir les deux en même temps. Fusion Fix est
-  donc conseillé pour **jouer** ; pour **les relevés**, BhdTool reste plus pratique (voir *Aider le projet*).
-- Sur Steam Deck, coche *Ajouter dinput8.dll* sous l'option de lancement de l'application.
+[RESCALE 2.0](https://www.nexusmods.com/residentevilbiohazardhdremaster/mods/102) (Arcturium) restaure les
+2 500 fonds du jeu, les décors précalculés dans lesquels le personnage se déplace : beaucoup plus de détails et
+une image plus propre, à la résolution d'origine du jeu. Installation : copier son dossier `nativePC` dans le
+dossier du jeu en remplaçant les fichiers.
 
 ## Aider le projet
 
@@ -295,8 +301,9 @@ s'est passé.
   identiques sur tous les PC.
 - **Le mode relevé** (`Releve=1` dans `randomizer.ini`) repère à l'entrée de chaque pièce les objets posés
   en mémoire grâce à leur signature (`00C233F4` / `00C2286C`), sans rien ramasser.
-- `bhd.exe` est protégé par SteamStub (code chiffré sur le disque) : la DLL ne modifie jamais le code et
-  se met en veille sur une autre version du jeu.
+- `bhd.exe` est protégé par SteamStub (code chiffré sur le disque) : la DLL ne modifie jamais les fichiers,
+  seulement la mémoire du jeu, toujours après avoir vérifié les octets d'origine, et se met en veille sur une
+  autre version du jeu.
 
 ### Contenu du dépôt
 
@@ -304,12 +311,15 @@ s'est passé.
 donnees_randomizer_RE1.xlsx   données : pièces, objets, emplacements, pièces relevées, bonus
 DLL/                          la DLL (randomizer.c, xinput1_4.def) et ses scripts de compilation
 Randomizer/
-  application.py              l'application (7 onglets, 9 langues)
+  application.py              l'application (8 onglets, 9 langues)
   mise_a_jour.py              mise à jour automatique depuis les Releases GitHub
   noms_jeu.py                 noms officiels des objets, lus dans les textes du jeu installé
   generateur_seed.py          génération des seeds (aussi en ligne de commande)
   logique_cles.py             logique des clés et objets d'énigme (carte des portes, énigmes, remplissage supposé)
   modeles_sol.py              fabrique les modèles au sol (couteau, armes illimitées) à partir des fichiers du jeu
+  qualite_vie.py              onglet Qualité de vie : réglages d'affichage du jeu (config.ini)
+  steam_raccourci.py          bouton « Ajouter à Steam » (raccourci et images) ; creer_art_steam.py dessine les images
+  icones_jeu.py               icônes d'objets des messages en jeu (Archipelago, à venir), depuis le jeu installé
   importer_journal.py         importe les journaux de relevés dans le tableur
   progression.py              barres d'avancement de ce README
   textes.py                   toutes les traductions
@@ -343,8 +353,10 @@ preparer_publication.py       prépare le dépôt, le zip Windows et l'archive L
 - **Auteur** : **Jojo / Michiyo** (Delage Jordan) — [profil GitHub](https://github.com/Michiy0).
 - 🏅 **Très gros bêta-testeur** : **Nefer** (Quentin B) — bêta-test et une grande partie des relevés des objets
 - **Tests et relevés des objets** : **Nico** (De Oliveira Gomes Nicolas) — « Number One Chris Fan » 👊
-- **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3) : son `rooms.json` fournit les noms et liaisons des pièces, et
-  l'outil aide beaucoup pour les relevés (voir [Aider le projet](#aider-le-projet)).
+- **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3) : son `rooms.json` fournit les noms et liaisons des pièces,
+  le saut des portes de l'onglet *Qualité de vie* vient de lui, et l'outil aide beaucoup pour les relevés (voir
+  [Aider le projet](#aider-le-projet)). La correction du son de l'ascenseur du labo vient du mod Door Skip de
+  FluffyQuack.
 - Inspiré des randomizers de la communauté (BioRand, ancien randomizer de Benn Powell). Les difficultés provisoires utilisent les données d'objets du randomizer de Benn Powell.
 
 ## Licence

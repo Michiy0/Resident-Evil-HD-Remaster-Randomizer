@@ -26,8 +26,11 @@ oder Strategien zu vergleichen.
   Rätselgegenstände**, mit einer Logik, die das Spiel immer schaffbar hält.
 - **Eine einfache App**: Randomizer installieren, Optionen wählen, Seed erstellen, fertig. Ein Klick bringt
   das Originalspiel zurück.
-- **Sonst nichts zu installieren**: Eine kleine DLL wird mit dem Spiel geladen und erledigt die Arbeit. Der
-  Code des Spiels wird nie verändert.
+- **Sonst nichts zu installieren**: Eine kleine DLL wird mit dem Spiel geladen und erledigt die Arbeit. Keine
+  Spieldatei wird verändert.
+- **Komfort**: Türen überspringen, randloses Fenster, 120 FPS, ausgeblendeter Mauszeiger und die
+  Anzeigeeinstellungen des Spiels, alles eingebaut; dazu die Knöpfe **Spiel starten** und **Zu Steam
+  hinzufügen** (mit eigenen Steam-Bildern).
 - **Windows und Steam Deck**: eine Windows-App und eine native Linux-App für das Steam Deck.
 - **9 Sprachen**: Englisch, Französisch, Deutsch, Italienisch, Japanisch, Spanisch, Portugiesisch, Russisch
   und Chinesisch (standardmäßig die Systemsprache).
@@ -70,6 +73,7 @@ oder Strategien zu vergleichen.
 | **Jill**: leere V-JOLT-Flaschen (zufällig oder immer vor Pflanze 42), Feuerzeug, Granatwerfer und Granaten, Batterien des Elektroschockers, Bodenmodell ihres eigenen Messers; die garantierte Startwaffe ersetzt ihre Pistole | — |
 | Bereich **Spaß**: **Bonuswaffen** (Samurai Edge und Raketenwerfer mit unendlicher Munition) und **schon volle Treibstoffkapsel** (sie explodiert, wenn du rennst, getroffen wirst oder schießt!). **Für Verrückte**: wichtige Gegenstände im Gewächshaus, **Signalraketen überall**, **Nur das Ende garantiert** und **Ohne Logik** (reines Chaos) | — |
 | Tab **Hinweise**: wo jeder wichtige Gegenstand ist (Bereich, dann genauer Raum) und ob ein Raum etwas verbirgt, jeder Hinweis bis zum Klick verborgen, mit Suchleiste | — |
+| Tab **Komfort**: **Türen überspringen** (keine Türanimationen mehr), **randloses Fenster**, **120 FPS** (randlos oder im Fenster), **ausgeblendeter Mauszeiger** und die Anzeigeeinstellungen des Spiels (Auflösung, Bildwiederholrate, vertikale Synchronisation); Knöpfe **Spiel starten** und **Zu Steam hinzufügen** (Nicht-Steam-Verknüpfung mit eigenen Bildern, praktisch auf dem Steam Deck) | — |
 | Windows und **Steam Deck** (im Spiel unter Proton getestet, auch SD-Karte); Linux | **[Archipelago](#archipelago-demnächst)** |
 
 **Benötigte Spielversion**: die aktuelle Steam-`bhd.exe` (9.640.360 Bytes). Die App prüft das; bei jeder
@@ -80,14 +84,13 @@ anderen Version bleibt der Randomizer inaktiv und das Spiel unverändert.
 Der Randomizer ist schon spielbar, aber vieles ist noch geplant, ungefähr in dieser Reihenfolge:
 
 1. **Jill**: im Spiel testen (Schlüssellogik, Bodenmodell des Messers, V-JOLT-Flaschen).
-2. **Tab Komfort (Quality of Life)**: direkt im Randomizer, ohne weitere Installation: **Türen überspringen**, Auflösung, Bildrate, randloses Fenster und Mauszeiger ausblenden.
-3. **Weitere Schwierigkeitsgrade**: Chris Normal und Schwer sind bereits spielbar (vorläufig); danach Jill in Normal
+2. **Weitere Schwierigkeitsgrade**: Chris Normal und Schwer sind bereits spielbar (vorläufig); danach Jill in Normal
    und Schwer (nach den Daten von Benn Powell, im Spiel überprüft), dann Chris Sehr leicht und Jill Leicht, die noch
    erfasst werden müssen.
-4. **Der Flammenwerfer** (nur Chris).
-5. **Zufällige Gegner**.
-6. **Zufällige Türen**: jede Tür führt in einen anderen Raum.
-7. **Archipelago**: Multiworld mit anderen Spielen. Von anderen Spielern erhaltene Gegenstände werden **im Spiel** angezeigt.
+3. **Der Flammenwerfer** (nur Chris).
+4. **Zufällige Gegner**.
+5. **Zufällige Türen**: jede Tür führt in einen anderen Raum.
+6. **Archipelago**: Multiworld mit anderen Spielen. Von anderen Spielern erhaltene Gegenstände werden **im Spiel** angezeigt.
 
 ## Archipelago (demnächst)
 
@@ -147,7 +150,7 @@ entfernen).
 
 ## Benutzung
 
-Die App hat sieben Tabs und oben rechts eine Sprachauswahl („Automatisch“ = Systemsprache).
+Die App hat acht Tabs und oben rechts eine Sprachauswahl („Automatisch“ = Systemsprache).
 
 - **Installation** — Spielordner, Status von Randomizer und installiertem Seed, DLL installieren /
   aktualisieren / deinstallieren (und die Startoption auf dem Steam Deck).
@@ -169,9 +172,15 @@ Die App hat sieben Tabs und oben rechts eine Sprachauswahl („Automatisch“ = 
   *Spoiler anzeigen* anhakst.
 - **Hinweise** — wo jeder wichtige Gegenstand ist und ob ein Raum etwas verbirgt; jedes Feld bleibt bis zum
   Klick verborgen, mit Suchleiste.
+- **Komfort** — die Anzeigeeinstellungen des Spiels (Auflösung, Bildwiederholrate, Vollbild / Fenster /
+  randloses Fenster, 30 / 60 / 120 FPS, vertikale Synchronisation; was im gewählten Modus nicht gilt, ist
+  ausgegraut), dann Türen überspringen und ausgeblendeter Mauszeiger. Gilt ab dem nächsten Spielstart.
 - **Archipelago** — demnächst.
 - **Projekt unterstützen** — Erfassungsmodus und Fortschrittsbalken.
 - **Info** — Mitwirkende und ein Link zu dieser Seite.
+
+Unten im Fenster startet **Spiel starten** das Spiel über Steam, und **Zu Steam hinzufügen** fügt die App mit
+ihren Bildern deiner Steam-Bibliothek hinzu (Steam vorher beenden).
 
 ### Kompatibilität
 
@@ -180,16 +189,15 @@ Die App hat sieben Tabs und oben rechts eine Sprachauswahl („Automatisch“ = 
 
 ## Empfohlene Mods
 
-### Resident Evil Fusion Fix
+Türen überspringen, randloses Fenster, 120 FPS und ausgeblendeter Mauszeiger sind jetzt im Randomizer
+eingebaut (Tab **Komfort**): Ein eigener Komfort-Mod ist nicht mehr nötig.
 
-[Resident Evil Fusion Fix](https://github.com/ThirteenAG/WidescreenFixesPack/releases/tag/re1) (ThirteenAG)
-macht das Spiel angenehmer: alle Auflösungen, randloses Fenster, Türanimationen überspringen, freie
-Bildrate (optional)… Installation: `ResidentEvil.FusionFix.zip` in den Spielordner entpacken.
+### RESCALE 2.0
 
-- Funktioniert zusammen mit dem Randomizer.
-- Nutzt `dinput8.dll`, **wie BhdTool**: beide gleichzeitig geht nicht. Fusion Fix zum **Spielen**, BhdTool
-  für die **Erfassung**.
-- Auf dem Steam Deck auch *Auch dinput8.dll laden* anhaken.
+[RESCALE 2.0](https://www.nexusmods.com/residentevilbiohazardhdremaster/mods/102) (Arcturium) restauriert alle
+2.500 Hintergründe des Spiels, die vorgerenderten Räume, durch die sich die Figur bewegt: viel mehr Details und
+ein saubereres Bild, in der Originalauflösung des Spiels. Installation: den Ordner `nativePC` in den Spielordner
+kopieren und die Dateien ersetzen.
 
 ## Projekt unterstützen
 
@@ -218,7 +226,7 @@ Siehe die [englische Fassung](README.en.md#for-developers) (Funktionsweise, Inha
 - **Autor**: **Jojo / Michiyo** (Delage Jordan) — [GitHub-Profil](https://github.com/Michiy0).
 - 🏅 **Top-Betatester**: **Nefer** (Quentin B) — Betatest und ein großer Teil der Erfassung der Gegenstände
 - **Tests und Erfassung der Gegenstände**: **Nico** (De Oliveira Gomes Nicolas) — „Number One Chris Fan“ 👊
-- **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): Raumnamen und -verbindungen, große Hilfe bei der Erfassung.
+- **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): Raumnamen und -verbindungen, das Türen-Überspringen im Tab *Komfort*, große Hilfe bei der Erfassung. Die Korrektur des Aufzuggeräuschs im Labor stammt aus FluffyQuacks Door-Skip-Mod.
 - Inspiriert von Community-Randomizern (BioRand, der frühere Randomizer von Benn Powell). Die vorläufigen Schwierigkeitsgrade verwenden die Gegenstandsdaten aus dem Randomizer von Benn Powell.
 
 ## Lizenz

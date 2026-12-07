@@ -22,8 +22,9 @@ or strategies.
   too, with logic that keeps the game always completable.
 - **A simple app**: install the randomizer, choose your options, generate a seed, and you're ready. One
   click brings back the original game.
-- **Nothing else to install**: a small DLL loads with the game and does the work. The game's code is never
-  modified.
+- **Nothing else to install**: a small DLL loads with the game and does the work. No game file is modified.
+- **Quality of Life**: door skip, borderless window, 120 FPS, hidden mouse cursor and the game's display
+  settings, built in; plus **Launch the game** and **Add to Steam** buttons (with its own Steam artwork).
 - **Chris and Jill**: Chris in Easy, Jill in Very Easy, in a new game and in *Once Again*.
 - **Windows and Steam Deck**: a Windows app, and a native Linux app for the Steam Deck.
 - **9 languages**: English, French, German, Italian, Japanese, Spanish, Portuguese, Russian and Chinese (system language
@@ -54,7 +55,7 @@ or strategies.
 </tr>
 </table>
 
-## Status: version 0.9.8.7 (test)
+## Status: version 0.9.8.8
 
 | Supported | Coming |
 |---|---|
@@ -66,6 +67,7 @@ or strategies.
 | **Fuel canteen**: random canteen (always findable) and canteen already filled (2 charges) | — |
 | **Fun** section: **bonus weapons** (unlimited Samurai Edge and rocket launcher, each replacing a random item) and **fuel capsule already full** (it explodes if you run, get hit or shoot!). **For the crazy ones**: important items in the greenhouse, **signal rockets anywhere**, **golden emblem shuffled**, **flamethrower shuffled** (Chris: have it on you before picking up the item in the boulder passage, the door closes behind you), **ending guaranteed only** (only the ending is checked: some keys or items may never be found) and **no logic** (pure chaos, the game is almost always blocked) | — |
 | **Hints** tab: where is each important item (area, then exact room) and does each room hide something, every hint hidden until you click it, with a search bar | — |
+| **Quality of Life** tab: **door skip** (no door-opening animations), **borderless window**, **120 FPS** (borderless or windowed), **hidden mouse cursor**, and the game's display settings (resolution, refresh rate, vertical sync); **Launch the game** and **Add to Steam** buttons (non-Steam shortcut with its own artwork, handy on Steam Deck) | — |
 | Windows and **Steam Deck** (tested in game under Proton, SD card included); Linux | **[Archipelago](#archipelago-coming-soon)** support |
 
 **Required game version**: the current Steam `bhd.exe` (9,640,360 bytes, SHA-256
@@ -77,13 +79,12 @@ version the randomizer stays inactive and the game is untouched.
 The randomizer is already playable, but a lot is still planned. Roughly in order:
 
 1. **Jill**: test her support in game (keys logic, knife ground model, V-JOLT bottles).
-2. **Quality of Life tab**: built into the randomizer, so nothing else to install: **door skip**, resolution, frame rate, borderless window and hiding the mouse cursor (like [Resident Evil Fusion Fix](#resident-evil-fusion-fix), which may not work with every game version).
-3. **Other difficulties**: Chris Normal and Hard are already playable (provisional); next, Jill in Normal and Hard
+2. **Other difficulties**: Chris Normal and Hard are already playable (provisional); next, Jill in Normal and Hard
    (from Benn Powell's data, checked in game), then Chris Very Easy and Jill Easy, which need a survey.
-4. **The flamethrower** (Chris only): test the *For the crazy ones* option in game.
-5. **Random enemies**: shuffle which enemies appear in each room.
-6. **Random doors**: each door leads to a different room than usual.
-7. **[Archipelago](#archipelago-coming-soon)**: play in a multiworld with other games. Items received from other players will be shown **in game**.
+3. **The flamethrower** (Chris only): test the *For the crazy ones* option in game.
+4. **Random enemies**: shuffle which enemies appear in each room.
+5. **Random doors**: each door leads to a different room than usual.
+6. **[Archipelago](#archipelago-coming-soon)**: play in a multiworld with other games. Items received from other players will be shown **in game**.
 
 You can help right now by surveying item locations: see [Help the project](#help-the-project).
 
@@ -207,9 +208,15 @@ otherwise).
   item, replacement), with search and sorting, hidden until you tick *Show spoiler*.
 - **Hints** — unlocked with the spoiler: where each important item is (area, then exact room) and whether each
   room hides something; each cell stays hidden until you click it, with a search bar.
+- **Quality of Life** — the game's display settings (resolution, refresh rate, full screen / windowed /
+  borderless window, 30 / 60 / 120 FPS, vertical sync; what does not apply to the chosen mode is greyed out),
+  then door skip and hidden mouse cursor. Applied the next time the game starts.
 - **Archipelago** — coming soon: the connection form (greyed out) and what is left to do.
 - **Help the project** — survey mode and the progress bars (see below).
 - **Info** — the credits (author, top beta testers in a golden card, testers, thanks) and a link to this page.
+
+At the bottom of the window, **Launch the game** starts it through Steam, and **Add to Steam** adds the app to
+your Steam library with its artwork (close Steam first).
 
 Options marked “coming soon” (enemies, doors, Archipelago…) are visible but greyed out.
 
@@ -222,18 +229,15 @@ Options marked “coming soon” (enemies, doors, Archipelago…) are visible bu
 
 Optional mods that make the game nicer to play with the randomizer. None of them is required.
 
-### Resident Evil Fusion Fix
+Door skip, borderless window, 120 FPS and hidden cursor are now built into the randomizer (**Quality of
+Life** tab): no need for a separate comfort mod anymore.
 
-[Resident Evil Fusion Fix](https://github.com/ThirteenAG/WidescreenFixesPack/releases/tag/re1) (ThirteenAG)
-makes the game more comfortable: every resolution your screen supports, borderless window, door animation
-skip, unlocked frame rate (optional), noise filter and color correction can be turned off.
-Install: extract `ResidentEvil.FusionFix.zip` into the game folder (settings in
-`scripts/ResidentEvil.FusionFix.ini`).
+### RESCALE 2.0
 
-- It works alongside the randomizer (they use different DLLs).
-- It uses `dinput8.dll`, **like BhdTool**: you can't have both at once. Fusion Fix is recommended for
-  **playing**; for **surveys**, BhdTool is more convenient (see *Help the project*).
-- On Steam Deck, also tick *Add dinput8.dll* under the app's launch option.
+[RESCALE 2.0](https://www.nexusmods.com/residentevilbiohazardhdremaster/mods/102) (Arcturium) restores all
+2,500 of the game's backgrounds, the pre-rendered rooms your character walks through: much more detail and a
+cleaner picture, at the game's original resolution. Install: copy its `nativePC` folder into the game folder
+and overwrite the files.
 
 ## Help the project
 
@@ -276,8 +280,8 @@ Open an [issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/
   by its room and its **fingerprint**: the 4 corners (x, z) of its pick-up area, identical on every PC.
 - **Survey mode** (`Releve=1` in `randomizer.ini`) finds the placed items in memory when entering each
   room, using their signature (`00C233F4` / `00C2286C`), without picking anything up.
-- `bhd.exe` is protected by SteamStub (code encrypted on disk): the DLL never modifies the code and goes
-  idle on any other game version.
+- `bhd.exe` is protected by SteamStub (code encrypted on disk): the DLL never modifies the files, only the
+  game's memory, always after checking the original bytes, and goes idle on any other game version.
 
 ### Repository contents
 
@@ -285,12 +289,15 @@ Open an [issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/
 donnees_randomizer_RE1.xlsx   data: rooms, items, locations, surveyed rooms, bonus
 DLL/                          the DLL (randomizer.c, xinput1_4.def) and its build scripts
 Randomizer/
-  application.py              the app (7 tabs, 9 languages)
+  application.py              the app (8 tabs, 9 languages)
   mise_a_jour.py              automatic update from the GitHub Releases
   noms_jeu.py                 official item names, read from the installed game's texts
   generateur_seed.py          seed generation (also command line)
   logique_cles.py             keys and puzzle items logic (door map, puzzles, assumed fill)
   modeles_sol.py              builds the ground models (knife, unlimited weapons) from the installed game's files
+  qualite_vie.py              Quality of Life tab: the game's display settings (config.ini)
+  steam_raccourci.py          “Add to Steam” button (non-Steam shortcut and artwork); creer_art_steam.py draws the artwork
+  icones_jeu.py               item icons for the in-game messages (Archipelago, coming soon), from the installed game
   importer_journal.py         imports survey logs into the spreadsheet
   progression.py              progress bars of this README
   textes.py                   all translations
@@ -326,8 +333,10 @@ The code, file names and command-line options are in French (the project's worki
 - **Author**: **Jojo / Michiyo** (Delage Jordan) — [GitHub profile](https://github.com/Michiy0).
 - 🏅 **Top beta tester**: **Nefer** (Quentin B) — beta testing and a big share of the item surveys
 - **Testing and item surveys**: **Nico** (De Oliveira Gomes Nicolas) — “Number One Chris Fan” 👊
-- **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): its `rooms.json` provides the room names and connections, and
-  the tool is a great help for surveys (see [Help the project](#help-the-project)).
+- **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): its `rooms.json` provides the room names and connections,
+  the door skip of the *Quality of Life* tab comes from it, and the tool is a great help for surveys (see
+  [Help the project](#help-the-project)). The lab elevator sound fix of the door skip comes from FluffyQuack's
+  Door Skip mod.
 - Inspired by community randomizers (BioRand, Benn Powell's former randomizer). The provisional difficulties use the item data from Benn Powell's randomizer.
 
 ## License

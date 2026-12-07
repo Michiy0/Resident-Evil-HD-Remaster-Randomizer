@@ -2024,6 +2024,351 @@ ALLEMAND_ITALIEN.update({
     "malle_depart": ("Kiste am Start", "Baule iniziale"),
     "malle_case": ("Platz {n}", "casella {n}"),
 })
+# --- onglet « Qualité de vie » (07/12/2026) : fr, en, ja, es, pt, ru, zh puis de, it
+T.update({
+    "onglet_qualite": ("Qualité de vie", "Quality of Life", "快適性", "Calidad de vida", "Qualidade de vida",
+                       "Удобство", "便利设置"),
+    "carte_qdv_affichage": ("Affichage du jeu", "Game display", "ゲームの表示", "Pantalla del juego", "Tela do jogo",
+                            "Изображение игры", "游戏显示"),
+    "qdv_intro": (
+        "Les réglages d'affichage du jeu, réunis ici. Ils sont enregistrés dans le fichier de réglages du jeu et "
+        "pris en compte à son prochain lancement.",
+        "The game's display settings, gathered here. They are saved in the game's settings file and used the next "
+        "time the game starts.",
+        "ゲームの表示設定をここにまとめました。ゲームの設定ファイルに保存され、次にゲームを起動したときに反映されます。",
+        "Los ajustes de pantalla del juego, reunidos aquí. Se guardan en el archivo de ajustes del juego y se aplican "
+        "la próxima vez que se inicie.",
+        "As configurações de tela do jogo, reunidas aqui. Elas são salvas no arquivo de configurações do jogo e "
+        "aplicadas na próxima vez que ele for iniciado.",
+        "Настройки изображения игры, собранные здесь. Они сохраняются в файле настроек игры и применяются при "
+        "следующем запуске.",
+        "游戏的显示设置集中在这里。它们会保存到游戏的设置文件中，并在下次启动游戏时生效。"),
+    "qdv_resolution": ("Résolution", "Resolution", "解像度", "Resolución", "Resolução", "Разрешение", "分辨率"),
+    "qdv_frequence": ("Fréquence de l'écran", "Refresh rate", "リフレッシュレート", "Frecuencia de la pantalla",
+                      "Taxa de atualização", "Частота обновления", "刷新率"),
+    "qdv_mode": ("Mode d'affichage", "Display mode", "表示モード", "Modo de pantalla", "Modo de exibição",
+                 "Режим экрана", "显示模式"),
+    "qdv_plein_ecran": ("Plein écran", "Full screen", "フルスクリーン", "Pantalla completa", "Tela cheia",
+                        "Полный экран", "全屏"),
+    "qdv_fenetre": ("Fenêtré", "Windowed", "ウィンドウ", "Ventana", "Janela", "В окне", "窗口"),
+    "qdv_sans_bordure": ("Fenêtre sans bordure", "Borderless window", "ボーダーレスウィンドウ", "Ventana sin bordes",
+                         "Janela sem bordas", "Окно без рамки", "无边框窗口"),
+    "qdv_images": ("Images par seconde", "Frame rate", "フレームレート", "Fotogramas por segundo",
+                   "Quadros por segundo", "Частота кадров", "帧率"),
+    "qdv_60": ("60 images/s", "60 FPS", "60 FPS", "60 FPS", "60 FPS", "60 к/с", "60 帧"),
+    "qdv_30": ("30 images/s", "30 FPS", "30 FPS", "30 FPS", "30 FPS", "30 к/с", "30 帧"),
+    "qdv_variable": ("120 images/s", "120 FPS", "120 FPS", "120 FPS", "120 FPS", "120 к/с", "120 帧"),
+    "qdv_note_images": (
+        "120 images/s : seulement en fenêtre sans bordure ou en mode fenêtré. En plein écran, le jeu reste à 60 "
+        "images/s, avec ou sans synchronisation verticale. Avec la synchronisation verticale, il ne dépasse pas la "
+        "fréquence de l'écran.",
+        "120 FPS: only in borderless window or windowed mode. In full screen, the game stays at 60 FPS, with or "
+        "without vertical sync. With vertical sync, it does not go above the screen's refresh rate.",
+        "120 FPS：ボーダーレスウィンドウかウィンドウモードのときだけです。フルスクリーンでは、垂直同期の有無にかかわらず 60 FPS "
+        "のままです。垂直同期がオンだと、画面のリフレッシュレートを超えません。",
+        "120 FPS: solo en ventana sin bordes o en modo ventana. En pantalla completa, el juego se queda en 60 FPS, con "
+        "o sin sincronización vertical. Con la sincronización vertical, no supera la frecuencia de la pantalla.",
+        "120 FPS: só em janela sem bordas ou no modo janela. Em tela cheia, o jogo fica em 60 FPS, com ou sem "
+        "sincronização vertical. Com a sincronização vertical, não passa da taxa de atualização da tela.",
+        "120 к/с: только в окне без рамки или в оконном режиме. В полноэкранном режиме игра остаётся на 60 к/с, с "
+        "вертикальной синхронизацией или без неё. С синхронизацией частота не превышает частоту экрана.",
+        "120 帧：仅限无边框窗口或窗口模式。全屏时，无论是否开启垂直同步，游戏都保持 60 帧。开启垂直同步时，帧率不会超过"
+        "屏幕刷新率。"),
+    "qdv_seulement_plein_ecran": ("plein écran seulement", "full screen only", "フルスクリーンのみ",
+                                  "solo pantalla completa", "só tela cheia", "только полный экран", "仅限全屏"),
+    "qdv_pas_plein_ecran": ("(pas en plein écran)", "(not in full screen)", "（フルスクリーンでは不可）",
+                            "(no en pantalla completa)", "(não em tela cheia)", "(не в полноэкранном режиме)",
+                            "（全屏时不可用）"),
+    "qdv_alerte_120": (
+        "Enregistré. Attention : en plein écran, le jeu reste à 60 images/s. Choisis « Fenêtre sans bordure » pour "
+        "avoir 120 tout en gardant l'image sur tout l'écran.",
+        "Saved. Note: in full screen, the game stays at 60 FPS. Choose “Borderless window” to get 120 while keeping "
+        "the picture on the whole screen.",
+        "保存しました。注意：フルスクリーンではゲームは 60 FPS のままです。画面全体に表示したまま 120 にするには、"
+        "「ボーダーレスウィンドウ」を選んでください。",
+        "Guardado. Atención: en pantalla completa, el juego se queda en 60 FPS. Elige «Ventana sin bordes» para tener "
+        "120 manteniendo la imagen en toda la pantalla.",
+        "Salvo. Atenção: em tela cheia, o jogo fica em 60 FPS. Escolha “Janela sem bordas” para ter 120 mantendo a "
+        "imagem na tela toda.",
+        "Сохранено. Внимание: в полноэкранном режиме игра остаётся на 60 к/с. Выберите «Окно без рамки», чтобы "
+        "получить 120 и сохранить картинку на весь экран.",
+        "已保存。注意：全屏时游戏保持 60 帧。选择“无边框窗口”，即可在铺满屏幕的同时达到 120 帧。"),
+    "qdv_vsync": ("Synchronisation verticale", "Vertical sync", "垂直同期", "Sincronización vertical",
+                  "Sincronização vertical", "Вертикальная синхронизация", "垂直同步"),
+    "qdv_appliquer": ("Enregistrer", "Save", "保存", "Guardar", "Salvar", "Сохранить", "保存"),
+    "qdv_relire": ("Relire", "Reload", "再読み込み", "Volver a leer", "Recarregar", "Перечитать", "重新读取"),
+    "qdv_pas_de_config": (
+        "Fichier de réglages du jeu introuvable : lance le jeu une fois pour qu'il le crée, puis reviens sur cet "
+        "onglet.",
+        "Game settings file not found: start the game once so it creates it, then come back to this tab.",
+        "ゲームの設定ファイルが見つかりません。一度ゲームを起動して作成させてから、このタブに戻ってください。",
+        "No se encuentra el archivo de ajustes del juego: inicia el juego una vez para que lo cree y vuelve a esta "
+        "pestaña.",
+        "Arquivo de configurações do jogo não encontrado: inicie o jogo uma vez para que ele o crie e depois volte a "
+        "esta aba.",
+        "Файл настроек игры не найден: запустите игру один раз, чтобы она его создала, затем вернитесь на эту "
+        "вкладку.",
+        "找不到游戏的设置文件：请先启动一次游戏让它生成该文件，然后回到此标签页。"),
+    "qdv_fichier": ("Fichier : {chemin}", "File: {chemin}", "ファイル：{chemin}", "Archivo: {chemin}",
+                    "Arquivo: {chemin}", "Файл: {chemin}", "文件：{chemin}"),
+    "qdv_jeu_lance": (
+        "Le jeu est lancé : ferme-le d'abord (il réécrit ses réglages en quittant).",
+        "The game is running: close it first (it rewrites its settings when it quits).",
+        "ゲームが起動中です。先に終了してください（終了時に設定を書き直すため）。",
+        "El juego está abierto: ciérralo primero (reescribe sus ajustes al salir).",
+        "O jogo está aberto: feche-o primeiro (ele regrava as configurações ao sair).",
+        "Игра запущена: сначала закройте её (при выходе она перезаписывает свои настройки).",
+        "游戏正在运行：请先关闭游戏（它在退出时会重写设置）。"),
+    "qdv_erreur": ("Impossible d'enregistrer : {erreur}", "Could not save: {erreur}", "保存できません：{erreur}",
+                   "No se pudo guardar: {erreur}", "Não foi possível salvar: {erreur}",
+                   "Не удалось сохранить: {erreur}", "无法保存：{erreur}"),
+    "qdv_enregistre": (
+        "Réglages enregistrés : ils s'appliqueront au prochain lancement du jeu.",
+        "Settings saved: they will apply the next time the game starts.",
+        "設定を保存しました。次にゲームを起動したときに反映されます。",
+        "Ajustes guardados: se aplicarán la próxima vez que inicies el juego.",
+        "Configurações salvas: serão aplicadas na próxima vez que o jogo for iniciado.",
+        "Настройки сохранены: они применятся при следующем запуске игры.",
+        "设置已保存：将在下次启动游戏时生效。"),
+    "carte_qdv_confort": ("Confort en jeu", "In-game comfort", "ゲーム中の快適性", "Comodidad en el juego",
+                          "Conforto no jogo", "Удобство в игре", "游戏内便利功能"),
+    "qdv_note_door_skip": (
+        "Les portes s'ouvrent sans leur animation. Pris en compte au prochain lancement du jeu. Si tu utilises aussi "
+        "le BhdTool avec son propre door skip coché, les portes resteront sans animation même en décochant ici.",
+        "Doors open without their animation. Applied the next time the game starts. If you also use BhdTool with its "
+        "own door skip ticked, doors will stay without animation even if you untick this.",
+        "ドアがアニメーションなしで開きます。次にゲームを起動したときに反映されます。BhdTool も使っていて、そちらのドアスキップが"
+        "オンになっている場合は、ここでオフにしてもドアのアニメーションは表示されません。",
+        "Las puertas se abren sin su animación. Se aplica la próxima vez que inicies el juego. Si también usas el "
+        "BhdTool con su propio door skip marcado, las puertas seguirán sin animación aunque desmarques esto.",
+        "As portas abrem sem a animação. Aplicado na próxima vez que o jogo for iniciado. Se você também usa o BhdTool "
+        "com o door skip dele marcado, as portas continuarão sem animação mesmo desmarcando aqui.",
+        "Двери открываются без анимации. Применяется при следующем запуске игры. Если вы также используете BhdTool "
+        "с включённым в нём door skip, двери останутся без анимации, даже если снять отметку здесь.",
+        "开门时不再播放动画。下次启动游戏时生效。如果你也在使用 BhdTool 并勾选了它自己的 door skip，"
+        "即使在这里取消勾选，开门动画也仍会被跳过。"),
+    "qdv_pas_de_jeu": (
+        "Dossier du jeu introuvable : indique-le dans l'onglet Installation.",
+        "Game folder not found: set it in the Installation tab.",
+        "ゲームフォルダが見つかりません。「インストール」タブで指定してください。",
+        "No se encuentra la carpeta del juego: indícala en la pestaña Instalación.",
+        "Pasta do jogo não encontrada: indique-a na aba Instalação.",
+        "Папка игры не найдена: укажите её на вкладке «Установка».",
+        "找不到游戏文件夹：请在“安装”标签页中指定。"),
+    "qdv_note_sans_bordure": (
+        "Fenêtre sans bordure : le jeu tourne en fenêtré, sans cadre, à la taille de l'écran (alt-tab instantané). "
+        "Garde la résolution de ton écran pour une image nette.",
+        "Borderless window: the game runs windowed, without a frame, the size of the screen (instant alt-tab). Keep "
+        "your screen's resolution for a sharp picture.",
+        "ボーダーレスウィンドウ：ゲームは枠のないウィンドウで、画面いっぱいに表示されます（Alt+Tab がすぐに切り替わる）。"
+        "画面の解像度のままにすると、くっきり表示されます。",
+        "Ventana sin bordes: el juego va en ventana, sin marco, del tamaño de la pantalla (alt-tab instantáneo). "
+        "Deja la resolución de tu pantalla para una imagen nítida.",
+        "Janela sem bordas: o jogo roda em janela, sem moldura, do tamanho da tela (alt-tab instantâneo). Mantenha a "
+        "resolução da sua tela para uma imagem nítida.",
+        "Окно без рамки: игра идёт в окне без рамки во весь экран (мгновенный Alt+Tab). Оставьте разрешение вашего "
+        "экрана для чёткой картинки.",
+        "无边框窗口：游戏以无边框窗口运行，铺满整个屏幕（Alt+Tab 即时切换）。保持屏幕分辨率可获得清晰的画面。"),
+    "qdv_note_curseur": (
+        "Le curseur disparaît après 2 secondes sans bouger la souris au-dessus du jeu, et revient dès qu'elle bouge.",
+        "The cursor disappears after 2 seconds without moving the mouse over the game, and comes back as soon as it "
+        "moves.",
+        "ゲーム上でマウスを 2 秒動かさないとカーソルが消え、動かすとすぐに戻ります。",
+        "El cursor desaparece tras 2 segundos sin mover el ratón sobre el juego y vuelve en cuanto se mueve.",
+        "O cursor some depois de 2 segundos sem mexer o mouse sobre o jogo e volta assim que ele se move.",
+        "Курсор исчезает, если 2 секунды не двигать мышь над игрой, и возвращается, как только она сдвинется.",
+        "在游戏上方 2 秒不移动鼠标时指针会消失，一移动就会重新出现。"),
+    "qdv_jeu_lance_option": (
+        "Le jeu est lancé : ferme-le d'abord pour changer cette option.",
+        "The game is running: close it first to change this option.",
+        "ゲームが起動中です。このオプションを変更するには、先にゲームを終了してください。",
+        "El juego está abierto: ciérralo primero para cambiar esta opción.",
+        "O jogo está aberto: feche-o primeiro para mudar esta opção.",
+        "Игра запущена: сначала закройте её, чтобы изменить этот параметр.",
+        "游戏正在运行：请先关闭游戏再更改此选项。"),
+    "qdv_door_skip": (
+        "Passer l'animation des portes (door skip)", "Skip the door animations (door skip)",
+        "ドアのアニメーションをスキップ（ドアスキップ）", "Saltar la animación de las puertas (door skip)",
+        "Pular a animação das portas (door skip)", "Пропуск анимации дверей (door skip)", "跳过开门动画（door skip）"),
+    "qdv_curseur": ("Cacher le curseur de la souris pendant la partie", "Hide the mouse cursor while playing",
+                    "プレイ中はマウスカーソルを隠す", "Ocultar el cursor del ratón durante la partida",
+                    "Esconder o cursor do mouse durante a partida", "Скрывать курсор мыши во время игры",
+                    "游戏时隐藏鼠标指针"),
+    "qdv_sans_bordure_detail": (
+        "Fenêtre sans bordure, à la taille de l'écran (alt-tab instantané)",
+        "Borderless window, the size of the screen (instant alt-tab)",
+        "画面サイズのボーダーレスウィンドウ（Alt+Tab がすぐに切り替わる）",
+        "Ventana sin bordes, del tamaño de la pantalla (alt-tab instantáneo)",
+        "Janela sem bordas, do tamanho da tela (alt-tab instantâneo)",
+        "Окно без рамки во весь экран (мгновенный Alt+Tab)",
+        "与屏幕同尺寸的无边框窗口（Alt+Tab 即时切换）"),
+    "qdv_plus_de_60": ("Plus de 60 images par seconde", "More than 60 frames per second", "60 FPS を超えるフレームレート",
+                       "Más de 60 fotogramas por segundo", "Mais de 60 quadros por segundo",
+                       "Больше 60 кадров в секунду", "超过 60 帧"),
+    "qdv_note_confort": (
+        "Ces options passent par la DLL du randomizer : aucun autre programme à installer.",
+        "These options use the randomizer's DLL: nothing else to install.",
+        "これらのオプションはランダマイザーの DLL を使います。ほかに何もインストールする必要はありません。",
+        "Estas opciones usan la DLL del randomizer: no hay que instalar nada más.",
+        "Essas opções usam a DLL do randomizer: nada mais para instalar.",
+        "Эти функции работают через DLL рандомайзера: больше ничего устанавливать не нужно.",
+        "这些选项使用随机器的 DLL：无需安装其他程序。"),
+    # --- bas de la fenêtre : lancer le jeu, ajouter l'appli à Steam (07/12/2026)
+    "lancer_jeu": ("Lancer le jeu", "Launch the game", "ゲームを起動", "Iniciar el juego", "Iniciar o jogo",
+                   "Запустить игру", "启动游戏"),
+    "ajouter_steam": ("Ajouter à Steam", "Add to Steam", "Steam に追加", "Añadir a Steam", "Adicionar à Steam",
+                      "Добавить в Steam", "添加到 Steam"),
+    "jeu_deja_lance": ("Le jeu est déjà lancé.", "The game is already running.", "ゲームはすでに起動しています。",
+                       "El juego ya está abierto.", "O jogo já está aberto.", "Игра уже запущена.", "游戏已经在运行。"),
+    "lancer_jeu_erreur": ("Impossible de lancer le jeu par Steam :\n{e}", "Could not launch the game through Steam:\n{e}",
+                          "Steam からゲームを起動できません：\n{e}", "No se pudo iniciar el juego con Steam:\n{e}",
+                          "Não foi possível iniciar o jogo pela Steam:\n{e}", "Не удалось запустить игру через Steam:\n{e}",
+                          "无法通过 Steam 启动游戏：\n{e}"),
+    "steam_ouvert": (
+        "Ferme d'abord Steam complètement (menu Steam > Quitter), puis clique de nouveau sur « Ajouter à Steam » : "
+        "Steam réécrit la liste de ses jeux en quittant et perdrait l'ajout.",
+        "Close Steam completely first (Steam menu > Exit), then click “Add to Steam” again: Steam rewrites its game "
+        "list when it quits and would lose the new entry.",
+        "先に Steam を完全に終了してから（Steam メニュー > 終了）、もう一度「Steam に追加」をクリックしてください。"
+        "Steam は終了時にゲーム一覧を書き直すため、追加が消えてしまいます。",
+        "Cierra primero Steam por completo (menú Steam > Salir) y vuelve a hacer clic en «Añadir a Steam»: Steam "
+        "reescribe su lista de juegos al salir y perdería lo añadido.",
+        "Feche a Steam completamente primeiro (menu Steam > Sair) e clique de novo em “Adicionar à Steam”: a Steam "
+        "regrava a lista de jogos ao sair e perderia o que foi adicionado.",
+        "Сначала полностью закройте Steam (меню Steam > Выход), затем снова нажмите «Добавить в Steam»: при выходе "
+        "Steam перезаписывает список игр и потерял бы добавленное.",
+        "请先完全退出 Steam（Steam 菜单 > 退出），然后再次点击“添加到 Steam”：Steam 退出时会重写游戏列表，"
+        "否则添加的内容会丢失。"),
+    "steam_introuvable": ("Steam introuvable sur cet ordinateur.", "Steam was not found on this computer.",
+                          "このコンピューターで Steam が見つかりません。", "No se encuentra Steam en este ordenador.",
+                          "A Steam não foi encontrada neste computador.", "Steam не найден на этом компьютере.",
+                          "在这台电脑上找不到 Steam。"),
+    "steam_version_linux": (
+        "Sous Linux et sur Steam Deck, utilise la version Linux du randomizer pour l'ajouter à Steam.",
+        "On Linux and Steam Deck, use the Linux version of the randomizer to add it to Steam.",
+        "Linux と Steam Deck では、Linux 版のランダマイザーを使って Steam に追加してください。",
+        "En Linux y Steam Deck, usa la versión Linux del randomizer para añadirlo a Steam.",
+        "No Linux e no Steam Deck, use a versão Linux do randomizer para adicioná-lo à Steam.",
+        "В Linux и на Steam Deck используйте Linux-версию рандомайзера, чтобы добавить его в Steam.",
+        "在 Linux 和 Steam Deck 上，请使用随机器的 Linux 版本将其添加到 Steam。"),
+    "steam_erreur": ("Impossible d'ajouter le randomizer à Steam :\n{e}", "Could not add the randomizer to Steam:\n{e}",
+                     "ランダマイザーを Steam に追加できません：\n{e}", "No se pudo añadir el randomizer a Steam:\n{e}",
+                     "Não foi possível adicionar o randomizer à Steam:\n{e}",
+                     "Не удалось добавить рандомайзер в Steam:\n{e}", "无法将随机器添加到 Steam：\n{e}"),
+    "steam_ajoute": (
+        "Le randomizer est ajouté à Steam, avec ses images. Relance Steam : il apparaît dans ta bibliothèque "
+        "(sur Steam Deck, dans « Hors Steam » en mode Jeu).",
+        "The randomizer has been added to Steam, with its artwork. Restart Steam: it shows up in your library "
+        "(on Steam Deck, under “Non-Steam” in Game Mode).",
+        "ランダマイザーを画像付きで Steam に追加しました。Steam を再起動すると、ライブラリに表示されます"
+        "（Steam Deck ではゲームモードの「Steam 以外」）。",
+        "El randomizer se ha añadido a Steam, con sus imágenes. Reinicia Steam: aparece en tu biblioteca (en Steam "
+        "Deck, en «No de Steam» en el modo Juego).",
+        "O randomizer foi adicionado à Steam, com as imagens. Reinicie a Steam: ele aparece na sua biblioteca (no "
+        "Steam Deck, em “Não Steam” no modo Jogo).",
+        "Рандомайзер добавлен в Steam вместе с изображениями. Перезапустите Steam: он появится в библиотеке (на "
+        "Steam Deck — в разделе «Не из Steam» в игровом режиме).",
+        "随机器已连同图片添加到 Steam。重新启动 Steam 后，它会出现在你的库中（Steam Deck 游戏模式下位于“非 Steam”）。"),
+})
+ALLEMAND_ITALIEN.update({
+    "onglet_qualite": ("Komfort", "Qualità della vita"),
+    "carte_qdv_affichage": ("Spielanzeige", "Schermo del gioco"),
+    "qdv_intro": (
+        "Die Anzeigeeinstellungen des Spiels, hier gesammelt. Sie werden in der Einstellungsdatei des Spiels "
+        "gespeichert und beim nächsten Spielstart übernommen.",
+        "Le impostazioni dello schermo del gioco, riunite qui. Vengono salvate nel file di impostazioni del gioco e "
+        "applicate al prossimo avvio."),
+    "qdv_resolution": ("Auflösung", "Risoluzione"),
+    "qdv_frequence": ("Bildwiederholrate", "Frequenza dello schermo"),
+    "qdv_mode": ("Anzeigemodus", "Modalità schermo"),
+    "qdv_plein_ecran": ("Vollbild", "Schermo intero"),
+    "qdv_fenetre": ("Fenster", "Finestra"),
+    "qdv_sans_bordure": ("Randloses Fenster", "Finestra senza bordi"),
+    "qdv_images": ("Bilder pro Sekunde", "Fotogrammi al secondo"),
+    "qdv_60": ("60 FPS", "60 FPS"),
+    "qdv_30": ("30 FPS", "30 FPS"),
+    "qdv_variable": ("120 FPS", "120 FPS"),
+    "qdv_note_images": (
+        "120 FPS: nur im randlosen Fenster oder im Fenstermodus. Im Vollbild bleibt das Spiel bei 60 FPS, mit oder "
+        "ohne vertikale Synchronisation. Mit vertikaler Synchronisation übersteigt es die Bildwiederholrate des "
+        "Bildschirms nicht.",
+        "120 FPS: solo in finestra senza bordi o in modalità finestra. A schermo intero il gioco resta a 60 FPS, con o "
+        "senza sincronizzazione verticale. Con la sincronizzazione verticale non supera la frequenza dello schermo."),
+    "qdv_seulement_plein_ecran": ("nur im Vollbild", "solo schermo intero"),
+    "qdv_pas_plein_ecran": ("(nicht im Vollbild)", "(non a schermo intero)"),
+    "qdv_alerte_120": (
+        "Gespeichert. Achtung: Im Vollbild bleibt das Spiel bei 60 FPS. Wähle „Randloses Fenster“, um 120 zu "
+        "erhalten und das Bild trotzdem auf dem ganzen Bildschirm zu haben.",
+        "Salvato. Attenzione: a schermo intero il gioco resta a 60 FPS. Scegli «Finestra senza bordi» per avere 120 "
+        "mantenendo l'immagine su tutto lo schermo."),
+    "qdv_vsync": ("Vertikale Synchronisation", "Sincronizzazione verticale"),
+    "qdv_appliquer": ("Speichern", "Salva"),
+    "qdv_relire": ("Neu laden", "Ricarica"),
+    "qdv_pas_de_config": (
+        "Einstellungsdatei des Spiels nicht gefunden: Starte das Spiel einmal, damit es sie anlegt, und komm dann "
+        "zu diesem Tab zurück.",
+        "File di impostazioni del gioco non trovato: avvia il gioco una volta perché lo crei, poi torna su questa "
+        "scheda."),
+    "qdv_fichier": ("Datei: {chemin}", "File: {chemin}"),
+    "qdv_jeu_lance": (
+        "Das Spiel läuft: Schließe es zuerst (es schreibt seine Einstellungen beim Beenden neu).",
+        "Il gioco è aperto: chiudilo prima (riscrive le impostazioni quando si chiude)."),
+    "qdv_erreur": ("Speichern nicht möglich: {erreur}", "Impossibile salvare: {erreur}"),
+    "qdv_enregistre": (
+        "Einstellungen gespeichert: Sie gelten ab dem nächsten Spielstart.",
+        "Impostazioni salvate: verranno applicate al prossimo avvio del gioco."),
+    "carte_qdv_confort": ("Komfort im Spiel", "Comodità nel gioco"),
+    "qdv_note_door_skip": (
+        "Türen öffnen sich ohne Animation. Gilt ab dem nächsten Spielstart. Wenn du auch das BhdTool mit seinem "
+        "eigenen Door Skip nutzt, bleiben die Türen ohne Animation, selbst wenn du das hier abwählst.",
+        "Le porte si aprono senza animazione. Applicato al prossimo avvio del gioco. Se usi anche il BhdTool con il suo "
+        "door skip spuntato, le porte resteranno senza animazione anche togliendo la spunta qui."),
+    "qdv_pas_de_jeu": (
+        "Spielordner nicht gefunden: Gib ihn im Tab Installation an.",
+        "Cartella del gioco non trovata: indicala nella scheda Installazione."),
+    "qdv_note_sans_bordure": (
+        "Randloses Fenster: Das Spiel läuft im Fenster, ohne Rahmen, in Bildschirmgröße (sofortiges Alt-Tab). "
+        "Behalte die Auflösung deines Bildschirms für ein scharfes Bild.",
+        "Finestra senza bordi: il gioco va in finestra, senza cornice, grande quanto lo schermo (alt-tab istantaneo). "
+        "Lascia la risoluzione del tuo schermo per un'immagine nitida."),
+    "qdv_note_curseur": (
+        "Der Mauszeiger verschwindet, wenn die Maus 2 Sekunden lang nicht über dem Spiel bewegt wird, und kommt "
+        "zurück, sobald sie sich bewegt.",
+        "Il cursore scompare dopo 2 secondi senza muovere il mouse sopra il gioco e ricompare appena si muove."),
+    "qdv_jeu_lance_option": (
+        "Das Spiel läuft: Schließe es zuerst, um diese Option zu ändern.",
+        "Il gioco è aperto: chiudilo prima per cambiare questa opzione."),
+    "qdv_door_skip": ("Türanimationen überspringen (Door Skip)", "Saltare l'animazione delle porte (door skip)"),
+    "qdv_curseur": ("Mauszeiger beim Spielen ausblenden", "Nascondere il cursore del mouse durante la partita"),
+    "qdv_sans_bordure_detail": (
+        "Randloses Fenster in Bildschirmgröße (sofortiges Alt-Tab)",
+        "Finestra senza bordi grande quanto lo schermo (alt-tab istantaneo)"),
+    "qdv_plus_de_60": ("Mehr als 60 Bilder pro Sekunde", "Più di 60 fotogrammi al secondo"),
+    "qdv_note_confort": (
+        "Diese Optionen nutzen die DLL des Randomizers: nichts weiter zu installieren.",
+        "Queste opzioni usano la DLL del randomizer: nient'altro da installare."),
+    "lancer_jeu": ("Spiel starten", "Avvia il gioco"),
+    "ajouter_steam": ("Zu Steam hinzufügen", "Aggiungi a Steam"),
+    "jeu_deja_lance": ("Das Spiel läuft bereits.", "Il gioco è già aperto."),
+    "lancer_jeu_erreur": ("Das Spiel konnte nicht über Steam gestartet werden:\n{e}",
+                          "Impossibile avviare il gioco tramite Steam:\n{e}"),
+    "steam_ouvert": (
+        "Beende Steam zuerst vollständig (Steam-Menü > Beenden) und klicke dann erneut auf „Zu Steam hinzufügen“: "
+        "Steam schreibt seine Spieleliste beim Beenden neu und würde den Eintrag verlieren.",
+        "Chiudi prima Steam completamente (menu Steam > Esci), poi clicca di nuovo su «Aggiungi a Steam»: Steam "
+        "riscrive l'elenco dei giochi quando si chiude e perderebbe l'aggiunta."),
+    "steam_introuvable": ("Steam wurde auf diesem Computer nicht gefunden.", "Steam non trovato su questo computer."),
+    "steam_version_linux": (
+        "Unter Linux und auf dem Steam Deck nutze die Linux-Version des Randomizers, um ihn zu Steam hinzuzufügen.",
+        "Su Linux e Steam Deck usa la versione Linux del randomizer per aggiungerlo a Steam."),
+    "steam_erreur": ("Der Randomizer konnte nicht zu Steam hinzugefügt werden:\n{e}",
+                     "Impossibile aggiungere il randomizer a Steam:\n{e}"),
+    "steam_ajoute": (
+        "Der Randomizer wurde mit seinen Bildern zu Steam hinzugefügt. Starte Steam neu: Er erscheint in deiner "
+        "Bibliothek (auf dem Steam Deck unter „Nicht-Steam“ im Spielmodus).",
+        "Il randomizer è stato aggiunto a Steam, con le sue immagini. Riavvia Steam: compare nella tua libreria (su "
+        "Steam Deck, in «Non Steam» nella modalità Gioco)."),
+})
 for _cle, _traductions in ALLEMAND_ITALIEN.items():
     T[_cle] = T[_cle] + _traductions
 
