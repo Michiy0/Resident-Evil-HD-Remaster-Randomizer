@@ -6,16 +6,16 @@
 > ([README.en.md](README.en.md)) es la referencia y puede estar más actualizada. Si ves un error, avísanos en un
 > [issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues).
 
-**[⬇ Descargar la última versión](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases)** ·
+**[⬇ Descargar la última versión](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest)** ·
 [Informar de un problema](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues)
 
-El randomizer **cambia de sitio los objetos del juego**: munición, hierbas, cintas de tinta… ya no están donde
-esperas, y cada partida nueva es diferente. El nuevo objeto aparece directamente en el suelo y en la vista
-previa antes de recogerlo.
+El randomizer **cambia de sitio los objetos del juego**: munición, hierbas, cintas… ya no están donde los
+esperas, y cada partida nueva es distinta. El nuevo objeto aparece directamente en el suelo y en la vista previa
+antes de recogerlo.
 
-Cada mezcla tiene un número, la **seed**. La misma seed da siempre exactamente la misma mezcla: comparte el
-número y un amigo podrá jugar la misma partida que tú, cada uno en su PC o Steam Deck, para comparar tiempos
-o estrategias.
+Cada mezcla tiene un número, la **seed** (semilla). La misma seed da siempre exactamente la misma mezcla:
+comparte el número y un amigo podrá jugar la misma partida que tú, cada uno en su PC o Steam Deck, para comparar
+tiempos o estrategias.
 
 > **Proyecto de fans** no oficial, sin relación con Capcom. No incluye ningún archivo del juego: necesitas
 > [Resident Evil HD Remaster en Steam](https://store.steampowered.com/app/304240/).
@@ -31,7 +31,10 @@ o estrategias.
 - **Calidad de vida**: saltar puertas, ventana sin bordes, 120 FPS, cursor del ratón oculto y los ajustes de
   pantalla del juego, integrados; además, los botones **Iniciar el juego** y **Añadir a Steam** (con sus propias
   imágenes de Steam).
-- **Windows y Steam Deck**: una aplicación para Windows y una aplicación Linux nativa para la Steam Deck.
+- **Chris y Jill**: Chris en Fácil (Normal y Difícil provisionales), Jill en Muy fácil, en partida nueva y en
+  *Una vez más*.
+- **Windows y Steam Deck**: una aplicación para Windows y una aplicación Linux nativa para la Steam Deck. La
+  aplicación también se maneja con **mando** (y con los trackpads en Steam Deck).
 - **9 idiomas**: inglés, francés, alemán, italiano, japonés, español, portugués, ruso y chino (por defecto,
   el idioma del sistema).
 - **Proyecto comunitario**: cualquier jugador puede ayudar a registrar los objetos del juego con el modo
@@ -49,7 +52,7 @@ o estrategias.
 </tr>
 <tr>
 <td align="center"><img src="../images/appli_difficulte_en.png" alt="Personaje y dificultad: qué respuesta elegir en el juego" width="420"><br><sub>Personaje y dificultad: qué respuesta elegir en el juego</sub></td>
-<td align="center"><img src="../images/appli_spoiler_en.png" alt="Spoiler" width="420"><br><sub>Spoiler: la lista completa de cambios</sub></td>
+<td align="center"><img src="../images/appli_spoiler_en.png" alt="Spoiler" width="420"><br><sub>Spoiler: la lista completa de cambios, en colores según el tipo de objeto</sub></td>
 </tr>
 <tr>
 <td align="center"><img src="../images/appli_options_en.png" alt="Para los locos: solo el final garantizado, sin lógica, invernadero, bengalas, emblema dorado" width="420"><br><sub>Para los locos: solo el final garantizado, sin lógica, invernadero, bengalas, emblema dorado</sub></td>
@@ -65,17 +68,16 @@ o estrategias.
 
 | Disponible | Próximamente |
 |---|---|
-| Chris, dificultad Fácil (todo el juego registrado, laboratorio incluido); **Chris, Normal y Difícil: provisionales** (nuestro registro en Fácil más los datos de Benn Powell, comprobados con registros cortos; las llaves y los objetos importantes solo van a ubicaciones seguras); **Jill, Muy fácil** (todo el juego registrado por Nefer, partida nueva y *Una vez más*; lógica de las llaves adaptada; por probar en el juego) | Otras dificultades |
+| Chris, dificultad Fácil (todo el juego registrado, laboratorio incluido); **Chris, Normal y Difícil: provisionales** (nuestro registro en Fácil más los datos de Benn Powell, comprobados con registros cortos; las llaves y los objetos importantes solo van a ubicaciones seguras); **Jill, Muy fácil** (todo el juego registrado por Nefer, partida nueva y *Una vez más*; lógica de las llaves adaptada: ganzúa, mechero, lanzagranadas; opción botellas vacías del V-JOLT, aleatorias o siempre antes de la Planta 42; por probar en el juego) | Otras dificultades |
 | 164 ubicaciones: munición (pistola, escopeta y magnum), hierbas verdes, rojas y azules, cintas, puñales, granadas cegadoras, pistola de autodefensa, sprays y botiquines | — |
 | Opciones **Llaves aleatorias** y **Objetos de puzle aleatorios**, **con lógica**: la partida siempre se puede terminar (una llave nunca acaba detrás de la puerta que abre). Cada objeto se puede marcar o desmarcar; los 3 discos MO uno a uno. Mansión, patio, residencia y laboratorio, puzles incluidos | El espécimen de abeja y el señuelo sin anzuelo (el puzle del acuario se bloquea si se mueven) |
-| **Objetos visibles en el suelo**: el nuevo objeto aparece en la sala y en la vista previa, también los objetos que caen o aparecen durante la partida (collar del perro, emblemas de la tumba), los que se obtienen al examinar algo (emblema de la chimenea, anzuelo) y los que se toman en una breve escena; opción **Baúl inicial aleatorio** | — |
-| Opción **Armas aleatorias** (pistola, escopeta, escopeta de asalto, magnum) y **Arma garantizada al inicio** (en el inventario al empezar, con su munición); opción **Cuchillo inicial aleatorio** (¡puedes empezar sin arma!); modelos reales en el suelo para el cuchillo, la Samurai Edge y el lanzacohetes ilimitados | Otras armas (lanzagranadas, lanzallamas), enemigos aleatorios, puertas aleatorias |
+| **Objetos visibles en el suelo**: el nuevo objeto aparece en la sala y en la vista previa, también los objetos que caen o aparecen durante la partida (collar del perro, emblemas de la tumba), los que se obtienen al examinar algo (emblema de la chimenea, anzuelo) y los que se toman en una breve escena; opción **Baúl inicial aleatorio** (también en *Una vez más*); opción **Llave del armario desde el inicio** | — |
+| Opción **Armas aleatorias**, eligiendo qué armas mezclar (pistola, escopeta, escopeta de asalto, magnum; lanzagranadas con Jill) y **Arma garantizada al inicio** (en el inventario al empezar, con su munición; con Jill sustituye la pistola inicial); opción **Cuchillo inicial aleatorio** (¡puedes empezar sin arma!); modelos reales en el suelo para el cuchillo (el suyo propio con Jill), la Samurai Edge y el lanzacohetes ilimitados | El lanzallamas como arma normal, enemigos aleatorios, puertas aleatorias |
 | **Cantimplora**: cantimplora aleatoria (siempre se encuentra) y cantimplora ya llena (2 cargas) | — |
-| **Jill**: botellas vacías del V-JOLT (aleatorias o siempre antes de la Planta 42), mechero, lanzagranadas y granadas, baterías de la pistola eléctrica, modelo en el suelo de su propio cuchillo; el arma garantizada sustituye su pistola | — |
-| Sección **Diversión**: **armas extra** (Samurai Edge y lanzacohetes con munición ilimitada) y **cápsula de combustible ya llena** (¡explota si corres, te golpean o disparas!). **Para los locos**: objetos importantes en el invernadero, **bengalas en cualquier lugar**, **solo el final garantizado** y **sin lógica** (caos puro) | — |
-| Pestaña **Pistas**: dónde está cada objeto importante (zona, luego sala exacta) y si cada sala esconde algo, cada pista oculta hasta el clic, con barra de búsqueda | — |
-| Pestaña **Calidad de vida**: **saltar puertas** (sin animación de apertura), **ventana sin bordes**, **120 FPS** (sin bordes o en ventana), **cursor del ratón oculto** y los ajustes de pantalla del juego (resolución, frecuencia de la pantalla, sincronización vertical); botones **Iniciar el juego** y **Añadir a Steam** (acceso directo no Steam con sus propias imágenes, práctico en Steam Deck) | — |
-| Windows y **Steam Deck** (probado en el juego con Proton, también en tarjeta SD); Linux | **[Archipelago](#archipelago-próximamente)** |
+| Sección **Diversión**: **armas extra** (Samurai Edge y lanzacohetes con munición ilimitada, cada una en lugar de un objeto al azar) y **cápsula de combustible ya llena** (¡explota si corres, te golpean o disparas!). **Para los locos**: objetos importantes en el invernadero, **bengalas en cualquier lugar**, **emblema dorado mezclado**, **lanzallamas mezclado** (Chris: llévalo encima antes de recoger el objeto del pasillo de la roca, la puerta se cierra detrás de ti), **pistola de autodefensa posible al inicio** (con el arma garantizada, la pistola de autodefensa, de una sola bala, puede salir como cualquier arma), **solo el final garantizado** y **sin lógica** (caos puro, la partida casi siempre se bloquea) | — |
+| Pestaña **Pistas**: dónde está cada objeto importante (zona, luego sala exacta) y si cada sala esconde algo, cada pista oculta hasta el clic, con barra de búsqueda. **Spoiler** con un código de colores por tipo de objeto (llaves, objetos de puzle, armas, curación, munición, cintas, objetos de defensa), munición de las armas escrita con todas las letras e inventario inicial | — |
+| Pestaña **Calidad de vida**: **saltar puertas** (sin animación de apertura), **ventana sin bordes**, **120 FPS** (sin bordes o en ventana), **cursor del ratón oculto** y los ajustes de pantalla del juego (resolución, frecuencia de la pantalla, sincronización vertical); botones **Iniciar el juego** y **Añadir a Steam** (acceso directo no Steam con sus propias imágenes y, en Steam Deck, sus propios controles: trackpad derecho = ratón, trackpad izquierdo = desplazamiento) | — |
+| Windows y **Steam Deck** (probado en el juego con Proton, también en tarjeta SD); Linux. **Soporte de mando** en la aplicación: cruceta para moverse, A para confirmar, B para cancelar, LT / RT para cambiar de pestaña, LB / RB para las subpestañas, stick derecho para desplazarse | **[Archipelago](#archipelago-próximamente)** |
 
 **Versión del juego necesaria**: el `bhd.exe` actual de Steam (9.640.360 bytes). La aplicación lo comprueba;
 con cualquier otra versión el randomizer queda inactivo y el juego no se toca.
@@ -88,10 +90,11 @@ El randomizer ya se puede jugar, pero aún hay mucho previsto, más o menos en e
 2. **Otras dificultades**: Chris Normal y Difícil ya se pueden jugar (provisionales); después, Jill en Normal y
    Difícil (a partir de los datos de Benn Powell, comprobados en el juego), y luego Chris Muy fácil y Jill Fácil,
    que hay que registrar.
-3. **El lanzallamas** (solo Chris).
-4. **Enemigos aleatorios**.
+3. **El lanzallamas** (solo Chris): probar en el juego la opción *Para los locos*.
+4. **Enemigos aleatorios**: mezclar los enemigos de cada sala.
 5. **Puertas aleatorias**: cada puerta lleva a otra sala.
-6. **Archipelago**: multimundo con otros juegos. Los objetos recibidos de otros jugadores se mostrarán **en el juego**.
+6. **[Archipelago](#archipelago-próximamente)**: multimundo con otros juegos. Los objetos recibidos de otros
+   jugadores se mostrarán **en el juego**.
 
 ## Archipelago (próximamente)
 
@@ -114,13 +117,17 @@ Porcentaje de salas registradas en una **partida nueva**, por personaje y dificu
 ### Windows
 
 1. Descarga `ResidentEvilHDRemasterRandomizer-v…-windows.zip` desde las
-   **[Releases](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases)** y descomprímelo donde quieras.
+   **[Releases](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest)** y descomprímelo donde quieras.
 2. Abre `Resident Evil HD Remaster Randomizer.exe`. La carpeta del juego se encuentra sola (si no: **Examinar…**).
 3. Pestaña **Instalación**: haz clic en **Instalar la DLL** (una vez). Se desbloquea la pestaña **Generar una semilla**.
 4. Elige tus opciones y haz clic en **Generar la seed** (deja marcada «Instalar la seed en el juego»).
-5. Inicia el juego desde Steam: **partida nueva, Chris, Fácil**: en la pregunta sobre tu estilo de juego, elige la 2.ª respuesta, **«II. Gamer»** (es Fácil). Desde una partida terminada: elige **Fácil**. En otra dificultad, la semilla no se aplica.
+5. Inicia el juego desde Steam con el **personaje y la dificultad elegidos en la aplicación** (Chris, Fácil por
+   defecto). Para Fácil, en la pregunta sobre tu estilo de juego, elige la 2.ª respuesta, **«II. Gamer»**. Desde
+   una partida terminada («Una vez más»), elige la dificultad por su nombre. Con otro personaje u otra
+   dificultad, la seed no se aplica.
 
-Para cambiar de seed: genera una nueva y reinicia el juego. La aplicación **se actualiza sola**.
+Para cambiar de seed: genera una nueva y reinicia el juego. La aplicación **se actualiza sola**: lo comprueba al
+abrirse y cada 10 minutos mientras sigue abierta (o al momento con el botón ⟳).
 
 > **SmartScreen / antivirus**: el exe no está firmado (proyecto aficionado). Windows puede mostrar «Windows
 > protegió su PC» → *Más información* → *Ejecutar de todas formas*. Algunos antivirus pueden marcar la DLL por
@@ -142,8 +149,10 @@ La aplicación tiene una **versión Linux nativa** (sin Proton); el juego sigue 
    Si usas **BhdTool** (u otro mod en `dinput8.dll`), marca *Cargar también dinput8.dll*.
 4. **Generar la seed** e iniciar el juego.
 
-La aplicación también puede añadirse a Steam como **juego ajeno a Steam** para usarla en el **modo juego**: el
-botón **Salir**, arriba a la derecha, la cierra correctamente.
+Para usar la aplicación en el **modo juego**, haz clic en **Añadir a Steam** abajo en la aplicación (con Steam
+cerrado): se añade como juego ajeno a Steam, con sus propias imágenes y sus propios controles (los botones
+manejan la aplicación, trackpad derecho = ratón, trackpad izquierdo = desplazamiento). El botón **Salir**, arriba
+a la derecha, la cierra correctamente.
 
 **Volver al juego original**: en la aplicación, **Desinstalar la DLL** (en Steam Deck, quita también la opción
 de lanzamiento).
@@ -155,22 +164,25 @@ La aplicación tiene ocho pestañas y un selector de idioma arriba a la derecha 
 - **Instalación** — carpeta del juego, estado del randomizer y de la seed instalada, instalar / actualizar /
   desinstalar la DLL (y la opción de lanzamiento en Steam Deck).
 - **Generar una semilla** — con ocho subpestañas:
-  - *Personaje y dificultad*: Chris (Fácil) o Jill (Muy fácil); lo que solo existe para un personaje solo se muestra con él;
+  - *Personaje y dificultad*: Chris (Fácil; Normal y Difícil provisionales) o Jill (Muy fácil); lo que solo
+    existe para un personaje solo se muestra con él;
   - *Opciones*: objetos visibles en el suelo, baúl inicial aleatorio;
   - *Armas*: armas aleatorias (con la lista de armas), arma garantizada al inicio, cuchillo inicial aleatorio;
     debajo, la *Cantimplora* (aleatoria, ya llena);
   - *Llaves y objetos de puzle*: llaves y objetos de puzle aleatorios, cada uno con su lista (*Disco MO*
-    despliega los 3 discos, *Llave vieja* las 5 llaves viejas);
-    Con Jill, una tercera tarjeta: *Botellas vacías (V-JOLT)*.
-  - *Para los locos*: solo el final garantizado; sin lógica; objetos importantes en el invernadero; bengalas en cualquier lugar; emblema dorado mezclado; lanzallamas mezclado (Chris: recoge el objeto del pasillo de la roca solo con el lanzallamas, la puerta se cierra detrás de ti);
+    despliega los 3 discos, *Llave vieja* las 5 llaves viejas); con Jill, una tercera tarjeta: *Botellas vacías
+    (V-JOLT)*;
+  - *Para los locos*: solo el final garantizado; sin lógica; objetos importantes en el invernadero; bengalas en
+    cualquier lugar; emblema dorado mezclado; lanzallamas mezclado (Chris: recoge el objeto del pasillo de la
+    roca solo con el lanzallamas, la puerta se cierra detrás de ti); pistola de autodefensa posible al inicio;
   - *Enemigos*: enemigos aleatorios (próximamente);
   - *Puertas*: puertas aleatorias, cada puerta lleva a otra sala (próximamente);
   - *Diversión*: armas extra (Samurai Edge, lanzacohetes o ambos) y cápsula de combustible ya llena;
   - **Generar la seed**, con la seed (o «Al azar») al lado — misma seed + mismas opciones = mismo resultado.
-- **Spoiler** — la lista completa de cambios en una tabla, con búsqueda y orden, oculta hasta que marques
-  *Mostrar el spoiler*.
+- **Spoiler** — el inventario inicial y la lista completa de cambios en una tabla, en colores según el tipo de
+  objeto, con búsqueda y orden, oculta hasta que marques *Mostrar el spoiler*.
 - **Pistas** — dónde está cada objeto importante y si cada sala esconde algo; cada casilla queda oculta hasta el
-  clic, con barra de búsqueda.
+  clic, con barra de búsqueda. Los objetos tienen los mismos colores que en el spoiler.
 - **Calidad de vida** — los ajustes de pantalla del juego (resolución, frecuencia de la pantalla, pantalla
   completa / ventana / ventana sin bordes, 30 / 60 / 120 FPS, sincronización vertical; lo que no se aplica al modo
   elegido aparece en gris), luego saltar puertas y cursor oculto. Se aplica la próxima vez que inicies el juego.
@@ -180,6 +192,11 @@ La aplicación tiene ocho pestañas y un selector de idioma arriba a la derecha 
 
 Abajo en la ventana, **Iniciar el juego** lo abre con Steam, y **Añadir a Steam** añade la aplicación a tu
 biblioteca de Steam con sus imágenes (cierra Steam antes).
+
+**Mando**: en cuanto tocas un mando, un marco rojo muestra el elemento elegido. Cruceta o stick izquierdo para
+moverte, **A** para confirmar (abrir una lista desplegable y luego A para elegir), **B** para cancelar, **LT / RT**
+para cambiar de pestaña, **LB / RB** para las subpestañas, stick derecho para desplazarte; LT / RT y LB / RB
+aparecen a cada lado de las pestañas. Mover el ratón vuelve al modo ratón.
 
 ### Compatibilidad
 
@@ -208,8 +225,8 @@ El randomizer solo mezcla objetos ya **registrados**. Cualquiera puede ayudar ju
 4. Abre el registro (botón **Registro del juego**) y adjúntalo a un
    [issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues), indicando personaje y dificultad.
 
-**Consejo: [BhdTool](https://github.com/eleval/BhdTool) ahorra mucho tiempo** (saltar a cualquier sala,
-saltar las puertas; menú con **F5**).
+**Consejo: [BhdTool](https://github.com/eleval/BhdTool) ahorra mucho tiempo** (saltar a cualquier sala; menú
+con **F5**).
 
 ## Informar de un problema
 

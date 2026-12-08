@@ -2,7 +2,7 @@
 
 🌐 **English** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [日本語](README.ja.md) · [中文](README.zh.md)
 
-**[⬇ Download the latest version](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases)** ·
+**[⬇ Download the latest version](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest)** ·
 [Report a problem](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues)
 
 The randomizer **moves the game's items around**: ammo, herbs, ink ribbons… are no longer where you
@@ -25,8 +25,10 @@ or strategies.
 - **Nothing else to install**: a small DLL loads with the game and does the work. No game file is modified.
 - **Quality of Life**: door skip, borderless window, 120 FPS, hidden mouse cursor and the game's display
   settings, built in; plus **Launch the game** and **Add to Steam** buttons (with its own Steam artwork).
-- **Chris and Jill**: Chris in Easy, Jill in Very Easy, in a new game and in *Once Again*.
-- **Windows and Steam Deck**: a Windows app, and a native Linux app for the Steam Deck.
+- **Chris and Jill**: Chris in Easy (Normal and Hard provisional), Jill in Very Easy, in a new game and in
+  *Once Again*.
+- **Windows and Steam Deck**: a Windows app, and a native Linux app for the Steam Deck. The app can be
+  used with a **controller** (and with the trackpads on Steam Deck).
 - **9 languages**: English, French, German, Italian, Japanese, Spanish, Portuguese, Russian and Chinese (system language
   by default).
 - **Community project**: every player can help survey the game's items with the built-in survey mode.
@@ -141,11 +143,12 @@ Bonus weapons: 2/2 identified. Updated 2026-12-08.
 2. Run `Resident Evil HD Remaster Randomizer.exe`. The game folder is found automatically (otherwise: **Browse…**).
 3. **Installation** tab: click **Install the DLL** (once). The **Generate a seed** tab unlocks.
 4. Choose your options, then **Generate seed** (keep “Install the seed in the game” ticked).
-5. Start the game from Steam: **new game, Chris, Easy**. At the question “What is your play style?”, pick the 2nd answer, **“II. Gamer”** (that is Easy). From a cleared save (“Once Again”), pick **Easy**. On any other difficulty the seed is not applied.
+5. Start the game from Steam with the **character and difficulty chosen in the app** (Chris, Easy by default). For Easy, at the question “What is your play style?”, pick the 2nd answer, **“II. Gamer”**. From a cleared save (“Once Again”), pick the difficulty by name. On any other character or difficulty the seed is not applied.
 
 To change seeds: generate a new one, then restart the game.
 
-**Updates**: the app updates itself automatically since **v0.7**.
+**Updates**: the app updates itself automatically since **v0.7**. It checks when it starts and every 10
+minutes while it stays open (or right away with the ⟳ button).
 
 > **SmartScreen / antivirus**: the exe is not signed (hobby project). Windows may show “Windows protected
 > your PC” → *More info* → *Run anyway*. Some antivirus tools may also flag the DLL by mistake: it uses a
@@ -168,7 +171,9 @@ The app has a **native Linux** version (no Proton needed for it); the game itsel
    automatically when it is found): the line becomes `WINEDLLOVERRIDES="xinput1_4=n,b;dinput8=n,b" %command%`.
 4. **Generate seed**, then start the game.
 
-The app can also be added to Steam as a **non-Steam game** to use it in **Game Mode**: the **Quit** button, at the top right, closes it cleanly.
+To use the app in **Game Mode**, click **Add to Steam** at the bottom of the app (Steam closed): it is added
+as a non-Steam game with its own artwork and its own controls (buttons drive the app, right trackpad =
+mouse, left trackpad = scroll). The **Quit** button, at the top right, closes it cleanly.
 
 > **Tested and confirmed on Steam Deck**: the DLL works in game under Proton (game installed on the SD
 > card). If something goes wrong, the **Game log** button shows what happened.
@@ -178,13 +183,13 @@ option). “Remove the installed seed” only removes the seed: without a seed, 
 
 ## Usage
 
-The app has seven tabs, and a language selector at the top right (“Automatic” = system language, English
+The app has eight tabs, and a language selector at the top right (“Automatic” = system language, English
 otherwise).
 
 - **Installation** — game folder, randomizer and installed seed status, install / update / uninstall the
   DLL (and the launch option on Steam Deck). The app opens here until the DLL is installed and up to date.
 - **Generate a seed** — unlocked once the DLL is in place, with eight sub-tabs:
-  - *Character and difficulty*: Chris (Easy) or Jill (Very Easy); what only exists for one character is only
+  - *Character and difficulty*: Chris (Easy; Normal and Hard provisional) or Jill (Very Easy); what only exists for one character is only
     shown with that character. The difficulty in two columns, *New game* (answer to the first question:
     I. Old school, II. Gamer, III. Casual) and *Once Again* (game already finished, difficulty picked by name;
     unlocked infinite weapons are not given, use *Bonus weapons* instead), and the *Closet Key from the start*
@@ -199,16 +204,19 @@ otherwise).
     in place; *MO Disk* unfolds the 3 disks, *Old Key* the 5 old keys), in two cards; with Jill, a third card,
     *Empty bottles (V-JOLT)*: random, or random but always found before Plant 42. The logic keeps the game
     completable;
-  - *For the crazy ones*: ending guaranteed only (only the ending is checked) and no logic (pure chaos; both need random keys or puzzle items), important items in the greenhouse (opening the wrong pipe there kills the plants and can destroy the items placed instead of them; unticked, only ordinary items replace the plants) signal rockets anywhere (to call the helicopter at the end, you must first pick up the item lying in their place on the heliport) golden emblem shuffled (in the bar's hidden room you get another item; have the emblem on you when you take it, or you stay locked in) and flamethrower shuffled (Chris: picking up the item in the boulder passage closes the door behind you, have the flamethrower on you first);
+  - *For the crazy ones*: ending guaranteed only (only the ending is checked) and no logic (pure chaos; both need random keys or puzzle items), important items in the greenhouse (opening the wrong pipe there kills the plants and can destroy the items placed instead of them; unticked, only ordinary items replace the plants), signal rockets anywhere (to call the helicopter at the end, you must first pick up the item lying in their place on the heliport), golden emblem shuffled (in the bar's hidden room you get another item; have the emblem on you when you take it, or you stay locked in), flamethrower shuffled (Chris: picking up the item in the boulder passage closes the door behind you, have the flamethrower on you first) and self-defense gun possible at the start (with the guaranteed starting weapon, the one-bullet self-defense gun can be drawn like any weapon);
   - *Enemies*: random enemies (coming soon);
   - *Doors*: random doors, each door leads to a different room (coming soon);
   - *Fun*: bonus weapons (choose the Samurai Edge, the rocket launcher or both) and fuel capsule already full;
   - **Generate seed**, with the seed (or “Random”) next to it — same seed + same options = same result: writes
     the seed to the `seeds` folder and installs it in the game.
-- **Spoiler** — unlocked as soon as there is a seed: the full list of changes as a table (location, original
-  item, replacement), with search and sorting, hidden until you tick *Show spoiler*.
+- **Spoiler** — unlocked as soon as there is a seed: the starting inventory, then the full list of changes as a
+  table (location, original item, replacement), coloured by kind of item (keys, puzzle items, weapons,
+  healing, ammo, ink ribbons, defense items, left in place), with search and sorting, hidden until you tick
+  *Show spoiler*.
 - **Hints** — unlocked with the spoiler: where each important item is (area, then exact room) and whether each
-  room hides something; each cell stays hidden until you click it, with a search bar.
+  room hides something; each cell stays hidden until you click it, with a search bar. Items use the same
+  colours as the spoiler.
 - **Quality of Life** — the game's display settings (resolution, refresh rate, full screen / windowed /
   borderless window, 30 / 60 / 120 FPS, vertical sync; what does not apply to the chosen mode is greyed out),
   then door skip and hidden mouse cursor. Applied the next time the game starts.
@@ -220,6 +228,11 @@ At the bottom of the window, **Launch the game** starts it through Steam, and **
 your Steam library with its artwork (close Steam first).
 
 Options marked “coming soon” (enemies, doors, Archipelago…) are visible but greyed out.
+
+**Controller**: as soon as you touch a controller, a red frame shows the selected element. D-pad or left
+stick to move, **A** to confirm (open a drop-down list, then A to choose), **B** to cancel, **LT / RT** to
+change tabs, **LB / RB** for sub-tabs, right stick to scroll; LT / RT and LB / RB are shown on each side of
+the tabs. Moving the mouse goes back to mouse mode.
 
 ### Compatibility
 
@@ -297,12 +310,15 @@ Randomizer/
   logique_cles.py             keys and puzzle items logic (door map, puzzles, assumed fill)
   modeles_sol.py              builds the ground models (knife, unlimited weapons) from the installed game's files
   qualite_vie.py              Quality of Life tab: the game's display settings (config.ini)
-  steam_raccourci.py          “Add to Steam” button (non-Steam shortcut and artwork); creer_art_steam.py draws the artwork
+  steam_raccourci.py          “Add to Steam” button (non-Steam shortcut, artwork, Steam Deck controls); creer_art_steam.py draws the artwork
+  manette.py                  reads the controller (XInput on Windows, evdev on Linux)
+  navigation_manette.py       controller mode of the app; creer_touches_manette.py draws the LT / RT / LB / RB buttons
+  manette_steam_deck.vdf      Steam Input configuration installed for the Steam Deck
   icones_jeu.py               item icons for the in-game messages (Archipelago, coming soon), from the installed game
   importer_journal.py         imports survey logs into the spreadsheet
   progression.py              progress bars of this README
   textes.py                   all translations
-  construire_exe.bat / construire_linux.sh, creer_icone.py, icons
+  construire_exe.bat / construire_linux.sh, creer_version_exe.py, creer_icone.py, icons
 docs/                         the README in other languages and the archives' read-me files
 preparer_publication.py       prepares the repository, the Windows zip and the Linux archive
 ```

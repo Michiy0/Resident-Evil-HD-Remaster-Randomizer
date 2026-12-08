@@ -2,7 +2,7 @@
 
 🌐 [English](README.en.md) · **Français** · [Deutsch](README.de.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [日本語](README.ja.md) · [中文](README.zh.md)
 
-**[⬇ Télécharger la dernière version](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases)** ·
+**[⬇ Télécharger la dernière version](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest)** ·
 [Signaler un problème](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues)
 
 Le randomizer **change la place des objets** du jeu : munitions, herbes, rubans encreurs… ne sont plus là
@@ -28,8 +28,10 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 - **Qualité de vie** : saut des portes, fenêtre sans bordure, 120 images/s, curseur de la souris caché et
   réglages d'affichage du jeu, intégrés ; plus des boutons **Lancer le jeu** et **Ajouter à Steam** (avec ses
   propres images Steam).
-- **Chris et Jill** : Chris en Facile, Jill en Très facile, en nouvelle partie et en *Une fois de plus*.
+- **Chris et Jill** : Chris en Facile (Normal et Expert provisoires), Jill en Très facile, en nouvelle partie
+  et en *Une fois de plus*.
 - **Windows et Steam Deck** : application Windows, et application Linux native pour le Steam Deck.
+  L'application se pilote aussi à la **manette** (et avec les pads tactiles sur Steam Deck).
 - **9 langues** : français, anglais, allemand, italien, japonais, espagnol, portugais, russe et chinois (langue du système
   par défaut).
 - **Projet communautaire** : chaque joueur peut aider à relever les objets du jeu, grâce à un mode relevé
@@ -148,13 +150,14 @@ Armes bonus : 2/2 identifiées. Mis à jour le 08/12/2026.
 3. Onglet **Installation** : clique **Installer la DLL** (une seule fois). L'onglet **Générer une seed**
    se débloque.
 4. Choisis tes options, puis **Générer la seed** (laisse cochée « Installer la seed dans le jeu »).
-5. Lance le jeu depuis Steam : **nouvelle partie, Chris, Facile**. À la question « Quel est votre style de jeu ? », choisis la 2e réponse, **« II. Gamer »** (c'est le Facile). Depuis une sauvegarde de jeu terminé (« Une fois de plus »), choisis **Facile**. Dans une autre difficulté, la seed ne s'applique pas.
+5. Lance le jeu depuis Steam avec le **personnage et la difficulté choisis dans l'application** (Chris, Facile par défaut). Pour le Facile, à la question « Quel est votre style de jeu ? », choisis la 2e réponse, **« II. Gamer »**. Depuis une sauvegarde de jeu terminé (« Une fois de plus »), choisis la difficulté par son nom. Avec un autre personnage ou une autre difficulté, la seed ne s'applique pas.
 
 Pour changer de seed : en générer une nouvelle, puis relancer le jeu.
 
 ### Mises à jour
 
-L'application se met à jour automatiquement depuis la **v0.7**.
+L'application se met à jour automatiquement depuis la **v0.7**. Elle vérifie au démarrage, puis toutes les
+10 minutes tant qu'elle reste ouverte (ou tout de suite avec le bouton ⟳).
 
 > **SmartScreen / antivirus** : l'exe n'est pas signé (projet amateur). Windows peut afficher « Windows a
 > protégé votre ordinateur » → *Informations complémentaires* → *Exécuter quand même*. Certains antivirus
@@ -178,7 +181,10 @@ toujours avec Proton.
    s'il est détecté) : la ligne devient `WINEDLLOVERRIDES="xinput1_4=n,b;dinput8=n,b" %command%`.
 4. **Générer la seed**, puis lance le jeu.
 
-L'application peut aussi être ajoutée à Steam comme **jeu non-Steam** pour l'utiliser en **mode Jeu** : le bouton **Quitter**, en haut à droite, la ferme proprement.
+Pour utiliser l'application en **mode Jeu**, clique sur **Ajouter à Steam** en bas de l'application (Steam
+fermé) : elle est ajoutée comme jeu hors Steam, avec ses propres images et ses propres contrôles (les boutons
+pilotent l'appli, pad droit = souris, pad gauche = défilement). Le bouton **Quitter**, en haut à droite, la
+ferme proprement.
 
 > **Testé et confirmé sur Steam Deck** : la DLL fonctionne dans le jeu sous Proton (jeu installé sur la
 > carte SD). En cas de souci, le bouton **Journal du jeu** montre ce qui s'est passé.
@@ -190,14 +196,14 @@ Dans l'application : **Désinstaller la DLL** (sur Steam Deck, retire aussi l'op
 
 ## Utilisation
 
-L'application a sept onglets, et un sélecteur de langue en haut à droite (« Automatique » = langue du
+L'application a huit onglets, et un sélecteur de langue en haut à droite (« Automatique » = langue du
 système, anglais sinon).
 
 - **Installation** — dossier du jeu, état du randomizer et de la seed installée, installer / mettre à
   jour / désinstaller la DLL (et l'option de lancement sur Steam Deck). L'application s'ouvre ici tant
   que la DLL n'est pas installée et à jour.
 - **Générer une seed** — débloqué une fois la DLL en place, avec huit sous-onglets :
-  - *Personnage et difficulté* : Chris (Facile) ou Jill (Très facile) ; ce qui n'existe que pour un personnage
+  - *Personnage et difficulté* : Chris (Facile ; Normal et Expert provisoires) ou Jill (Très facile) ; ce qui n'existe que pour un personnage
     n'est montré qu'avec lui. La difficulté en deux colonnes, *Nouvelle partie* (réponse à la première
     question : I. Old school, II. Gamer, III. Casual) et *Une fois de plus* (jeu déjà terminé, difficulté
     choisie par son nom ; les armes infinies débloquées ne sont pas données, passer par *Armes bonus*), et l'option
@@ -212,18 +218,20 @@ système, anglais sinon).
     objet pour le laisser à sa place ; *Disque MO* déplie les 3 disques, *Vieille clé* les 5 vieilles clés), en deux
     tuiles ; avec Jill, une troisième tuile, *Bouteilles vides (V-JOLT)* : aléatoires, ou aléatoires mais toujours
     trouvées avant la Plante 42. La logique garde la partie finissable ;
-  - *Pour les fous* : fin garantie seulement (seule la fin est vérifiée) et sans logique (hasard pur ; les deux demandent les clés ou objets d'énigme aléatoires), objets importants dans la serre (y ouvrir le mauvais tuyau tue les plantes et peut détruire les objets mis à leur place ; décochée, seuls des objets ordinaires remplacent les plantes) fusées de signalisation n'importe où (pour appeler l'hélicoptère à la fin, il faut d'abord ramasser l'objet posé à leur place sur l'héliport) emblème doré mélangé (dans la cachette du bar, on reçoit un autre objet ; il faut avoir l'emblème sur soi en le prenant, sinon on reste enfermé) et lance-flammes mélangé (Chris : ramasser l'objet du passage du rocher referme la porte derrière soi, il faut avoir le lance-flammes sur soi avant) ;
+  - *Pour les fous* : fin garantie seulement (seule la fin est vérifiée) et sans logique (hasard pur ; les deux demandent les clés ou objets d'énigme aléatoires), objets importants dans la serre (y ouvrir le mauvais tuyau tue les plantes et peut détruire les objets mis à leur place ; décochée, seuls des objets ordinaires remplacent les plantes), fusées de signalisation n'importe où (pour appeler l'hélicoptère à la fin, il faut d'abord ramasser l'objet posé à leur place sur l'héliport), emblème doré mélangé (dans la cachette du bar, on reçoit un autre objet ; il faut avoir l'emblème sur soi en le prenant, sinon on reste enfermé), lance-flammes mélangé (Chris : ramasser l'objet du passage du rocher referme la porte derrière soi, il faut avoir le lance-flammes sur soi avant) et pistolet d'autodéfense au départ possible (avec l'arme garantie, le pistolet d'autodéfense, une seule balle, peut sortir comme une arme) ;
   - *Ennemis* : ennemis aléatoires (à venir) ;
   - *Portes* : portes aléatoires, chaque porte mène vers une autre pièce (à venir) ;
   - *Fun* : armes bonus (au choix le Samurai Edge, le lance-roquettes ou les deux) et capsule de carburant pleine
     au ramassage ;
   - **Générer la seed**, avec la graine (ou « Au hasard ») juste à côté — même graine + mêmes options = même
     résultat : écrit la seed dans le dossier `seeds` et l'installe dans le jeu.
-- **Spoiler** — débloqué dès qu'il y a une seed : la liste complète des changements en tableau (lieu, objet
-  d'origine, objet qui le remplace), avec recherche et tri, cachée tant qu'on ne coche pas *Afficher le
-  spoiler*.
+- **Spoiler** — débloqué dès qu'il y a une seed : l'inventaire de départ, puis la liste complète des
+  changements en tableau (lieu, objet d'origine, objet qui le remplace), en couleur selon le type d'objet
+  (clés, objets d'énigme, armes, soins, munitions, rubans, objets de défense, resté à sa place), avec
+  recherche et tri, cachée tant qu'on ne coche pas *Afficher le spoiler*.
 - **Indices** — débloqué avec le spoiler : où est chaque objet important (zone, puis pièce exacte) et si chaque
-  pièce cache quelque chose ; chaque case reste cachée jusqu'au clic, avec une barre de recherche.
+  pièce cache quelque chose ; chaque case reste cachée jusqu'au clic, avec une barre de recherche. Les objets
+  ont les mêmes couleurs que dans le spoiler.
 - **Qualité de vie** — les réglages d'affichage du jeu (résolution, fréquence de l'écran, plein écran / fenêtré /
   fenêtre sans bordure, 30 / 60 / 120 images/s, synchronisation verticale ; ce qui ne s'applique pas au mode
   choisi est grisé), puis le saut des portes et le curseur caché. Pris en compte au prochain lancement du jeu.
@@ -235,6 +243,11 @@ En bas de la fenêtre, **Lancer le jeu** le démarre par Steam, et **Ajouter à 
 bibliothèque Steam avec ses images (ferme Steam d'abord).
 
 Les options marquées « à venir » (ennemis, portes, Archipelago…) sont visibles mais grisées.
+
+**Manette** : dès qu'on touche une manette, un cadre rouge montre l'élément choisi. Croix ou stick gauche
+pour se déplacer, **A** pour valider (ouvrir une liste déroulante, puis A pour choisir), **B** pour annuler,
+**LT / RT** pour changer d'onglet, **LB / RB** pour les sous-onglets, stick droit pour défiler ; LT / RT et
+LB / RB s'affichent de chaque côté des onglets. Bouger la souris revient au mode souris.
 
 ### Compatibilité
 
@@ -319,12 +332,15 @@ Randomizer/
   logique_cles.py             logique des clés et objets d'énigme (carte des portes, énigmes, remplissage supposé)
   modeles_sol.py              fabrique les modèles au sol (couteau, armes illimitées) à partir des fichiers du jeu
   qualite_vie.py              onglet Qualité de vie : réglages d'affichage du jeu (config.ini)
-  steam_raccourci.py          bouton « Ajouter à Steam » (raccourci et images) ; creer_art_steam.py dessine les images
+  steam_raccourci.py          bouton « Ajouter à Steam » (raccourci, images, contrôles du Steam Deck) ; creer_art_steam.py dessine les images
+  manette.py                  lecture de la manette (XInput sous Windows, evdev sous Linux)
+  navigation_manette.py       mode manette de l'application ; creer_touches_manette.py dessine les touches LT / RT / LB / RB
+  manette_steam_deck.vdf      configuration Steam Input installée pour le Steam Deck
   icones_jeu.py               icônes d'objets des messages en jeu (Archipelago, à venir), depuis le jeu installé
   importer_journal.py         importe les journaux de relevés dans le tableur
   progression.py              barres d'avancement de ce README
   textes.py                   toutes les traductions
-  construire_exe.bat / construire_linux.sh, creer_icone.py, icônes
+  construire_exe.bat / construire_linux.sh, creer_version_exe.py, creer_icone.py, icônes
 docs/                         le README dans les autres langues et les lisez-moi des archives
 preparer_publication.py       prépare le dépôt, le zip Windows et l'archive Linux
 ```

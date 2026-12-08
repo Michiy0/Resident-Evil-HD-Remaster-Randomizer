@@ -6,7 +6,7 @@
 > ([README.en.md](README.en.md)) è il riferimento e può essere più aggiornata. Se trovi un errore, segnalalo in un
 > [issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues).
 
-**[⬇ Scarica l'ultima versione](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases)** ·
+**[⬇ Scarica l'ultima versione](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest)** ·
 [Segnala un problema](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues)
 
 Il randomizer **sposta gli oggetti del gioco**: munizioni, erbe, nastri inchiostratori… non sono più dove te
@@ -31,7 +31,10 @@ tempi o strategie.
 - **Qualità della vita**: salto delle porte, finestra senza bordi, 120 FPS, cursore del mouse nascosto e le
   impostazioni dello schermo del gioco, integrati; in più i pulsanti **Avvia il gioco** e **Aggiungi a Steam**
   (con le sue immagini Steam).
-- **Windows e Steam Deck**: un'app per Windows e un'app Linux nativa per Steam Deck.
+- **Chris e Jill**: Chris in Facile (Normale e Difficile provvisorie), Jill in Molto facile, in nuova partita e in
+  *Ancora una volta*.
+- **Windows e Steam Deck**: un'app per Windows e un'app Linux nativa per Steam Deck. L'app si usa anche con il
+  **controller** (e con i trackpad su Steam Deck).
 - **9 lingue**: inglese, francese, tedesco, italiano, giapponese, spagnolo, portoghese, russo e cinese (per
   impostazione predefinita, la lingua del sistema).
 - **Progetto della community**: ogni giocatore può aiutare a rilevare gli oggetti del gioco con la modalità
@@ -40,7 +43,7 @@ tempi o strategie.
 
 ## Immagini
 
-<p align="center"><img src="../images/avant_apres.gif" alt="La stessa stanza nel gioco originale e con il randomizer" width="640"><br><sub>La stessa stanza, gioco originale e poi randomizer: il pugnale sul tavolo ora è un'erba verde, e il fucile appeso al muro è sostituito da un caricatore della pistola — visibile subito, senza raccogliere nulla</sub></p>
+<p align="center"><img src="../images/avant_apres.gif" alt="La stessa stanza nel gioco originale e con il randomizer" width="640"><br><sub>La stessa stanza, gioco originale e poi randomizer: il pugnale sul tavolo ora è un'erba verde, e il fucile appeso al muro è sostituito da un caricatore per pistola — visibili subito, senza raccogliere nulla</sub></p>
 
 <table>
 <tr>
@@ -49,7 +52,7 @@ tempi o strategie.
 </tr>
 <tr>
 <td align="center"><img src="../images/appli_difficulte_en.png" alt="Personaggio e difficoltà: quale risposta scegliere nel gioco" width="420"><br><sub>Personaggio e difficoltà: quale risposta scegliere nel gioco</sub></td>
-<td align="center"><img src="../images/appli_spoiler_en.png" alt="Spoiler" width="420"><br><sub>Spoiler: l'elenco completo delle modifiche</sub></td>
+<td align="center"><img src="../images/appli_spoiler_en.png" alt="Spoiler" width="420"><br><sub>Spoiler: l'elenco completo delle modifiche, colorato per tipo di oggetto</sub></td>
 </tr>
 <tr>
 <td align="center"><img src="../images/appli_options_en.png" alt="Per i pazzi: solo il finale garantito, senza logica, serra, razzi di segnalazione, emblema dorato" width="420"><br><sub>Per i pazzi: solo il finale garantito, senza logica, serra, razzi di segnalazione, emblema dorato</sub></td>
@@ -65,17 +68,16 @@ tempi o strategie.
 
 | Disponibile | In arrivo |
 |---|---|
-| Chris, difficoltà Facile (tutto il gioco rilevato, laboratorio compreso); **Chris, Normale e Difficile: provvisorie** (il nostro rilevamento in Facile più i dati di Benn Powell, verificati con brevi rilevamenti; chiavi e oggetti importanti vanno solo in posizioni sicure); **Jill, Molto facile** (tutto il gioco rilevato da Nefer, nuova partita e *Ancora una volta*; logica delle chiavi adattata; da provare in gioco) | Altre difficoltà |
+| Chris, difficoltà Facile (tutto il gioco rilevato, laboratorio compreso); **Chris, Normale e Difficile: provvisorie** (il nostro rilevamento in Facile più i dati di Benn Powell, verificati con brevi rilevamenti; chiavi e oggetti importanti vanno solo in posizioni sicure); **Jill, Molto facile** (tutto il gioco rilevato da Nefer, nuova partita e *Ancora una volta*; logica delle chiavi adattata: grimaldello, accendino, lanciagranate; opzione bottiglie vuote del V-JOLT, casuali o sempre prima della Pianta 42; da provare in gioco) | Altre difficoltà |
 | 164 posizioni: munizioni (pistola, fucile e magnum), erbe verdi, rosse e blu, nastri, pugnali, granate accecanti, pistola di autodifesa, spray e kit di pronto soccorso | — |
 | Opzioni **Chiavi casuali** e **Oggetti degli enigmi casuali**, **con logica**: la partita resta sempre completabile (una chiave non finisce mai dietro la porta che apre). Ogni oggetto si può spuntare o togliere; i 3 dischi MO uno per uno. Villa, cortile, residenza e laboratorio, enigmi compresi | Il campione d'ape e l'esca senza amo (l'enigma dell'acquario si blocca se vengono spostati) |
-| **Oggetti visibili a terra**: il nuovo oggetto appare nella stanza e nell'anteprima, anche gli oggetti lasciati cadere o rivelati durante la partita (collare del cane, stemmi della tomba), quelli ottenuti esaminando qualcosa (emblema del camino, amo) e quelli presi durante una breve scena; opzione **Baule iniziale casuale** | — |
-| Opzione **Armi casuali** (pistola, fucile, fucile d'assalto, magnum) e **Arma garantita all'inizio** (nell'inventario all'avvio, con le munizioni); opzione **Coltello iniziale casuale** (puoi iniziare senza armi!); veri modelli a terra per il coltello, la Samurai Edge e il lanciarazzi illimitati | Altre armi (lanciagranate, lanciafiamme), nemici casuali, porte casuali |
+| **Oggetti visibili a terra**: il nuovo oggetto appare nella stanza e nell'anteprima, anche gli oggetti lasciati cadere o rivelati durante la partita (collare del cane, stemmi della tomba), quelli ottenuti esaminando qualcosa (emblema del camino, amo) e quelli presi durante una breve scena; opzione **Baule iniziale casuale** (anche in *Ancora una volta*); opzione **Chiave dell'armadio fin dall'inizio** | — |
+| Opzione **Armi casuali**, scegliendo quali armi mescolare (pistola, fucile, fucile d'assalto, magnum; lanciagranate con Jill) e **Arma garantita all'inizio** (nell'inventario all'avvio, con le munizioni; con Jill sostituisce la pistola iniziale); opzione **Coltello iniziale casuale** (puoi iniziare senza armi!); veri modelli a terra per il coltello (con Jill il suo), la Samurai Edge e il lanciarazzi illimitati | Il lanciafiamme come arma normale, nemici casuali, porte casuali |
 | **Borraccia**: borraccia casuale (sempre trovabile) e borraccia già piena (2 cariche) | — |
-| **Jill**: bottiglie vuote del V-JOLT (casuali o sempre prima della Pianta 42), accendino, lanciagranate e granate, batterie dello storditore, modello a terra del suo coltello; l'arma garantita sostituisce la sua pistola | — |
-| Sezione **Divertimento**: **armi bonus** (Samurai Edge e lanciarazzi con munizioni illimitate) e **capsula di carburante già piena** (esplode se corri, vieni colpito o spari!). **Per i pazzi**: oggetti importanti nella serra, **razzi di segnalazione ovunque**, **solo il finale garantito** e **senza logica** (caos puro) | — |
-| Scheda **Indizi**: dove si trova ogni oggetto importante (zona, poi stanza esatta) e se ogni stanza nasconde qualcosa, ogni indizio nascosto fino al clic, con barra di ricerca | — |
-| Scheda **Qualità della vita**: **salto delle porte** (niente animazione di apertura), **finestra senza bordi**, **120 FPS** (senza bordi o in finestra), **cursore del mouse nascosto** e le impostazioni dello schermo del gioco (risoluzione, frequenza dello schermo, sincronizzazione verticale); pulsanti **Avvia il gioco** e **Aggiungi a Steam** (collegamento non Steam con le sue immagini, comodo su Steam Deck) | — |
-| Windows e **Steam Deck** (testato in gioco con Proton, anche su scheda SD); Linux | **[Archipelago](#archipelago-in-arrivo)** |
+| Sezione **Divertimento**: **armi bonus** (Samurai Edge e lanciarazzi con munizioni illimitate, ognuna al posto di un oggetto a caso) e **capsula di carburante già piena** (esplode se corri, vieni colpito o spari!). **Per i pazzi**: oggetti importanti nella serra, **razzi di segnalazione ovunque**, **emblema dorato mescolato**, **lanciafiamme mescolato** (Chris: tienilo con te prima di raccogliere l'oggetto del corridoio del masso, la porta si chiude dietro di te), **pistola di autodifesa possibile all'inizio** (con l'arma garantita, la pistola di autodifesa, con un solo colpo, può uscire come qualsiasi arma), **solo il finale garantito** e **senza logica** (caos puro, la partita è quasi sempre bloccata) | — |
+| Scheda **Indizi**: dove si trova ogni oggetto importante (zona, poi stanza esatta) e se ogni stanza nasconde qualcosa, ogni indizio nascosto fino al clic, con barra di ricerca. **Spoiler** con un codice colore per tipo di oggetto (chiavi, oggetti degli enigmi, armi, cure, munizioni, nastri, oggetti di difesa), munizioni delle armi scritte per esteso e inventario iniziale | — |
+| Scheda **Qualità della vita**: **salto delle porte** (niente animazione di apertura), **finestra senza bordi**, **120 FPS** (senza bordi o in finestra), **cursore del mouse nascosto** e le impostazioni dello schermo del gioco (risoluzione, frequenza dello schermo, sincronizzazione verticale); pulsanti **Avvia il gioco** e **Aggiungi a Steam** (collegamento non Steam con le sue immagini e, su Steam Deck, i suoi comandi: trackpad destro = mouse, trackpad sinistro = scorrimento) | — |
+| Windows e **Steam Deck** (testato in gioco con Proton, anche su scheda SD); Linux. **Supporto del controller** nell'app: croce direzionale per muoversi, A per confermare, B per annullare, LT / RT per cambiare scheda, LB / RB per le sottoschede, stick destro per scorrere | **[Archipelago](#archipelago-in-arrivo)** |
 
 **Versione del gioco richiesta**: il `bhd.exe` attuale di Steam (9.640.360 byte). L'app lo controlla; con
 qualsiasi altra versione il randomizer resta inattivo e il gioco non viene toccato.
@@ -84,20 +86,21 @@ qualsiasi altra versione il randomizer resta inattivo e il gioco non viene tocca
 
 Il randomizer è già giocabile, ma c'è ancora molto in programma, più o meno in quest'ordine:
 
-1. **Jill**: provare in gioco (logica delle chiavi, modello a terra del coltello, bottiglie del V-JOLT).
-2. **Altre difficoltà**: Chris Normale e Difficile sono già giocabili (provvisorie); poi Jill in Normale e Difficile
-   (dai dati di Benn Powell, verificati in gioco), quindi Chris Molto facile e Jill Facile, ancora da rilevare.
-3. **Il lanciafiamme** (solo Chris).
-4. **Nemici casuali**.
-5. **Porte casuali**: ogni porta porta in un'altra stanza.
-6. **Archipelago**: multimondo con altri giochi. Gli oggetti ricevuti dagli altri giocatori saranno mostrati **nel gioco**.
+1. **Jill**: provarla in gioco (logica delle chiavi, modello a terra del coltello, bottiglie del V-JOLT).
+2. **Altre difficoltà**: Chris Normale e Difficile sono già giocabili (provvisorie); poi Jill in Normale e
+   Difficile (dai dati di Benn Powell, verificati in gioco), quindi Chris Molto facile e Jill Facile, da rilevare.
+3. **Il lanciafiamme** (solo Chris): provare in gioco l'opzione *Per i pazzi*.
+4. **Nemici casuali**: mescolare i nemici di ogni stanza.
+5. **Porte casuali**: ogni porta porta a un'altra stanza.
+6. **[Archipelago](#archipelago-in-arrivo)**: multimondo con altri giochi. Gli oggetti ricevuti dagli altri
+   giocatori verranno mostrati **nel gioco**.
 
 ## Archipelago (in arrivo)
 
-<p align="center"><img src="../images/messages_archipelago.gif" alt="Messaggi nel gioco: oggetti ricevuti e inviati agli altri giocatori, con le icone degli oggetti del gioco" width="720"><br><sub>Funziona già nel gioco (demo con messaggi di esempio): gli oggetti ricevuti dagli altri giocatori e quelli che invii appaiono in alto a sinistra, con l'icona dell'oggetto del gioco — senza dover guardare l'app mentre giochi</sub></p>
+<p align="center"><img src="../images/messages_archipelago.gif" alt="Messaggi nel gioco: oggetti ricevuti e inviati agli altri giocatori, con le icone degli oggetti del gioco" width="720"><br><sub>Funziona già nel gioco (dimostrazione con messaggi di esempio): gli oggetti ricevuti dagli altri giocatori e quelli che invii loro appaiono in alto a sinistra, con l'icona dell'oggetto del gioco — senza dover guardare l'app mentre giochi</sub></p>
 
-[Archipelago](https://archipelago.gg) è un randomizer multi-gioco: gli oggetti della tua partita possono finire
-nei giochi di altri giocatori (e viceversa), ognuno nel proprio gioco, contemporaneamente. Il supporto per
+[Archipelago](https://archipelago.gg) è un randomizer multigioco: gli oggetti della tua partita possono finire
+nei giochi di altri giocatori (e viceversa), ognuno nel proprio gioco, nello stesso momento. Il supporto per
 Resident Evil HD Remaster è in preparazione: la scheda *Archipelago* dell'app mostra già il modulo di
 connessione (disattivato) e cosa resta da fare. Le chiavi con logica sono pronte dalla v0.9.8.
 
@@ -113,13 +116,17 @@ Percentuale di stanze rilevate in una **nuova partita**, per personaggio e diffi
 ### Windows
 
 1. Scarica `ResidentEvilHDRemasterRandomizer-v…-windows.zip` dalle
-   **[Releases](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases)** ed estrailo dove vuoi.
+   **[Releases](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest)** ed estrailo dove vuoi.
 2. Avvia `Resident Evil HD Remaster Randomizer.exe`. La cartella del gioco viene trovata da sola (altrimenti: **Sfoglia…**).
 3. Scheda **Installazione**: clicca su **Installa la DLL** (una volta). Si sblocca la scheda **Genera un seed**.
 4. Scegli le opzioni e clicca su **Genera il seed** (lascia spuntata «Installa il seed nel gioco»).
-5. Avvia il gioco da Steam: **nuova partita, Chris, Facile**: alla domanda sul tuo stile di gioco scegli la 2ª risposta, **«II. Gamer»** (è Facile). Da un salvataggio di gioco finito: scegli **Facile**. In un'altra difficoltà il seed non viene applicato.
+5. Avvia il gioco da Steam con il **personaggio e la difficoltà scelti nell'app** (Chris, Facile per
+   impostazione predefinita). Per Facile, alla domanda sul tuo stile di gioco scegli la 2ª risposta,
+   **«II. Gamer»**. Da un salvataggio di gioco finito («Ancora una volta»), scegli la difficoltà per nome. Con un
+   altro personaggio o un'altra difficoltà il seed non viene applicato.
 
-Per cambiare seed: generane uno nuovo e riavvia il gioco. L'app **si aggiorna da sola**.
+Per cambiare seed: generane uno nuovo e riavvia il gioco. L'app **si aggiorna da sola**: controlla all'avvio e
+ogni 10 minuti finché resta aperta (o subito con il pulsante ⟳).
 
 > **SmartScreen / antivirus**: l'exe non è firmato (progetto amatoriale). Windows può mostrare «PC protetto da
 > Windows» → *Ulteriori informazioni* → *Esegui comunque*. Alcuni antivirus possono segnalare la DLL per
@@ -140,8 +147,9 @@ L'app ha una **versione Linux nativa** (senza Proton); il gioco continua a girar
    Se usi **BhdTool** (o un'altra mod in `dinput8.dll`), spunta *Carica anche dinput8.dll*.
 4. **Genera il seed**, poi avvia il gioco.
 
-L'app si può anche aggiungere a Steam come **gioco non Steam** per usarla in **modalità gioco**: il pulsante
-**Esci**, in alto a destra, la chiude correttamente.
+Per usare l'app in **modalità gioco**, clicca su **Aggiungi a Steam** in basso nell'app (con Steam chiuso): viene
+aggiunta come gioco non Steam, con le sue immagini e i suoi comandi (i pulsanti controllano l'app, trackpad
+destro = mouse, trackpad sinistro = scorrimento). Il pulsante **Esci**, in alto a destra, la chiude correttamente.
 
 **Tornare al gioco originale**: nell'app, **Disinstalla la DLL** (su Steam Deck, togli anche l'opzione di avvio).
 
@@ -152,22 +160,25 @@ L'app ha otto schede e un selettore della lingua in alto a destra («Automatica�
 - **Installazione** — cartella del gioco, stato del randomizer e del seed installato, installare / aggiornare
   / disinstallare la DLL (e l'opzione di avvio su Steam Deck).
 - **Genera un seed** — con otto sottoschede:
-  - *Personaggio e difficoltà*: Chris (Facile) o Jill (Molto facile); ciò che esiste solo per un personaggio si vede solo con lui;
+  - *Personaggio e difficoltà*: Chris (Facile; Normale e Difficile provvisorie) o Jill (Molto facile); ciò che
+    esiste solo per un personaggio si vede solo con lui;
   - *Opzioni*: oggetti visibili a terra, baule iniziale casuale;
   - *Armi*: armi casuali (con l'elenco delle armi), arma garantita all'inizio, coltello iniziale casuale; sotto, la
     *Borraccia* (casuale, già piena);
   - *Chiavi e oggetti degli enigmi*: chiavi e oggetti degli enigmi casuali, ognuno con il suo elenco (*Disco MO*
-    apre i 3 dischi, *Vecchia chiave* le 5 vecchie chiavi);
-    Con Jill, una terza scheda: *Bottiglie vuote (V-JOLT)*.
-  - *Per i pazzi*: solo il finale garantito; senza logica; oggetti importanti nella serra; razzi di segnalazione ovunque; emblema dorato mescolato; lanciafiamme mescolato (Chris: raccogli l'oggetto del corridoio del masso solo con il lanciafiamme, la porta si chiude dietro di te);
+    apre i 3 dischi, *Vecchia chiave* le 5 vecchie chiavi); con Jill, una terza scheda: *Bottiglie vuote
+    (V-JOLT)*;
+  - *Per i pazzi*: solo il finale garantito; senza logica; oggetti importanti nella serra; razzi di segnalazione
+    ovunque; emblema dorato mescolato; lanciafiamme mescolato (Chris: raccogli l'oggetto del corridoio del masso
+    solo con il lanciafiamme, la porta si chiude dietro di te); pistola di autodifesa possibile all'inizio;
   - *Nemici*: nemici casuali (in arrivo);
   - *Porte*: porte casuali, ogni porta porta a un'altra stanza (in arrivo);
   - *Divertimento*: armi bonus (Samurai Edge, lanciarazzi o entrambi) e capsula di carburante già piena;
   - **Genera il seed**, con il seed (o «Casuale») accanto — stesso seed + stesse opzioni = stesso risultato.
-- **Spoiler** — l'elenco completo delle modifiche in una tabella, con ricerca e ordinamento, nascosto finché
-  non spunti *Mostra lo spoiler*.
+- **Spoiler** — l'inventario iniziale e l'elenco completo delle modifiche in una tabella, colorata per tipo di
+  oggetto, con ricerca e ordinamento, nascosto finché non spunti *Mostra lo spoiler*.
 - **Indizi** — dove si trova ogni oggetto importante e se ogni stanza nasconde qualcosa; ogni casella resta
-  nascosta fino al clic, con barra di ricerca.
+  nascosta fino al clic, con barra di ricerca. Gli oggetti hanno gli stessi colori dello spoiler.
 - **Qualità della vita** — le impostazioni dello schermo del gioco (risoluzione, frequenza dello schermo,
   schermo intero / finestra / finestra senza bordi, 30 / 60 / 120 FPS, sincronizzazione verticale; ciò che non vale
   per la modalità scelta è in grigio), poi salto delle porte e cursore nascosto. Applicate al prossimo avvio.
@@ -177,6 +188,11 @@ L'app ha otto schede e un selettore della lingua in alto a destra («Automatica�
 
 In basso nella finestra, **Avvia il gioco** lo avvia tramite Steam, e **Aggiungi a Steam** aggiunge l'app alla
 tua libreria Steam con le sue immagini (chiudi prima Steam).
+
+**Controller**: appena tocchi un controller, una cornice rossa mostra l'elemento scelto. Croce direzionale o
+stick sinistro per muoverti, **A** per confermare (aprire un menu a tendina, poi A per scegliere), **B** per
+annullare, **LT / RT** per cambiare scheda, **LB / RB** per le sottoschede, stick destro per scorrere; LT / RT e
+LB / RB appaiono ai lati delle schede. Muovere il mouse torna alla modalità mouse.
 
 ### Compatibilità
 
@@ -206,7 +222,7 @@ Il randomizer mescola solo gli oggetti già **rilevati**. Chiunque può aiutare 
    [issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues), indicando personaggio e difficoltà.
 
 **Consiglio: [BhdTool](https://github.com/eleval/BhdTool) fa risparmiare molto tempo** (salto in qualsiasi
-stanza, salto delle porte; menu con **F5**).
+stanza; menu con **F5**).
 
 ## Segnalare un problema
 

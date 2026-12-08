@@ -6,7 +6,7 @@
 > ([README.en.md](README.en.md)) ist die Referenz und kann aktueller sein. Fehler bitte in einem
 > [Issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues) melden.
 
-**[⬇ Neueste Version herunterladen](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases)** ·
+**[⬇ Neueste Version herunterladen](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest)** ·
 [Problem melden](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues)
 
 Der Randomizer **verteilt die Gegenstände des Spiels neu**: Munition, Kräuter, Farbbänder… liegen nicht mehr
@@ -31,7 +31,10 @@ oder Strategien zu vergleichen.
 - **Komfort**: Türen überspringen, randloses Fenster, 120 FPS, ausgeblendeter Mauszeiger und die
   Anzeigeeinstellungen des Spiels, alles eingebaut; dazu die Knöpfe **Spiel starten** und **Zu Steam
   hinzufügen** (mit eigenen Steam-Bildern).
-- **Windows und Steam Deck**: eine Windows-App und eine native Linux-App für das Steam Deck.
+- **Chris und Jill**: Chris in Leicht (Normal und Schwer vorläufig), Jill in Sehr leicht, im neuen Spiel und in
+  *Noch einmal*.
+- **Windows und Steam Deck**: eine Windows-App und eine native Linux-App für das Steam Deck. Die App lässt sich
+  auch mit einem **Controller** bedienen (und auf dem Steam Deck mit den Trackpads).
 - **9 Sprachen**: Englisch, Französisch, Deutsch, Italienisch, Japanisch, Spanisch, Portugiesisch, Russisch
   und Chinesisch (standardmäßig die Systemsprache).
 - **Gemeinschaftsprojekt**: Jeder Spieler kann mit dem eingebauten Erfassungsmodus helfen, die Gegenstände
@@ -49,7 +52,7 @@ oder Strategien zu vergleichen.
 </tr>
 <tr>
 <td align="center"><img src="../images/appli_difficulte_en.png" alt="Charakter und Schwierigkeit: welche Antwort im Spiel zu wählen ist" width="420"><br><sub>Charakter und Schwierigkeit: welche Antwort im Spiel zu wählen ist</sub></td>
-<td align="center"><img src="../images/appli_spoiler_en.png" alt="Spoiler" width="420"><br><sub>Spoiler: die vollständige Liste der Änderungen</sub></td>
+<td align="center"><img src="../images/appli_spoiler_en.png" alt="Spoiler" width="420"><br><sub>Spoiler: die vollständige Liste der Änderungen, farbig nach Art des Gegenstands</sub></td>
 </tr>
 <tr>
 <td align="center"><img src="../images/appli_options_en.png" alt="Für Verrückte: nur das Ende garantiert, ohne Logik, Gewächshaus, Signalraketen, goldenes Emblem" width="420"><br><sub>Für Verrückte: nur das Ende garantiert, ohne Logik, Gewächshaus, Signalraketen, goldenes Emblem</sub></td>
@@ -65,17 +68,16 @@ oder Strategien zu vergleichen.
 
 | Unterstützt | Demnächst |
 |---|---|
-| Chris, Schwierigkeit Leicht (ganzes Spiel erfasst, Labor inklusive); **Chris, Normal und Schwer: vorläufig** (unsere Erfassung in Leicht plus die Daten von Benn Powell, mit kurzen Erfassungen überprüft; Schlüssel und wichtige Gegenstände kommen nur an sichere Fundorte); **Jill, Sehr leicht** (ganzes Spiel von Nefer erfasst, neues Spiel und *Noch einmal*; Schlüssellogik angepasst; im Spiel zu testen) | Weitere Schwierigkeitsgrade |
-| 164 Fundorte: Munition (Pistole, Gewehr, Magnum), grüne, rote und blaue Kräuter, Farbbänder, Dolche, Blendgranaten, Selbstverteidigungswaffe, Erste-Hilfe-Sprays und -Kästen | — |
+| Chris, Schwierigkeit Leicht (ganzes Spiel erfasst, Labor inklusive); **Chris, Normal und Schwer: vorläufig** (unsere Erfassung in Leicht plus die Daten von Benn Powell, mit kurzen Erfassungen überprüft; Schlüssel und wichtige Gegenstände kommen nur an sichere Fundorte); **Jill, Sehr leicht** (ganzes Spiel von Nefer erfasst, neues Spiel und *Noch einmal*; Schlüssellogik angepasst: Dietrich, Feuerzeug, Granatwerfer; Option leere V-JOLT-Flaschen, zufällig oder immer vor Pflanze 42; im Spiel zu testen) | Weitere Schwierigkeitsgrade |
+| 164 Fundorte: Munition (Pistole, Gewehr, Magnum), grüne, rote und blaue Kräuter, Farbbänder, Dolche, Blendgranaten, Selbstverteidigungspistole, Erste-Hilfe-Sprays und -Kästen | — |
 | Optionen **Zufällige Schlüssel** und **Zufällige Rätselgegenstände**, **mit Logik**: Das Spiel bleibt immer schaffbar (ein Schlüssel landet nie hinter der Tür, die er öffnet). Jeder Gegenstand lässt sich an- oder abwählen, die 3 MO-Disks einzeln. Villa, Hof, Wohnheim und Labor, Rätsel inklusive | Bienenpräparat und Köder ohne Haken (das Aquariumrätsel blockiert, wenn sie verschoben werden) |
-| **Gegenstände am Boden sichtbar**: Der neue Gegenstand erscheint im Raum und in der Vorschau, auch fallengelassene oder enthüllte Gegenstände (Hundehalsband, Grabsymbole), untersuchte Gegenstände (Emblem am Kamin, Angelhaken) und in kurzen Szenen erhaltene; Option **Zufällige Kiste am Start** | — |
-| Option **Zufällige Waffen** (Pistole, Gewehr, Kampfgewehr, Magnum) und **Garantierte Startwaffe** (zu Spielbeginn ins Inventar, mit Munition); Option **Zufälliges Startmesser** (du kannst ohne Waffe beginnen!); echte Bodenmodelle für Messer, Samurai Edge und Raketenwerfer mit unendlicher Munition | Weitere Waffen (Granatwerfer, Flammenwerfer), zufällige Gegner, zufällige Türen |
+| **Gegenstände am Boden sichtbar**: Der neue Gegenstand erscheint im Raum und in der Vorschau, auch fallengelassene oder enthüllte Gegenstände (Hundehalsband, Grabsymbole), untersuchte Gegenstände (Emblem am Kamin, Angelhaken) und in kurzen Szenen erhaltene; Option **Zufällige Kiste am Start** (auch in *Noch einmal*); Option **Schrankschlüssel von Anfang an** | — |
+| Option **Zufällige Waffen**, mit Auswahl der Waffen (Pistole, Gewehr, Kampfgewehr, Magnum; Granatwerfer mit Jill) und Option **Garantierte Startwaffe** (zu Spielbeginn ins Inventar, mit Munition; mit Jill ersetzt sie die Startpistole); Option **Zufälliges Startmesser** (du kannst ohne Waffe beginnen!); echte Bodenmodelle für das Messer (mit Jill ihr eigenes), Samurai Edge und Raketenwerfer mit unendlicher Munition | Der Flammenwerfer als normale Waffe, zufällige Gegner, zufällige Türen |
 | **Feldflasche**: zufällige Feldflasche (immer auffindbar) und schon gefüllte Feldflasche (2 Ladungen) | — |
-| **Jill**: leere V-JOLT-Flaschen (zufällig oder immer vor Pflanze 42), Feuerzeug, Granatwerfer und Granaten, Batterien des Elektroschockers, Bodenmodell ihres eigenen Messers; die garantierte Startwaffe ersetzt ihre Pistole | — |
-| Bereich **Spaß**: **Bonuswaffen** (Samurai Edge und Raketenwerfer mit unendlicher Munition) und **schon volle Treibstoffkapsel** (sie explodiert, wenn du rennst, getroffen wirst oder schießt!). **Für Verrückte**: wichtige Gegenstände im Gewächshaus, **Signalraketen überall**, **Nur das Ende garantiert** und **Ohne Logik** (reines Chaos) | — |
-| Tab **Hinweise**: wo jeder wichtige Gegenstand ist (Bereich, dann genauer Raum) und ob ein Raum etwas verbirgt, jeder Hinweis bis zum Klick verborgen, mit Suchleiste | — |
-| Tab **Komfort**: **Türen überspringen** (keine Türanimationen mehr), **randloses Fenster**, **120 FPS** (randlos oder im Fenster), **ausgeblendeter Mauszeiger** und die Anzeigeeinstellungen des Spiels (Auflösung, Bildwiederholrate, vertikale Synchronisation); Knöpfe **Spiel starten** und **Zu Steam hinzufügen** (Nicht-Steam-Verknüpfung mit eigenen Bildern, praktisch auf dem Steam Deck) | — |
-| Windows und **Steam Deck** (im Spiel unter Proton getestet, auch SD-Karte); Linux | **[Archipelago](#archipelago-demnächst)** |
+| Bereich **Spaß**: **Bonuswaffen** (Samurai Edge und Raketenwerfer mit unendlicher Munition, jeweils anstelle eines zufälligen Gegenstands) und **schon volle Treibstoffkapsel** (sie explodiert, wenn du rennst, getroffen wirst oder schießt!). **Für Verrückte**: wichtige Gegenstände im Gewächshaus, **Signalraketen überall**, **goldenes Emblem gemischt**, **Flammenwerfer gemischt** (Chris: vor dem Aufheben des Gegenstands im Felsgang mitnehmen, die Tür schließt sich hinter dir), **Selbstverteidigungspistole zu Beginn möglich** (mit der garantierten Startwaffe kann die Selbstverteidigungspistole mit nur einer Kugel wie jede Waffe gezogen werden), **nur das Ende garantiert** und **ohne Logik** (reines Chaos, das Spiel ist fast immer blockiert) | — |
+| Tab **Hinweise**: wo jeder wichtige Gegenstand ist (Bereich, dann genauer Raum) und ob ein Raum etwas verbirgt, jeder Hinweis bis zum Klick verborgen, mit Suchleiste. **Spoiler** mit Farbcode nach Art des Gegenstands (Schlüssel, Rätselgegenstände, Waffen, Heilung, Munition, Farbbänder, Verteidigungsgegenstände), Munition der Waffen ausgeschrieben und Startinventar | — |
+| Tab **Komfort**: **Türen überspringen** (keine Türanimationen mehr), **randloses Fenster**, **120 FPS** (randlos oder im Fenster), **ausgeblendeter Mauszeiger** und die Anzeigeeinstellungen des Spiels (Auflösung, Bildwiederholrate, vertikale Synchronisation); Knöpfe **Spiel starten** und **Zu Steam hinzufügen** (Nicht-Steam-Verknüpfung mit eigenen Bildern und, auf dem Steam Deck, eigener Steuerung: rechtes Trackpad = Maus, linkes Trackpad = Scrollen) | — |
+| Windows und **Steam Deck** (im Spiel unter Proton getestet, auch SD-Karte); Linux. **Controller-Unterstützung** in der App: Steuerkreuz zum Bewegen, A zum Bestätigen, B zum Abbrechen, LT / RT für die Tabs, LB / RB für die Untertabs, rechter Stick zum Scrollen | **[Archipelago](#archipelago-demnächst)** |
 
 **Benötigte Spielversion**: die aktuelle Steam-`bhd.exe` (9.640.360 Bytes). Die App prüft das; bei jeder
 anderen Version bleibt der Randomizer inaktiv und das Spiel unverändert.
@@ -88,10 +90,11 @@ Der Randomizer ist schon spielbar, aber vieles ist noch geplant, ungefähr in di
 2. **Weitere Schwierigkeitsgrade**: Chris Normal und Schwer sind bereits spielbar (vorläufig); danach Jill in Normal
    und Schwer (nach den Daten von Benn Powell, im Spiel überprüft), dann Chris Sehr leicht und Jill Leicht, die noch
    erfasst werden müssen.
-3. **Der Flammenwerfer** (nur Chris).
-4. **Zufällige Gegner**.
+3. **Der Flammenwerfer** (nur Chris): die Option *Für Verrückte* im Spiel testen.
+4. **Zufällige Gegner**: die Gegner jedes Raums mischen.
 5. **Zufällige Türen**: jede Tür führt in einen anderen Raum.
-6. **Archipelago**: Multiworld mit anderen Spielen. Von anderen Spielern erhaltene Gegenstände werden **im Spiel** angezeigt.
+6. **[Archipelago](#archipelago-demnächst)**: Multiworld mit anderen Spielen. Von anderen Spielern erhaltene
+   Gegenstände werden **im Spiel** angezeigt.
 
 ## Archipelago (demnächst)
 
@@ -115,13 +118,17 @@ Anteil der in einem **neuen Spiel** erfassten Räume, je Charakter und Schwierig
 ### Windows
 
 1. Lade `ResidentEvilHDRemasterRandomizer-v…-windows.zip` von den
-   **[Releases](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases)** herunter und entpacke es irgendwo.
+   **[Releases](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest)** herunter und entpacke es irgendwo.
 2. Starte `Resident Evil HD Remaster Randomizer.exe`. Der Spielordner wird automatisch gefunden (sonst: **Durchsuchen…**).
 3. Tab **Installation**: Klicke einmal auf **DLL installieren**. Der Tab **Seed erstellen** wird freigeschaltet.
 4. Wähle deine Optionen und klicke auf **Seed erstellen** (lass „Seed im Spiel installieren“ angehakt).
-5. Starte das Spiel über Steam: **neues Spiel, Chris, Leicht**: Wähle bei der Frage nach deinem Spielstil die 2. Antwort, **„II. Gamer“** (das ist Leicht). Aus einem abgeschlossenen Spielstand: wähle **Leicht**. Bei einem anderen Schwierigkeitsgrad wird der Seed nicht angewendet.
+5. Starte das Spiel über Steam mit dem **in der App gewählten Charakter und Schwierigkeitsgrad** (standardmäßig
+   Chris, Leicht). Für Leicht wähle bei der Frage nach deinem Spielstil die 2. Antwort, **„II. Gamer“**. Aus einem
+   abgeschlossenen Spielstand („Noch einmal“): Schwierigkeit nach Namen wählen. Mit einem anderen Charakter oder
+   Schwierigkeitsgrad wird der Seed nicht angewendet.
 
-Für einen anderen Seed: einen neuen erstellen und das Spiel neu starten. Die App **aktualisiert sich selbst**.
+Für einen anderen Seed: einen neuen erstellen und das Spiel neu starten. Die App **aktualisiert sich selbst**: Sie
+prüft beim Start und alle 10 Minuten, solange sie offen ist (oder sofort mit dem Knopf ⟳).
 
 > **SmartScreen / Antivirus**: Die exe ist nicht signiert (Hobbyprojekt). Windows kann „Der Computer wurde
 > durch Windows geschützt“ anzeigen → *Weitere Informationen* → *Trotzdem ausführen*. Manche Antivirenprogramme
@@ -143,8 +150,9 @@ Die App gibt es als **native Linux-Version** (ohne Proton); das Spiel selbst lä
    Wenn du **BhdTool** (oder einen anderen Mod in `dinput8.dll`) nutzt, hake *Auch dinput8.dll laden* an.
 4. **Seed erstellen**, dann das Spiel starten.
 
-Die App kann auch als **Nicht-Steam-Spiel** hinzugefügt werden, um sie im **Spielmodus** zu nutzen: Der Knopf
-**Beenden** oben rechts schließt sie sauber.
+Um die App im **Spielmodus** zu nutzen, klicke unten in der App auf **Zu Steam hinzufügen** (Steam geschlossen):
+Sie wird als Nicht-Steam-Spiel hinzugefügt, mit eigenen Bildern und eigener Steuerung (die Tasten bedienen die
+App, rechtes Trackpad = Maus, linkes Trackpad = Scrollen). Der Knopf **Beenden** oben rechts schließt sie sauber.
 
 **Zurück zum Originalspiel**: in der App **DLL deinstallieren** (auf dem Steam Deck auch die Startoption
 entfernen).
@@ -156,23 +164,26 @@ Die App hat acht Tabs und oben rechts eine Sprachauswahl („Automatisch“ = Sy
 - **Installation** — Spielordner, Status von Randomizer und installiertem Seed, DLL installieren /
   aktualisieren / deinstallieren (und die Startoption auf dem Steam Deck).
 - **Seed erstellen** — mit acht Untertabs:
-  - *Charakter und Schwierigkeit*: Chris (Leicht) oder Jill (Sehr leicht); was es nur für eine Figur gibt, wird nur mit ihr angezeigt;
+  - *Charakter und Schwierigkeit*: Chris (Leicht; Normal und Schwer vorläufig) oder Jill (Sehr leicht); was es
+    nur für eine Figur gibt, wird nur mit ihr angezeigt;
   - *Optionen*: Gegenstände am Boden sichtbar, Zufällige Kiste am Start;
   - *Waffen*: Zufällige Waffen (mit Waffenliste), Garantierte Startwaffe, Zufälliges Startmesser; darunter die
     *Feldflasche* (zufällig, schon gefüllt);
   - *Schlüssel und Rätselgegenstände*: zufällige Schlüssel und Rätselgegenstände, jeweils mit Liste (*MO-Disk*
-    klappt die 3 Disks auf, *Alter Schlüssel* die 5 alten Schlüssel);
-    Mit Jill eine dritte Kachel: *Leere Flaschen (V-JOLT)*.
-  - *Für Verrückte*: nur das Ende garantiert; ohne Logik; wichtige Gegenstände im Gewächshaus; Signalraketen überall; goldenes Emblem gemischt; Flammenwerfer gemischt (Chris: den Gegenstand im Felsgang erst mit dem Flammenwerfer aufheben, die Tür schließt sich hinter dir);
+    klappt die 3 Disks auf, *Alter Schlüssel* die 5 alten Schlüssel); mit Jill eine dritte Kachel: *Leere
+    Flaschen (V-JOLT)*;
+  - *Für Verrückte*: nur das Ende garantiert; ohne Logik; wichtige Gegenstände im Gewächshaus; Signalraketen
+    überall; goldenes Emblem gemischt; Flammenwerfer gemischt (Chris: den Gegenstand im Felsgang erst mit dem
+    Flammenwerfer aufheben, die Tür schließt sich hinter dir); Selbstverteidigungspistole zu Beginn möglich;
   - *Gegner*: Zufällige Gegner (demnächst);
   - *Türen*: Zufällige Türen, jede Tür führt in einen anderen Raum (demnächst);
   - *Spaß*: Bonuswaffen (Samurai Edge, Raketenwerfer oder beide) und schon volle Treibstoffkapsel;
   - **Seed erstellen** mit dem Seed (oder „Zufällig“) daneben — gleicher Seed + gleiche Optionen = gleiches
     Ergebnis.
-- **Spoiler** — die vollständige Liste der Änderungen als Tabelle, mit Suche und Sortierung, verborgen, bis du
-  *Spoiler anzeigen* anhakst.
+- **Spoiler** — das Startinventar, dann die vollständige Liste der Änderungen als Tabelle, farbig nach Art des
+  Gegenstands, mit Suche und Sortierung, verborgen, bis du *Spoiler anzeigen* anhakst.
 - **Hinweise** — wo jeder wichtige Gegenstand ist und ob ein Raum etwas verbirgt; jedes Feld bleibt bis zum
-  Klick verborgen, mit Suchleiste.
+  Klick verborgen, mit Suchleiste. Die Gegenstände haben dieselben Farben wie im Spoiler.
 - **Komfort** — die Anzeigeeinstellungen des Spiels (Auflösung, Bildwiederholrate, Vollbild / Fenster /
   randloses Fenster, 30 / 60 / 120 FPS, vertikale Synchronisation; was im gewählten Modus nicht gilt, ist
   ausgegraut), dann Türen überspringen und ausgeblendeter Mauszeiger. Gilt ab dem nächsten Spielstart.
@@ -182,6 +193,11 @@ Die App hat acht Tabs und oben rechts eine Sprachauswahl („Automatisch“ = Sy
 
 Unten im Fenster startet **Spiel starten** das Spiel über Steam, und **Zu Steam hinzufügen** fügt die App mit
 ihren Bildern deiner Steam-Bibliothek hinzu (Steam vorher beenden).
+
+**Controller**: Sobald du einen Controller berührst, zeigt ein roter Rahmen das gewählte Element. Steuerkreuz
+oder linker Stick zum Bewegen, **A** zum Bestätigen (Auswahlliste öffnen, dann A zum Wählen), **B** zum
+Abbrechen, **LT / RT** für die Tabs, **LB / RB** für die Untertabs, rechter Stick zum Scrollen; LT / RT und
+LB / RB werden neben den Tabs angezeigt. Eine Mausbewegung schaltet zurück in den Mausmodus.
 
 ### Kompatibilität
 
@@ -210,8 +226,7 @@ Der Randomizer mischt nur bereits **erfasste** Gegenstände. Jeder kann durch Sp
 4. Das Protokoll öffnen (Knopf **Spielprotokoll**) und an ein
    [Issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues) anhängen, mit Charakter und Schwierigkeit.
 
-**Tipp: [BhdTool](https://github.com/eleval/BhdTool) spart viel Zeit** (Sprung in jeden Raum, Türen
-überspringen; Menü mit **F5**).
+**Tipp: [BhdTool](https://github.com/eleval/BhdTool) spart viel Zeit** (Sprung in jeden Raum; Menü mit **F5**).
 
 ## Problem melden
 
