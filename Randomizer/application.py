@@ -30,7 +30,7 @@ import navigation_manette
 import qualite_vie
 import steam_raccourci
 
-VERSION = "0.9.8.9"
+VERSION = "0.9.8.9.1"
 TAILLE_BHD_EXE = 9640360
 URL_DEPOT = "https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer"
 # Crédits (onglet Info) : (pseudo, nom complet, profil GitHub)
@@ -196,6 +196,7 @@ COULEURS_OBJETS = {
     "soin": COULEURS["ok"],
     "munitions": COULEURS["lien"],
     "ruban": "#36d6e7",          # cyan (Jojo, 08/12/2026 : rubans à part)
+    "defense": "#ff8fc7",        # rose : poignard, grenade aveuglante, batterie (autodéfense : une arme)
     "meme": "#ffffff",           # objet resté à sa place : blanc (Jojo, 08/12/2026)
 }
 POLICE = "Segoe UI"
@@ -819,6 +820,7 @@ class Application(tk.Tk):
         self.fusees = tk.BooleanVar(value=False)               # « Pour les fous » : fusées de signalisation mélangées
         self.embleme_dore = tk.BooleanVar(value=False)         # « Pour les fous » : emblème doré mélangé
         self.lance_flammes = tk.BooleanVar(value=False)        # « Pour les fous » : lance-flammes mélangé (Chris)
+        self.autodefense = tk.BooleanVar(value=False)          # « Pour les fous » : autodéfense au départ possible
         self.capsule = tk.BooleanVar(value=False)              # « Fun » : capsule de carburant pleine au ramassage
         self.ennemis = tk.BooleanVar(value=False)              # option à venir (grisée)
         self.portes = tk.BooleanVar(value=False)               # option à venir (grisée)
@@ -1264,7 +1266,8 @@ class Application(tk.Tk):
             case = ttk.Checkbutton(self.liste_armes, text=texte, variable=self.armes_cochees[cle])
             self.cases_armes[cle] = (case, id_arme, perso)
         # « Arme garantie au départ » : juste sous les armes aléatoires (grisée sans elles)
-        self.case_arme_depart = ttk.Checkbutton(o, text=self.t("arme_depart"), variable=self.arme_depart)
+        self.case_arme_depart = ttk.Checkbutton(o, text=self.t("arme_depart"), variable=self.arme_depart,
+                                                command=self.maj_autodefense)
         self.case_arme_depart.pack(anchor="w", pady=(6, 0))
         self.note_arme_depart = ttk.Label(o, text=self.t("note_arme_depart"), style="Note.TLabel", wraplength=280,
                                           justify="left")
@@ -1399,6 +1402,13 @@ class Application(tk.Tk):
                         variable=self.lance_flammes).pack(anchor="w", pady=(8, 0))
         ttk.Label(self.bloc_lance_flammes, text=self.t("note_lance_flammes_aleatoire"), style="Danger.TLabel",
                   wraplength=280, justify="left").pack(anchor="w", padx=(27, 0))
+        # pistolet d'autodéfense comme arme de départ (Jojo et Nefer, 08/12/2026) : à tester en jeu ; seulement
+        # avec « Armes aléatoires » et « Arme garantie au départ » (maj_autodefense)
+        self.case_autodefense = ttk.Checkbutton(fo, text=self.t("autodefense_depart"), variable=self.autodefense)
+        self.case_autodefense.pack(anchor="w", pady=(8, 0))
+        ttk.Label(fo, text=self.t("note_autodefense_depart"), style="Danger.TLabel", wraplength=280,
+                  justify="left").pack(anchor="w", padx=(27, 0))
+        self.maj_autodefense()
 
         # --- Ennemis
         ennemis, en = self.carte(pages["carte_ennemis"], self.t("carte_ennemis"))
@@ -1742,6 +1752,13 @@ class Application(tk.Tk):
                 case.state(["!disabled"] if id_arme is not None else ["disabled"])
         if hasattr(self, "case_arme_depart"):
             self.case_arme_depart.state(["!disabled"] if self.armes.get() else ["disabled"])
+        self.maj_autodefense()
+
+    def maj_autodefense(self):
+        """« Pistolet d'autodéfense au départ possible » : seulement avec les armes aléatoires et l'arme garantie."""
+        if hasattr(self, "case_autodefense"):
+            dispo = self.armes.get() and self.arme_depart.get()
+            self.case_autodefense.state(["!disabled"] if dispo else ["disabled"])
 
     def maj_personnage(self):
         """Personnage choisi (Jill depuis le 04/12/2026) : difficultés relevées pour lui (DIFFICULTES_DISPO) ; avec
@@ -2713,6 +2730,7 @@ class Application(tk.Tk):
                                   fusees_aleatoires=self.fusees.get(), capsule_pleine=self.capsule.get(),
                                   embleme_dore=self.embleme_dore.get(),
                                   lance_flammes_aleatoire=self.lance_flammes.get(),
+                                  autodefense_depart=self.autodefense.get(),
                                   bouteilles_aleatoires=self.bouteilles.get(),
                                   bouteilles_avant_plante=self.bouteilles_avant.get(),
                                   sans_logique=self.sans_logique.get(), fin_garantie=self.fin_garantie.get(),

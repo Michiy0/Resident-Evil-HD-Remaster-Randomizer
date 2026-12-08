@@ -533,6 +533,25 @@ T = {
         "(мгновенная смерть). Скорее уберите её в сундук и идите шагом к генератору лаборатории.",
         "通常，研究所的燃料舱是空的，需要在那里装满。勾选后：拾取时它已经装满。注意：携带它时奔跑、被攻击或开枪，"
         "它会爆炸（立即死亡）。尽快把它放进物品箱，然后步行到研究所的发电机。"),
+    "autodefense_depart": ("Pistolet d'autodéfense au départ possible", "Self-defense gun possible at the start",
+                           "開始時に護身用ピストルの可能性", "Pistola de autodefensa posible al inicio",
+                           "Pistola de autodefesa possível no início", "Пистолет самообороны в начале игры",
+                           "开局可能获得自卫手枪"),
+    "note_autodefense_depart": (
+        "Avec « Arme garantie au départ » : le pistolet d'autodéfense (une seule balle) peut sortir à la place d'une "
+        "arme, avec la même chance que chacune. Avec Jill, il remplace le pistolet de départ. À tester en jeu.",
+        "With “Guaranteed starting weapon”: the self-defense gun (a single bullet) can come out instead of a weapon, "
+        "with the same chance as each one. With Jill, it replaces the starting handgun. To be tested in game.",
+        "「開始時に武器を保証」と併用：護身用ピストル（弾は1発のみ）が、各武器と同じ確率で武器の代わりに出ることがあります。"
+        "ジルの場合は初期のハンドガンと置き換わります。ゲーム内で要テスト。",
+        "Con «Arma garantizada al inicio»: la pistola de autodefensa (una sola bala) puede salir en lugar de un arma, "
+        "con la misma probabilidad que cada una. Con Jill, sustituye a la pistola inicial. Por probar en el juego.",
+        "Com “Arma garantida no início”: a pistola de autodefesa (uma única bala) pode sair no lugar de uma arma, "
+        "com a mesma chance de cada uma. Com Jill, ela substitui a pistola inicial. A testar no jogo.",
+        "С «Гарантированным оружием в начале»: пистолет самообороны (всего один патрон) может выпасть вместо "
+        "оружия, с тем же шансом, что и любое из них. У Джилл он заменяет стартовый пистолет. Нужно проверить в игре.",
+        "配合“开局保证武器”：自卫手枪（只有一发子弹）可能代替武器出现，概率与每种武器相同。使用吉尔时，它会替换初始手枪。"
+        "有待游戏内测试。"),
     "lance_flammes_aleatoire": ("Lance-flammes mélangé (Chris)", "Flamethrower shuffled (Chris)",
                                 "火炎放射器をシャッフル（クリス）", "Lanzallamas mezclado (Chris)",
                                 "Lança-chamas embaralhado (Chris)", "Огнемёт перемешан (Крис)", "火焰喷射器随机放置（克里斯）"),
@@ -999,8 +1018,12 @@ T = {
     "legende_munitions": ("Munitions", "Ammo", "弾薬", "Munición", "Munição", "Боеприпасы", "弹药"),
     "legende_ruban": ("Rubans encreurs", "Ink ribbons", "インクリボン", "Cintas de tinta", "Fitas de tinta",
                       "Красящие ленты", "色带"),
+    "legende_defense": ("Objets de défense", "Defense items", "防御アイテム", "Objetos de defensa",
+                        "Itens de defesa", "Предметы защиты", "防御道具"),
     "legende_meme": ("Resté à sa place", "Left in place", "元の場所のまま", "Sin cambiar de sitio",
                      "Ficou no lugar", "Остался на месте", "未移动"),
+    "gen_munition": ("({n} munition)", "({n} round)", "（弾数 {n}）", "({n} bala)", "({n} bala)",
+                     "(патронов: {n})", "（{n} 发弹药）"),
     "gen_munitions": ("({n} munitions)", "({n} rounds)", "（弾数 {n}）", "({n} balas)", "({n} balas)",
                       "(патронов: {n})", "（{n} 发弹药）"),
     "graine": ("Graine", "Seed", "シード", "Semilla", "Semente", "Сид", "种子"),
@@ -1569,6 +1592,12 @@ ALLEMAND_ITALIEN = {
                             "Attivato: è già piena quando la raccogli. Attenzione: se corri, vieni attaccato o spari "
                             "mentre la porti, esplode (morte immediata). Mettila subito in un baule e cammina fino al "
                             "generatore del laboratorio."),
+    "autodefense_depart": ("Selbstverteidigungspistole zu Beginn möglich", "Pistola di autodifesa possibile all'inizio"),
+    "note_autodefense_depart": (
+        "Mit „Garantierte Startwaffe“: Die Selbstverteidigungspistole (nur eine Kugel) kann statt einer Waffe "
+        "herauskommen, mit derselben Chance wie jede. Mit Jill ersetzt sie die Startpistole. Im Spiel zu testen.",
+        "Con «Arma garantita all'inizio»: la pistola di autodifesa (un solo colpo) può uscire al posto di un'arma, "
+        "con la stessa probabilità di ciascuna. Con Jill, sostituisce la pistola iniziale. Da testare in gioco."),
     'lance_flammes_aleatoire': ('Flammenwerfer gemischt (Chris)', 'Lanciafiamme mescolato (Chris)'),
     'note_lance_flammes_aleatoire': (
         'Der Flammenwerfer wird an die Halterung im geraden Gang der Höhle gehängt, um die Tür zu öffnen. Aktiviert: '
@@ -2024,7 +2053,9 @@ ALLEMAND_ITALIEN.update({
     "legende_soin": ("Heilung", "Cure"),
     "legende_munitions": ("Munition", "Munizioni"),
     "legende_ruban": ("Farbbänder", "Nastri inchiostrati"),
+    "legende_defense": ("Verteidigungsgegenstände", "Oggetti di difesa"),
     "legende_meme": ("Am Platz geblieben", "Rimasto al suo posto"),
+    "gen_munition": ("({n} Schuss)", "({n} colpo)"),
     "gen_munitions": ("({n} Schuss)", "({n} colpi)"),
     "carte_cles_seules": ("Schlüssel", "Chiavi"),
     "carte_enigmes": ("Rätselgegenstände", "Oggetti degli enigmi"),

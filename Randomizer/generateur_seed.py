@@ -290,6 +290,9 @@ def generer(emplacements, graine, ids_libres):
 
 
 # Emplacement « de départ » : le pistolet du hall (106), atteint dans les premières minutes.
+# Pistolet d'autodéfense : une vraie arme (à équiper, une seule balle), mélangée comme un objet ordinaire ; arme de
+# départ possible avec l'option « Pour les fous »
+ID_AUTODEFENSE = 4
 PIECE_DEPART, ID_DEPART = "106", 3
 
 
@@ -522,8 +525,9 @@ def nom_objet(ident, langue="fr"):
 
 # Armes à munitions (Nefer, 08/12/2026 : « Fusil x6 » dans le spoiler prêtait à confusion) : la quantité est celle des
 # munitions chargées, écrite « (6 munitions) ». Couteaux : rien. Pistolet, fusils, lance-grenades, Magnum (11 Chris,
-# 15 Jill), lance-flammes (12), lance-roquettes de fin (10).
-IDS_ARMES_A_MUNITIONS = (IDS_ARMES | {10, 12, 15}) - {1, 2, 66}
+# 15 Jill), lance-flammes (12), lance-roquettes de fin (10), pistolet d'autodéfense (4 : une vraie arme à
+# équiper, avec une seule balle ; Jojo, 08/12/2026).
+IDS_ARMES_A_MUNITIONS = (IDS_ARMES | {4, 10, 12, 15}) - {1, 2, 66}
 IDS_SANS_QUANTITE = {1, 2, 66}
 # Inventaire de départ visible (cases dans l'ordre ; DLL : preparer_inventaire_depart) : Chris couteau (2) ; Jill
 # pistolet (3) x15 puis couteau (1). Le briquet de Chris est dans une case cachée : pas affiché.
@@ -536,32 +540,42 @@ def _fois(objet, langue="fr"):
     if objet["id"] in IDS_ARMES_BONUS or objet["id"] in IDS_SANS_QUANTITE:
         return ""
     if objet["id"] in IDS_ARMES_A_MUNITIONS:
-        return " " + tr("gen_munitions", langue, n=objet["quantite"])
+        return " " + tr("gen_munition" if objet["quantite"] == 1 else "gen_munitions", langue,
+                        n=objet["quantite"])
     return f" x{objet['quantite']}"
 
 
 # Familles d'objets pour les couleurs du spoiler (Jojo, 08/12/2026 : « les objets clés seraient dorés »)
 IDS_SOINS = {33, 34, 35, 36, 101, 104, 131, 132}                  # spray, herbes, trousses
 IDS_MUNITIONS = {16, 17, 18, 19, 20, 25}
+IDS_DEFENSE = {112, 113, 114, 121}         # poignard, grenade aveuglante, impulsion électrique, batterie
+# objets hors des listes de la logique (Jojo et Nefer, 08/12/2026 : emblème doré sans couleur) : classés à la main,
+# d'après les noms du tableur (onglet Objets), pour qu'aucun objet connu ne reste sans couleur
+IDS_CLES_AUTRES = {29, 45, 55, 63}         # imitation de clé, clé de l'épée, passe-partout, clé emblème
+IDS_ENIGMES_AUTRES = {26, 28, 31, 51, 52, 64, 70, 71, 79, 81, 82, 83, 84, 85, 86, 87, 88, 98, 115, 116, 118, 119,
+                      120, 124, 125, 130}  # emblème doré, médaillons, V-JOLT, radios, leurres, masque…
+IDS_SOINS_AUTRES = {37, 78, 105}           # mélange d'herbes, sérum, trousse
 
 
 def categorie_objet(ident):
-    """« cle », « enigme », « arme » (armes bonus comprises), « soin », « munitions », « ruban » ou "" (objet ordinaire :
-    grenade aveuglante, poignard, pistolet d'autodéfense, batterie…)."""
+    """« cle », « enigme », « arme » (armes bonus comprises), « soin », « munitions », « ruban », « defense » (poignard,
+    grenade aveuglante, pistolet d'autodéfense, batterie) ou "" (objet sans famille)."""
     if ident in IDS_ARMES_BONUS:
         return "arme"                       # armes bonus : même couleur que les armes (Jojo, 08/12/2026)
-    if ident in logique_cles.IDS_CLES or ident in (ID_CLE_PLACARD, 43):
+    if ident in logique_cles.IDS_CLES or ident in (ID_CLE_PLACARD, 43) or ident in IDS_CLES_AUTRES:
         return "cle"
-    if ident in logique_cles.IDS_ENIGMES or ident in (ID_GOURDE, logique_cles.ID_FUSEES, 80):
+    if ident in logique_cles.IDS_ENIGMES or ident in (ID_GOURDE, logique_cles.ID_FUSEES, 80) or ident in IDS_ENIGMES_AUTRES:
         return "enigme"
     if ident in IDS_ARMES_A_MUNITIONS or ident in IDS_SANS_QUANTITE:
         return "arme"
-    if ident in IDS_SOINS:
+    if ident in IDS_SOINS or ident in IDS_SOINS_AUTRES:
         return "soin"
     if ident in IDS_MUNITIONS:
         return "munitions"
     if ident == 68:                          # ruban encreur : sa propre couleur (Jojo, 08/12/2026)
         return "ruban"
+    if ident in IDS_DEFENSE:                 # objets de défense : leur couleur (Jojo et Nefer, 08/12/2026)
+        return "defense"
     return ""
 
 
@@ -823,7 +837,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
              enigmes_aleatoires=False, enigmes_choisies=None, gourde_aleatoire=False,
              gourde_remplie=False, fusees_aleatoires=False, capsule_pleine=False, sans_logique=False, embleme_dore=False,
              fin_garantie=False, vieilles_choisies=None, bouteilles_aleatoires=False, bouteilles_avant_plante=False,
-             lance_flammes_aleatoire=False):
+             lance_flammes_aleatoire=False, autodefense_depart=False):
     """Génère une seed et écrit ses fichiers. Partagé par la ligne de commande et l'application.
     Renvoie True si tout s'est bien passé. langue : langue des messages et du spoiler (textes.py).
     dire_spoiler : si donné, reçoit le contenu de la seed (dictionnaire du fichier .json, à afficher avec
@@ -853,6 +867,9 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     (détruits si on ouvre le mauvais tuyau) ; sinon ils en sont écartés.
     lance_flammes_aleatoire : option « Pour les fous » (Chris, à tester en jeu) : le lance-flammes est placé par la
     logique ailleurs que dans le passage du rocher (30B) ; il faut l'avoir sur soi avant d'y ramasser l'objet.
+    autodefense_depart : option « Pour les fous » (Jojo et Nefer, 08/12/2026, à tester en jeu) : avec l'arme
+    garantie, le pistolet d'autodéfense (une seule balle) fait partie du tirage, avec la même chance que chaque
+    arme ; s'il sort, c'est lui qu'on a au départ (avec Jill, à la place du pistolet).
     bouteilles_aleatoires / bouteilles_avant_plante (Jill, 04/12/2026) : les 4 bouteilles vides du V-JOLT (409) sont
     mélangées comme des objets ordinaires / placées par la logique sur des emplacements qu'on ramasse avant d'entrer
     dans la salle de la Plante 42 (40C). La seconde suffit (elle mélange aussi).
@@ -935,6 +952,8 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     depart = None
     if arme_depart and armes_aleatoires:
         armes_depart = ids_armes - {logique_cles.ID_COUTEAU_ARAIGNEE}
+        if autodefense_depart:               # « Pour les fous » : il peut sortir comme une arme
+            armes_depart = armes_depart | {ID_AUTODEFENSE}
         depart = (remplacer_pistolet_jill(resultat, graine, armes_depart) if personnage == "Jill"
                   else garantir_arme_depart(resultat, graine, armes_depart))
     # plantes de la serre (sauf option) et emplacements risqués (armes bonus : au dernier passage, plus bas)
@@ -972,6 +991,8 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
                                       "fusees_aleatoires": bool(fusees_aleatoires),
                                       "embleme_dore": bool(embleme_dore),
                                       "lance_flammes_aleatoire": bool(lance_flammes_aleatoire and personnage == "Chris"),
+                                      "autodefense_depart": bool(autodefense_depart and arme_depart
+                                                                 and armes_aleatoires),
                                       "bouteilles_aleatoires": bool(bouteilles_aleatoires or bouteilles_avant_plante),
                                       "bouteilles_avant_plante": bool(bouteilles_avant_plante),
                                       "capsule_pleine": bool(capsule_pleine),
