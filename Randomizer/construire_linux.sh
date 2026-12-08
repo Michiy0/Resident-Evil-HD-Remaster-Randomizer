@@ -23,6 +23,7 @@ fi
     --add-data "$ICI/../DLL/xinput1_4.dll:." \
     --add-data "$ICI/icone.png:." \
     --add-data "$ICI/steam_jaquette.png:." --add-data "$ICI/steam_banniere.png:." \
-    --add-data "$ICI/steam_fond.png:." --add-data "$ICI/steam_logo.png:." \
+    --add-data "$ICI/steam_fond.png:." --add-data "$ICI/steam_logo.png:." --add-data "$ICI/manette_steam_deck.vdf:." \
+    --add-data "$ICI/touche_LT.png:." --add-data "$ICI/touche_RT.png:." --add-data "$ICI/touche_LB.png:." --add-data "$ICI/touche_RB.png:." \
     application.py
 echo "OK : $ICI/dist/Resident Evil HD Remaster Randomizer"

@@ -56,7 +56,7 @@ or strategies.
 </tr>
 </table>
 
-## Status: version 0.9.8.8.2
+## Status: version 0.9.8.9
 
 | Supported | Coming |
 |---|---|
@@ -67,9 +67,9 @@ or strategies.
 | **Random weapons** option, with a choice of which weapons to shuffle (handgun, shotgun, assault shotgun, magnum; grenade launcher with Jill) and a **guaranteed starting weapon** option (given in the inventory at the start, with its ammo; with Jill, it replaces the starting handgun); **random starting knife** option (you may start with no weapon!); real ground models for the knife (Jill's own knife with Jill), the unlimited Samurai Edge and the unlimited rocket launcher (with Chris and Jill) | The flamethrower as an ordinary weapon, random enemies, random doors |
 | **Fuel canteen**: random canteen (always findable) and canteen already filled (2 charges) | — |
 | **Fun** section: **bonus weapons** (unlimited Samurai Edge and rocket launcher, each replacing a random item) and **fuel capsule already full** (it explodes if you run, get hit or shoot!). **For the crazy ones**: important items in the greenhouse, **signal rockets anywhere**, **golden emblem shuffled**, **flamethrower shuffled** (Chris: have it on you before picking up the item in the boulder passage, the door closes behind you), **ending guaranteed only** (only the ending is checked: some keys or items may never be found) and **no logic** (pure chaos, the game is almost always blocked) | — |
-| **Hints** tab: where is each important item (area, then exact room) and does each room hide something, every hint hidden until you click it, with a search bar | — |
-| **Quality of Life** tab: **door skip** (no door-opening animations), **borderless window**, **120 FPS** (borderless or windowed), **hidden mouse cursor**, and the game's display settings (resolution, refresh rate, vertical sync); **Launch the game** and **Add to Steam** buttons (non-Steam shortcut with its own artwork, handy on Steam Deck) | — |
-| Windows and **Steam Deck** (tested in game under Proton, SD card included); Linux | **[Archipelago](#archipelago-coming-soon)** support |
+| **Hints** tab: where is each important item (area, then exact room) and does each room hide something, every hint hidden until you click it, with a search bar. **Spoiler** with a colour code by kind of item (keys, puzzle items, weapons, healing, ammo, ink ribbons), weapon ammo spelled out and the starting inventory | — |
+| **Quality of Life** tab: **door skip** (no door-opening animations), **borderless window**, **120 FPS** (borderless or windowed), **hidden mouse cursor**, and the game's display settings (resolution, refresh rate, vertical sync); **Launch the game** and **Add to Steam** buttons (non-Steam shortcut with its own artwork and, on Steam Deck, its own controls: right trackpad = mouse, left trackpad = scroll) | — |
+| Windows and **Steam Deck** (tested in game under Proton, SD card included); Linux. **Controller support** in the app: D-pad to move, A to confirm, B to cancel, LT / RT to change tabs, LB / RB for sub-tabs, right stick to scroll | **[Archipelago](#archipelago-coming-soon)** support |
 
 **Required game version**: the current Steam `bhd.exe` (9,640,360 bytes, SHA-256
 `39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A`). The app checks it; on any other

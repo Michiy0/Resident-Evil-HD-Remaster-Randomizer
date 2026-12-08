@@ -7,6 +7,13 @@ Steam range les jeux hors Steam dans userdata/<compte>/config/shortcuts.vdf (VDF
 Steam réécrit shortcuts.vdf en quittant : il doit être FERMÉ pendant l'ajout. Les autres raccourcis sont gardés tels
 quels ; une copie shortcuts.vdf.avant_randomizer est faite la première fois. Un raccourci du même nom est mis à jour
 au lieu d'être ajouté en double.
+
+Manette du Steam Deck (08/12/2026, demande de Jojo) : l'appli a son mode manette (navigation_manette.py) ; on lui
+installe en plus une configuration Steam Input (manette_steam_deck.vdf) où les boutons restent ceux d'une manette, le
+pad droit est la souris et le pad gauche la molette. Steam lit le choix dans steamapps/common/Steam Controller
+Configs/<compte>/config/configset_controller_neptune.vdf (VDF texte), clé = nom du raccourci en minuscules (comme
+Steam ROM Manager) ; « autosave » = configuration personnelle rangée dans config/<clé>/controller_neptune.vdf.
+Le joueur peut toujours changer de configuration dans Steam ensuite.
 """
 import os
 import re
@@ -21,6 +28,7 @@ NOM = "Resident Evil HD Remaster Randomizer"
 IMAGES = (("steam_jaquette.png", "p.png"), ("steam_banniere.png", ".png"), ("steam_fond.png", "_hero.png"),
           ("steam_logo.png", "_logo.png"))
 DECALAGE_STEAMID = 76561197960265728
+MODELES_MANETTE = {"neptune": "controller_neptune_mouse.vdf"}     # Steam Deck : « Mouse Only »
 
 
 # ------------------------------------------------------------------ Steam et le compte
@@ -155,6 +163,110 @@ def ecrire_vdf(chemin, racine):
     os.replace(temporaire, chemin)
 
 
+# ------------------------------------------------------------------ VDF texte (configuration manette)
+
+def _jetons_vdf(texte):
+    i, n = 0, len(texte)
+    while i < n:
+        c = texte[i]
+        if c.isspace():
+            i += 1
+        elif texte.startswith("//", i):
+            fin = texte.find("\n", i)
+            i = n if fin < 0 else fin
+        elif c in "{}":
+            yield c
+            i += 1
+        elif c == '"':
+            j, morceaux = i + 1, []
+            while j < n and texte[j] != '"':
+                if texte[j] == "\\" and j + 1 < n:
+                    morceaux.append(texte[j:j + 2])
+                    j += 2
+                else:
+                    morceaux.append(texte[j])
+                    j += 1
+            yield ("txt", "".join(morceaux))
+            i = j + 1
+        else:
+            j = i
+            while j < n and not texte[j].isspace() and texte[j] not in '{}"':
+                j += 1
+            yield ("txt", texte[i:j])
+            i = j
+
+
+def lire_vdf_texte(texte):
+    """{"cle": "valeur" | {...}} ; l'ordre est gardé."""
+    pile, courant, cle = [], {}, None
+    for jeton in _jetons_vdf(texte):
+        if jeton == "{":
+            nouveau = {}
+            courant[cle] = nouveau
+            pile.append(courant)
+            courant, cle = nouveau, None
+        elif jeton == "}":
+            courant, cle = pile.pop(), None
+        elif cle is None:
+            cle = jeton[1]
+        else:
+            courant[cle], cle = jeton[1], None
+    return courant
+
+
+def ecrire_vdf_texte(dico, niveau=0):
+    tab, lignes = "\t" * niveau, []
+    for cle, v in dico.items():
+        if isinstance(v, dict):
+            lignes += [f'{tab}"{cle}"', tab + "{"] + ([ecrire_vdf_texte(v, niveau + 1)] if v else []) + [tab + "}"]
+        else:
+            lignes.append(f'{tab}"{cle}"\t\t"{v}"')
+    return "\n".join(lignes)
+
+
+def regler_manette(racine, compte, config_deck=None):
+    """Donne au raccourci sa configuration manette du Steam Deck. config_deck : texte de manette_steam_deck.vdf
+    (manette + pad droit souris + pad gauche molette), installé comme configuration personnelle (« autosave ») ;
+    sans lui, le modèle « Mouse Only » de Steam. Renvoie la liste des fichiers écrits."""
+    dossier = racine / "steamapps" / "common" / "Steam Controller Configs" / compte.name / "config"
+    cle = re.sub(r'[/\\?%*:|"<>.]', "", NOM.lower())
+    modeles = racine / "controller_base" / "templates"
+    ecrits = []
+    for type_manette, modele in MODELES_MANETTE.items():
+        choix = {"template": modele}
+        if config_deck and type_manette == "neptune":
+            perso = dossier / cle / f"controller_{type_manette}.vdf"
+            perso.parent.mkdir(parents=True, exist_ok=True)
+            if perso.exists():
+                copie = perso.with_name(perso.name + ".avant_randomizer")
+                if not copie.exists():
+                    shutil.copyfile(perso, copie)
+            url = "autosave://" + perso.as_posix()
+            perso.write_text(config_deck.replace("{URL}", url), encoding="utf-8", newline="\n")
+            ecrits.append(perso)
+            choix = {"autosave": "1"}
+        elif modeles.is_dir() and not (modeles / modele).is_file():
+            continue                                           # modèle absent de cette version de Steam
+        fichier = dossier / f"configset_controller_{type_manette}.vdf"
+        donnees = {}
+        if fichier.exists():
+            texte = fichier.read_text(encoding="utf-8", errors="replace")
+            donnees = lire_vdf_texte(texte)
+            copie = fichier.with_name(fichier.name + ".avant_randomizer")
+            if not copie.exists():
+                copie.write_text(texte, encoding="utf-8")
+        configs = donnees.setdefault("controller_config", {})
+        if not isinstance(configs, dict):
+            configs = donnees["controller_config"] = {}
+        configs[cle] = choix
+        dossier.mkdir(parents=True, exist_ok=True)
+        temporaire = fichier.with_name(fichier.name + ".tmp")
+        temporaire.write_text(ecrire_vdf_texte(donnees) + "\n", encoding="utf-8")
+        os.replace(temporaire, fichier)
+        ecrits.append(fichier)
+    return ecrits
+
+
 # ------------------------------------------------------------------ ajout
 
 def commande_appli(script):
@@ -237,4 +349,9 @@ def ajouter(script, trouver_image):
     })
     entree.setdefault("tags", {})
     ecrire_vdf(fichier, racine)
+    try:
+        source = trouver_image("manette_steam_deck.vdf")
+        regler_manette(racines[0], compte, Path(source).read_text(encoding="utf-8") if source else None)
+    except (OSError, ValueError, IndexError, KeyError):
+        pass                                                    # le raccourci est là ; la manette se règle à la main
     return compte, appid

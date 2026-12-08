@@ -520,18 +520,71 @@ def nom_objet(ident, langue="fr"):
     return nom_officiel(ident, langue) or f"#{ident}"
 
 
-def _fois(objet):
-    """Quantité affichée, sauf pour les armes bonus : munitions illimitées (le nom le dit déjà)."""
-    return "" if objet["id"] in IDS_ARMES_BONUS else f" x{objet['quantite']}"
+# Armes à munitions (Nefer, 08/12/2026 : « Fusil x6 » dans le spoiler prêtait à confusion) : la quantité est celle des
+# munitions chargées, écrite « (6 munitions) ». Couteaux : rien. Pistolet, fusils, lance-grenades, Magnum (11 Chris,
+# 15 Jill), lance-flammes (12), lance-roquettes de fin (10).
+IDS_ARMES_A_MUNITIONS = (IDS_ARMES | {10, 12, 15}) - {1, 2, 66}
+IDS_SANS_QUANTITE = {1, 2, 66}
+# Inventaire de départ visible (cases dans l'ordre ; DLL : preparer_inventaire_depart) : Chris couteau (2) ; Jill
+# pistolet (3) x15 puis couteau (1). Le briquet de Chris est dans une case cachée : pas affiché.
+INVENTAIRE_BASE = {"Chris": [(ID_COUTEAU, 1)], "Jill": [(ID_PISTOLET_JILL, QTE_PISTOLET_JILL), (ID_COUTEAU_JILL, 1)]}
+
+
+def _fois(objet, langue="fr"):
+    """Quantité affichée : « x3 » pour un objet, « (6 munitions) » pour une arme ; rien pour un couteau ni pour les
+    armes bonus (munitions illimitées : le nom le dit déjà)."""
+    if objet["id"] in IDS_ARMES_BONUS or objet["id"] in IDS_SANS_QUANTITE:
+        return ""
+    if objet["id"] in IDS_ARMES_A_MUNITIONS:
+        return " " + tr("gen_munitions", langue, n=objet["quantite"])
+    return f" x{objet['quantite']}"
+
+
+# Familles d'objets pour les couleurs du spoiler (Jojo, 08/12/2026 : « les objets clés seraient dorés »)
+IDS_SOINS = {33, 34, 35, 36, 101, 104, 131, 132}                  # spray, herbes, trousses
+IDS_MUNITIONS = {16, 17, 18, 19, 20, 25}
+
+
+def categorie_objet(ident):
+    """« cle », « enigme », « arme » (armes bonus comprises), « soin », « munitions », « ruban » ou "" (objet ordinaire :
+    grenade aveuglante, poignard, pistolet d'autodéfense, batterie…)."""
+    if ident in IDS_ARMES_BONUS:
+        return "arme"                       # armes bonus : même couleur que les armes (Jojo, 08/12/2026)
+    if ident in logique_cles.IDS_CLES or ident in (ID_CLE_PLACARD, 43):
+        return "cle"
+    if ident in logique_cles.IDS_ENIGMES or ident in (ID_GOURDE, logique_cles.ID_FUSEES, 80):
+        return "enigme"
+    if ident in IDS_ARMES_A_MUNITIONS or ident in IDS_SANS_QUANTITE:
+        return "arme"
+    if ident in IDS_SOINS:
+        return "soin"
+    if ident in IDS_MUNITIONS:
+        return "munitions"
+    if ident == 68:                          # ruban encreur : sa propre couleur (Jojo, 08/12/2026)
+        return "ruban"
+    return ""
+
+
+def inventaire_depart(sortie):
+    """Objets de l'inventaire au début de la partie, dans l'ordre des cases : inventaire du personnage, cases changées
+    par la seed (couteau aléatoire, arme garantie de Jill), puis l'arme garantie donnée à Chris."""
+    perso = sortie.get("personnage", "Chris")
+    cases = [{"id": i, "quantite": q} for i, q in INVENTAIRE_BASE.get(perso, INVENTAIRE_BASE["Chris"])]
+    for r in sortie.get("remplacements", ()):
+        if r["piece"] == PIECE_INVENTAIRE and 0 <= r.get("case", 0) < len(cases):
+            cases[r.get("case", 0)] = r["nouveau"]
+    if sortie.get("depart") and perso != "Jill":
+        cases.append(sortie["depart"])
+    return cases
 
 
 def resume_spoiler(sortie, langue="fr"):
     """Lignes de résumé du spoiler (graine, nombre d'objets mélangés), à partir du contenu du fichier .json."""
     armes = sortie.get("options", {}).get("armes_aleatoires", False)
     lignes = [tr("gen_resume", langue, graine=sortie["graine"], armes=tr("gen_oui" if armes else "gen_non", langue))]
-    if sortie.get("depart"):                 # arme donnée au début de la partie (v0.9.6)
-        lignes.append(tr("gen_arme_depart", langue, arme=nom_objet(sortie["depart"]["id"], langue)
-                         + _fois(sortie["depart"])))
+    # inventaire de départ complet (Nefer, 08/12/2026), arme garantie comprise
+    lignes.append(tr("gen_inventaire_depart", langue, objets=", ".join(
+        nom_objet(o["id"], langue) + _fois(o, langue) for o in inventaire_depart(sortie))))
     if "laisses" in sortie:                  # absent des seeds d'avant la v0.9.3
         lignes.append(tr("gen_compte", langue, n=len(sortie["remplacements"]), m=sortie["laisses"],
                          pistolet="" if armes else tr("gen_pistolet", langue)))
@@ -540,7 +593,7 @@ def resume_spoiler(sortie, langue="fr"):
 
 def lignes_spoiler(sortie, langue="fr"):
     """Lignes du tableau du spoiler, triées par pièce :
-    (pièce, nom de la pièce, objet d'origine, nouvel objet, arme bonus ?)."""
+    (pièce, nom de la pièce, objet d'origine, nouvel objet, famille du nouvel objet : categorie_objet)."""
     def lieu(r):
         if r["piece"] == PIECE_MALLE:
             return tr("malle_depart", langue), tr("malle_case", langue, n=r.get("case", 0) + 1)
@@ -548,9 +601,9 @@ def lignes_spoiler(sortie, langue="fr"):
             return tr("inventaire_depart", langue), tr("malle_case", langue, n=r.get("case", 0) + 1)
         return r["piece"].upper(), r.get("nom_piece") or ""
     return [(*lieu(r),
-             nom_objet(r["ancien"]["id"], langue) + _fois(r["ancien"]),
-             nom_objet(r["nouveau"]["id"], langue) + _fois(r["nouveau"]),
-             r["nouveau"]["id"] in IDS_ARMES_BONUS)
+             nom_objet(r["ancien"]["id"], langue) + _fois(r["ancien"], langue),
+             nom_objet(r["nouveau"]["id"], langue) + _fois(r["nouveau"], langue),
+             categorie_objet(r["nouveau"]["id"]))
             for r in sorted(sortie["remplacements"], key=lambda x: (x["piece"], x.get("case", 0)))]
 
 
@@ -585,9 +638,12 @@ def objets_importants(sortie):
 
 def indices(sortie, langue="fr"):
     """Indices d'une seed : (objets, pieces).
-    objets : [(nom de l'objet, zone, lieu exact)] pour chaque objet important, triés par nom ;
-    pieces : [(lieu, zone, important ?)] pour chaque pièce où la seed change quelque chose."""
+    objets : [(nom de l'objet, zone, lieu exact, famille)] pour chaque objet important, triés par nom ;
+    pieces : [(lieu, zone, famille)] pour chaque pièce où la seed change quelque chose ; famille = celle de l'objet
+    important le plus fort de la pièce (clé, puis énigme, puis arme), "" s'il n'y en a pas.
+    famille : categorie_objet (couleurs de l'appli, comme dans le spoiler)."""
     importants = objets_importants(sortie)
+    priorite = {"cle": 3, "enigme": 2, "arme": 1}
 
     def lieu(r):
         piece, nom = next((p, n) for p, n, *_ in lignes_spoiler({"remplacements": [r]}, langue))
@@ -596,12 +652,15 @@ def indices(sortie, langue="fr"):
     objets, pieces = [], {}
     for r in sortie["remplacements"]:
         important = r["nouveau"]["id"] in importants
+        famille = (categorie_objet(r["nouveau"]["id"]) or "cle") if important else ""
         if important:
-            objets.append((nom_objet(r["nouveau"]["id"], langue), zone_lieu(r, langue), lieu(r)))
+            objets.append((nom_objet(r["nouveau"]["id"], langue), zone_lieu(r, langue), lieu(r), famille))
         if r["piece"] not in PIECES_SPECIALES:
             cle = r["piece"].lower()
             ancien = pieces.get(cle)
-            pieces[cle] = (lieu(r) if not ancien else ancien[0], zone_lieu(r, langue), important or bool(ancien and ancien[2]))
+            if ancien and priorite.get(ancien[2], 0) >= priorite.get(famille, 0):
+                famille = ancien[2]
+            pieces[cle] = (lieu(r) if not ancien else ancien[0], zone_lieu(r, langue), famille)
     def ordre(o):                            # sans guillemets ni accents (« "Dernier livre…" », « Désherbant »)
         return unicodedata.normalize("NFD", o[0].strip('"«» ')).encode("ascii", "ignore").decode().lower()
     return sorted(objets, key=ordre), [pieces[k] for k in sorted(pieces)]

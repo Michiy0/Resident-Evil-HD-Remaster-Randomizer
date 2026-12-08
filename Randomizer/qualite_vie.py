@@ -22,21 +22,76 @@ RESOLUTIONS_COURANTES = ("3840x2160", "2560x1440", "1920x1200", "1920x1080", "16
                          "1280x800", "1280x720")
 
 
+PREFIXES_VUS = []          # dossiers Proton du jeu (compatdata/304240) trouvés à la dernière recherche (diagnostic)
+
+
+def _bibliotheques_steam():
+    """Dossiers « steamapps » possibles (Linux / Steam Deck : mémoire interne, carte SD, Steam Flatpak ; aussi vus
+    depuis la version Windows de l'appli lancée sous Proton, par le lecteur Z:)."""
+    prefixe = ""
+    if sys.platform == "win32":
+        if not Path("Z:/home").is_dir():
+            return []
+        prefixe = "Z:"
+    racines = []
+    maisons = {Path(prefixe + "/home/deck")}
+    try:
+        maisons |= set(Path(prefixe + "/home").iterdir())
+    except OSError:
+        pass
+    if not prefixe:
+        maisons.add(Path.home())
+    for m in maisons:
+        racines += [m / ".steam" / "steam", m / ".steam" / "root", m / ".local" / "share" / "Steam",
+                    m / ".var" / "app" / "com.valvesoftware.Steam" / ".local" / "share" / "Steam"]
+    for base in ("/run/media", "/media", "/mnt"):                 # cartes SD, disques montés
+        try:
+            for d in Path(prefixe + base).iterdir():
+                racines += [d, d / "SteamLibrary"] + [e for e in d.iterdir() if e.is_dir()]
+        except OSError:
+            pass
+    bibliotheques = []
+    for r in racines:
+        bibliotheques.append(r / "steamapps")
+        try:                                                   # autres bibliothèques déclarées par Steam
+            texte = (r / "steamapps" / "libraryfolders.vdf").read_text(encoding="utf-8", errors="replace")
+            for m in re.finditer(r'"path"\s+"([^"]+)"', texte):
+                bibliotheques.append(Path(prefixe + m.group(1).replace("\\\\", "\\")) / "steamapps")
+        except OSError:
+            pass
+    return bibliotheques
+
+
 def chemin_config(dossier_jeu=None):
     """config.ini du jeu, ou None s'il n'existe pas encore (jeu jamais lancé).
     Le vrai nom du dossier contient un caractère invisible (U+0081 avant le « @ », vu le 07/12/2026) : on cherche
-    donc le dossier CAPCOM dont le nom ressemble, au lieu de l'écrire en dur."""
+    donc le dossier CAPCOM dont le nom ressemble, au lieu de l'écrire en dur.
+    Linux / Steam Deck (Jojo, 08/12/2026 : « introuvable » alors que le jeu avait déjà été lancé) : le préfixe Proton
+    du jeu est cherché dans toutes les bibliothèques Steam possibles, pas seulement à côté du dossier du jeu."""
     capcoms = []
     if sys.platform == "win32" and os.environ.get("LOCALAPPDATA"):
         capcoms.append(Path(os.environ["LOCALAPPDATA"]) / "CAPCOM")
-    if dossier_jeu:                              # Proton : préfixe du jeu, à côté de sa bibliothèque Steam
-        steamapps = Path(dossier_jeu).parent.parent
-        capcoms.append(steamapps / "compatdata" / ID_STEAM / "pfx" / "drive_c" / "users" / "steamuser" / "AppData"
-                       / "Local" / "CAPCOM")
+    bibliotheques = ([Path(dossier_jeu).parent.parent] if dossier_jeu else []) + _bibliotheques_steam()
+    PREFIXES_VUS.clear()
+    for steamapps in bibliotheques:
+        pfx = steamapps / "compatdata" / ID_STEAM / "pfx"
+        try:
+            if not pfx.is_dir() or any(pfx.resolve() == p.resolve() for p in PREFIXES_VUS):
+                continue
+        except OSError:
+            continue
+        PREFIXES_VUS.append(pfx)
+        utilisateurs = pfx / "drive_c" / "users"
+        try:
+            noms = [u.name for u in utilisateurs.iterdir() if u.is_dir()]
+        except OSError:
+            noms = []
+        for nom in ["steamuser"] + [n for n in noms if n != "steamuser"]:   # steamuser d'habitude
+            capcoms.append(utilisateurs / nom / "AppData" / "Local" / "CAPCOM")
     for capcom in capcoms:
         try:
             for dossier in sorted(capcom.iterdir()):
-                if re.search(r"biohazard.*HD REMASTER", dossier.name, re.I) and (dossier / "config.ini").is_file():
+                if re.search(r"HD.?REMASTER", dossier.name, re.I) and (dossier / "config.ini").is_file():
                     return dossier / "config.ini"
         except OSError:
             pass

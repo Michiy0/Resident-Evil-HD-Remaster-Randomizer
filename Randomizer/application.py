@@ -26,10 +26,11 @@ import mise_a_jour
 import progression
 import textes
 import modeles_sol
+import navigation_manette
 import qualite_vie
 import steam_raccourci
 
-VERSION = "0.9.8.8.2"
+VERSION = "0.9.8.9"
 TAILLE_BHD_EXE = 9640360
 URL_DEPOT = "https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer"
 # Crédits (onglet Info) : (pseudo, nom complet, profil GitHub)
@@ -186,6 +187,16 @@ COULEURS = {
     "test": "#e0a43a",        # bouton des versions de test (pré-versions)
     "test_survol": "#f0b752",
     "journal": "#101216",
+}
+# Couleurs des objets dans le spoiler (generateur_seed.categorie_objet ; Jojo, 08/12/2026 : clés en doré)
+COULEURS_OBJETS = {
+    "cle": COULEURS["or"],
+    "enigme": "#c39bff",
+    "arme": "#ff6b6b",           # rouge, armes bonus comprises (Jojo, 08/12/2026)
+    "soin": COULEURS["ok"],
+    "munitions": COULEURS["lien"],
+    "ruban": "#36d6e7",          # cyan (Jojo, 08/12/2026 : rubans à part)
+    "meme": "#ffffff",           # objet resté à sa place : blanc (Jojo, 08/12/2026)
 }
 POLICE = "Segoe UI"
 # Les 5 vieilles clés de Chris (pièce de leur emplacement d'origine), dans l'ordre de la liste de l'appli
@@ -668,15 +679,25 @@ class Infobulle:
         widget.bind("<Leave>", self.cacher, add="+")
 
     def montrer(self, _=None):
+        """Bulle dessinée DANS la fenêtre de l'appli (étiquette posée par-dessus), pas dans une fenêtre à part :
+        sur Steam Deck en mode Jeu, gamescope prenait la petite fenêtre de la bulle pour une nouvelle fenêtre et
+        recadrait tout l'affichage (Jojo, 08/12/2026 : appli décalée, bande noire). La bulle reste toujours entière
+        dans la fenêtre (les longs textes passent à la ligne)."""
         if self.bulle or not self.texte:
             return
-        x = self.widget.winfo_rootx()
-        y = self.widget.winfo_rooty() - 34
-        self.bulle = tk.Toplevel(self.widget)
-        self.bulle.wm_overrideredirect(True)
-        self.bulle.wm_geometry(f"+{x}+{y}")
-        tk.Label(self.bulle, text=self.texte, bg=COULEURS["carte"], fg=COULEURS["texte"], padx=8, pady=4,
-                 relief="solid", borderwidth=1, font=(POLICE, 9)).pack()
+        fenetre = self.widget.winfo_toplevel()
+        largeur_fenetre = fenetre.winfo_width()
+        self.bulle = tk.Label(fenetre, text=self.texte, bg=COULEURS["carte"], fg=COULEURS["texte"], padx=8, pady=4,
+                              relief="solid", borderwidth=1, font=(POLICE, 9), justify="left",
+                              wraplength=max(200, min(520, largeur_fenetre - 40)))
+        self.bulle.update_idletasks()
+        l, h = self.bulle.winfo_reqwidth(), self.bulle.winfo_reqheight()
+        x = self.widget.winfo_rootx() - fenetre.winfo_rootx()
+        y = self.widget.winfo_rooty() - fenetre.winfo_rooty()
+        x = max(4, min(x, largeur_fenetre - l - 4))                     # jamais hors de la fenêtre
+        y = y - h - 6 if y - h - 6 >= 4 else y + self.widget.winfo_height() + 6   # au-dessus, sinon en dessous
+        self.bulle.place(x=x, y=y)
+        self.bulle.lift()
 
     def cacher(self, _=None):
         if self.bulle:
@@ -844,6 +865,12 @@ class Application(tk.Tk):
         self.bind_all("<MouseWheel>", lambda e: self.molette(e, -1 if e.delta > 0 else 1))
         self.bind_all("<Button-4>", lambda e: self.molette(e, -1))
         self.bind_all("<Button-5>", lambda e: self.molette(e, 1))
+        # mode manette (navigation_manette.py) : s'active au premier bouton touché
+        try:
+            self.navigation = navigation_manette.NavigationManette(self, self.onglets, COULEURS["accent_survol"],
+                                                                   Defilable)
+        except Exception:                                    # pas de manette lisible : l'appli marche sans
+            self.navigation = None
         # tout est construit et mis en page (fenêtre encore cachée) : on la montre d'un coup
         self.update_idletasks()
         self.deiconify()
@@ -1450,6 +1477,14 @@ class Application(tk.Tk):
                    command=lambda: self.recherche_spoiler.set("")).pack(side="left", padx=(8, 0))
         self.compte_recherche = ttk.Label(barre, style="Note.TLabel")
         self.compte_recherche.pack(side="left", padx=(12, 0))
+        legende = ttk.Frame(s, style="Carte.TFrame", borderwidth=0)
+        legende.pack(anchor="w", fill="x", pady=(0, 8))
+        # le Treeview ne colore que des lignes entières : la couleur est celle de l'objet de « Remplacé par »
+        ttk.Label(legende, text=self.t("legende_titre"), style="Note.TLabel").pack(side="left", padx=(0, 10))
+        for famille, couleur in COULEURS_OBJETS.items():
+            tk.Label(legende, text="■", fg=couleur, bg=COULEURS["carte"], font=(POLICE, 11)).pack(side="left")
+            ttk.Label(legende, text=self.t(f"legende_{famille}"), style="Carte.TLabel").pack(side="left",
+                                                                                            padx=(3, 14))
         # tableau en 3 colonnes : lieu | objet d'origine | objet qui le remplace (clic sur un titre = tri)
         zone = tk.Frame(s, bg=COULEURS["bord"], padx=1, pady=1)
         zone.pack(fill="both", expand=True)
@@ -1471,8 +1506,10 @@ class Application(tk.Tk):
                                       command=lambda c=col: self.trier_spoiler(c))
             self.zone_spoiler.column(col, width=largeur, minwidth=120, anchor="w", stretch=True)
         self.zone_spoiler.tag_configure("impair", background=COULEURS["carte"])
-        self.zone_spoiler.tag_configure("meme", foreground=COULEURS["discret"])     # objet inchangé
-        self.zone_spoiler.tag_configure("bonus", foreground="#ff6b6b", font=(POLICE, 10, "bold"))
+        # couleur de la ligne d'après le nouvel objet (Jojo, 08/12/2026) ; légende au-dessus du tableau
+        for famille, couleur in COULEURS_OBJETS.items():
+            self.zone_spoiler.tag_configure(famille, foreground=couleur,
+                                            font=(POLICE, 10))
         defil = ttk.Scrollbar(zone, orient="vertical", style="Mince.Vertical.TScrollbar",
                               command=self.zone_spoiler.yview)
         self.zone_spoiler.configure(yscrollcommand=defil.set)
@@ -1515,6 +1552,13 @@ class Application(tk.Tk):
                    command=lambda: self.recherche_indices.set("")).pack(side="left", padx=(8, 0))
         self.compte_indices = ttk.Label(barre, style="NotePage.TLabel")
         self.compte_indices.pack(side="left", padx=(12, 0))
+        # mêmes couleurs que le spoiler (Jojo, 08/12/2026) ; seuls les objets importants apparaissent ici
+        legende = ttk.Frame(cadre)
+        legende.grid(row=1, column=0, columnspan=2, sticky="e", pady=(0, 10))
+        for famille in ("cle", "enigme", "arme"):
+            tk.Label(legende, text="■", fg=COULEURS_OBJETS[famille], bg=COULEURS["fond"],
+                     font=(POLICE, 11)).pack(side="left")
+            ttk.Label(legende, text=self.t(f"legende_{famille}")).pack(side="left", padx=(3, 14))
         self.tables_indices = {}
         for col, (cle, colonnes, largeurs) in enumerate((
                 ("carte_indices_objets", ("objet", "zone", "piece"), (200, 150, 260)),
@@ -1528,7 +1572,9 @@ class Application(tk.Tk):
                 t.heading(nom, text=self.t(f"col_indice_{nom}"), anchor="w")
                 t.column(nom, width=largeur, minwidth=80, anchor="w", stretch=True)
             t.tag_configure("impair", background=COULEURS["carte"])
-            t.tag_configure("important", foreground="#ff6b6b")
+            for famille, couleur in COULEURS_OBJETS.items():
+                t.tag_configure(famille, foreground=couleur)
+            t.tag_configure("important", foreground="#ff6b6b")     # pièces : objet important, sans sa famille
             defil = ttk.Scrollbar(zone, orient="vertical", style="Mince.Vertical.TScrollbar", command=t.yview)
             t.configure(yscrollcommand=defil.set)
             defil.pack(side="right", fill="y")
@@ -1567,9 +1613,9 @@ class Application(tk.Tk):
             objets, pieces = [], []
         cherche = sans_accents(self.recherche_indices.get().strip())
         trouves = 0
-        for table, lignes in (("carte_indices_objets", [(o, z, l) for o, z, l in objets]),
-                              ("carte_indices_pieces", [(l, self.t("indice_important" if imp else "indice_rien"), imp)
-                                                        for l, _, imp in pieces])):
+        for table, lignes in (("carte_indices_objets", [(o, z, l, f) for o, z, l, f in objets]),
+                              ("carte_indices_pieces", [(l, self.t("indice_important" if f else "indice_rien"), f)
+                                                        for l, _, f in pieces])):
             t = self.tables_indices[table]
             t.delete(*t.get_children())
             # numéro d'origine gardé (l0, l1…) : une case révélée le reste quand on filtre
@@ -1580,8 +1626,12 @@ class Application(tk.Tk):
                 tags = ["impair"] if n % 2 else []
                 if table == "carte_indices_objets":
                     affiche = (valeurs[0], valeurs[1] if vu("#2") else cache, valeurs[2] if vu("#3") else cache)
+                    if valeurs[3]:                    # le nom de l'objet est visible : sa couleur aussi
+                        tags.append(valeurs[3])
                 else:
                     affiche = (valeurs[0], valeurs[1] if vu("#2") else cache)
+                    # pièce révélée : rouge si elle cache un objet important, sans dire lequel (une couleur par
+                    # famille donnerait trop d'indices, Jojo, 08/12/2026)
                     if vu("#2") and valeurs[2]:
                         tags.append("important")
                 t.insert("", "end", iid=iid, values=affiche, tags=tags)
@@ -2094,7 +2144,12 @@ class Application(tk.Tk):
             if actif and isinstance(w, ttk.Combobox):
                 w.state(["readonly"])
         if not actif:
-            self.qdv_etat.configure(text=self.t("qdv_pas_de_config"), style="Alerte.TLabel")
+            texte = self.t("qdv_pas_de_config")
+            if qualite_vie.PREFIXES_VUS:                      # Linux / Steam Deck : où l'appli a cherché
+                texte += "\n" + self.t("qdv_pfx_vu", chemin=str(qualite_vie.PREFIXES_VUS[0]))
+            elif sys.platform != "win32":
+                texte += "\n" + self.t("qdv_pas_de_pfx")
+            self.qdv_etat.configure(text=texte, style="Alerte.TLabel")
             return
         try:
             valeurs = qualite_vie.lire(chemin)
@@ -2707,8 +2762,8 @@ class Application(tk.Tk):
         lignes = []
         if contenu:
             note += "\n" + "  ·  ".join(gen.resume_spoiler(contenu, langue))
-            lignes = [(f"{piece} · {nom}" if nom else piece, avant, apres, bonus)
-                      for piece, nom, avant, apres, bonus in gen.lignes_spoiler(contenu, langue)]
+            lignes = [(f"{piece} · {nom}" if nom else piece, avant, apres, famille)
+                      for piece, nom, avant, apres, famille in gen.lignes_spoiler(contenu, langue)]
         self.note_spoiler.configure(text=note)
         cherche = sans_accents(self.recherche_spoiler.get().strip())
         if cherche:
@@ -2718,12 +2773,12 @@ class Application(tk.Tk):
         i_col = ("lieu", "origine", "nouveau").index(colonne)
         lignes.sort(key=lambda l: sans_accents(l[i_col]), reverse=inverse)
         self.zone_spoiler.delete(*self.zone_spoiler.get_children())
-        for n, (lieu, origine, nouveau, bonus) in enumerate(lignes):
+        for n, (lieu, origine, nouveau, famille) in enumerate(lignes):
             tags = ["impair"] if n % 2 else []
-            if bonus:
-                tags.append("bonus")
-            elif origine == nouveau:
-                tags.append("meme")
+            if origine == nouveau:
+                tags.append("meme")                  # objet resté à sa place : gris
+            elif famille:
+                tags.append(famille)
             self.zone_spoiler.insert("", "end", values=(lieu, origine, nouveau), tags=tags)
 
 

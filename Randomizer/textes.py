@@ -985,9 +985,24 @@ T = {
         ""),
     "inventaire_depart": ("Inventaire de départ", "Starting inventory", "初期インベントリ", "Inventario inicial",
                           "Inventário inicial", "Стартовый инвентарь", "初始物品栏"),
-    "gen_arme_depart": ("Arme donnée au départ : {arme}", "Weapon given at the start: {arme}",
-                        "開始時に渡される武器：{arme}", "Arma dada al inicio: {arme}", "Arma dada no início: {arme}",
-                        "Оружие в начале игры: {arme}", "开局获得的武器：{arme}"),
+    "gen_inventaire_depart": ("Inventaire de départ : {objets}", "Starting inventory: {objets}",
+                              "初期インベントリ：{objets}", "Inventario inicial: {objets}",
+                              "Inventário inicial: {objets}", "Стартовый инвентарь: {objets}", "初始物品栏：{objets}"),
+    "legende_titre": ("Couleur de l'objet placé :", "Colour of the placed item:", "配置されたアイテムの色：",
+                      "Color del objeto colocado:", "Cor do item colocado:", "Цвет размещённого предмета:",
+                      "放置物品的颜色："),
+    "legende_cle": ("Clés", "Keys", "鍵", "Llaves", "Chaves", "Ключи", "钥匙"),
+    "legende_enigme": ("Objets d'énigme", "Puzzle items", "謎解きアイテム", "Objetos de puzles", "Itens de enigma",
+                       "Предметы для загадок", "解谜道具"),
+    "legende_arme": ("Armes", "Weapons", "武器", "Armas", "Armas", "Оружие", "武器"),
+    "legende_soin": ("Soins", "Healing", "回復", "Curación", "Cura", "Лечение", "治疗"),
+    "legende_munitions": ("Munitions", "Ammo", "弾薬", "Munición", "Munição", "Боеприпасы", "弹药"),
+    "legende_ruban": ("Rubans encreurs", "Ink ribbons", "インクリボン", "Cintas de tinta", "Fitas de tinta",
+                      "Красящие ленты", "色带"),
+    "legende_meme": ("Resté à sa place", "Left in place", "元の場所のまま", "Sin cambiar de sitio",
+                     "Ficou no lugar", "Остался на месте", "未移动"),
+    "gen_munitions": ("({n} munitions)", "({n} rounds)", "（弾数 {n}）", "({n} balas)", "({n} balas)",
+                      "(патронов: {n})", "（{n} 发弹药）"),
     "graine": ("Graine", "Seed", "シード", "Semilla", "Semente", "Сид", "种子"),
     "au_hasard": ("Au hasard", "Random", "ランダム", "Al azar", "Aleatória", "Случайно", "随机"),
     "note_graine": ("Même graine + mêmes options = même résultat.", "Same seed + same options = same result.",
@@ -2001,7 +2016,16 @@ ALLEMAND_ITALIEN.update({
         "Il coltello iniziale viene sostituito da un oggetto a caso e finisce altrove. Senza «Arma garantita "
         "all'inizio» rischi di iniziare la partita senza nessuna arma!"),
     "inventaire_depart": ("Startinventar", "Inventario iniziale"),
-    "gen_arme_depart": ("Waffe zu Spielbeginn: {arme}", "Arma data all'inizio: {arme}"),
+    "gen_inventaire_depart": ("Startinventar: {objets}", "Inventario iniziale: {objets}"),
+    "legende_titre": ("Farbe des platzierten Gegenstands:", "Colore dell'oggetto piazzato:"),
+    "legende_cle": ("Schlüssel", "Chiavi"),
+    "legende_enigme": ("Rätselgegenstände", "Oggetti degli enigmi"),
+    "legende_arme": ("Waffen", "Armi"),
+    "legende_soin": ("Heilung", "Cure"),
+    "legende_munitions": ("Munition", "Munizioni"),
+    "legende_ruban": ("Farbbänder", "Nastri inchiostrati"),
+    "legende_meme": ("Am Platz geblieben", "Rimasto al suo posto"),
+    "gen_munitions": ("({n} Schuss)", "({n} colpi)"),
     "carte_cles_seules": ("Schlüssel", "Chiavi"),
     "carte_enigmes": ("Rätselgegenstände", "Oggetti degli enigmi"),
     "carte_bouteilles": ("Leere Flaschen (V-JOLT, Jill)", "Bottiglie vuote (V-JOLT, Jill)"),
@@ -2109,6 +2133,20 @@ T.update({
         "Файл настроек игры не найден: запустите игру один раз, чтобы она его создала, затем вернитесь на эту "
         "вкладку.",
         "找不到游戏的设置文件：请先启动一次游戏让它生成该文件，然后回到此标签页。"),
+    "qdv_pfx_vu": ("Dossier Proton du jeu trouvé, mais sans fichier de réglages : {chemin}",
+                   "Game's Proton folder found, but without a settings file: {chemin}",
+                   "ゲームの Proton フォルダーは見つかりましたが、設定ファイルがありません：{chemin}",
+                   "Carpeta Proton del juego encontrada, pero sin archivo de ajustes: {chemin}",
+                   "Pasta Proton do jogo encontrada, mas sem arquivo de configurações: {chemin}",
+                   "Папка Proton игры найдена, но файла настроек в ней нет: {chemin}",
+                   "已找到游戏的 Proton 文件夹，但其中没有设置文件：{chemin}"),
+    "qdv_pas_de_pfx": ("Dossier Proton du jeu (compatdata/304240) introuvable dans les bibliothèques Steam.",
+                       "Game's Proton folder (compatdata/304240) not found in the Steam libraries.",
+                       "Steam ライブラリにゲームの Proton フォルダー（compatdata/304240）が見つかりません。",
+                       "No se encuentra la carpeta Proton del juego (compatdata/304240) en las bibliotecas de Steam.",
+                       "Pasta Proton do jogo (compatdata/304240) não encontrada nas bibliotecas da Steam.",
+                       "Папка Proton игры (compatdata/304240) не найдена в библиотеках Steam.",
+                       "在 Steam 库中找不到游戏的 Proton 文件夹（compatdata/304240）。"),
     "qdv_fichier": ("Fichier : {chemin}", "File: {chemin}", "ファイル：{chemin}", "Archivo: {chemin}",
                     "Arquivo: {chemin}", "Файл: {chemin}", "文件：{chemin}"),
     "qdv_jeu_lance": (
@@ -2257,18 +2295,25 @@ T.update({
                      "Не удалось добавить рандомайзер в Steam:\n{e}", "无法将随机器添加到 Steam：\n{e}"),
     "steam_ajoute": (
         "Le randomizer est ajouté à Steam, avec ses images. Relance Steam : il apparaît dans ta bibliothèque "
-        "(sur Steam Deck, dans « Hors Steam » en mode Jeu).",
+        "(sur Steam Deck, dans « Hors Steam » en mode Jeu)."
+        " Sur Steam Deck, la manette pilote l'appli (gâchettes : onglets, croix : choix, A : valider), le pad droit sert de souris et le pad gauche fait défiler.",
         "The randomizer has been added to Steam, with its artwork. Restart Steam: it shows up in your library "
-        "(on Steam Deck, under “Non-Steam” in Game Mode).",
+        "(on Steam Deck, under “Non-Steam” in Game Mode)."
+        " On Steam Deck, the controller drives the app (triggers: tabs, D-pad: choices, A: confirm), the right trackpad is a mouse and the left trackpad scrolls.",
         "ランダマイザーを画像付きで Steam に追加しました。Steam を再起動すると、ライブラリに表示されます"
-        "（Steam Deck ではゲームモードの「Steam 以外」）。",
+        "（Steam Deck ではゲームモードの「Steam 以外」）。"
+        "Steam Deck ではコントローラーでアプリを操作できます（トリガー：タブ、十字キー：選択、A：決定）。右トラックパッドはマウス、左トラックパッドはスクロールです。",
         "El randomizer se ha añadido a Steam, con sus imágenes. Reinicia Steam: aparece en tu biblioteca (en Steam "
-        "Deck, en «No de Steam» en el modo Juego).",
+        "Deck, en «No de Steam» en el modo Juego)."
+        " En Steam Deck, el mando maneja la app (gatillos: pestañas, cruceta: opciones, A: confirmar), el trackpad derecho es el ratón y el izquierdo desplaza.",
         "O randomizer foi adicionado à Steam, com as imagens. Reinicie a Steam: ele aparece na sua biblioteca (no "
-        "Steam Deck, em “Não Steam” no modo Jogo).",
+        "Steam Deck, em “Não Steam” no modo Jogo)."
+        " No Steam Deck, o controle comanda o app (gatilhos: abas, direcional: opções, A: confirmar), o trackpad direito é o mouse e o esquerdo rola a tela.",
         "Рандомайзер добавлен в Steam вместе с изображениями. Перезапустите Steam: он появится в библиотеке (на "
-        "Steam Deck — в разделе «Не из Steam» в игровом режиме).",
-        "随机器已连同图片添加到 Steam。重新启动 Steam 后，它会出现在你的库中（Steam Deck 游戏模式下位于“非 Steam”）。"),
+        "Steam Deck — в разделе «Не из Steam» в игровом режиме)."
+        " На Steam Deck приложением можно управлять контроллером (курки — вкладки, крестовина — выбор, A — подтвердить), правый трекпад работает как мышь, левый — прокрутка.",
+        "随机器已连同图片添加到 Steam。重新启动 Steam 后，它会出现在你的库中（Steam Deck 游戏模式下位于“非 Steam”）。"
+        "在 Steam Deck 上可用手柄操作本程序（扳机键：切换标签，方向键：选择，A：确认），右触控板为鼠标，左触控板用于滚动。"),
 })
 ALLEMAND_ITALIEN.update({
     "onglet_qualite": ("Komfort", "Qualità della vita"),
@@ -2309,6 +2354,10 @@ ALLEMAND_ITALIEN.update({
         "zu diesem Tab zurück.",
         "File di impostazioni del gioco non trovato: avvia il gioco una volta perché lo crei, poi torna su questa "
         "scheda."),
+    "qdv_pfx_vu": ("Proton-Ordner des Spiels gefunden, aber ohne Einstellungsdatei: {chemin}",
+                   "Cartella Proton del gioco trovata, ma senza file di impostazioni: {chemin}"),
+    "qdv_pas_de_pfx": ("Proton-Ordner des Spiels (compatdata/304240) in den Steam-Bibliotheken nicht gefunden.",
+                       "Cartella Proton del gioco (compatdata/304240) non trovata nelle librerie di Steam."),
     "qdv_fichier": ("Datei: {chemin}", "File: {chemin}"),
     "qdv_jeu_lance": (
         "Das Spiel läuft: Schließe es zuerst (es schreibt seine Einstellungen beim Beenden neu).",
@@ -2365,9 +2414,11 @@ ALLEMAND_ITALIEN.update({
                      "Impossibile aggiungere il randomizer a Steam:\n{e}"),
     "steam_ajoute": (
         "Der Randomizer wurde mit seinen Bildern zu Steam hinzugefügt. Starte Steam neu: Er erscheint in deiner "
-        "Bibliothek (auf dem Steam Deck unter „Nicht-Steam“ im Spielmodus).",
+        "Bibliothek (auf dem Steam Deck unter „Nicht-Steam“ im Spielmodus)."
+        " Auf dem Steam Deck steuert der Controller die App (Trigger: Tabs, Steuerkreuz: Auswahl, A: bestätigen), das rechte Trackpad ist die Maus, das linke scrollt.",
         "Il randomizer è stato aggiunto a Steam, con le sue immagini. Riavvia Steam: compare nella tua libreria (su "
-        "Steam Deck, in «Non Steam» nella modalità Gioco)."),
+        "Steam Deck, in «Non Steam» nella modalità Gioco)."
+        " Su Steam Deck il controller comanda l'app (grilletti: schede, croce: scelte, A: conferma), il trackpad destro fa da mouse e quello sinistro scorre."),
 })
 for _cle, _traductions in ALLEMAND_ITALIEN.items():
     T[_cle] = T[_cle] + _traductions
