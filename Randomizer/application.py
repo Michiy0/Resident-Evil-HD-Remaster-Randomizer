@@ -34,7 +34,7 @@ import navigation_manette
 import qualite_vie
 import steam_raccourci
 
-VERSION = "0.9.9"
+VERSION = "0.9.9.1"
 TAILLE_BHD_EXE = 9640360
 URL_DEPOT = "https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer"
 # Crédits (onglet Info) : (pseudo, nom complet, profil GitHub)
@@ -124,6 +124,43 @@ def version_jeu_ok(dossier):
             ok = h.hexdigest().upper() == SHA256_BHD_EXE
         _versions_verifiees[cle] = ok
     return _versions_verifiees[cle]
+
+
+# Boutons de la manette (masques XInput, comme la DLL : BoutonsMalle) et touches du clavier (codes Windows :
+# ToucheMalle). Les touches sont lues par leur nom Tk (keysym), le même sous Windows et sous Linux.
+BOUTONS_MANETTE = (("A", 0x1000), ("B", 0x2000), ("X", 0x4000), ("Y", 0x8000), ("LB", 0x100), ("RB", 0x200),
+                   ("L3", 0x40), ("R3", 0x80), ("Select", 0x20), ("Start", 0x10), ("↑", 0x1), ("↓", 0x2),
+                   ("←", 0x4), ("→", 0x8))
+TOUCHES_SPECIALES = {"space": (0x20, "Espace / Space"), "Tab": (0x09, "Tab"), "Return": (0x0D, "Entrée / Enter"),
+                     "BackSpace": (0x08, "⌫"), "Insert": (0x2D, "Insert"), "Delete": (0x2E, "Delete"),
+                     "Home": (0x24, "Home"), "End": (0x23, "End"), "Prior": (0x21, "Page ↑"),
+                     "Next": (0x22, "Page ↓"), "Left": (0x25, "←"), "Up": (0x26, "↑"), "Right": (0x27, "→"),
+                     "Down": (0x28, "↓")}
+
+
+def vk_depuis_keysym(keysym):
+    """Code de touche Windows d'une touche Tk (None si elle n'est pas prise en charge)."""
+    if len(keysym) == 1 and keysym.isascii() and keysym.isalnum():
+        return ord(keysym.upper())
+    if keysym.startswith("KP_") and keysym[3:].isdigit():
+        return 0x60 + int(keysym[3:])
+    if keysym[:1] == "F" and keysym[1:].isdigit() and 1 <= int(keysym[1:]) <= 24:
+        return 0x6F + int(keysym[1:])
+    return TOUCHES_SPECIALES.get(keysym, (None,))[0]
+
+
+def nom_touche(vk):
+    """Nom affiché d'un code de touche Windows."""
+    if 0x30 <= vk <= 0x39 or 0x41 <= vk <= 0x5A:
+        return chr(vk)
+    if 0x60 <= vk <= 0x69:
+        return f"Num {vk - 0x60}"
+    if 0x70 <= vk <= 0x87:
+        return f"F{vk - 0x6F}"
+    for code, nom in TOUCHES_SPECIALES.values():
+        if code == vk:
+            return nom
+    return f"0x{vk:02X}"
 
 
 def lire_option_ini(dossier, cle):
@@ -1969,14 +2006,12 @@ class Application(tk.Tk):
 
     # --- onglet « Archipelago » (version de test, 09/12/2026) : connexion à une partie, journal
     def construire_archipelago(self, page):
-        """Onglet Archipelago (refait le 09/12/2026) : présentation, les 3 étapes (monde, .yaml, connexion), ce qui
-        change en jeu, la malle à distance, puis le journal."""
+        """Onglet Archipelago (refait le 10/12/2026, Jojo et ses amis : l'ancien était trop tassé) : un bandeau
+        d'état toujours visible (état, joueur, serveur, bouton Activer / Désactiver, dernier message) puis quatre
+        sous-onglets : Jouer (connexion + rappel de la malle), Préparer apworld / yaml, En jeu (malle à distance et
+        ses touches, ce qui change, limites) et Journal (sur toute la hauteur)."""
         page.columnconfigure(0, weight=1)
-        page.rowconfigure(0, weight=1)
-        defile = Defilable(page)
-        defile.grid(row=0, column=0, sticky="nsew")
-        cadre = defile.interieur
-        cadre.columnconfigure(0, weight=1)
+        page.rowconfigure(1, weight=1)
 
         # variables gardées d'une construction à l'autre (changement de langue) ; serveur et nom mémorisés
         if not hasattr(self, "ap_serveur"):
@@ -1990,88 +2025,96 @@ class Application(tk.Tk):
             self.ap_messages = []                   # (heure, Msg, genre) : réaffichés après un changement de langue
             self.ap_file = queue.Queue()
             self.ap_langue = self.langue.get()
+            self.ap_sous_index = 0
             self.after(200, self.ap_lire_file)
-
-        # deux colonnes (Jojo, 09/12/2026 : moins de défilement) : présentation ; étape 1 | malle à distance ;
-        # étape 2 | étape 3 ; journal sur toute la largeur ; « Ce qui change en jeu » sur toute la largeur, ses points
-        # sur deux colonnes
-        cadre.columnconfigure((0, 1), weight=1, uniform="ap")
+        if getattr(self, "ap_capture", None) is not None:
+            self.unbind_all("<KeyPress>")
+        self.ap_capture = None                      # capture d'une touche du clavier en cours (bind_all)
         DEMI, PLEIN = 470, 1000
 
-        def texte(parent, cle, style="Carte.TLabel", largeur=DEMI, **grille):
-            etiquette = ttk.Label(parent, text=self.t(cle), style=style, wraplength=largeur, justify="left")
-            if grille:
-                etiquette.grid(sticky="w", **grille)
-            else:
-                etiquette.pack(anchor="w", fill="x")
+        def texte(parent, cle, style="Carte.TLabel", largeur=DEMI, **valeurs):
+            etiquette = ttk.Label(parent, text=self.t(cle, **valeurs) if valeurs else self.t(cle), style=style,
+                                  wraplength=largeur, justify="left")
+            etiquette.pack(anchor="w", fill="x")
             return etiquette
 
         def champ(parent, ligne, cle, variable, cache=False):
             ttk.Label(parent, text=self.t(cle), style="Carte.TLabel").grid(row=ligne, column=0, sticky="w",
                                                                         pady=4, padx=(0, 12))
-            entree = ttk.Entry(parent, textvariable=variable, width=26, font=(POLICE, 11), show="•" if cache else "")
+            entree = ttk.Entry(parent, textvariable=variable, width=28, font=(POLICE, 11), show="•" if cache else "")
             entree.grid(row=ligne, column=1, sticky="w", pady=4)
             self.ap_champs.append(entree)
 
-        def section(cle, ligne, colonne, doree=False, parent=None, largeur=1, haut=12, rouge=False):
-            carte, interieur = self.carte(parent or cadre, self.t(cle), doree=doree, rouge=rouge)
-            gauche = parent is None and largeur == 1 and colonne == 0
-            droite = parent is None and largeur == 1 and colonne == 1
-            carte.grid(row=ligne, column=colonne, columnspan=largeur, sticky="nsew",
-                       pady=(0 if ligne == 0 else haut, 0), padx=(0, 6) if gauche else (6, 0) if droite else 0)
+        def carte(parent, cle, doree=False, rouge=False, **grille):
+            cadre, interieur = self.carte(parent, self.t(cle), doree=doree, rouge=rouge)
+            cadre.grid(sticky="nsew", **grille)
             return interieur
 
-        # présentation et limites de la version de test
-        i = section("carte_archipelago", 0, 0, largeur=2)
-        texte(i, "ap_resume", largeur=PLEIN)
-        texte(i, "ap_limites", style="Alerte.TLabel", largeur=PLEIN).pack_configure(pady=(6, 0))
-        self.lien(i, "→  archipelago.gg", "https://archipelago.gg").pack(anchor="w", pady=(6, 0))
+        # --- bandeau d'état (toujours visible) : ● état · joueur · serveur  [Activer / Désactiver]
+        bandeau = ttk.Frame(page, style="Carte.TFrame", padding=(16, 10, 16, 10))
+        bandeau.grid(row=0, column=0, sticky="ew", pady=(0, 10))
+        bandeau.columnconfigure(0, weight=1)
+        # à gauche : la ligne d'état (et le dernier message dessous), centrée en hauteur avec le bouton à droite
+        gauche = ttk.Frame(bandeau, style="Carte.TFrame", borderwidth=0)
+        gauche.grid(row=0, column=0, sticky="w", padx=(8, 0))     # rond moins collé au bord (Jojo)
+        gauche.columnconfigure(2, weight=1)
+        # point dessiné (un caractère « ● » se pose plus bas que le texte) : centré avec l'état et le détail
+        # (Jojo, 10/12/2026 : point, état, joueur et serveur mal alignés ; détail trop petit et trop collé)
+        # image lissée (Jojo : le rond du Canvas, sans anticrénelage, avait l'air déformé)
+        self.ap_point = tk.Label(gauche, image=self.rond(COULEURS["discret"]), bg=COULEURS["carte"], borderwidth=0)
+        self.ap_point.grid(row=0, column=0, sticky="", padx=(0, 16), pady=(4, 0))   # centré sur les lettres
+        self.ap_etiquette = tk.Label(gauche, font=(POLICE, 12, "bold"), bg=COULEURS["carte"], fg=COULEURS["texte"],
+                                     borderwidth=0, padx=0, pady=0)
+        self.ap_etiquette.grid(row=0, column=1, sticky="")
+        self.ap_detail = tk.Label(gauche, font=(POLICE, 11), bg=COULEURS["carte"], fg=COULEURS["discret"],
+                                  borderwidth=0, padx=0, pady=0)
+        self.ap_detail.grid(row=0, column=2, sticky="w", padx=(28, 0))
+        self.ap_bouton = ttk.Button(bandeau, style="Accent.TButton", command=self.ap_basculer)
+        self.ap_bouton.grid(row=0, column=1, sticky="e", padx=(12, 0))
+        # dernier message du journal : visible quel que soit le sous-onglet (erreurs de connexion, seed installée…)
+        self.ap_dernier = ttk.Label(gauche, style="Note.TLabel", wraplength=PLEIN - 220, justify="left")
+        self.ap_dernier.grid(row=1, column=1, columnspan=2, sticky="w", pady=(2, 0))
+        self.ap_dernier.grid_remove()               # montré au premier message
+
+        # --- sous-onglets
+        self.ap_sous = ttk.Notebook(page, style="Sous.TNotebook")
+        self.ap_sous.grid(row=1, column=0, sticky="nsew")
+        pages = {}
+        for cle in ("ap_onglet_jouer", "ap_onglet_preparer", "ap_onglet_en_jeu", "carte_ap_journal"):
+            conteneur = ttk.Frame(self.ap_sous, padding=(0, 12, 0, 0))
+            self.ap_sous.add(conteneur, text=self.t(cle))
+            if cle == "carte_ap_journal":           # le journal prend toute la hauteur : pas de défilement
+                pages[cle] = conteneur
+                continue
+            defile = Defilable(conteneur)
+            defile.pack(fill="both", expand=True)
+            pages[cle] = defile.interieur
+            pages[cle].columnconfigure((0, 1), weight=1, uniform="ap")
+        self.ap_sous.select(min(self.ap_sous_index, 3))
+        self.ap_sous.bind("<<NotebookTabChanged>>",
+                          lambda _: setattr(self, "ap_sous_index", self.ap_sous.index("current")))
 
         self.ap_champs = []
-        # étape 1 : le monde (.apworld) dans Archipelago
-        e1 = section("carte_ap_etape1", 1, 0, rouge=True)
-        texte(e1, "ap_etape1")
-        ttk.Button(e1, text=self.t("ap_apworld"), command=self.ap_installer_apworld).pack(anchor="w", pady=(10, 0))
-
-        # étape 2 : le .yaml (nom du joueur + options des onglets solo)
-        e2 = section("carte_ap_etape2", 2, 0, rouge=True)
-        e2.columnconfigure(1, weight=1)
-        texte(e2, "ap_etape2", row=0, column=0, columnspan=2, pady=(0, 8))
-        champ(e2, 1, "ap_joueur", self.ap_joueur)
-        # nom grisé quand Archipelago est activé : c'est celui de la connexion enregistrée (le dire, Jojo 10/12/2026)
-        self.ap_note_nom = ttk.Label(e2, text=self.t("ap_nom_verrouille"), style="Note.TLabel", wraplength=DEMI,
-                                     justify="left")
-        self.ap_note_nom.grid(row=2, column=0, columnspan=2, sticky="w")
-        boutons = ttk.Frame(e2, style="Carte.TFrame", borderwidth=0)
-        boutons.grid(row=3, column=0, columnspan=2, sticky="w", pady=(10, 0))
-        ttk.Button(boutons, text=self.t("ap_yaml"), command=self.ap_creer_yaml).pack(side="left")
-        # cliquable seulement s'il existe déjà un .yaml (Jojo, 10/12/2026)
-        # grisé, il garde un contour (cadre de 1 px, Jojo 10/12/2026 : sinon on ne voit plus que c'est un bouton)
-        self.ap_cadre_yaml = tk.Frame(boutons, bg=COULEURS["grise"], padx=1, pady=1)
-        self.ap_cadre_yaml.pack(side="left", padx=(8, 0))
-        self.ap_bouton_yaml = ttk.Button(self.ap_cadre_yaml, text=self.t("ap_yaml_emplacement"),
-                                         command=self.ap_montrer_yaml)
-        self.ap_bouton_yaml.pack()
-
-        # étape 3 : connexion (le client démarre ensuite avec le jeu)
-        c = section("carte_ap_etape3", 2, 1, rouge=True)
-        c.columnconfigure(1, weight=1)
+        # === Jouer : la connexion, puis un rappel de la malle (pour que personne ne la rate)
+        jouer = pages["ap_onglet_jouer"]
+        c = carte(jouer, "carte_ap_connexion", row=0, column=0, columnspan=2)
+        c.columnconfigure(2, weight=1)
         champ(c, 0, "ap_serveur", self.ap_serveur)
-        champ(c, 1, "ap_mot_de_passe", self.ap_mot_de_passe, cache=True)
+        champ(c, 1, "ap_joueur", self.ap_joueur)
+        champ(c, 2, "ap_mot_de_passe", self.ap_mot_de_passe, cache=True)
         ttk.Checkbutton(c, text=self.t("ap_deathlink_bientot"), variable=self.ap_deathlink, state="disabled"
-                        ).grid(row=2, column=0, columnspan=2, sticky="w", pady=(6, 0))
-        bas = ttk.Frame(c, style="Carte.TFrame", borderwidth=0)
-        bas.grid(row=3, column=0, columnspan=2, sticky="w", pady=(10, 0))
-        self.ap_bouton = ttk.Button(bas, style="Accent.TButton", command=self.ap_basculer)
-        self.ap_bouton.pack(side="left")
-        self.ap_etiquette = ttk.Label(bas, style="Note.TLabel")
-        self.ap_etiquette.pack(side="left", padx=(12, 0))
-        texte(c, "ap_fermer_appli", style="OkGras.TLabel", row=4, column=0, columnspan=2, pady=(10, 0))
-        texte(c, "ap_note_activer", style="Note.TLabel", row=5, column=0, columnspan=2, pady=(6, 0))
+                        ).grid(row=3, column=0, columnspan=2, sticky="w", pady=(6, 0))
+        self.ap_note_nom = ttk.Label(c, text=self.t("ap_nom_verrouille"), style="Note.TLabel", wraplength=DEMI,
+                                     justify="left")
+        self.ap_note_nom.grid(row=4, column=0, columnspan=2, sticky="w", pady=(6, 0))
+        droite = ttk.Frame(c, style="Carte.TFrame", borderwidth=0)
+        droite.grid(row=0, column=2, rowspan=5, sticky="nw", padx=(28, 0))
+        texte(droite, "ap_fermer_appli", style="OkGras.TLabel", largeur=420)
+        texte(droite, "ap_note_activer_court", style="Note.TLabel", largeur=420).pack_configure(pady=(8, 0))
         # Linux / Steam Deck : le client démarre avec le jeu par l'option de lancement Steam (à coller)
         self.ap_cadre_linux = ttk.Frame(c, style="Carte.TFrame", borderwidth=0)
-        self.ap_cadre_linux.grid(row=6, column=0, columnspan=2, sticky="we", pady=(10, 0))
-        ttk.Label(self.ap_cadre_linux, text=self.t("ap_option_linux"), style="Carte.TLabel", wraplength=DEMI,
+        self.ap_cadre_linux.grid(row=5, column=0, columnspan=3, sticky="we", pady=(12, 0))
+        ttk.Label(self.ap_cadre_linux, text=self.t("ap_option_linux"), style="Carte.TLabel", wraplength=PLEIN,
                   justify="left").pack(anchor="w")
         ligne_option = ttk.Frame(self.ap_cadre_linux, style="Carte.TFrame", borderwidth=0)
         ligne_option.pack(anchor="w", fill="x", pady=(4, 0))
@@ -2081,13 +2124,72 @@ class Application(tk.Tk):
         ttk.Button(ligne_option, text=self.t("copier"), command=self.ap_copier_option_linux
                    ).pack(side="left", padx=(8, 0))
 
-        # malle à distance : mise en avant (carte dorée, touches en gros) juste après la connexion (Jojo, 09/12/2026)
-        m = section("carte_ap_malle", 1, 1, doree=True)
-        texte(m, "ap_malle_touches", style="ToucheOr.TLabel")
-        texte(m, "ap_malle_explication").pack_configure(pady=(8, 0))
+        m = carte(jouer, "carte_ap_malle", doree=True, row=1, column=0, columnspan=2, pady=(12, 0))
+        self.ap_malle_rappel = texte(m, "ap_malle_rappel", largeur=PLEIN, **self.ap_noms_touches())
+        plus = ttk.Label(m, text=self.t("ap_malle_plus"), style="Lien.TLabel", cursor="hand2")
+        plus.pack(anchor="w", pady=(6, 0))
+        plus.bind("<Button-1>", lambda _: self.ap_sous.select(2))
 
-        # ce qui n'existe qu'en Archipelago (points sur deux colonnes)
-        j = section("carte_ap_en_jeu", 4, 0, largeur=2)
+        # === Préparer apworld / yaml : présentation, puis les deux fichiers côte à côte
+        prep = pages["ap_onglet_preparer"]
+        i = carte(prep, "carte_archipelago", row=0, column=0, columnspan=2)
+        texte(i, "ap_resume", largeur=PLEIN)
+        self.lien(i, "→  archipelago.gg", "https://archipelago.gg").pack(anchor="w", pady=(6, 0))
+
+        e1 = carte(prep, "ap_carte_monde", rouge=True, row=1, column=0, pady=(12, 0), padx=(0, 6))
+        texte(e1, "ap_prep_monde")
+        ttk.Button(e1, text=self.t("ap_apworld"), command=self.ap_installer_apworld).pack(anchor="w", pady=(12, 0))
+
+        e2 = carte(prep, "ap_carte_yaml", rouge=True, row=1, column=1, pady=(12, 0), padx=(6, 0))
+        texte(e2, "ap_prep_yaml")
+        nom = ttk.Frame(e2, style="Carte.TFrame", borderwidth=0)
+        nom.pack(anchor="w", pady=(8, 0))
+        champ(nom, 0, "ap_joueur", self.ap_joueur)  # même nom que dans « Jouer » (le .yaml et la connexion)
+        boutons = ttk.Frame(e2, style="Carte.TFrame", borderwidth=0)
+        boutons.pack(anchor="w", pady=(8, 0))
+        ttk.Button(boutons, text=self.t("ap_yaml"), command=self.ap_creer_yaml).pack(side="left")
+        # cliquable seulement s'il existe déjà un .yaml ; grisé, il garde un contour (Jojo, 10/12/2026)
+        self.ap_cadre_yaml = tk.Frame(boutons, bg=COULEURS["grise"], padx=1, pady=1)
+        self.ap_cadre_yaml.pack(side="left", padx=(8, 0))
+        self.ap_bouton_yaml = ttk.Button(self.ap_cadre_yaml, text=self.t("ap_yaml_emplacement"),
+                                         command=self.ap_montrer_yaml)
+        self.ap_bouton_yaml.pack()
+
+        # === En jeu : la malle à distance (fonctionnement + touches réglables), ce qui change, limites
+        jeu = pages["ap_onglet_en_jeu"]
+        m = carte(jeu, "carte_ap_malle", doree=True, row=0, column=0, columnspan=2)
+        self.ap_malle_touches = texte(m, "ap_malle_touches2", style="ToucheOr.TLabel", largeur=PLEIN,
+                                      **self.ap_noms_touches())
+        self.ap_malle_comment = texte(m, "ap_malle_comment", largeur=PLEIN, **self.ap_noms_touches())
+        self.ap_malle_comment.pack_configure(pady=(8, 0))
+        ttk.Label(m, text=self.t("ap_touches_titre").upper(), style="SectionOr.TLabel").pack(anchor="w",
+                                                                                           pady=(14, 6))
+        reglage = ttk.Frame(m, style="Carte.TFrame", borderwidth=0)
+        reglage.pack(anchor="w")
+        ttk.Label(reglage, text=self.t("ap_touche_clavier"), style="Carte.TLabel").grid(row=0, column=0, sticky="w",
+                                                                                     padx=(0, 12), pady=4)
+        self.ap_bouton_touche = ttk.Button(reglage, command=self.ap_capturer_touche, width=14)
+        self.ap_bouton_touche.grid(row=0, column=1, sticky="w", pady=4)
+        ttk.Label(reglage, text=self.t("ap_touche_manette"), style="Carte.TLabel").grid(row=1, column=0, sticky="w",
+                                                                                     padx=(0, 12), pady=4)
+        noms = [n for n, _ in BOUTONS_MANETTE]
+        self.ap_bouton1 = tk.StringVar()
+        self.ap_bouton2 = tk.StringVar()
+        manette = ttk.Frame(reglage, style="Carte.TFrame", borderwidth=0)
+        manette.grid(row=1, column=1, sticky="w", pady=4)
+        for n, variable in enumerate((self.ap_bouton1, self.ap_bouton2)):
+            if n:
+                ttk.Label(manette, text="+", style="Carte.TLabel").pack(side="left", padx=6)
+            choix = ttk.Combobox(manette, values=noms if n == 0 else ["—"] + noms, textvariable=variable,
+                                 state="readonly", width=8, font=(POLICE, 10))
+            choix.pack(side="left")
+            choix.bind("<<ComboboxSelected>>", lambda _: self.ap_enregistrer_manette())
+        self.ap_etat_touches = ttk.Label(m, text=self.t("ap_touches_note"), style="Note.TLabel", wraplength=PLEIN,
+                                         justify="left")
+        self.ap_etat_touches.pack(anchor="w", fill="x", pady=(8, 0))
+        self.ap_afficher_touches()
+
+        j = carte(jeu, "carte_ap_en_jeu", row=1, column=0, columnspan=2, pady=(12, 0))
         j.columnconfigure((0, 1), weight=1, uniform="points")
         for n, cle in enumerate(("ap_point_objets", "ap_point_messages", "ap_point_recus", "ap_point_defense",
                                  "ap_point_cles", "ap_point_fin")):
@@ -2099,8 +2201,12 @@ class Application(tk.Tk):
             ttk.Label(point, text=suite[:1].upper() + suite[1:] if suite else titre, style="Carte.TLabel",
                       wraplength=DEMI - 20, justify="left").pack(anchor="w", fill="x")
 
-        j = section("carte_ap_journal", 3, 0, largeur=2)
-        zone = tk.Frame(j, bg=COULEURS["bord"], padx=1, pady=1)
+        lim = carte(jeu, "ap_carte_limites", row=2, column=0, columnspan=2, pady=(12, 0))
+        texte(lim, "ap_limites", style="Alerte.TLabel", largeur=PLEIN)
+
+        # === Journal : toute la hauteur
+        jour = pages["carte_ap_journal"]
+        zone = tk.Frame(jour, bg=COULEURS["bord"], padx=1, pady=1)
         zone.pack(fill="both", expand=True)
         self.ap_journal = tk.Text(zone, width=1, height=6, wrap="word", state="disabled", font=self.police_texte(),
                                   bg=COULEURS["journal"], fg=COULEURS["texte"], insertbackground=COULEURS["texte"],
@@ -2115,7 +2221,116 @@ class Application(tk.Tk):
         self.ap_journal.pack(side="left", fill="both", expand=True)
         for heure, message, genre in self.ap_messages:
             self.ap_ecrire(message, genre, heure=heure)
+        for interieur in pages.values():
+            self.notes_pleine_largeur(interieur)
         self.ap_afficher_etat()
+
+    def rond(self, couleur, taille=14, fond=None):
+        """Petit rond lissé (Tk ne lisse pas les ovales) : chaque pixel prend la part du disque qui le couvre
+        (8 × 8 points), mélangée avec le fond. Images gardées en cache (sinon Tk les oublie)."""
+        fond = fond or COULEURS["carte"]
+        cache = self.__dict__.setdefault("_ronds", {})
+        cle = (couleur, taille, fond)
+        if cle not in cache:
+            c1 = [int(couleur[i:i + 2], 16) for i in (1, 3, 5)]
+            c0 = [int(fond[i:i + 2], 16) for i in (1, 3, 5)]
+            image = tk.PhotoImage(width=taille, height=taille)
+            r, n = taille / 2, 8
+            lignes = []
+            for y in range(taille):
+                ligne = []
+                for x in range(taille):
+                    dedans = sum((x + (i + .5) / n - r) ** 2 + (y + (j + .5) / n - r) ** 2 <= (r - .5) ** 2
+                                 for i in range(n) for j in range(n)) / (n * n)
+                    ligne.append("#%02x%02x%02x" % tuple(round(a + (b - a) * dedans) for a, b in zip(c0, c1)))
+                lignes.append("{" + " ".join(ligne) + "}")
+            image.put(" ".join(lignes))
+            cache[cle] = image
+        return cache[cle]
+
+    # --- touches de la malle à distance (ToucheMalle / BoutonsMalle de randomizer.ini, lues par la DLL au lancement)
+    def ap_touches_actuelles(self):
+        """(code de touche Windows, masque XInput) écrits dans randomizer.ini, sinon ceux par défaut de la DLL."""
+        dossier = self.dossier_jeu.get()
+        valeurs = []
+        for cle, defaut in (("ToucheMalle", 0x42), ("BoutonsMalle", 0xC0)):
+            brut = lire_option_ini(dossier, cle) if dossier and Path(dossier).is_dir() else None
+            try:
+                valeurs.append(int(brut, 0) if brut else defaut)
+            except ValueError:
+                valeurs.append(defaut)
+        return tuple(valeurs)
+
+    def ap_noms_touches(self):
+        touche, masque = self.ap_touches_actuelles()
+        boutons = [n for n, b in BOUTONS_MANETTE if masque & b]
+        return {"clavier": nom_touche(touche), "manette": " + ".join(boutons) or "—"}
+
+    def ap_afficher_touches(self):
+        """Touches à jour partout : textes de la malle (Jouer et En jeu), bouton du clavier, listes de la manette."""
+        noms = self.ap_noms_touches()
+        for etiquette, cle in ((self.ap_malle_rappel, "ap_malle_rappel"), (self.ap_malle_touches, "ap_malle_touches2"),
+                               (self.ap_malle_comment, "ap_malle_comment")):
+            etiquette.configure(text=self.t(cle, **noms))
+        if self.ap_capture is None:
+            self.ap_bouton_touche.configure(text=noms["clavier"])
+        _touche, masque = self.ap_touches_actuelles()
+        boutons = [n for n, b in BOUTONS_MANETTE if masque & b]
+        self.ap_bouton1.set(boutons[0] if boutons else BOUTONS_MANETTE[0][0])
+        self.ap_bouton2.set(boutons[1] if len(boutons) > 1 else "—")
+
+    def ap_ecrire_touche(self, cle, valeur):
+        """Écrit ToucheMalle / BoutonsMalle dans randomizer.ini (jamais pendant que le jeu tourne). Vrai si fait."""
+        dossier = self.dossier_jeu.get()
+        if not dossier or not Path(dossier).is_dir():
+            self.ap_etat_touches.configure(text=self.t("qdv_pas_de_jeu"), style="Alerte.TLabel")
+            return False
+        if qualite_vie.jeu_lance():
+            self.ap_etat_touches.configure(text=self.t("qdv_jeu_lance_option"), style="Alerte.TLabel")
+            return False
+        try:
+            ecrire_option_ini(dossier, cle, str(valeur))
+        except OSError as e:
+            self.ap_etat_touches.configure(text=str(e), style="Alerte.TLabel")
+            return False
+        self.ap_etat_touches.configure(text=self.t("ap_touches_enregistrees"), style="Ok.TLabel")
+        return True
+
+    def ap_capturer_touche(self):
+        """Clic sur le bouton du clavier : la prochaine touche appuyée devient la touche de la malle (Échap annule)."""
+        if self.ap_capture is not None:
+            return
+        self.ap_bouton_touche.configure(text="…")
+        self.ap_etat_touches.configure(text=self.t("ap_touche_attente"), style="Alerte.TLabel")
+
+        def touche(evenement):
+            self.unbind_all("<KeyPress>")
+            self.ap_capture = None
+            if evenement.keysym != "Escape":
+                vk = vk_depuis_keysym(evenement.keysym)
+                if vk is None:
+                    self.ap_afficher_touches()
+                    self.ap_etat_touches.configure(text=self.t("ap_touche_invalide"), style="Alerte.TLabel")
+                    return "break"
+                self.ap_ecrire_touche("ToucheMalle", vk)
+            else:
+                self.ap_etat_touches.configure(text=self.t("ap_touches_note"), style="Note.TLabel")
+            self.ap_afficher_touches()
+            return "break"
+
+        self.ap_capture = self.bind_all("<KeyPress>", touche)
+
+    def ap_enregistrer_manette(self):
+        b1, b2 = self.ap_bouton1.get(), self.ap_bouton2.get()
+        if b1 == b2:
+            self.ap_afficher_touches()
+            self.ap_etat_touches.configure(text=self.t("ap_touches_identiques"), style="Alerte.TLabel")
+            return
+        masque = sum(b for n, b in BOUTONS_MANETTE if n in (b1, b2))
+        self.ap_ecrire_touche("BoutonsMalle", masque)
+        etat = (self.ap_etat_touches.cget("text"), self.ap_etat_touches.cget("style"))
+        self.ap_afficher_touches()
+        self.ap_etat_touches.configure(text=etat[0], style=etat[1])
 
     def ap_ecrire(self, message, genre="info", heure=None):
         """heure : déjà noté (réaffichage après un changement de langue) ; sinon nouveau message, gardé."""
@@ -2126,6 +2341,12 @@ class Application(tk.Tk):
         if not hasattr(self, "ap_journal"):
             return
         texte = heure + "  " + textes.rendre(message, self.langue.get())
+        try:
+            self.ap_dernier.configure(text=texte, style={"ok": "Ok.TLabel", "alerte": "Alerte.TLabel"}.get(
+                genre, "Note.TLabel"))
+            self.ap_dernier.grid()
+        except (AttributeError, tk.TclError):
+            pass
         self.ap_journal.configure(state="normal")
         self.ap_journal.insert("end", texte + "\n", (genre,) if genre in ("ok", "alerte") else ())
         self.ap_journal.see("end")
@@ -2173,7 +2394,11 @@ class Application(tk.Tk):
             cle, style = "ap_etat_active", "Ok.TLabel"
         else:
             cle, style = "ap_etat_inactif", "Note.TLabel"
-        self.ap_etiquette.configure(text=self.t(cle), style=style)
+        couleur = COULEURS["or" if en_cours else "ok" if actif else "discret"]
+        self.ap_etiquette.configure(text=self.t(cle), fg=couleur if en_cours or actif else COULEURS["texte"])
+        self.ap_point.configure(image=self.rond(couleur))
+        self.ap_detail.configure(text=f"{self.ap_joueur.get()}   ·   {self.ap_serveur.get()}" if actif or en_cours
+                                 else "")
         for champ in self.ap_champs:
             champ.state(["disabled"] if en_cours or actif else ["!disabled"])
         if actif and not en_cours:

@@ -3379,6 +3379,307 @@ T.update({
 ALLEMAND_ITALIEN.update({
     'ap_limites': ('Testversion: Chris (alle Schwierigkeitsgrade, Normal und Schwer vorläufig) und Jill (Sehr leicht; Normal und Schwer vorläufig). DeathLink ist noch nicht aktiv, und die Bonuswaffen sind nicht Teil von Archipelago.', 'Versione di prova: Chris (tutte le difficoltà, Normale e Difficile provvisorie) e Jill (Molto facile; Normale e Difficile provvisorie). Il DeathLink non è ancora attivo e le armi bonus non fanno parte di Archipelago.'),
 })
+# ------------------------------------------------------------ onglet Archipelago refait en sous-onglets (10/12/2026)
+T.update({
+    'ap_onglet_jouer': ("Jouer", "Play", "プレイ", "Jugar", "Jogar", "Играть", "游玩"),
+    'ap_onglet_preparer': ("Préparer apworld / yaml", "Prepare apworld / yaml", "apworld / yaml の準備",
+                           "Preparar apworld / yaml", "Preparar apworld / yaml", "Подготовка apworld / yaml",
+                           "准备 apworld / yaml"),
+    'ap_onglet_en_jeu': ("En jeu", "In game", "ゲーム内", "En el juego", "No jogo", "В игре", "游戏中"),
+    'ap_carte_monde': ("1  ·  Le monde du jeu (.apworld)", "1  ·  The game's world (.apworld)",
+                       "1  ·  ゲームのワールド（.apworld）", "1  ·  El mundo del juego (.apworld)",
+                       "1  ·  O mundo do jogo (.apworld)", "1  ·  Мир игры (.apworld)", "1  ·  游戏世界（.apworld）"),
+    'ap_carte_yaml': ("2  ·  Ton fichier .yaml", "2  ·  Your .yaml file", "2  ·  あなたの .yaml ファイル",
+                      "2  ·  Tu archivo .yaml", "2  ·  Seu arquivo .yaml", "2  ·  Ваш файл .yaml", "2  ·  你的 .yaml 文件"),
+    'ap_carte_limites': ("Limites de la version de test", "Test version limits", "テスト版の制限",
+                         "Límites de la versión de prueba", "Limites da versão de teste",
+                         "Ограничения тестовой версии", "测试版的限制"),
+    'ap_prep_monde': (
+        "Seule la personne qui génère la partie en a besoin (souvent l'hôte). Le bouton l'installe dans "
+        "Archipelago (version 0.6.8 ou plus).",
+        "Only the person who generates the game needs it (often the host). The button installs it into "
+        "Archipelago (version 0.6.8 or newer).",
+        "必要なのはゲームを生成する人（多くはホスト）だけです。ボタンで Archipelago（0.6.8 以降）にインストールします。",
+        "Solo la necesita quien genera la partida (a menudo el anfitrión). El botón la instala en Archipelago "
+        "(versión 0.6.8 o superior).",
+        "Só quem gera a partida precisa dele (muitas vezes o anfitrião). O botão o instala no Archipelago "
+        "(versão 0.6.8 ou mais recente).",
+        "Нужен только тому, кто генерирует игру (обычно хосту). Кнопка устанавливает его в Archipelago "
+        "(версия 0.6.8 или новее).",
+        "只有生成游戏的人（通常是主持人）需要它。按钮会把它安装到 Archipelago（0.6.8 或更高版本）。"),
+    'ap_prep_yaml': (
+        "Il décrit ta partie : il reprend tes options des onglets du mode solo (personnage, difficulté, armes, "
+        "clés…). Crée-le, puis envoie-le à l'hôte.",
+        "It describes your game, using your options from the solo mode tabs (character, difficulty, weapons, "
+        "keys…). Create it, then send it to the host.",
+        "あなたのゲームの設定です。ソロモードのタブのオプション（キャラクター、難易度、武器、鍵など）を使います。"
+        "作成して、ホストに送ってください。",
+        "Describe tu partida con tus opciones de las pestañas del modo solo (personaje, dificultad, armas, "
+        "llaves…). Créalo y envíaselo al anfitrión.",
+        "Ele descreve sua partida com suas opções das abas do modo solo (personagem, dificuldade, armas, "
+        "chaves…). Crie-o e envie-o ao anfitrião.",
+        "Он описывает вашу игру по настройкам вкладок одиночного режима (персонаж, сложность, оружие, "
+        "ключи…). Создайте его и отправьте хосту.",
+        "它描述你的游戏，沿用单人模式各标签页中的选项（角色、难度、武器、钥匙等）。创建后发给主持人。"),
+    'ap_note_activer_court': (
+        "« Activer » (en haut) installe la seed Archipelago dans le jeu (jeu fermé) et retient la connexion. "
+        "Commence ensuite une partie avec le personnage et la difficulté de ton .yaml. « Désactiver » arrête tout : "
+        "installe une seed normale pour rejouer en solo.",
+        "\"Activate\" (at the top) installs the Archipelago seed into the game (game closed) and remembers the "
+        "connection. Then start a game with the character and difficulty of your .yaml. \"Deactivate\" stops it "
+        "all: install a normal seed to play solo again.",
+        "「有効にする」（上部）でゲームに Archipelago のシードを入れ（ゲームは閉じておく）、接続を記憶します。"
+        "その後、.yaml のキャラクターと難易度でゲームを始めてください。「無効にする」ですべて止まります。"
+        "ソロに戻るには通常のシードを入れてください。",
+        "«Activar» (arriba) instala la seed de Archipelago en el juego (con el juego cerrado) y recuerda la "
+        "conexión. Luego empieza una partida con el personaje y la dificultad de tu .yaml. «Desactivar» lo detiene "
+        "todo: instala una seed normal para volver al modo solo.",
+        "\"Ativar\" (no topo) instala a seed do Archipelago no jogo (com o jogo fechado) e lembra a conexão. "
+        "Depois comece uma partida com o personagem e a dificuldade do seu .yaml. \"Desativar\" para tudo: "
+        "instale uma seed normal para voltar ao modo solo.",
+        "«Включить» (вверху) устанавливает сид Archipelago в игру (игра закрыта) и запоминает подключение. "
+        "Затем начните игру с персонажем и сложностью из вашего .yaml. «Выключить» всё останавливает: "
+        "установите обычный сид, чтобы снова играть одному.",
+        "“启用”（顶部）会把 Archipelago 种子装入游戏（游戏需关闭）并记住连接。然后用 .yaml 中的角色和难度开始游戏。"
+        "“停用”会停止一切：安装普通种子即可回到单人模式。"),
+    'ap_nom_verrouille': (
+        "Grisé car Archipelago est activé avec ce nom : clique sur « Désactiver » (en haut) pour en changer.",
+        "Greyed out because Archipelago is activated with this name: click \"Deactivate\" (at the top) to change it.",
+        "この名前で Archipelago が有効なため変更できません。変更するには上部の「無効にする」を押してください。",
+        "En gris porque Archipelago está activado con este nombre: pulsa «Desactivar» (arriba) para cambiarlo.",
+        "Em cinza porque o Archipelago está ativado com este nome: clique em \"Desativar\" (no topo) para mudá-lo.",
+        "Недоступно, потому что Archipelago включён с этим именем: нажмите «Выключить» (вверху), чтобы изменить.",
+        "已以此名称启用 Archipelago，因此不可更改：点击顶部的“停用”即可修改。"),
+    'ap_malle_rappel': (
+        "Les objets reçus arrivent dans la malle, que tu peux ouvrir n'importe où avec {clavier} (clavier) ou "
+        "{manette} (manette), tant que tu n'as pas trouvé de vraie malle.",
+        "Received items arrive in the item box, which you can open anywhere with {clavier} (keyboard) or "
+        "{manette} (controller), as long as you have not found a real item box.",
+        "受け取ったアイテムはアイテムボックスに届きます。本物のアイテムボックスを見つけるまでは、{clavier}"
+        "（キーボード）または {manette}（コントローラー）でどこでも開けます。",
+        "Los objetos recibidos llegan al baúl, que puedes abrir en cualquier sitio con {clavier} (teclado) o "
+        "{manette} (mando), mientras no hayas encontrado un baúl de verdad.",
+        "Os itens recebidos chegam ao baú, que você pode abrir em qualquer lugar com {clavier} (teclado) ou "
+        "{manette} (controle), enquanto não tiver encontrado um baú de verdade.",
+        "Полученные предметы попадают в сундук, который можно открыть где угодно клавишей {clavier} "
+        "(клавиатура) или {manette} (геймпад), пока вы не нашли настоящий сундук.",
+        "收到的物品会进入道具箱。在找到真正的道具箱之前，可以随时按 {clavier}（键盘）或 {manette}（手柄）打开它。"),
+    'ap_malle_plus': (
+        "→  Comment marche la malle, et changer les touches : onglet « En jeu »",
+        "→  How the item box works, and changing the keys: \"In game\" tab",
+        "→  アイテムボックスの仕組みとキーの変更：「ゲーム内」タブ",
+        "→  Cómo funciona el baúl y cambiar las teclas: pestaña «En el juego»",
+        "→  Como o baú funciona e como mudar as teclas: aba \"No jogo\"",
+        "→  Как работает сундук и как сменить клавиши: вкладка «В игре»",
+        "→  道具箱如何使用、更改按键：见“游戏中”标签页"),
+    'ap_malle_touches2': (
+        "Ouvrir la malle n'importe où :   {clavier} (clavier)   ·   {manette} (manette)",
+        "Open the item box anywhere:   {clavier} (keyboard)   ·   {manette} (controller)",
+        "どこでもアイテムボックスを開く：   {clavier}（キーボード）   ·   {manette}（コントローラー）",
+        "Abrir el baúl en cualquier sitio:   {clavier} (teclado)   ·   {manette} (mando)",
+        "Abrir o baú em qualquer lugar:   {clavier} (teclado)   ·   {manette} (controle)",
+        "Открыть сундук где угодно:   {clavier} (клавиатура)   ·   {manette} (геймпад)",
+        "随处打开道具箱：   {clavier}（键盘）   ·   {manette}（手柄）"),
+    'ap_malle_comment': (
+        "Les objets envoyés par les autres joueurs arrivent dans la malle. Au début de la partie, aucune malle "
+        "n'est accessible : dès ton premier objet Archipelago reçu, {clavier} (clavier) ou {manette} (manette) "
+        "ouvre donc la malle n'importe où, sauf pendant une cinématique ou un passage de porte. Dès que tu entres "
+        "dans une pièce qui a une vraie malle, la malle à distance est désactivée pour le reste de la partie (un "
+        "message le dit en jeu) : sers-toi alors des vraies malles. Si la malle et l'inventaire sont pleins, "
+        "l'objet reçu attend une place libre.",
+        "Items sent by other players arrive in the item box. At the start of the game no item box can be reached: "
+        "as soon as you receive your first Archipelago item, {clavier} (keyboard) or {manette} (controller) opens "
+        "the item box anywhere, except during a cutscene or a door transition. As soon as you enter a room that "
+        "has a real item box, the remote item box is turned off for the rest of the game (an in-game message says "
+        "so): use the real item boxes from then on. If the item box and the inventory are full, the received item "
+        "waits for a free slot.",
+        "ほかのプレイヤーから届いたアイテムはアイテムボックスに入ります。序盤はどのアイテムボックスにも行けないので、"
+        "最初の Archipelago アイテムを受け取ると、{clavier}（キーボード）または {manette}（コントローラー）で"
+        "どこでも開けます（ムービー中や扉の移動中を除く）。本物のアイテムボックスがある部屋に入ると、"
+        "このどこでもアイテムボックスはそのゲームの間ずっと無効になります（ゲーム内に表示されます）。"
+        "以後は本物のアイテムボックスを使ってください。ボックスもインベントリも満杯なら、"
+        "受け取ったアイテムは空きができるまで待ちます。",
+        "Los objetos enviados por los demás jugadores llegan al baúl. Al principio de la partida no se puede "
+        "llegar a ningún baúl: en cuanto recibes tu primer objeto de Archipelago, {clavier} (teclado) o {manette} "
+        "(mando) abre el baúl en cualquier sitio, salvo durante una cinemática o al cruzar una puerta. En cuanto "
+        "entras en una sala con un baúl de verdad, el baúl a distancia se desactiva el resto de la partida (un "
+        "mensaje lo indica en el juego): usa entonces los baúles de verdad. Si el baúl y el inventario están "
+        "llenos, el objeto recibido espera un hueco libre.",
+        "Os itens enviados pelos outros jogadores chegam ao baú. No início da partida nenhum baú está ao "
+        "alcance: assim que você recebe seu primeiro item do Archipelago, {clavier} (teclado) ou {manette} "
+        "(controle) abre o baú em qualquer lugar, exceto durante uma cena ou ao passar por uma porta. Assim que "
+        "você entra numa sala com um baú de verdade, o baú à distância é desativado pelo resto da partida (uma "
+        "mensagem avisa no jogo): use então os baús de verdade. Se o baú e o inventário estiverem cheios, o item "
+        "recebido espera uma vaga livre.",
+        "Предметы от других игроков попадают в сундук. В начале игры ни один сундук недоступен: как только вы "
+        "получите первый предмет Archipelago, {clavier} (клавиатура) или {manette} (геймпад) открывает сундук "
+        "где угодно, кроме катсцен и прохода через дверь. Как только вы войдёте в комнату с настоящим сундуком, "
+        "сундук на расстоянии отключается до конца игры (об этом скажет сообщение в игре): дальше пользуйтесь "
+        "настоящими сундуками. Если сундук и инвентарь заполнены, полученный предмет ждёт свободного места.",
+        "其他玩家送来的物品会进入道具箱。游戏开始时无法到达任何道具箱：收到第一个 Archipelago 物品后，按 "
+        "{clavier}（键盘）或 {manette}（手柄）即可随处打开道具箱（过场动画和开门过程中除外）。一旦进入有真正道具箱的"
+        "房间，远程道具箱会在本局剩余时间内停用（游戏内会有提示）：之后请使用真正的道具箱。如果道具箱和物品栏都满了，"
+        "收到的物品会等待空位。"),
+    'ap_touches_titre': ("Changer les touches", "Change the keys", "キーの変更", "Cambiar las teclas",
+                         "Mudar as teclas", "Сменить клавиши", "更改按键"),
+    'ap_touche_clavier': ("Clavier", "Keyboard", "キーボード", "Teclado", "Teclado", "Клавиатура", "键盘"),
+    'ap_touche_manette': ("Manette", "Controller", "コントローラー", "Mando", "Controle", "Геймпад", "手柄"),
+    'ap_touches_note': (
+        "Clique sur la touche du clavier puis appuie sur la nouvelle ; choisis un ou deux boutons de manette. "
+        "Pris en compte au prochain lancement du jeu (change-les jeu fermé).",
+        "Click the keyboard key, then press the new one; pick one or two controller buttons. Applied the next "
+        "time the game starts (change them with the game closed).",
+        "キーボードのボタンを押してから新しいキーを押してください。コントローラーは 1 つか 2 つのボタンを選びます。"
+        "次にゲームを起動したときに反映されます（ゲームを閉じて変更してください）。",
+        "Haz clic en la tecla del teclado y pulsa la nueva; elige uno o dos botones del mando. Se aplica la "
+        "próxima vez que se inicie el juego (cámbialas con el juego cerrado).",
+        "Clique na tecla do teclado e aperte a nova; escolha um ou dois botões do controle. Vale a partir da "
+        "próxima vez que o jogo abrir (mude com o jogo fechado).",
+        "Нажмите на кнопку клавиатуры, затем нажмите новую клавишу; выберите одну или две кнопки геймпада. "
+        "Применится при следующем запуске игры (меняйте при закрытой игре).",
+        "点击键盘按钮后按下新按键；手柄可选一个或两个按钮。下次启动游戏时生效（请在游戏关闭时修改）。"),
+    'ap_touches_enregistrees': (
+        "Enregistré : pris en compte au prochain lancement du jeu.", "Saved: applied the next time the game starts.",
+        "保存しました：次にゲームを起動したときに反映されます。",
+        "Guardado: se aplica la próxima vez que se inicie el juego.",
+        "Salvo: vale a partir da próxima vez que o jogo abrir.",
+        "Сохранено: применится при следующем запуске игры.", "已保存：下次启动游戏时生效。"),
+    'ap_touche_attente': (
+        "Appuie sur la nouvelle touche… (Échap : annuler)", "Press the new key… (Esc: cancel)",
+        "新しいキーを押してください…（Esc：キャンセル）", "Pulsa la nueva tecla… (Esc: cancelar)",
+        "Aperte a nova tecla… (Esc: cancelar)", "Нажмите новую клавишу… (Esc — отмена)",
+        "请按下新按键…（Esc：取消）"),
+    'ap_touche_invalide': (
+        "Touche non prise en charge : choisis une lettre, un chiffre, F1 à F12 ou une touche comme Espace ou Tab.",
+        "Key not supported: pick a letter, a digit, F1 to F12 or a key such as Space or Tab.",
+        "このキーは使えません。英字、数字、F1〜F12、またはスペースや Tab などのキーを選んでください。",
+        "Tecla no admitida: elige una letra, un número, F1 a F12 o una tecla como Espacio o Tab.",
+        "Tecla não suportada: escolha uma letra, um número, F1 a F12 ou uma tecla como Espaço ou Tab.",
+        "Клавиша не поддерживается: выберите латинскую букву, цифру, F1–F12 или клавишу вроде Пробела или Tab.",
+        "不支持此按键：请选择字母、数字、F1–F12，或空格、Tab 等按键。"),
+    'ap_touches_identiques': (
+        "Choisis deux boutons différents.", "Pick two different buttons.", "異なる 2 つのボタンを選んでください。",
+        "Elige dos botones distintos.", "Escolha dois botões diferentes.", "Выберите две разные кнопки.",
+        "请选择两个不同的按钮。"),
+})
+ALLEMAND_ITALIEN.update({
+    'ap_onglet_jouer': ("Spielen", "Gioca"),
+    'ap_onglet_preparer': ("apworld / yaml vorbereiten", "Prepara apworld / yaml"),
+    'ap_onglet_en_jeu': ("Im Spiel", "In gioco"),
+    'ap_carte_monde': ("1  ·  Die Spielwelt (.apworld)", "1  ·  Il mondo del gioco (.apworld)"),
+    'ap_carte_yaml': ("2  ·  Deine .yaml-Datei", "2  ·  Il tuo file .yaml"),
+    'ap_carte_limites': ("Grenzen der Testversion", "Limiti della versione di prova"),
+    'ap_prep_monde': (
+        "Nur wer das Spiel generiert, braucht sie (oft der Host). Der Knopf installiert sie in Archipelago "
+        "(Version 0.6.8 oder neuer).",
+        "Serve solo a chi genera la partita (spesso l'host). Il pulsante lo installa in Archipelago "
+        "(versione 0.6.8 o successiva)."),
+    'ap_prep_yaml': (
+        "Sie beschreibt dein Spiel mit deinen Optionen aus den Tabs des Solomodus (Figur, Schwierigkeit, Waffen, "
+        "Schlüssel…). Erstelle sie und schicke sie dem Host.",
+        "Descrive la tua partita con le opzioni delle schede della modalità singola (personaggio, difficoltà, "
+        "armi, chiavi…). Crealo e invialo all'host."),
+    'ap_note_activer_court': (
+        "„Aktivieren“ (oben) installiert den Archipelago-Seed ins Spiel (Spiel geschlossen) und merkt sich die "
+        "Verbindung. Starte dann ein Spiel mit Figur und Schwierigkeit deiner .yaml. „Deaktivieren“ beendet alles: "
+        "installiere einen normalen Seed, um wieder allein zu spielen.",
+        "«Attiva» (in alto) installa il seed Archipelago nel gioco (a gioco chiuso) e ricorda la connessione. "
+        "Poi inizia una partita con il personaggio e la difficoltà del tuo .yaml. «Disattiva» ferma tutto: "
+        "installa un seed normale per tornare a giocare da solo."),
+    'ap_nom_verrouille': (
+        "Ausgegraut, weil Archipelago mit diesem Namen aktiviert ist: Klicke oben auf „Deaktivieren“, um ihn zu "
+        "ändern.",
+        "Disattivato perché Archipelago è attivato con questo nome: clicca su «Disattiva» (in alto) per cambiarlo."),
+    'ap_malle_rappel': (
+        "Empfangene Gegenstände kommen in die Kiste, die du überall mit {clavier} (Tastatur) oder {manette} "
+        "(Controller) öffnen kannst, solange du keine echte Kiste gefunden hast.",
+        "Gli oggetti ricevuti arrivano nel baule, che puoi aprire ovunque con {clavier} (tastiera) o {manette} "
+        "(controller), finché non hai trovato un baule vero."),
+    'ap_malle_plus': ("→  Wie die Kiste funktioniert und Tasten ändern: Tab „Im Spiel“",
+                      "→  Come funziona il baule e cambiare i tasti: scheda «In gioco»"),
+    'ap_malle_touches2': ("Kiste überall öffnen:   {clavier} (Tastatur)   ·   {manette} (Controller)",
+                          "Aprire il baule ovunque:   {clavier} (tastiera)   ·   {manette} (controller)"),
+    'ap_malle_comment': (
+        "Gegenstände anderer Spieler kommen in die Kiste. Zu Spielbeginn ist keine Kiste erreichbar: Sobald du "
+        "deinen ersten Archipelago-Gegenstand erhältst, öffnet {clavier} (Tastatur) oder {manette} (Controller) "
+        "die Kiste überall, außer während einer Zwischensequenz oder eines Türübergangs. Sobald du einen Raum mit "
+        "einer echten Kiste betrittst, ist die Kiste aus der Ferne für den Rest des Spiels aus (eine Meldung im "
+        "Spiel sagt es): Nutze dann die echten Kisten. Sind Kiste und Inventar voll, wartet der Gegenstand auf "
+        "einen freien Platz.",
+        "Gli oggetti inviati dagli altri giocatori arrivano nel baule. All'inizio della partita nessun baule è "
+        "raggiungibile: appena ricevi il tuo primo oggetto Archipelago, {clavier} (tastiera) o {manette} "
+        "(controller) apre il baule ovunque, tranne durante una scena o il passaggio di una porta. Appena entri in "
+        "una stanza con un baule vero, il baule a distanza si disattiva per il resto della partita (un messaggio "
+        "lo dice in gioco): usa allora i bauli veri. Se baule e inventario sono pieni, l'oggetto ricevuto aspetta "
+        "un posto libero."),
+    'ap_touches_titre': ("Tasten ändern", "Cambiare i tasti"),
+    'ap_touche_clavier': ("Tastatur", "Tastiera"),
+    'ap_touche_manette': ("Controller", "Controller"),
+    'ap_touches_note': (
+        "Klicke auf die Tastatur-Taste und drücke dann die neue; wähle einen oder zwei Controller-Knöpfe. Gilt "
+        "ab dem nächsten Spielstart (bei geschlossenem Spiel ändern).",
+        "Clicca sul tasto della tastiera e premi quello nuovo; scegli uno o due pulsanti del controller. Vale dal "
+        "prossimo avvio del gioco (cambiali a gioco chiuso)."),
+    'ap_touches_enregistrees': ("Gespeichert: gilt ab dem nächsten Spielstart.",
+                                "Salvato: vale dal prossimo avvio del gioco."),
+    'ap_touche_attente': ("Drücke die neue Taste… (Esc: abbrechen)", "Premi il nuovo tasto… (Esc: annulla)"),
+    'ap_touche_invalide': (
+        "Taste nicht unterstützt: Wähle einen Buchstaben, eine Ziffer, F1 bis F12 oder eine Taste wie Leertaste "
+        "oder Tab.",
+        "Tasto non supportato: scegli una lettera, una cifra, da F1 a F12 o un tasto come Spazio o Tab."),
+    'ap_touches_identiques': ("Wähle zwei verschiedene Knöpfe.", "Scegli due pulsanti diversi."),
+})
+# ------------------------------------------------------------ « Ce qui change en jeu » : vrais noms, batterie de Jill (10/12/2026)
+T.update({
+    'ap_point_objets': (
+        "Objets Archipelago : les objets des autres joueurs ont la forme du logo Archipelago. Au ramassage, le jeu "
+        "affiche leur vrai nom et leur propriétaire (ex. « Map Bombs (Nefer) ») ; ils ne prennent jamais de case "
+        "et partent tout de suite chez leur propriétaire.",
+        "Archipelago items: other players' items look like the Archipelago logo. When you pick one up, the game "
+        "shows its real name and owner (e.g. \u201cMap Bombs (Nefer)\u201d); they never take a slot and go "
+        "straight to their owner.",
+        "Archipelago アイテム：ほかのプレイヤーのアイテムは Archipelago のロゴの形をしています。拾うと本当の名前と"
+        "持ち主が表示され（例：「Map Bombs (Nefer)」）、枠を使わずにすぐ持ち主に送られます。",
+        "Objetos de Archipelago: los objetos de otros jugadores tienen la forma del logo de Archipelago. Al "
+        "recogerlos, el juego muestra su nombre real y su dueño (p. ej. «Map Bombs (Nefer)»); nunca ocupan un "
+        "hueco y van directos a su dueño.",
+        "Itens do Archipelago: os itens de outros jogadores têm a forma do logo do Archipelago. Ao pegá-los, o "
+        "jogo mostra o nome real e o dono (ex.: \u201cMap Bombs (Nefer)\u201d); eles nunca ocupam espaço e vão "
+        "direto para o dono.",
+        "Предметы Archipelago: предметы других игроков выглядят как логотип Archipelago. При подборе игра "
+        "показывает их настоящее название и владельца (например, «Map Bombs (Nefer)»); они не занимают ячейку и "
+        "сразу уходят владельцу.",
+        "Archipelago 物品：其他玩家的物品外形是 Archipelago 的标志。拾取时游戏会显示它的真实名称和主人（例如"
+        "“Map Bombs (Nefer)”）；它们不占格子，会直接送到主人那里。"),
+    'ap_point_defense': (
+        "Objets de défense : les poignards, grenades aveuglantes et batteries au lithium reçus vont directement "
+        "dans l'Arsenal tactique, comme au ramassage.",
+        "Defense items: received daggers, flash grenades and lithium batteries go straight into the tactical "
+        "arsenal, as when you pick them up.",
+        "防御アイテム：受け取ったダガー、閃光手榴弾、リチウムバッテリーは、拾ったときと同じように直接"
+        "タクティカルアーセナルに入ります。",
+        "Objetos de defensa: las dagas, granadas cegadoras y baterías de litio recibidas van directamente al "
+        "arsenal táctico, como al recogerlas.",
+        "Itens de defesa: as adagas, granadas de luz e baterias de lítio recebidas vão direto para o arsenal "
+        "tático, como ao pegá-las.",
+        "Предметы самообороны: полученные кинжалы, светошумовые гранаты и литиевые батареи сразу попадают в "
+        "тактический арсенал, как при подборе.",
+        "防御物品：收到的匕首、闪光弹和锂电池会像拾取时一样直接进入战术军械库。"),
+})
+ALLEMAND_ITALIEN.update({
+    'ap_point_objets': (
+        "Archipelago-Gegenstände: Die Gegenstände anderer Spieler haben die Form des Archipelago-Logos. Beim "
+        "Aufheben zeigt das Spiel ihren echten Namen und Besitzer (z. B. „Map Bombs (Nefer)“); sie belegen nie "
+        "einen Platz und gehen sofort an ihren Besitzer.",
+        "Oggetti Archipelago: gli oggetti degli altri giocatori hanno la forma del logo Archipelago. Quando li "
+        "raccogli, il gioco mostra il loro vero nome e il proprietario (es. «Map Bombs (Nefer)»); non occupano "
+        "mai uno slot e vanno subito al proprietario."),
+    'ap_point_defense': (
+        "Verteidigungsgegenstände: Erhaltene Dolche, Blendgranaten und Lithiumbatterien kommen direkt ins "
+        "taktische Arsenal, wie beim Aufheben.",
+        "Oggetti di difesa: i pugnali, le granate accecanti e le batterie al litio ricevuti vanno direttamente "
+        "nell'arsenale tattico, come quando li raccogli."),
+})
 for _cle, _traductions in ALLEMAND_ITALIEN.items():
     T[_cle] = T[_cle] + _traductions
 

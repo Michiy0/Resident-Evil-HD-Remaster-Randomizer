@@ -58,7 +58,7 @@ or strategies.
 </tr>
 </table>
 
-## Status: version 0.9.9
+## Status: version 0.9.9.1
 
 | Supported | Coming |
 |---|---|
@@ -130,6 +130,7 @@ randomizer app.
   controller), as soon as you have received your first Archipelago item. It is turned off for the rest of the
   game once you enter a room with a real item box (a message tells you). Items wait if the box and the inventory
   are both full.
+- **Remote item box keys**: change them in the app's *Archipelago* tab, *In game* sub-tab (applied the next time the game starts).
 - **Defense items** you receive (dagger, flash grenade, Jill's lithium battery) go straight into the **tactical arsenal**, like when you
   pick them up.
 - **Goal**: reaching the ending tells the server your game is finished.

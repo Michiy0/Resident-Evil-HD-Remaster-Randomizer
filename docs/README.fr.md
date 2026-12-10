@@ -62,7 +62,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 </tr>
 </table>
 
-## État : version 0.9.9
+## État : version 0.9.9.1
 
 | Pris en charge | À venir |
 |---|---|
@@ -131,6 +131,7 @@ l'application du randomizer.
   **malle à distance** s'ouvre n'importe où avec la touche **B** (clavier) ou **L3 + R3** (les deux sticks
   enfoncés, manette), dès le premier objet reçu. Elle se coupe pour toute la partie dès que tu entres dans une
   pièce qui a une vraie malle (un message le dit).
+- **Touches de la malle à distance** : change-les dans l'onglet *Archipelago* de l'application, sous-onglet *En jeu* (prises en compte au prochain lancement du jeu).
 - **Objets de défense** reçus (poignard, grenade aveuglante, batterie au lithium de Jill) : directement dans
   l'**Arsenal tactique**, comme au ramassage.
 - **Objectif** : atteindre la fin prévient le serveur que ta partie est terminée.

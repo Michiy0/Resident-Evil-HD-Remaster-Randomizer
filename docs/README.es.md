@@ -130,6 +130,7 @@ aplicación del randomizer.
   distancia** se abre en cualquier sitio con la tecla **B** (teclado) o **L3 + R3** (los dos sticks pulsados,
   mando), desde el primer objeto recibido. Se desactiva para toda la partida en cuanto entras en una sala con un
   baúl de verdad (un mensaje lo indica).
+- **Teclas del baúl a distancia**: cámbialas en la pestaña *Archipelago* de la aplicación, subpestaña *En el juego* (se aplican la próxima vez que se inicie el juego).
 - **Objetos de defensa** recibidos (daga, granada cegadora, batería de litio de Jill): directamente al **arsenal
   táctico**, como al recogerlos.
 - **Objetivo**: llegar al final avisa al servidor de que tu partida ha terminado.

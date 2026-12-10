@@ -131,6 +131,7 @@ randomizer.
   **baule a distanza** si apre ovunque con il tasto **B** (tastiera) o **L3 + R3** (entrambi gli stick premuti,
   controller), dal primo oggetto ricevuto. Si disattiva per tutta la partita appena entri in una stanza con un vero
   baule (un messaggio lo dice).
+- **Tasti del baule a distanza**: cambiali nella scheda *Archipelago* dell'app, sottoscheda *In gioco* (valgono dal prossimo avvio del gioco).
 - **Oggetti di difesa** ricevuti (pugnale, granata accecante, batteria al litio di Jill): direttamente
   nell'**arsenale tattico**, come quando li raccogli.
 - **Obiettivo**: raggiungere il finale avvisa il server che la tua partita è finita.

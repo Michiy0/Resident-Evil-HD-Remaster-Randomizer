@@ -132,6 +132,7 @@ Randomizer-App.
   öffnet sich eine **Kiste aus der Ferne** überall mit der Taste **B** (Tastatur) oder **L3 + R3** (beide Sticks
   gedrückt, Controller), sobald du den ersten Gegenstand erhalten hast. Sie wird für das ganze Spiel abgeschaltet,
   sobald du einen Raum mit einer echten Kiste betrittst (eine Meldung sagt es).
+- **Tasten der Kiste aus der Ferne**: änderbar im Tab *Archipelago* der App, Unter-Tab *Im Spiel* (gilt ab dem nächsten Spielstart).
 - **Verteidigungsgegenstände** (Dolch, Blendgranate, Jills Lithiumbatterie) kommen direkt ins **taktische
   Arsenal**, wie beim Aufheben.
 - **Ziel**: Wenn du das Ende erreichst, weiß der Server, dass dein Spiel abgeschlossen ist.

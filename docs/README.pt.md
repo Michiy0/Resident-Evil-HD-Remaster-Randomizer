@@ -129,6 +129,7 @@ o app do randomizer.
   abre em qualquer lugar com a tecla **B** (teclado) ou **L3 + R3** (os dois analógicos pressionados, controle), a
   partir do primeiro item recebido. Ele é desativado para toda a partida assim que você entra numa sala com um baú
   de verdade (uma mensagem avisa).
+- **Teclas do baú à distância**: mude-as na aba *Archipelago* do app, subaba *No jogo* (valem a partir do próximo início do jogo).
 - **Itens de defesa** recebidos (adaga, granada de luz, bateria de lítio da Jill): direto para o **arsenal
   tático**, como ao pegá-los.
 - **Objetivo**: chegar ao final avisa o servidor de que sua partida terminou.
