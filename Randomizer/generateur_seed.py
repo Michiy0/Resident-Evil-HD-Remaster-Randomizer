@@ -103,6 +103,13 @@ DIFFICULTE_JEU = {"Facile": 0, "Normal": 1, "Difficile": 2, "Très facile": 3, "
 ZONES_NON_SURES = set()
 
 
+# Supports où le joueur REPOSE un objet clé : une fois l'objet posé, le jeu le traite comme un objet à ramasser, mais
+# ce n'est pas un emplacement d'origine. Jamais mélangés, quels que soient le personnage, la difficulté et le tableur
+# (bug de Nefer, Jill, 10/12/2026 : l'objet en métal et pierre reposé en 11A devenait une herbe verte, chemin de la
+# résidence et du labo bloqué). (pièce, id de l'objet)
+SUPPORTS_REPOSE = {("11a", 53)}
+
+
 def lire_emplacements(chemin, personnage="Chris", difficulte="Facile"):
     wb = load_workbook(chemin, data_only=True)
     ZONES_NON_SURES.clear()
@@ -140,7 +147,9 @@ def lire_emplacements(chemin, personnage="Chris", difficulte="Facile"):
         # cassé du compacteur, disque MO de la statue du tigre) ; la logique sait ce qu'il faut pour l'obtenir.
         # « événement (boss) » : pareil, lâché par un boss (dernier livre vol. 2 du serpent, 216 ; 07/12/2026) ; la DLL
         # le voit passer à sa création comme un objet posé (journal de Nefer : « Placement non reconnu piece=216 id=92 »)
-        if fiche["chemin"] not in ("posé", "événement (énigme)", "événement (boss)") or not fiche["empreinte"]:
+        if (fiche["piece"], fiche["id"]) in SUPPORTS_REPOSE:
+            ignores.append((fiche, "support où le joueur repose un objet clé (pas un emplacement d'origine)"))
+        elif fiche["chemin"] not in ("posé", "événement (énigme)", "événement (boss)") or not fiche["empreinte"]:
             ignores.append((fiche, "pas de valeurs fixes complètes ou pas un objet posé"))
         elif zone in zones_vues:
             # plusieurs objets dans la même zone (ex. les symboles d'une tombe) : la DLL reconnaît un emplacement
@@ -379,7 +388,10 @@ IDS_SANS_RISQUE_SERRE = {126}
 # objet ordinaire y va, jamais une arme, une clé ou un objet d'énigme.
 # 408 / 100 : objet sur le cadavre de la galerie de la résidence (insecticide d'origine). Une fois les abeilles tuées,
 # le jeu ne le crée plus (test du 28/11/2026, Nefer et Jojo) : s'il n'a pas été ramassé avant, il est perdu.
-EMPLACEMENTS_RISQUES = {("412", 13), ("408", 100)}
+# 210 / 13 : fusil d'assaut de Jill au grenier (10/12/2026) : Nefer a eu une partie Jill où le premier serpent
+# n'apparaît jamais (musique du combat seule, une autre cinématique l'a fait disparaître) ; l'arrivée de l'objet du
+# grenier n'est donc pas garantie (la note du 04/12 « sans risque » était fausse).
+EMPLACEMENTS_RISQUES = {("412", 13), ("408", 100), ("210", 13)}
 
 # Chien du balcon (203, collier d'origine, appelé avec le sifflet) : une fois la Plante 42 tuée, les ennemis du manoir
 # sont remplacés par des Hunters et le chien ne vient plus (Nefer, 28/11/2026 ; piège déjà noté par Benn). Il peut

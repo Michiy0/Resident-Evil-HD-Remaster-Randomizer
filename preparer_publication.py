@@ -83,6 +83,11 @@ FICHIERS = {
     "Randomizer/touche_RB.png": "Randomizer/touche_RB.png",
     "Randomizer/creer_touches_manette.py": "Randomizer/creer_touches_manette.py",
     "Randomizer/mise_a_jour.py": "Randomizer/mise_a_jour.py",
+    "Randomizer/ws_mini.py": "Randomizer/ws_mini.py",                    # WebSocket minimal (Archipelago)
+    "Randomizer/client_archipelago.py": "Randomizer/client_archipelago.py",  # client Archipelago (onglet)
+    "Randomizer/modele_archipelago.py": "Randomizer/modele_archipelago.py",  # pièce au logo (objets Archipelago)
+    "Randomizer/archipelago_donnees.json": "Randomizer/archipelago_donnees.json",  # lieux / objets (construire_apworld)
+    "Randomizer/re_hd_remaster.apworld": "Randomizer/re_hd_remaster.apworld",  # monde Archipelago (bouton d'installation)
     "Randomizer/noms_jeu.py": "Randomizer/noms_jeu.py",
     "images/progression.svg": "images/progression.svg",
     "images/progression_en.svg": "images/progression_en.svg",
@@ -104,6 +109,7 @@ FICHIERS = {
     "images/appli_qualite_en.png": "images/appli_qualite_en.png",
     "images/avant_apres.gif": "images/avant_apres.gif",
     "images/messages_archipelago.gif": "images/messages_archipelago.gif",
+    "images/objet_archipelago.gif": "images/objet_archipelago.gif",   # objet Archipelago en jeu (README)
     "Randomizer/creer_icone.py": "Randomizer/creer_icone.py",
     "Randomizer/construire_exe.bat": "Randomizer/construire_exe.bat",
     "Randomizer/construire_linux.sh": "Randomizer/construire_linux.sh",

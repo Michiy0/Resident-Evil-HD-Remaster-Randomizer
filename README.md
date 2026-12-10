@@ -25,15 +25,15 @@ or strategies.
 - **Nothing else to install**: a small DLL loads with the game and does the work. No game file is modified.
 - **Quality of Life**: door skip, borderless window, 120 FPS, hidden mouse cursor and the game's display
   settings, built in; plus **Launch the game** and **Add to Steam** buttons (with its own Steam artwork).
-- **Chris and Jill**: Chris in Easy (Normal and Hard provisional), Jill in Very Easy, in a new game and in
-  *Once Again*.
+- **Chris and Jill**: Chris in Very Easy and Easy, Jill in Very Easy, in a new game and in *Once Again*; Normal
+  and Hard are playable for both (provisional).
 - **Windows and Steam Deck**: a Windows app, and a native Linux app for the Steam Deck. The app can be
   used with a **controller** (and with the trackpads on Steam Deck).
 - **9 languages**: English, French, German, Italian, Japanese, Spanish, Portuguese, Russian and Chinese (system language
   by default).
 - **Community project**: every player can help survey the game's items with the built-in survey mode.
-- **Archipelago support coming**: the randomizer is being prepared for [Archipelago](https://archipelago.gg),
-  the multi-game randomizer (see [Archipelago](#archipelago-coming-soon)).
+- **Archipelago (beta)**: play Resident Evil HD Remaster in an [Archipelago](https://archipelago.gg) multiworld,
+  with other players and other games (see [Archipelago](#archipelago-beta)).
 
 ## Screenshots
 
@@ -58,11 +58,11 @@ or strategies.
 </tr>
 </table>
 
-## Status: version 0.9.8.9.1
+## Status: version 0.9.9
 
 | Supported | Coming |
 |---|---|
-| Chris, Easy difficulty (whole game surveyed, laboratory included); **Chris, Normal and Hard: provisional** (our Easy survey plus Benn Powell's data, checked with short surveys; keys and important items only go to safe locations); **Jill, Very Easy difficulty** (whole game surveyed by Nefer, new game and *Once Again*; keys logic adapted: lock pick, lighter, grenade launcher; empty V-JOLT bottles option, random or always before Plant 42; to be tested in game) | Other difficulties |
+| **Chris, Very Easy and Easy** (whole game surveyed, laboratory included; Very Easy by Arver); **Chris, Normal and Hard: provisional** (our Easy survey plus Benn Powell's data, checked with short surveys; keys and important items only go to safe locations); **Jill, Very Easy** (whole game surveyed by Nefer; keys logic adapted: lock pick, lighter, grenade launcher; empty V-JOLT bottles option, random or always before Plant 42); **Jill, Normal and Hard: provisional** (Nefer's Very Easy survey plus Benn Powell's data). New game and *Once Again* | Jill in Easy (needs a survey) |
 | 164 placed-item locations: ammo (handgun, shotgun and magnum), green, red and blue herbs, ink ribbons, daggers, flash grenades, self-defense gun, first aid sprays and boxes | — |
 | **Random keys** and **random puzzle items** options, **with logic**: the game always stays completable (a key never ends up behind the door it opens). Each key and puzzle item can be ticked or unticked; the 3 MO disks can be chosen one by one. Mansion, courtyard, residence and laboratory, including puzzles (tiger statue, dog collar, grave crests, fish tank, insecticide, slide filter, MO terminals, fuse, fuel capsule…) | The bee specimen and the hookless lure of the fish tank puzzle (the puzzle locks up if they are moved, so they stay in place) |
 | **Items visible on the ground**: the new item appears in the room and in the preview before pickup, including items dropped or revealed during the game (dog collar, grave crests), items obtained by examining something (fireplace emblem, fish hook) and items taken during a short scene (fuel capsule machine, Enrico's room); **random starting item box** option (also in *Once Again*); **Closet Key from the start** option | — |
@@ -71,7 +71,8 @@ or strategies.
 | **Fun** section: **bonus weapons** (unlimited Samurai Edge and rocket launcher, each replacing a random item) and **fuel capsule already full** (it explodes if you run, get hit or shoot!). **For the crazy ones**: important items in the greenhouse, **signal rockets anywhere**, **golden emblem shuffled**, **flamethrower shuffled** (Chris: have it on you before picking up the item in the boulder passage, the door closes behind you), **self-defense gun possible at the start** (with the guaranteed starting weapon, the one-bullet self-defense gun can come out like any weapon), **ending guaranteed only** (only the ending is checked: some keys or items may never be found) and **no logic** (pure chaos, the game is almost always blocked) | — |
 | **Hints** tab: where is each important item (area, then exact room) and does each room hide something, every hint hidden until you click it, with a search bar. **Spoiler** with a colour code by kind of item (keys, puzzle items, weapons, healing, ammo, ink ribbons), weapon ammo spelled out and the starting inventory | — |
 | **Quality of Life** tab: **door skip** (no door-opening animations), **borderless window**, **120 FPS** (borderless or windowed), **hidden mouse cursor**, and the game's display settings (resolution, refresh rate, vertical sync); **Launch the game** and **Add to Steam** buttons (non-Steam shortcut with its own artwork and, on Steam Deck, its own controls: right trackpad = mouse, left trackpad = scroll) | — |
-| Windows and **Steam Deck** (tested in game under Proton, SD card included); Linux. **Controller support** in the app: D-pad to move, A to confirm, B to cancel, LT / RT to change tabs, LB / RB for sub-tabs, right stick to scroll | **[Archipelago](#archipelago-coming-soon)** support |
+| Windows and **Steam Deck** (tested in game under Proton, SD card included); Linux. **Controller support** in the app: D-pad to move, A to confirm, B to cancel, LT / RT to change tabs, LB / RB for sub-tabs, right stick to scroll | — |
+| **[Archipelago](#archipelago-beta)** (beta): Chris (all difficulties) and Jill (Very Easy, Normal, Hard); the world installs from the app, the `.yaml` uses the solo options, the client starts with the game; other players' items show the Archipelago logo and their real name, received items go to a remote item box | DeathLink, items given by scenes (such as Barry's grenade launcher) |
 
 **Required game version**: the current Steam `bhd.exe` (9,640,360 bytes, SHA-256
 `39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A`). The app checks it; on any other
@@ -81,30 +82,65 @@ version the randomizer stays inactive and the game is untouched.
 
 The randomizer is already playable, but a lot is still planned. Roughly in order:
 
-1. **Jill**: test her support in game (keys logic, knife ground model, V-JOLT bottles).
-2. **Other difficulties**: Chris Normal and Hard are already playable (provisional); next, Jill in Normal and Hard
-   (from Benn Powell's data, checked in game), then Chris Very Easy and Jill Easy, which need a survey.
+1. **Other difficulties**: Jill in Easy needs a survey (new game, *II. Gamer*); short surveys in Normal and Hard
+   would confirm the provisional data, for Chris and Jill.
+2. **[Archipelago](#archipelago-beta)** (beta): a real game with several players, DeathLink, and the items given by
+   scenes.
 3. **The flamethrower** (Chris only): test the *For the crazy ones* option in game.
 4. **Random enemies**: shuffle which enemies appear in each room.
 5. **Random doors**: each door leads to a different room than usual.
-6. **[Archipelago](#archipelago-coming-soon)**: play in a multiworld with other games. Items received from other players will be shown **in game**.
 
 You can help right now by surveying item locations: see [Help the project](#help-the-project).
 
-## Archipelago (coming soon)
+## Archipelago (beta)
 
 [Archipelago](https://archipelago.gg) is a multi-game randomizer: the items of your game can end up in other
-players' games (and the other way round), each on their own game, at the same time. Support for Resident Evil
-HD Remaster is being prepared.
+players' games (and the other way round), each on their own game, at the same time.
 
-<p align="center"><img src="images/messages_archipelago.gif" alt="In-game messages: items received from and sent to other players, with the game's item icons" width="720"><br><sub>Already working in the game (demo with sample messages): items received from other players and items you send them appear in the top-left corner, with the game's own item icon — no need to look at the app while playing</sub></p>
+<p align="center"><img src="images/messages_archipelago.gif" alt="In-game messages: items received from and sent to other players, with the game's item icons" width="720"><br><sub>Items received from other players and items you send them appear in the top-left corner, with the game's own item icon — no need to look at the app while playing</sub></p>
 
-- **Already in the app**: an *Archipelago* tab with the connection form (server, player name, password,
-  DeathLink), greyed out for now, and the list of what is left to do.
-- **Still to do**: reporting each picked-up location to the server, receiving other players' items (into the item box, then a waiting list when it is full), the game's Archipelago "world"
-  (`.apworld` file: items, locations, rules) and sending the goal (ending) to the server.
+**What you need**: [Archipelago](https://github.com/ArchipelagoMW/Archipelago/releases) 0.6.8 or newer, and the
+randomizer app.
 
-No date yet. Keys and puzzle items with logic, the step it was waiting for, are done since v0.9.8.
+### Setting up
+
+1. **Install the world** (`re_hd_remaster.apworld`): in the app's *Archipelago* tab, click **Install the world into
+   Archipelago**. You can also do it by hand: the file is in the app's folder and on the release page; put it in
+   Archipelago's `custom_worlds` folder. Everyone who generates the multiworld needs it (usually the host).
+2. **Create your `.yaml`**: choose your options in the solo tabs (character, difficulty, random weapons, starting weapon, keys and puzzle
+   items, flamethrower, flares, dangerous greenhouse, self-defense start,
+   random starting knife and item box), enter your player name in the
+   *Archipelago* tab, then click **Create my .yaml file**. Send it to the host, who generates the multiworld as
+   for any other game.
+3. **Connect**: in the *Archipelago* tab, enter the server (address:port), your player name and the password if
+   there is one, then click **Enable**. The client then starts by itself **with the game**: no window to keep
+   open. On Linux / Steam Deck, the tab gives a launch option to copy into Steam (not tested yet).
+4. **Play**: start a **new game** with the character and difficulty of your `.yaml` (see the limits below). The randomized items are placed when you
+   enter each room, like in solo mode.
+
+### In game
+
+<p align="center"><img src="images/objet_archipelago.gif" alt="An Archipelago item in game: a small Archipelago logo with a blinking glow, on a crate of the East Wing Storeroom, next to Jill" width="640"><br><sub>An item that belongs to another player: the Archipelago logo, with a glow so it is easy to spot</sub></p>
+
+- **Archipelago items** (items that belong to other players) look like a small Archipelago logo. When you pick
+  one up, the game shows the real name of the item and its owner (for example *Map Bombs (Nefer)*); it is sent
+  to its owner and never takes a slot in your inventory, even when it is full.
+- **Items you receive** go into the **item box**. As no item box can be reached without a key at the start, a
+  **remote item box** opens anywhere with the **B** key (keyboard) or **L3 + R3** (both sticks pressed,
+  controller), as soon as you have received your first Archipelago item. It is turned off for the rest of the
+  game once you enter a room with a real item box (a message tells you). Items wait if the box and the inventory
+  are both full.
+- **Defense items** you receive (dagger, flash grenade, Jill's lithium battery) go straight into the **tactical arsenal**, like when you
+  pick them up.
+- **Goal**: reaching the ending tells the server your game is finished.
+- **Keys and puzzle items** follow the same logic as solo mode, so the game always stays finishable.
+
+### Limits of the beta
+
+- **Chris**: all difficulties (Normal and Hard use provisional item data); **Jill**: Very Easy, plus Normal and Hard
+  (provisional); her Easy difficulty is not surveyed yet.
+- **DeathLink** is in the options but does nothing in game yet.
+- The bonus weapons are not part of Archipelago.
 
 ## Survey progress
 
@@ -119,7 +155,7 @@ Percentage of rooms surveyed in a **new game**, for each character and difficult
 
 | Character | Difficulty | Complete rooms | Visited (game in progress) | Items surveyed |
 |---|---|---|---|---|
-| Chris | Very Easy | 0/118 (0%) | 0 | 0 |
+| Chris | Very Easy | 118/118 (100%) | 0 | 260 |
 | Chris | Easy | 118/118 (100%) | 0 | 260 |
 | Chris | Normal | 0/118 (0%) | 12 | 24 |
 | Chris | Hard | 0/118 (0%) | 11 | 24 |
@@ -128,7 +164,7 @@ Percentage of rooms surveyed in a **new game**, for each character and difficult
 | Jill | Normal | 0/118 (0%) | 0 | 0 |
 | Jill | Hard | 0/118 (0%) | 0 | 0 |
 
-Bonus weapons: 2/2 identified. Updated 2026-12-08.
+Bonus weapons: 2/2 identified. Updated 2026-12-10.
 
 </details>
 
@@ -176,7 +212,7 @@ as a non-Steam game with its own artwork and its own controls (buttons drive the
 mouse, left trackpad = scroll). The **Quit** button, at the top right, closes it cleanly.
 
 > **Tested and confirmed on Steam Deck**: the DLL works in game under Proton (game installed on the SD
-> card). If something goes wrong, the **Game log** button shows what happened.
+> card). If something goes wrong, the **Open the log** button shows what happened.
 
 **Back to the original game**: in the app, **Uninstall the DLL** (on Steam Deck, also remove the launch
 option). “Remove the installed seed” only removes the seed: without a seed, the DLL changes nothing.
@@ -189,7 +225,7 @@ otherwise).
 - **Installation** — game folder, randomizer and installed seed status, install / update / uninstall the
   DLL (and the launch option on Steam Deck). The app opens here until the DLL is installed and up to date.
 - **Generate a seed** — unlocked once the DLL is in place, with eight sub-tabs:
-  - *Character and difficulty*: Chris (Easy; Normal and Hard provisional) or Jill (Very Easy); what only exists for one character is only
+  - *Character and difficulty*: Chris (Very Easy, Easy; Normal and Hard provisional) or Jill (Very Easy; Normal and Hard provisional); what only exists for one character is only
     shown with that character. The difficulty in two columns, *New game* (answer to the first question:
     I. Old school, II. Gamer, III. Casual) and *Once Again* (game already finished, difficulty picked by name;
     unlocked infinite weapons are not given, use *Bonus weapons* instead), and the *Closet Key from the start*
@@ -220,14 +256,15 @@ otherwise).
 - **Quality of Life** — the game's display settings (resolution, refresh rate, full screen / windowed /
   borderless window, 30 / 60 / 120 FPS, vertical sync; what does not apply to the chosen mode is greyed out),
   then door skip and hidden mouse cursor. Applied the next time the game starts.
-- **Archipelago** — coming soon: the connection form (greyed out) and what is left to do.
+- **Archipelago** (beta) — install the world, create your `.yaml`, connect (the client starts with the game), and
+  how the remote item box works (see [Archipelago](#archipelago-beta)).
 - **Help the project** — survey mode and the progress bars (see below).
 - **Info** — the credits (author, top beta testers in a golden card, testers, thanks) and a link to this page.
 
 At the bottom of the window, **Launch the game** starts it through Steam, and **Add to Steam** adds the app to
 your Steam library with its artwork (close Steam first).
 
-Options marked “coming soon” (enemies, doors, Archipelago…) are visible but greyed out.
+Options marked “coming soon” (enemies, doors…) are visible but greyed out.
 
 **Controller**: as soon as you touch a controller, a red frame shows the selected element. D-pad or left
 stick to move, **A** to confirm (open a drop-down list, then A to choose), **B** to cancel, **LT / RT** to
@@ -261,7 +298,7 @@ The randomizer only shuffles items that have already been **surveyed**. Anyone c
 2. Start a **new game**: items already picked up no longer exist in memory.
 3. Visit rooms without picking anything up; stay about 2 seconds in each. The DLL records the items in
    the game log (small stutter of about 0.3 s when entering a room).
-4. Open the log (**Game log** button) and attach it to an
+4. Open the log (**Open the log** button) and attach it to an
    [issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues), stating your character and difficulty.
 
 **Tip: [BhdTool](https://github.com/eleval/BhdTool) saves a lot of time.** This tool by eleval, made for speedrun practice, is
@@ -279,7 +316,7 @@ report it too (texts are in `Randomizer/textes.py`).
 ## Reporting a problem
 
 Open an [issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues) and attach `randomizer_journal.txt`
-(**Game log** button), with the seed, options, platform (Windows or Steam Deck) and what happened.
+(**Open the log** button), with the seed, options, platform (Windows or Steam Deck) and what happened.
 
 ## For developers
 
@@ -314,7 +351,7 @@ Randomizer/
   manette.py                  reads the controller (XInput on Windows, evdev on Linux)
   navigation_manette.py       controller mode of the app; creer_touches_manette.py draws the LT / RT / LB / RB buttons
   manette_steam_deck.vdf      Steam Input configuration installed for the Steam Deck
-  icones_jeu.py               item icons for the in-game messages (Archipelago, coming soon), from the installed game
+  icones_jeu.py               item icons for the in-game messages (Archipelago), from the installed game
   importer_journal.py         imports survey logs into the spreadsheet
   progression.py              progress bars of this README
   textes.py                   all translations
@@ -350,10 +387,12 @@ The code, file names and command-line options are in French (the project's worki
 - **Author**: **Jojo / Michiyo** (Delage Jordan) — [GitHub profile](https://github.com/Michiy0).
 - 🏅 **Top beta tester**: **Nefer** (Quentin B) — beta testing and a big share of the item surveys
 - **Testing and item surveys**: **Nico** (De Oliveira Gomes Nicolas) — “Number One Chris Fan” 👊
+- **Testing and item surveys**: **Arver** (Arnaud L.)
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): its `rooms.json` provides the room names and connections,
   the door skip of the *Quality of Life* tab comes from it, and the tool is a great help for surveys (see
   [Help the project](#help-the-project)). The lab elevator sound fix of the door skip comes from FluffyQuack's
   Door Skip mod.
+- **[Archipelago](https://archipelago.gg)**: the multi-game randomizer that makes multiworld play possible. **ARCtool** (FluffyQuack) helped explore the game's archives.
 - Inspired by community randomizers (BioRand, Benn Powell's former randomizer). The provisional difficulties use the item data from Benn Powell's randomizer.
 
 ## License

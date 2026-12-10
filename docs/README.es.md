@@ -31,15 +31,16 @@ tiempos o estrategias.
 - **Calidad de vida**: saltar puertas, ventana sin bordes, 120 FPS, cursor del ratón oculto y los ajustes de
   pantalla del juego, integrados; además, los botones **Iniciar el juego** y **Añadir a Steam** (con sus propias
   imágenes de Steam).
-- **Chris y Jill**: Chris en Fácil (Normal y Difícil provisionales), Jill en Muy fácil, en partida nueva y en
-  *Una vez más*.
+- **Chris y Jill**: Chris en Muy fácil y Fácil, Jill en Muy fácil, en partida nueva y en *Una vez más*; Normal y
+  Difícil se pueden jugar con los dos (provisionales).
 - **Windows y Steam Deck**: una aplicación para Windows y una aplicación Linux nativa para la Steam Deck. La
   aplicación también se maneja con **mando** (y con los trackpads en Steam Deck).
 - **9 idiomas**: inglés, francés, alemán, italiano, japonés, español, portugués, ruso y chino (por defecto,
   el idioma del sistema).
 - **Proyecto comunitario**: cualquier jugador puede ayudar a registrar los objetos del juego con el modo
   registro integrado.
-- **Soporte de Archipelago en preparación**: ver [Archipelago](#archipelago-próximamente).
+- **Archipelago (beta)**: juega a Resident Evil HD Remaster en un multimundo de [Archipelago](https://archipelago.gg),
+  con otros jugadores y otros juegos (ver [Archipelago](#archipelago-beta)).
 
 ## Capturas
 
@@ -68,7 +69,7 @@ tiempos o estrategias.
 
 | Disponible | Próximamente |
 |---|---|
-| Chris, dificultad Fácil (todo el juego registrado, laboratorio incluido); **Chris, Normal y Difícil: provisionales** (nuestro registro en Fácil más los datos de Benn Powell, comprobados con registros cortos; las llaves y los objetos importantes solo van a ubicaciones seguras); **Jill, Muy fácil** (todo el juego registrado por Nefer, partida nueva y *Una vez más*; lógica de las llaves adaptada: ganzúa, mechero, lanzagranadas; opción botellas vacías del V-JOLT, aleatorias o siempre antes de la Planta 42; por probar en el juego) | Otras dificultades |
+| **Chris, Muy fácil y Fácil** (todo el juego registrado, laboratorio incluido; Muy fácil por Arver); **Chris, Normal y Difícil: provisionales** (nuestro registro en Fácil más los datos de Benn Powell, comprobados con registros cortos; las llaves y los objetos importantes solo van a ubicaciones seguras); **Jill, Muy fácil** (todo el juego registrado por Nefer; lógica de las llaves adaptada: ganzúa, mechero, lanzagranadas; opción botellas vacías del V-JOLT, aleatorias o siempre antes de la Planta 42); **Jill, Normal y Difícil: provisionales** (registro en Muy fácil de Nefer más los datos de Benn Powell). Partida nueva y *Una vez más* | Jill en Fácil (falta registrarla) |
 | 164 ubicaciones: munición (pistola, escopeta y magnum), hierbas verdes, rojas y azules, cintas, puñales, granadas cegadoras, pistola de autodefensa, sprays y botiquines | — |
 | Opciones **Llaves aleatorias** y **Objetos de puzle aleatorios**, **con lógica**: la partida siempre se puede terminar (una llave nunca acaba detrás de la puerta que abre). Cada objeto se puede marcar o desmarcar; los 3 discos MO uno a uno. Mansión, patio, residencia y laboratorio, puzles incluidos | El espécimen de abeja y el señuelo sin anzuelo (el puzle del acuario se bloquea si se mueven) |
 | **Objetos visibles en el suelo**: el nuevo objeto aparece en la sala y en la vista previa, también los objetos que caen o aparecen durante la partida (collar del perro, emblemas de la tumba), los que se obtienen al examinar algo (emblema de la chimenea, anzuelo) y los que se toman en una breve escena; opción **Baúl inicial aleatorio** (también en *Una vez más*); opción **Llave del armario desde el inicio** | — |
@@ -77,7 +78,8 @@ tiempos o estrategias.
 | Sección **Diversión**: **armas extra** (Samurai Edge y lanzacohetes con munición ilimitada, cada una en lugar de un objeto al azar) y **cápsula de combustible ya llena** (¡explota si corres, te golpean o disparas!). **Para los locos**: objetos importantes en el invernadero, **bengalas en cualquier lugar**, **emblema dorado mezclado**, **lanzallamas mezclado** (Chris: llévalo encima antes de recoger el objeto del pasillo de la roca, la puerta se cierra detrás de ti), **pistola de autodefensa posible al inicio** (con el arma garantizada, la pistola de autodefensa, de una sola bala, puede salir como cualquier arma), **solo el final garantizado** y **sin lógica** (caos puro, la partida casi siempre se bloquea) | — |
 | Pestaña **Pistas**: dónde está cada objeto importante (zona, luego sala exacta) y si cada sala esconde algo, cada pista oculta hasta el clic, con barra de búsqueda. **Spoiler** con un código de colores por tipo de objeto (llaves, objetos de puzle, armas, curación, munición, cintas, objetos de defensa), munición de las armas escrita con todas las letras e inventario inicial | — |
 | Pestaña **Calidad de vida**: **saltar puertas** (sin animación de apertura), **ventana sin bordes**, **120 FPS** (sin bordes o en ventana), **cursor del ratón oculto** y los ajustes de pantalla del juego (resolución, frecuencia de la pantalla, sincronización vertical); botones **Iniciar el juego** y **Añadir a Steam** (acceso directo no Steam con sus propias imágenes y, en Steam Deck, sus propios controles: trackpad derecho = ratón, trackpad izquierdo = desplazamiento) | — |
-| Windows y **Steam Deck** (probado en el juego con Proton, también en tarjeta SD); Linux. **Soporte de mando** en la aplicación: cruceta para moverse, A para confirmar, B para cancelar, LT / RT para cambiar de pestaña, LB / RB para las subpestañas, stick derecho para desplazarse | **[Archipelago](#archipelago-próximamente)** |
+| Windows y **Steam Deck** (probado en el juego con Proton, también en tarjeta SD); Linux. **Soporte de mando** en la aplicación: cruceta para moverse, A para confirmar, B para cancelar, LT / RT para cambiar de pestaña, LB / RB para las subpestañas, stick derecho para desplazarse | — |
+| **[Archipelago](#archipelago-beta)** (beta): Chris (todas las dificultades) y Jill (Muy fácil, Normal, Difícil); el mundo se instala desde la aplicación, el `.yaml` usa las opciones del modo solo, el cliente se inicia con el juego; los objetos de otros jugadores muestran el logo de Archipelago y su nombre real, los objetos recibidos van a un baúl a distancia | DeathLink, objetos que da una escena (como el lanzagranadas de Barry) |
 
 **Versión del juego necesaria**: el `bhd.exe` actual de Steam (9.640.360 bytes). La aplicación lo comprueba;
 con cualquier otra versión el randomizer queda inactivo y el juego no se toca.
@@ -86,24 +88,59 @@ con cualquier otra versión el randomizer queda inactivo y el juego no se toca.
 
 El randomizer ya se puede jugar, pero aún hay mucho previsto, más o menos en este orden:
 
-1. **Jill**: probar en el juego (lógica de las llaves, modelo en el suelo del cuchillo, botellas del V-JOLT).
-2. **Otras dificultades**: Chris Normal y Difícil ya se pueden jugar (provisionales); después, Jill en Normal y
-   Difícil (a partir de los datos de Benn Powell, comprobados en el juego), y luego Chris Muy fácil y Jill Fácil,
-   que hay que registrar.
+1. **Otras dificultades**: falta registrar a Jill en Fácil (partida nueva, *II. Gamer*); registros cortos en Normal
+   y Difícil confirmarían los datos provisionales, para Chris y Jill.
+2. **[Archipelago](#archipelago-beta)** (beta): una partida real con varios jugadores, DeathLink y los objetos que da
+   una escena.
 3. **El lanzallamas** (solo Chris): probar en el juego la opción *Para los locos*.
 4. **Enemigos aleatorios**: mezclar los enemigos de cada sala.
 5. **Puertas aleatorias**: cada puerta lleva a otra sala.
-6. **[Archipelago](#archipelago-próximamente)**: multimundo con otros juegos. Los objetos recibidos de otros
-   jugadores se mostrarán **en el juego**.
 
-## Archipelago (próximamente)
+## Archipelago (beta)
 
-<p align="center"><img src="../images/messages_archipelago.gif" alt="Mensajes en el juego: objetos recibidos y enviados a otros jugadores, con los iconos de objetos del juego" width="720"><br><sub>Ya funciona en el juego (demostración con mensajes de ejemplo): los objetos que recibes de otros jugadores y los que les envías aparecen arriba a la izquierda, con el icono del objeto del juego — sin tener que mirar la aplicación mientras juegas</sub></p>
+[Archipelago](https://archipelago.gg) es un randomizer multijuego: los objetos de tu partida pueden acabar en los
+juegos de otros jugadores (y al revés), cada uno en su propio juego, a la vez.
 
-[Archipelago](https://archipelago.gg) es un randomizer multijuego: los objetos de tu partida pueden acabar en
-los juegos de otros jugadores (y al revés), cada uno en su propio juego, a la vez. El soporte de Resident Evil
-HD Remaster está en preparación: la pestaña *Archipelago* de la aplicación ya muestra el formulario de
-conexión (desactivado) y lo que falta por hacer. Las llaves con lógica están listas desde la v0.9.8.
+<p align="center"><img src="../images/messages_archipelago.gif" alt="Mensajes en el juego: objetos recibidos y enviados a otros jugadores, con los iconos de objetos del juego" width="720"><br><sub>Los objetos que recibes de otros jugadores y los que les envías aparecen arriba a la izquierda, con el icono del objeto del juego — sin tener que mirar la aplicación mientras juegas</sub></p>
+
+**Lo que necesitas**: [Archipelago](https://github.com/ArchipelagoMW/Archipelago/releases) 0.6.8 o posterior, y la
+aplicación del randomizer.
+
+### Preparación
+
+1. **Instalar el mundo** (`re_hd_remaster.apworld`): pestaña *Archipelago* de la aplicación, **Instalar el mundo en
+   Archipelago**. A mano: el archivo está en la carpeta de la aplicación y en la página de versiones; va en la carpeta
+   `custom_worlds` de Archipelago. Solo lo necesita quien genera la partida (normalmente el anfitrión).
+2. **Crear tu `.yaml`**: elige tus opciones en las pestañas del modo solo (personaje, dificultad, armas, llaves y
+   objetos de puzle, cuchillo y baúl iniciales…), escribe tu nombre de jugador en la pestaña *Archipelago* y pulsa
+   **Crear mi archivo .yaml**. Envíaselo al anfitrión, que genera la partida como para cualquier otro juego.
+3. **Conectarse**: en la pestaña *Archipelago*, escribe el servidor (dirección:puerto), tu nombre de jugador y la
+   contraseña si la hay, y pulsa **Activar**. El cliente se inicia solo **con el juego**: ninguna ventana que dejar
+   abierta. En Linux / Steam Deck, la pestaña da una opción de lanzamiento para copiar en Steam (aún sin probar).
+4. **Jugar**: empieza una **partida nueva** con el personaje y la dificultad de tu `.yaml`.
+
+### En el juego
+
+<p align="center"><img src="../images/objet_archipelago.gif" alt="Un objeto de Archipelago en el juego: un pequeño logo de Archipelago que brilla, sobre una caja del almacén del ala este, junto a Jill" width="640"><br><sub>Un objeto que pertenece a otro jugador: el logo de Archipelago, con un brillo para verlo bien</sub></p>
+
+- **Objetos de Archipelago** (los de otros jugadores): un pequeño logo de Archipelago. Al recogerlo, el juego
+  muestra el nombre real del objeto y su dueño (por ejemplo *Map Bombs (Nefer)*); se envía a su dueño y nunca ocupa
+  un hueco del inventario, aunque esté lleno.
+- **Objetos recibidos**: llegan al **baúl**. Como al principio no se llega a ningún baúl sin llave, un **baúl a
+  distancia** se abre en cualquier sitio con la tecla **B** (teclado) o **L3 + R3** (los dos sticks pulsados,
+  mando), desde el primer objeto recibido. Se desactiva para toda la partida en cuanto entras en una sala con un
+  baúl de verdad (un mensaje lo indica).
+- **Objetos de defensa** recibidos (daga, granada cegadora, batería de litio de Jill): directamente al **arsenal
+  táctico**, como al recogerlos.
+- **Objetivo**: llegar al final avisa al servidor de que tu partida ha terminado.
+- **Llaves y objetos de puzle**: misma lógica que el modo solo, la partida siempre se puede terminar.
+
+### Límites de la beta
+
+- **Chris**: todas las dificultades (Normal y Difícil con datos provisionales); **Jill**: Muy fácil, Normal y
+  Difícil (provisionales); su Fácil aún no está registrado.
+- **DeathLink** está en las opciones pero todavía no hace nada en el juego.
+- Las armas extra no forman parte de Archipelago.
 
 ## Progreso del registro
 
@@ -164,7 +201,7 @@ La aplicación tiene ocho pestañas y un selector de idioma arriba a la derecha 
 - **Instalación** — carpeta del juego, estado del randomizer y de la seed instalada, instalar / actualizar /
   desinstalar la DLL (y la opción de lanzamiento en Steam Deck).
 - **Generar una semilla** — con ocho subpestañas:
-  - *Personaje y dificultad*: Chris (Fácil; Normal y Difícil provisionales) o Jill (Muy fácil); lo que solo
+  - *Personaje y dificultad*: Chris (Muy fácil, Fácil; Normal y Difícil provisionales) o Jill (Muy fácil; Normal y Difícil provisionales); lo que solo
     existe para un personaje solo se muestra con él;
   - *Opciones*: objetos visibles en el suelo, baúl inicial aleatorio;
   - *Armas*: armas aleatorias (con la lista de armas), arma garantizada al inicio, cuchillo inicial aleatorio;
@@ -186,7 +223,8 @@ La aplicación tiene ocho pestañas y un selector de idioma arriba a la derecha 
 - **Calidad de vida** — los ajustes de pantalla del juego (resolución, frecuencia de la pantalla, pantalla
   completa / ventana / ventana sin bordes, 30 / 60 / 120 FPS, sincronización vertical; lo que no se aplica al modo
   elegido aparece en gris), luego saltar puertas y cursor oculto. Se aplica la próxima vez que inicies el juego.
-- **Archipelago** — próximamente.
+- **Archipelago** (beta) — instalar el mundo, crear tu `.yaml`, conectarte (el cliente se inicia con el juego)
+  y cómo funciona el baúl a distancia (ver [Archipelago](#archipelago-beta)).
 - **Ayudar al proyecto** — modo registro y barras de progreso.
 - **Info** — los créditos y un enlace a esta página.
 
@@ -222,7 +260,7 @@ El randomizer solo mezcla objetos ya **registrados**. Cualquiera puede ayudar ju
 1. Pestaña **Ayudar al proyecto** → marca el **modo registro** (DLL instalada).
 2. Empieza una **partida nueva**.
 3. Visita salas sin recoger nada; quédate unos 2 segundos en cada una.
-4. Abre el registro (botón **Registro del juego**) y adjúntalo a un
+4. Abre el registro (botón **Abrir el registro**) y adjúntalo a un
    [issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues), indicando personaje y dificultad.
 
 **Consejo: [BhdTool](https://github.com/eleval/BhdTool) ahorra mucho tiempo** (saltar a cualquier sala; menú
@@ -231,7 +269,7 @@ con **F5**).
 ## Informar de un problema
 
 Abre un [issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues) y adjunta
-`randomizer_journal.txt` (botón **Registro del juego**), con la seed, las opciones, la plataforma y lo que pasó.
+`randomizer_journal.txt` (botón **Abrir el registro**), con la seed, las opciones, la plataforma y lo que pasó.
 
 ## Para desarrolladores
 
@@ -242,7 +280,9 @@ Ver la [versión en inglés](README.en.md#for-developers) (funcionamiento, conte
 - **Autor**: **Jojo / Michiyo** (Delage Jordan) — [perfil de GitHub](https://github.com/Michiy0).
 - 🏅 **Gran beta tester**: **Nefer** (Quentin B) — pruebas beta y gran parte del registro de objetos
 - **Pruebas y registro de objetos**: **Nico** (De Oliveira Gomes Nicolas) — «Number One Chris Fan» 👊
+- **Pruebas y registro de objetos**: **Arver** (Arnaud L.)
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nombres y conexiones de las salas, el salto de puertas de la pestaña *Calidad de vida*, gran ayuda para los registros. La corrección del sonido del ascensor del laboratorio viene del mod Door Skip de FluffyQuack.
+- **[Archipelago](https://archipelago.gg)**: el randomizer multijuego que permite jugar en multimundo. **ARCtool** (FluffyQuack) sirvió para explorar los archivos del juego.
 - Inspirado en randomizers de la comunidad (BioRand, el antiguo randomizer de Benn Powell). Las dificultades provisionales usan los datos de objetos del randomizer de Benn Powell.
 
 ## Licencia

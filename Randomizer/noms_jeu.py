@@ -72,6 +72,24 @@ def _nettoyer(texte, table, profondeur=0):
     return " ".join(texte.split())
 
 
+def textes_bruts(dossier_jeu, code_jeu):
+    """({clé: octets}, encodage) du GMD des objets d'une langue du jeu (code du jeu : fre, eng…) : les octets tels
+    que le jeu les a en mémoire (client Archipelago : nom de l'objet emprunté, remplacé par la DLL)."""
+    donnees = _entree_arc(Path(dossier_jeu) / CHEMIN_ARC.format(l=code_jeu), f"ItemMes_{code_jeu}")
+    if donnees[:4] != b"GMD\0":
+        raise ValueError("fichier de textes inattendu")
+    nb = struct.unpack_from("<I", donnees, 0x14)[0]
+    t_cles, t_txt = struct.unpack_from("<II", donnees, 0x1C)
+    textes = donnees[len(donnees) - t_txt:].split(b"\0")[:nb]
+    cles = donnees[len(donnees) - t_txt - t_cles:len(donnees) - t_txt].split(b"\0")[:nb]
+    try:
+        b"".join(textes).decode("utf-8")
+        encodage = "utf-8"
+    except UnicodeDecodeError:
+        encodage = "cp1252"
+    return {c.decode("latin1"): t for c, t in zip(cles, textes)}, encodage
+
+
 def lire_noms(dossier_jeu, langue="fr"):
     """{id: nom} des objets dans la langue demandée (code de l'application : fr, en, ja…)."""
     l = LANGUES_JEU.get(langue, langue)

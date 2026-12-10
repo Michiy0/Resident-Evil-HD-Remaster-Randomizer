@@ -1192,8 +1192,8 @@ T = {
                        "Pequeno travamento (~0,3 s) ao entrar numa sala: desmarque a caixa para jogar normalmente.",
                        "Небольшое подтормаживание (~0,3 с) при входе в комнату: снимите флажок для обычной игры.",
                        "进入房间时会有轻微卡顿（约 0.3 秒）：正常游玩时请取消勾选。"),
-    "journal_du_jeu": ("Journal du jeu", "Game log", "ゲームのログ", "Registro del juego", "Registro do jogo",
-                       "Журнал игры", "游戏日志"),
+    "journal_du_jeu": ("Ouvrir le journal", "Open the log", "ログを開く", "Abrir el registro", "Abrir o registro",
+                       "Открыть журнал", "打开日志"),
     "signaler_github": ("Signaler / envoyer sur GitHub", "Report / send on GitHub", "GitHub で報告・送信",
                         "Informar / enviar en GitHub", "Reportar / enviar no GitHub", "Сообщить / отправить на GitHub",
                         "在 GitHub 上反馈/发送"),
@@ -1935,8 +1935,8 @@ ALLEMAND_ITALIEN = {
                '4.  Invia il registro del gioco (pulsante qui sotto), indicando personaggio e difficoltà.'),
     'releve_saccade': ('Kleines Ruckeln (~0,3 s) beim Betreten eines Raums: Haken entfernen, um normal zu spielen.',
                        'Piccolo scatto (~0,3 s) entrando in una stanza: togli la spunta per giocare normalmente.'),
-    'journal_du_jeu': ('Spielprotokoll',
-                       'Registro del gioco'),
+    'journal_du_jeu': ('Protokoll öffnen',
+                       'Apri il registro'),
     'signaler_github': ('Auf GitHub melden / senden',
                         'Segnala / invia su GitHub'),
     'visitees': (' · +{n} besucht',
@@ -2450,6 +2450,934 @@ ALLEMAND_ITALIEN.update({
         "Il randomizer è stato aggiunto a Steam, con le sue immagini. Riavvia Steam: compare nella tua libreria (su "
         "Steam Deck, in «Non Steam» nella modalità Gioco)."
         " Su Steam Deck il controller comanda l'app (grilletti: schede, croce: scelte, A: conferma), il trackpad destro fa da mouse e quello sinistro scorre."),
+})
+
+# ------------------------------------------------------------ client Archipelago (onglet, 09/12/2026)
+T.update({
+    "carte_archipelago": ("Archipelago  ·  version de test", "Archipelago  ·  test version",
+                          "Archipelago  ·  テスト版", "Archipelago  ·  versión de prueba", "Archipelago  ·  versão de teste",
+                          "Archipelago  ·  тестовая версия", "Archipelago  ·  测试版"),
+    "ap_intro": (
+        "Archipelago est un randomizer multi-jeux : les objets de ta partie peuvent se retrouver dans le jeu "
+        "d'autres joueurs (et inversement), chacun sur son propre jeu, en même temps. Version de test : Chris, "
+        "difficulté Facile. Celui qui crée la partie Archipelago a besoin du fichier re_hd_remaster.apworld.",
+        "Archipelago is a multi-game randomizer: the items of your game can end up in other players' games (and "
+        "the other way round), each on their own game, at the same time. Test version: Chris, Easy difficulty. "
+        "Whoever creates the Archipelago game needs the re_hd_remaster.apworld file.",
+        "Archipelago は複数のゲームをまたぐランダマイザーです。あなたのゲームのアイテムが他のプレイヤーのゲームに"
+        "（その逆も）置かれ、各自が自分のゲームを同時に遊びます。テスト版：クリス、難易度イージー。Archipelago の"
+        "ゲームを作成する人には re_hd_remaster.apworld ファイルが必要です。",
+        "Archipelago es un randomizer multijuego: los objetos de tu partida pueden acabar en los juegos de otros "
+        "jugadores (y al revés), cada uno en su propio juego, a la vez. Versión de prueba: Chris, dificultad Fácil. "
+        "Quien crea la partida de Archipelago necesita el archivo re_hd_remaster.apworld.",
+        "Archipelago é um randomizer multijogos: os itens do seu jogo podem ir parar nos jogos de outros jogadores "
+        "(e vice-versa), cada um no próprio jogo, ao mesmo tempo. Versão de teste: Chris, dificuldade Fácil. Quem "
+        "cria a partida do Archipelago precisa do arquivo re_hd_remaster.apworld.",
+        "Archipelago — это рандомайзер для нескольких игр: предметы из вашей игры могут оказаться в играх других "
+        "игроков (и наоборот), каждый играет в свою игру одновременно. Тестовая версия: Крис, лёгкая сложность. "
+        "Тому, кто создаёт игру Archipelago, нужен файл re_hd_remaster.apworld.",
+        "Archipelago 是一个跨游戏的随机器：你游戏中的物品可能出现在其他玩家的游戏里（反之亦然），大家同时玩各自的游戏。"
+        "测试版：克里斯，简单难度。创建 Archipelago 游戏的人需要 re_hd_remaster.apworld 文件。"),
+    "carte_ap_journal": ("Journal", "Log", "ログ", "Registro", "Registro", "Журнал", "日志"),
+    "ap_note_seed": (
+        "Se connecter installe la seed Archipelago dans le jeu, à la place de la seed actuelle (seulement jeu "
+        "fermé). Ensuite : lance le jeu et commence une nouvelle partie Facile avec Chris. Garde l'application "
+        "ouverte pendant que tu joues.",
+        "Connecting installs the Archipelago seed in the game, replacing the current seed (only while the game is "
+        "closed). Then start the game and begin a new Easy game with Chris. Keep the app open while you play.",
+        "接続すると、Archipelago のシードが現在のシードの代わりにゲームへインストールされます（ゲームを閉じている"
+        "ときのみ）。その後ゲームを起動し、クリスでイージーの新しいゲームを始めてください。プレイ中はアプリを開いた"
+        "ままにしてください。",
+        "Al conectarte se instala la semilla de Archipelago en el juego, en lugar de la semilla actual (solo con el "
+        "juego cerrado). Después, inicia el juego y empieza una partida nueva en Fácil con Chris. Deja la aplicación "
+        "abierta mientras juegas.",
+        "Ao conectar, a semente do Archipelago é instalada no jogo, no lugar da semente atual (só com o jogo "
+        "fechado). Depois, inicie o jogo e comece uma nova partida no Fácil com o Chris. Deixe o aplicativo aberto "
+        "enquanto joga.",
+        "При подключении сид Archipelago устанавливается в игру вместо текущего (только когда игра закрыта). "
+        "Затем запустите игру и начните новую игру на лёгкой сложности за Криса. Не закрывайте приложение во "
+        "время игры.",
+        "连接后，Archipelago 种子会替换当前种子安装到游戏中（仅在游戏关闭时）。然后启动游戏，用克里斯开始一局简单难度的"
+        "新游戏。游玩时请保持本程序打开。"),
+    "ap_deconnecter": ("Se déconnecter", "Disconnect", "切断", "Desconectar", "Desconectar", "Отключиться", "断开"),
+    "ap_etat_deconnecte": ("Non connecté", "Not connected", "未接続", "No conectado", "Não conectado",
+                           "Не подключено", "未连接"),
+    "ap_etat_connexion": ("Connexion…", "Connecting…", "接続中…", "Conectando…", "Conectando…", "Подключение…",
+                          "正在连接…"),
+    "ap_etat_connecte": ("Connecté", "Connected", "接続済み", "Conectado", "Conectado", "Подключено", "已连接"),
+    "ap_connexion": ("Connexion à {url}…", "Connecting to {url}…", "{url} に接続中…", "Conectando a {url}…",
+                     "Conectando a {url}…", "Подключение к {url}…", "正在连接 {url}…"),
+    "ap_connecte": ("Connecté en tant que {nom} ({n} joueurs dans la partie).",
+                    "Connected as {nom} ({n} players in the game).", "{nom} として接続しました（参加者 {n} 人）。",
+                    "Conectado como {nom} ({n} jugadores en la partida).",
+                    "Conectado como {nom} ({n} jogadores na partida).", "Подключено как {nom} (игроков: {n}).",
+                    "已以 {nom} 身份连接（本局 {n} 名玩家）。"),
+    "ap_refuse": ("Connexion refusée par le serveur : {erreurs}", "Connection refused by the server: {erreurs}",
+                  "サーバーが接続を拒否しました：{erreurs}", "El servidor rechazó la conexión: {erreurs}",
+                  "O servidor recusou a conexão: {erreurs}", "Сервер отклонил подключение: {erreurs}",
+                  "服务器拒绝连接：{erreurs}"),
+    "ap_deconnecte": ("Connexion perdue : {raison}", "Connection lost: {raison}", "接続が切れました：{raison}",
+                      "Conexión perdida: {raison}", "Conexão perdida: {raison}", "Соединение потеряно: {raison}",
+                      "连接中断：{raison}"),
+    "ap_reconnexion": ("Nouvel essai dans {s} s…", "Retrying in {s} s…", "{s} 秒後に再試行…",
+                       "Nuevo intento en {s} s…", "Nova tentativa em {s} s…", "Повтор через {s} с…",
+                       "{s} 秒后重试…"),
+    "ap_deconnexion_demandee": ("Déconnecté.", "Disconnected.", "切断しました。", "Desconectado.", "Desconectado.",
+                                "Отключено.", "已断开。"),
+    "ap_champs_vides": ("Indique le serveur et le nom du joueur.", "Enter the server and the player name.",
+                        "サーバーとプレイヤー名を入力してください。", "Indica el servidor y el nombre del jugador.",
+                        "Informe o servidor e o nome do jogador.", "Укажите сервер и имя игрока.",
+                        "请填写服务器和玩家名称。"),
+    "ap_jeu_introuvable": ("Dossier du jeu introuvable : choisis-le dans l'onglet Installation.",
+                           "Game folder not found: choose it in the Installation tab.",
+                           "ゲームのフォルダーが見つかりません：インストールタブで選んでください。",
+                           "No se encuentra la carpeta del juego: elígela en la pestaña Instalación.",
+                           "Pasta do jogo não encontrada: escolha-a na aba Instalação.",
+                           "Папка игры не найдена: выберите её на вкладке «Установка».",
+                           "找不到游戏文件夹：请在「安装」标签页中选择。"),
+    "ap_donnees_absentes": ("Fichier archipelago_donnees.json introuvable : réinstalle l'application.",
+                            "File archipelago_donnees.json not found: reinstall the app.",
+                            "archipelago_donnees.json が見つかりません：アプリを再インストールしてください。",
+                            "No se encuentra archipelago_donnees.json: reinstala la aplicación.",
+                            "Arquivo archipelago_donnees.json não encontrado: reinstale o aplicativo.",
+                            "Файл archipelago_donnees.json не найден: переустановите приложение.",
+                            "找不到 archipelago_donnees.json：请重新安装本程序。"),
+    "ap_seed_installee": (
+        "Seed Archipelago installée (graine {graine}, {n} lieux). Lance le jeu et commence une nouvelle partie "
+        "Facile avec Chris.",
+        "Archipelago seed installed (seed {graine}, {n} locations). Start the game and begin a new Easy game with "
+        "Chris.",
+        "Archipelago のシードをインストールしました（シード {graine}、{n} か所）。ゲームを起動し、クリスでイージーの"
+        "新しいゲームを始めてください。",
+        "Semilla de Archipelago instalada (semilla {graine}, {n} lugares). Inicia el juego y empieza una partida "
+        "nueva en Fácil con Chris.",
+        "Semente do Archipelago instalada (semente {graine}, {n} locais). Inicie o jogo e comece uma nova partida "
+        "no Fácil com o Chris.",
+        "Сид Archipelago установлен (сид {graine}, мест: {n}). Запустите игру и начните новую игру на лёгкой "
+        "сложности за Криса.",
+        "已安装 Archipelago 种子（种子 {graine}，{n} 个位置）。启动游戏，用克里斯开始一局简单难度的新游戏。"),
+    "ap_seed_deja": ("Seed Archipelago déjà en place (graine {graine}) : tu peux reprendre ta partie.",
+                     "Archipelago seed already in place (seed {graine}): you can resume your game.",
+                     "Archipelago のシードはインストール済みです（シード {graine}）：ゲームを再開できます。",
+                     "La semilla de Archipelago ya está instalada (semilla {graine}): puedes continuar tu partida.",
+                     "A semente do Archipelago já está instalada (semente {graine}): você pode continuar sua partida.",
+                     "Сид Archipelago уже установлен (сид {graine}): можно продолжить игру.",
+                     "Archipelago 种子已安装（种子 {graine}）：可以继续你的游戏。"),
+    "ap_seed_attente": (
+        "Le jeu est lancé avec une autre seed : ferme-le, la seed Archipelago s'installera toute seule.",
+        "The game is running with another seed: close it, the Archipelago seed will install itself.",
+        "ゲームが別のシードで起動中です：ゲームを閉じると Archipelago のシードが自動でインストールされます。",
+        "El juego está abierto con otra semilla: ciérralo y la semilla de Archipelago se instalará sola.",
+        "O jogo está aberto com outra semente: feche-o e a semente do Archipelago será instalada sozinha.",
+        "Игра запущена с другим сидом: закройте её, и сид Archipelago установится сам.",
+        "游戏正以另一个种子运行：关闭游戏后，Archipelago 种子会自动安装。"),
+    "ap_seed_erreur": ("Impossible d'installer la seed Archipelago : {e}", "Could not install the Archipelago seed: {e}",
+                       "Archipelago のシードをインストールできません：{e}",
+                       "No se pudo instalar la semilla de Archipelago: {e}",
+                       "Não foi possível instalar a semente do Archipelago: {e}",
+                       "Не удалось установить сид Archipelago: {e}", "无法安装 Archipelago 种子：{e}"),
+    "ap_recu": ("Reçu : {objet} (de {qui})", "Received: {objet} (from {qui})", "受け取り：{objet}（{qui} から）",
+                "Recibido: {objet} (de {qui})", "Recebido: {objet} (de {qui})", "Получено: {objet} (от {qui})",
+                "收到：{objet}（来自 {qui}）"),
+    "ap_envoye": ("Envoyé : {objet} à {qui} ({lieu})", "Sent: {objet} to {qui} ({lieu})",
+                  "送信：{objet} を {qui} へ（{lieu}）", "Enviado: {objet} a {qui} ({lieu})",
+                  "Enviado: {objet} para {qui} ({lieu})", "Отправлено: {objet} для {qui} ({lieu})",
+                  "已发送：{objet} 给 {qui}（{lieu}）"),
+    "ap_trouve": ("Trouvé : {objet} ({lieu})", "Found: {objet} ({lieu})", "発見：{objet}（{lieu}）",
+                  "Encontrado: {objet} ({lieu})", "Encontrado: {objet} ({lieu})", "Найдено: {objet} ({lieu})",
+                  "找到：{objet}（{lieu}）"),
+    "ap_jeu_connecte": ("{nom} : connecté au serveur", "{nom}: connected to the server", "{nom}：サーバーに接続しました",
+                        "{nom}: conectado al servidor", "{nom}: conectado ao servidor", "{nom}: подключено к серверу",
+                        "{nom}：已连接服务器"),
+    "ap_jeu_recu": ("{qui} t'envoie {objet}", "{qui} sent you {objet}", "{qui} から {objet} が届いた",
+                    "{qui} te envía {objet}", "{qui} te enviou {objet}", "{qui} отправляет тебе {objet}",
+                    "{qui} 发给你 {objet}"),
+    "ap_jeu_envoye": ("Tu as envoyé {objet} à {qui} ({lieu})", "You sent {objet} to {qui} ({lieu})",
+                      "{objet} を {qui} に送った（{lieu}）", "Enviaste {objet} a {qui} ({lieu})",
+                      "Você enviou {objet} para {qui} ({lieu})", "Ты отправил {objet} для {qui} ({lieu})",
+                      "你把 {objet} 发给了 {qui}（{lieu}）"),
+    "ap_jeu_trouve": ("Tu as trouvé ton {objet} ({lieu})", "You found your {objet} ({lieu})",
+                      "自分の {objet} を見つけた（{lieu}）", "Encontraste tu {objet} ({lieu})",
+                      "Você encontrou seu {objet} ({lieu})", "Ты нашёл свой предмет: {objet} ({lieu})",
+                      "你找到了自己的 {objet}（{lieu}）"),
+})
+
+ALLEMAND_ITALIEN.update({
+    "carte_archipelago": ("Archipelago  ·  Testversion", "Archipelago  ·  versione di prova"),
+    "ap_intro": (
+        "Archipelago ist ein Multi-Game-Randomizer: Die Gegenstände deines Spiels können in den Spielen anderer "
+        "Spieler landen (und umgekehrt), jeder in seinem eigenen Spiel, gleichzeitig. Testversion: Chris, "
+        "Schwierigkeit Leicht. Wer das Archipelago-Spiel erstellt, braucht die Datei re_hd_remaster.apworld.",
+        "Archipelago è un randomizer multigioco: gli oggetti della tua partita possono finire nei giochi di altri "
+        "giocatori (e viceversa), ognuno nel proprio gioco, nello stesso momento. Versione di prova: Chris, "
+        "difficoltà Facile. Chi crea la partita Archipelago ha bisogno del file re_hd_remaster.apworld."),
+    "carte_ap_journal": ("Protokoll", "Registro"),
+    "ap_note_seed": (
+        "Beim Verbinden wird der Archipelago-Seed anstelle des aktuellen Seeds ins Spiel installiert (nur bei "
+        "geschlossenem Spiel). Starte danach das Spiel und beginne ein neues Spiel auf Leicht mit Chris. Lass die "
+        "App beim Spielen geöffnet.",
+        "Collegandoti, il seed di Archipelago viene installato nel gioco al posto del seed attuale (solo a gioco "
+        "chiuso). Poi avvia il gioco e inizia una nuova partita a Facile con Chris. Tieni l'app aperta mentre giochi."),
+    "ap_deconnecter": ("Trennen", "Disconnetti"),
+    "ap_etat_deconnecte": ("Nicht verbunden", "Non connesso"),
+    "ap_etat_connexion": ("Verbinde…", "Connessione…"),
+    "ap_etat_connecte": ("Verbunden", "Connesso"),
+    "ap_connexion": ("Verbinde mit {url}…", "Connessione a {url}…"),
+    "ap_connecte": ("Verbunden als {nom} ({n} Spieler im Spiel).", "Connesso come {nom} ({n} giocatori nella partita)."),
+    "ap_refuse": ("Verbindung vom Server abgelehnt: {erreurs}", "Connessione rifiutata dal server: {erreurs}"),
+    "ap_deconnecte": ("Verbindung verloren: {raison}", "Connessione persa: {raison}"),
+    "ap_reconnexion": ("Neuer Versuch in {s} s…", "Nuovo tentativo tra {s} s…"),
+    "ap_deconnexion_demandee": ("Getrennt.", "Disconnesso."),
+    "ap_champs_vides": ("Gib den Server und den Spielernamen an.", "Indica il server e il nome del giocatore."),
+    "ap_jeu_introuvable": ("Spielordner nicht gefunden: Wähle ihn im Tab Installation.",
+                           "Cartella del gioco non trovata: sceglila nella scheda Installazione."),
+    "ap_donnees_absentes": ("Datei archipelago_donnees.json nicht gefunden: Installiere die App neu.",
+                            "File archipelago_donnees.json non trovato: reinstalla l'app."),
+    "ap_seed_installee": (
+        "Archipelago-Seed installiert (Seed {graine}, {n} Orte). Starte das Spiel und beginne ein neues Spiel auf "
+        "Leicht mit Chris.",
+        "Seed di Archipelago installato (seed {graine}, {n} luoghi). Avvia il gioco e inizia una nuova partita a "
+        "Facile con Chris."),
+    "ap_seed_deja": ("Archipelago-Seed bereits installiert (Seed {graine}): Du kannst dein Spiel fortsetzen.",
+                     "Seed di Archipelago già installato (seed {graine}): puoi riprendere la partita."),
+    "ap_seed_attente": (
+        "Das Spiel läuft mit einem anderen Seed: Schließe es, der Archipelago-Seed installiert sich dann selbst.",
+        "Il gioco è aperto con un altro seed: chiudilo, il seed di Archipelago si installerà da solo."),
+    "ap_seed_erreur": ("Archipelago-Seed konnte nicht installiert werden: {e}",
+                       "Impossibile installare il seed di Archipelago: {e}"),
+    "ap_recu": ("Erhalten: {objet} (von {qui})", "Ricevuto: {objet} (da {qui})"),
+    "ap_envoye": ("Gesendet: {objet} an {qui} ({lieu})", "Inviato: {objet} a {qui} ({lieu})"),
+    "ap_trouve": ("Gefunden: {objet} ({lieu})", "Trovato: {objet} ({lieu})"),
+    "ap_jeu_connecte": ("{nom}: mit dem Server verbunden", "{nom}: connesso al server"),
+    "ap_jeu_recu": ("{qui} schickt dir {objet}", "{qui} ti invia {objet}"),
+    "ap_jeu_envoye": ("Du hast {objet} an {qui} geschickt ({lieu})", "Hai inviato {objet} a {qui} ({lieu})"),
+    "ap_jeu_trouve": ("Du hast dein {objet} gefunden ({lieu})", "Hai trovato il tuo {objet} ({lieu})"),
+})
+
+# ------------------------------------------------------------ Archipelago : activation, malle, .yaml (09/12/2026)
+T.update({
+    "ap_activer": ("Activer", "Enable", "有効にする", "Activar", "Ativar", "Включить", "启用"),
+    "ap_desactiver": ("Désactiver", "Disable", "無効にする", "Desactivar", "Desativar", "Отключить", "停用"),
+    "ap_etat_active": ("Activé : le client démarre avec le jeu", "Enabled: the client starts with the game",
+                       "有効：クライアントはゲームと一緒に起動します", "Activado: el cliente se inicia con el juego",
+                       "Ativado: o cliente inicia com o jogo", "Включено: клиент запускается вместе с игрой",
+                       "已启用：客户端随游戏启动"),
+    "ap_etat_inactif": ("Non activé", "Not enabled", "無効", "No activado", "Não ativado", "Не включено", "未启用"),
+    "ap_note_activer": (
+        "« Activer » se connecte une fois pour installer la seed Archipelago dans le jeu (jeu fermé), puis enregistre "
+        "la connexion : ensuite, un petit client sans fenêtre démarre avec le jeu et s'arrête avec lui. Tu peux "
+        "fermer l'application. Commence une nouvelle partie Facile avec Chris. « Désactiver » arrête ce démarrage "
+        "automatique (installe ensuite une seed normale pour rejouer en solo).",
+        "“Enable” connects once to install the Archipelago seed in the game (game closed), then saves the "
+        "connection: from then on, a small windowless client starts with the game and stops with it. You can close "
+        "the app. Start a new Easy game with Chris. “Disable” stops this automatic start (then install a normal "
+        "seed to play solo again).",
+        "「有効にする」は一度接続して Archipelago のシードをゲームにインストールし（ゲームを閉じた状態で）、接続情報を"
+        "保存します。以後、ウィンドウのない小さなクライアントがゲームと一緒に起動・終了します。アプリは閉じてかまいま"
+        "せん。クリスでイージーの新しいゲームを始めてください。「無効にする」で自動起動を止めます（その後、ソロで遊ぶ"
+        "には通常のシードをインストールしてください）。",
+        "«Activar» se conecta una vez para instalar la semilla de Archipelago en el juego (con el juego cerrado) y "
+        "guarda la conexión: después, un pequeño cliente sin ventana se inicia con el juego y se detiene con él. "
+        "Puedes cerrar la aplicación. Empieza una partida nueva en Fácil con Chris. «Desactivar» detiene este inicio "
+        "automático (luego instala una semilla normal para volver a jugar en solitario).",
+        "“Ativar” conecta uma vez para instalar a semente do Archipelago no jogo (com o jogo fechado) e salva a "
+        "conexão: depois, um pequeno cliente sem janela inicia com o jogo e para junto com ele. Você pode fechar o "
+        "aplicativo. Comece uma nova partida no Fácil com o Chris. “Desativar” interrompe esse início automático "
+        "(depois instale uma semente normal para voltar a jogar sozinho).",
+        "«Включить» один раз подключается, чтобы установить сид Archipelago в игру (игра закрыта), и сохраняет "
+        "подключение: дальше маленький клиент без окна запускается и останавливается вместе с игрой. Приложение "
+        "можно закрыть. Начните новую игру на лёгкой сложности за Криса. «Отключить» убирает этот автозапуск "
+        "(затем установите обычный сид, чтобы снова играть одному).",
+        "「启用」会连接一次，把 Archipelago 种子安装到游戏中（游戏需关闭），并保存连接信息：之后，一个没有窗口的小客户端"
+        "会随游戏启动和退出。你可以关闭本程序。用克里斯开始一局简单难度的新游戏。「停用」会取消自动启动（之后安装普通"
+        "种子即可回到单人游戏）。"),
+    "ap_option_linux": (
+        "Linux / Steam Deck : colle cette ligne dans les options de lancement du jeu sur Steam (Propriétés → "
+        "Général), à la place de l'option du randomizer. Elle démarre le client avec le jeu.",
+        "Linux / Steam Deck: paste this line into the game's launch options on Steam (Properties → General), "
+        "instead of the randomizer option. It starts the client with the game.",
+        "Linux / Steam Deck：この行を Steam のゲームの起動オプション（プロパティ → 一般）に、ランダマイザーの"
+        "オプションの代わりに貼り付けてください。ゲームと一緒にクライアントが起動します。",
+        "Linux / Steam Deck: pega esta línea en las opciones de lanzamiento del juego en Steam (Propiedades → "
+        "General), en lugar de la opción del randomizer. Inicia el cliente con el juego.",
+        "Linux / Steam Deck: cole esta linha nas opções de inicialização do jogo no Steam (Propriedades → Geral), "
+        "no lugar da opção do randomizer. Ela inicia o cliente com o jogo.",
+        "Linux / Steam Deck: вставьте эту строку в параметры запуска игры в Steam (Свойства → Общие) вместо "
+        "параметра рандомайзера. Она запускает клиент вместе с игрой.",
+        "Linux / Steam Deck：把这一行粘贴到 Steam 中游戏的启动选项（属性 → 通用），替换随机器的选项。它会随游戏启动"
+        "客户端。"),
+    "ap_option_copiee": ("Option de lancement copiée.", "Launch option copied.", "起動オプションをコピーしました。",
+                         "Opción de lanzamiento copiada.", "Opção de inicialização copiada.",
+                         "Параметр запуска скопирован.", "已复制启动选项。"),
+    "ap_desactive": ("Désactivé : le client ne démarrera plus avec le jeu.",
+                     "Disabled: the client will no longer start with the game.",
+                     "無効にしました：クライアントはゲームと一緒に起動しなくなります。",
+                     "Desactivado: el cliente ya no se iniciará con el juego.",
+                     "Desativado: o cliente não vai mais iniciar com o jogo.",
+                     "Отключено: клиент больше не будет запускаться вместе с игрой.",
+                     "已停用：客户端不再随游戏启动。"),
+    "ap_fermer_jeu": ("Ferme le jeu avant d'activer Archipelago.", "Close the game before enabling Archipelago.",
+                      "Archipelago を有効にする前にゲームを閉じてください。",
+                      "Cierra el juego antes de activar Archipelago.", "Feche o jogo antes de ativar o Archipelago.",
+                      "Закройте игру перед включением Archipelago.", "启用 Archipelago 前请先关闭游戏。"),
+    "ap_active_windows": (
+        "Activé. Tu peux fermer l'application : le client démarrera avec le jeu.",
+        "Enabled. You can close the app: the client will start with the game.",
+        "有効にしました。アプリを閉じてかまいません：クライアントはゲームと一緒に起動します。",
+        "Activado. Puedes cerrar la aplicación: el cliente se iniciará con el juego.",
+        "Ativado. Você pode fechar o aplicativo: o cliente vai iniciar com o jogo.",
+        "Включено. Приложение можно закрыть: клиент запустится вместе с игрой.",
+        "已启用。你可以关闭本程序：客户端会随游戏启动。"),
+    "ap_active_linux": (
+        "Activé. Copie l'option de lancement ci-dessus dans Steam, puis tu peux fermer l'application.",
+        "Enabled. Copy the launch option above into Steam, then you can close the app.",
+        "有効にしました。上の起動オプションを Steam にコピーしたら、アプリを閉じてかまいません。",
+        "Activado. Copia la opción de lanzamiento de arriba en Steam y luego puedes cerrar la aplicación.",
+        "Ativado. Copie a opção de inicialização acima no Steam e depois pode fechar o aplicativo.",
+        "Включено. Скопируйте параметр запуска выше в Steam, после этого приложение можно закрыть.",
+        "已启用。把上面的启动选项复制到 Steam 后，即可关闭本程序。"),
+    "ap_yaml": ("Créer mon fichier .yaml", "Create my .yaml file", ".yaml ファイルを作成", "Crear mi archivo .yaml",
+                "Criar meu arquivo .yaml", "Создать файл .yaml", "创建我的 .yaml 文件"),
+    "ap_yaml_nom": ("Indique d'abord ton nom de joueur (il sera dans le fichier).",
+                    "First enter your player name (it goes into the file).",
+                    "先にプレイヤー名を入力してください（ファイルに書き込まれます）。",
+                    "Indica primero tu nombre de jugador (irá en el archivo).",
+                    "Informe primeiro seu nome de jogador (ele vai no arquivo).",
+                    "Сначала укажите имя игрока (оно будет в файле).", "请先填写玩家名称（会写入文件）。"),
+    "ap_yaml_cree": (
+        "Fichier créé : {chemin}. Donne-le à la personne qui crée la partie Archipelago (avec le fichier "
+        "re_hd_remaster.apworld).",
+        "File created: {chemin}. Give it to the person who creates the Archipelago game (with the "
+        "re_hd_remaster.apworld file).",
+        "ファイルを作成しました：{chemin}。Archipelago のゲームを作成する人に渡してください（re_hd_remaster.apworld "
+        "ファイルと一緒に）。",
+        "Archivo creado: {chemin}. Dáselo a la persona que crea la partida de Archipelago (con el archivo "
+        "re_hd_remaster.apworld).",
+        "Arquivo criado: {chemin}. Entregue-o à pessoa que cria a partida do Archipelago (com o arquivo "
+        "re_hd_remaster.apworld).",
+        "Файл создан: {chemin}. Передайте его тому, кто создаёт игру Archipelago (вместе с файлом "
+        "re_hd_remaster.apworld).",
+        "文件已创建：{chemin}。把它交给创建 Archipelago 游戏的人（连同 re_hd_remaster.apworld 文件）。"),
+    "carte_ap_malle": ("Malle à distance", "Remote item box", "どこでもアイテムボックス", "Baúl a distancia",
+                       "Baú à distância", "Сундук на расстоянии", "远程道具箱"),
+    "ap_malle_explication": (
+        "Les objets envoyés par les autres joueurs arrivent dans la malle. Au début, aucune malle n'est accessible "
+        "sans clé : en Archipelago, la touche B (clavier) ou L3 + R3 (les deux sticks enfoncés, manette) ouvre donc "
+        "la malle n'importe où, dès que tu as reçu ton premier objet Archipelago. Dès que tu entres dans une pièce "
+        "qui a une vraie malle, cette malle à distance est désactivée pour toute la partie (un message le dit en "
+        "jeu). Touches réglables dans randomizer.ini (ToucheMalle, BoutonsMalle).",
+        "Items sent by other players arrive in the item box. At the start, no item box can be reached without a "
+        "key: in Archipelago, the B key (keyboard) or L3 + R3 (both sticks pressed, controller) opens the item box "
+        "anywhere, as soon as you have received your first Archipelago item. As soon as you enter a room with a "
+        "real item box, this remote box is disabled for the whole game (a message says so in game). Keys can be "
+        "changed in randomizer.ini (ToucheMalle, BoutonsMalle).",
+        "他のプレイヤーから送られたアイテムはアイテムボックスに届きます。序盤は鍵がないとアイテムボックスのある部屋に"
+        "行けないため、Archipelago では最初の Archipelago アイテムを受け取った後、B キー（キーボード）または L3 + R3"
+        "（両スティック押し込み、コントローラー）でどこでもアイテムボックスを開けます。本物のアイテムボックスがある"
+        "部屋に入ると、このゲーム中はずっと無効になります（ゲーム内でお知らせします）。キーは randomizer.ini"
+        "（ToucheMalle、BoutonsMalle）で変更できます。",
+        "Los objetos enviados por otros jugadores llegan al baúl. Al principio no se puede llegar a ningún baúl sin "
+        "llave: en Archipelago, la tecla B (teclado) o L3 + R3 (los dos sticks pulsados, mando) abre el baúl en "
+        "cualquier lugar en cuanto recibes tu primer objeto de Archipelago. En cuanto entras en una sala con un baúl "
+        "de verdad, este baúl a distancia se desactiva para toda la partida (un mensaje lo indica en el juego). "
+        "Teclas configurables en randomizer.ini (ToucheMalle, BoutonsMalle).",
+        "Os itens enviados por outros jogadores chegam ao baú. No início, nenhum baú é alcançável sem chave: no "
+        "Archipelago, a tecla B (teclado) ou L3 + R3 (os dois analógicos pressionados, controle) abre o baú em "
+        "qualquer lugar assim que você recebe seu primeiro item do Archipelago. Assim que você entra numa sala com "
+        "um baú de verdade, esse baú à distância é desativado pelo resto da partida (uma mensagem avisa no jogo). "
+        "Teclas ajustáveis em randomizer.ini (ToucheMalle, BoutonsMalle).",
+        "Предметы от других игроков попадают в сундук. В начале ни до одного сундука не добраться без ключа: в "
+        "Archipelago клавиша B (клавиатура) или L3 + R3 (оба стика нажаты, геймпад) открывает сундук где угодно, "
+        "как только вы получили первый предмет Archipelago. Как только вы входите в комнату с настоящим сундуком, "
+        "сундук на расстоянии отключается до конца игры (об этом сообщается в игре). Клавиши настраиваются в "
+        "randomizer.ini (ToucheMalle, BoutonsMalle).",
+        "其他玩家发来的物品会进入道具箱。游戏开始时，没有钥匙就到不了任何道具箱：因此在 Archipelago 中，收到第一个 "
+        "Archipelago 物品后，按 B 键（键盘）或 L3 + R3（同时按下两个摇杆，手柄）即可在任何地方打开道具箱。一旦进入有真正"
+        "道具箱的房间，远程道具箱会在本局中永久停用（游戏内会有提示）。按键可在 randomizer.ini（ToucheMalle、"
+        "BoutonsMalle）中修改。"),
+    "ap_jeu_refuse": ("{nom} : connexion refusée ({erreurs})", "{nom}: connection refused ({erreurs})",
+                      "{nom}：接続が拒否されました（{erreurs}）", "{nom}: conexión rechazada ({erreurs})",
+                      "{nom}: conexão recusada ({erreurs})", "{nom}: подключение отклонено ({erreurs})",
+                      "{nom}：连接被拒绝（{erreurs}）"),
+})
+
+ALLEMAND_ITALIEN.update({
+    "ap_activer": ("Aktivieren", "Attiva"),
+    "ap_desactiver": ("Deaktivieren", "Disattiva"),
+    "ap_etat_active": ("Aktiviert: Der Client startet mit dem Spiel", "Attivato: il client si avvia con il gioco"),
+    "ap_etat_inactif": ("Nicht aktiviert", "Non attivato"),
+    "ap_note_activer": (
+        "„Aktivieren“ verbindet sich einmal, um den Archipelago-Seed ins Spiel zu installieren (Spiel geschlossen), "
+        "und speichert die Verbindung: Danach startet ein kleiner Client ohne Fenster mit dem Spiel und endet mit "
+        "ihm. Du kannst die App schließen. Beginne ein neues Spiel auf Leicht mit Chris. „Deaktivieren“ beendet "
+        "diesen automatischen Start (installiere danach einen normalen Seed, um wieder solo zu spielen).",
+        "«Attiva» si collega una volta per installare il seed di Archipelago nel gioco (a gioco chiuso) e salva la "
+        "connessione: da quel momento un piccolo client senza finestra si avvia con il gioco e si chiude con lui. "
+        "Puoi chiudere l'app. Inizia una nuova partita a Facile con Chris. «Disattiva» ferma questo avvio "
+        "automatico (poi installa un seed normale per tornare a giocare da solo)."),
+    "ap_option_linux": (
+        "Linux / Steam Deck: Füge diese Zeile in die Startoptionen des Spiels in Steam ein (Eigenschaften → "
+        "Allgemein), anstelle der Randomizer-Option. Sie startet den Client mit dem Spiel.",
+        "Linux / Steam Deck: incolla questa riga nelle opzioni di avvio del gioco su Steam (Proprietà → Generale), "
+        "al posto dell'opzione del randomizer. Avvia il client con il gioco."),
+    "ap_option_copiee": ("Startoption kopiert.", "Opzione di avvio copiata."),
+    "ap_desactive": ("Deaktiviert: Der Client startet nicht mehr mit dem Spiel.",
+                     "Disattivato: il client non si avvierà più con il gioco."),
+    "ap_fermer_jeu": ("Schließe das Spiel, bevor du Archipelago aktivierst.",
+                      "Chiudi il gioco prima di attivare Archipelago."),
+    "ap_active_windows": ("Aktiviert. Du kannst die App schließen: Der Client startet mit dem Spiel.",
+                          "Attivato. Puoi chiudere l'app: il client si avvierà con il gioco."),
+    "ap_active_linux": ("Aktiviert. Kopiere die Startoption oben in Steam, danach kannst du die App schließen.",
+                        "Attivato. Copia l'opzione di avvio qui sopra in Steam, poi puoi chiudere l'app."),
+    "ap_yaml": ("Meine .yaml-Datei erstellen", "Crea il mio file .yaml"),
+    "ap_yaml_nom": ("Gib zuerst deinen Spielernamen an (er kommt in die Datei).",
+                    "Indica prima il tuo nome giocatore (finirà nel file)."),
+    "ap_yaml_cree": (
+        "Datei erstellt: {chemin}. Gib sie der Person, die das Archipelago-Spiel erstellt (mit der Datei "
+        "re_hd_remaster.apworld).",
+        "File creato: {chemin}. Dallo a chi crea la partita Archipelago (insieme al file re_hd_remaster.apworld)."),
+    "carte_ap_malle": ("Kiste aus der Ferne", "Baule a distanza"),
+    "ap_malle_explication": (
+        "Gegenstände von anderen Spielern landen in der Kiste. Am Anfang ist ohne Schlüssel keine Kiste erreichbar: "
+        "In Archipelago öffnet die Taste B (Tastatur) oder L3 + R3 (beide Sticks gedrückt, Controller) die Kiste "
+        "überall, sobald du deinen ersten Archipelago-Gegenstand erhalten hast. Sobald du einen Raum mit einer "
+        "echten Kiste betrittst, wird diese Fernkiste für das ganze Spiel deaktiviert (eine Meldung im Spiel sagt "
+        "es). Tasten einstellbar in randomizer.ini (ToucheMalle, BoutonsMalle).",
+        "Gli oggetti inviati dagli altri giocatori arrivano nel baule. All'inizio nessun baule è raggiungibile "
+        "senza chiave: in Archipelago il tasto B (tastiera) o L3 + R3 (le due levette premute, controller) apre il "
+        "baule ovunque, appena hai ricevuto il tuo primo oggetto Archipelago. Appena entri in una stanza con un "
+        "vero baule, il baule a distanza si disattiva per tutta la partita (un messaggio lo dice nel gioco). Tasti "
+        "modificabili in randomizer.ini (ToucheMalle, BoutonsMalle)."),
+    "ap_jeu_refuse": ("{nom}: Verbindung abgelehnt ({erreurs})", "{nom}: connessione rifiutata ({erreurs})"),
+})
+
+# ------------------------------------------------------------ Archipelago : fin de partie (09/12/2026)
+T.update({
+    "ap_but": ("Fin du jeu atteinte : le serveur Archipelago sait que ta partie est finie.",
+               "Ending reached: the Archipelago server knows your game is complete.",
+               "エンディングに到達：Archipelago サーバーにクリアを通知しました。",
+               "Final alcanzado: el servidor de Archipelago sabe que tu partida ha terminado.",
+               "Final alcançado: o servidor do Archipelago sabe que sua partida terminou.",
+               "Концовка достигнута: сервер Archipelago знает, что ваша игра пройдена.",
+               "已达成结局：Archipelago 服务器已知道你的游戏完成了。"),
+    "ap_jeu_but": ("{nom} : objectif atteint, partie finie !", "{nom}: goal reached, game complete!",
+                   "{nom}：目標達成、クリア！", "{nom}: ¡objetivo cumplido, partida terminada!",
+                   "{nom}: objetivo alcançado, partida concluída!", "{nom}: цель достигнута, игра пройдена!",
+                   "{nom}：目标达成，游戏完成！"),
+})
+ALLEMAND_ITALIEN.update({
+    "ap_but": ("Ende erreicht: Der Archipelago-Server weiß, dass dein Spiel abgeschlossen ist.",
+               "Finale raggiunto: il server di Archipelago sa che la tua partita è completata."),
+    "ap_jeu_but": ("{nom}: Ziel erreicht, Spiel abgeschlossen!", "{nom}: obiettivo raggiunto, partita completata!"),
+})
+
+T.update({
+    "ap_objet_nom": ("Objet Archipelago", "Archipelago Item", "Archipelagoのアイテム", "Objeto de Archipelago",
+                     "Item do Archipelago", "Предмет Archipelago", "Archipelago 物品"),
+})
+ALLEMAND_ITALIEN.update({"ap_objet_nom": ("Archipelago-Gegenstand", "Oggetto Archipelago")})
+
+# ------------------------------------------------------------ Archipelago : installation du monde (09/12/2026)
+T.update({
+    "ap_apworld": ("Installer le monde dans Archipelago", "Install the world into Archipelago",
+                   "Archipelago にワールドをインストール", "Instalar el mundo en Archipelago",
+                   "Instalar o mundo no Archipelago", "Установить мир в Archipelago", "将世界安装到 Archipelago"),
+    "ap_apworld_installe": (
+        "Monde installé : {chemin}. Relance l'Archipelago Launcher s'il était ouvert.",
+        "World installed: {chemin}. Restart the Archipelago Launcher if it was open.",
+        "ワールドをインストールしました：{chemin}。Archipelago Launcher を開いていた場合は再起動してください。",
+        "Mundo instalado: {chemin}. Reinicia el Archipelago Launcher si estaba abierto.",
+        "Mundo instalado: {chemin}. Reinicie o Archipelago Launcher se estava aberto.",
+        "Мир установлен: {chemin}. Перезапустите Archipelago Launcher, если он был открыт.",
+        "世界已安装：{chemin}。如果 Archipelago Launcher 已打开，请重新启动。"),
+    "ap_apworld_enregistre": (
+        "Archipelago introuvable sur ce PC : fichier enregistré ({chemin}). Double-clique dessus pour l'installer avec "
+        "l'Archipelago Launcher, ou donne-le à la personne qui crée la partie.",
+        "Archipelago not found on this PC: file saved ({chemin}). Double-click it to install it with the Archipelago "
+        "Launcher, or give it to the person who creates the game.",
+        "この PC に Archipelago が見つかりません：ファイルを保存しました（{chemin}）。ダブルクリックで Archipelago "
+        "Launcher からインストールするか、ゲームを作成する人に渡してください。",
+        "No se encontró Archipelago en este PC: archivo guardado ({chemin}). Haz doble clic para instalarlo con el "
+        "Archipelago Launcher, o dáselo a quien crea la partida.",
+        "Archipelago não encontrado neste PC: arquivo salvo ({chemin}). Dê um clique duplo para instalar com o "
+        "Archipelago Launcher, ou entregue-o a quem cria a partida.",
+        "Archipelago не найден на этом ПК: файл сохранён ({chemin}). Дважды щёлкните по нему, чтобы установить через "
+        "Archipelago Launcher, или передайте его тому, кто создаёт игру.",
+        "此电脑上未找到 Archipelago：文件已保存（{chemin}）。双击它即可通过 Archipelago Launcher 安装，或把它交给创建游戏的人。"),
+    "ap_apworld_absent": ("Fichier re_hd_remaster.apworld introuvable : réinstalle l'application.",
+                          "File re_hd_remaster.apworld not found: reinstall the app.",
+                          "re_hd_remaster.apworld が見つかりません：アプリを再インストールしてください。",
+                          "No se encuentra re_hd_remaster.apworld: reinstala la aplicación.",
+                          "Arquivo re_hd_remaster.apworld não encontrado: reinstale o aplicativo.",
+                          "Файл re_hd_remaster.apworld не найден: переустановите приложение.",
+                          "找不到 re_hd_remaster.apworld：请重新安装本程序。"),
+})
+ALLEMAND_ITALIEN.update({
+    "ap_apworld": ("Welt in Archipelago installieren", "Installa il mondo in Archipelago"),
+    "ap_apworld_installe": ("Welt installiert: {chemin}. Starte den Archipelago Launcher neu, falls er offen war.",
+                            "Mondo installato: {chemin}. Riavvia l'Archipelago Launcher se era aperto."),
+    "ap_apworld_enregistre": (
+        "Archipelago auf diesem PC nicht gefunden: Datei gespeichert ({chemin}). Doppelklicke darauf, um sie mit dem "
+        "Archipelago Launcher zu installieren, oder gib sie der Person, die das Spiel erstellt.",
+        "Archipelago non trovato su questo PC: file salvato ({chemin}). Fai doppio clic per installarlo con "
+        "l'Archipelago Launcher, oppure dallo a chi crea la partita."),
+    "ap_apworld_absent": ("Datei re_hd_remaster.apworld nicht gefunden: Installiere die App neu.",
+                          "File re_hd_remaster.apworld non trovato: reinstalla l'app."),
+})
+
+# ------------------------------------------------------------ messages en jeu de la DLL (09/12/2026)
+# Balises du jeu : {piege}…{} en couleur « piège » (voir messages_jeu.c). Écrits par le client dans
+# randomizer_ap_textes.txt, dans la langue de l'application ; la DLL garde le français si le fichier manque.
+T.update({
+    "ap_dll_malle_pleine": (
+        "{piege}Malle et inventaire pleins{} : un objet reçu attend une place libre",
+        "{piege}Item box and inventory full{}: a received item is waiting for a free slot",
+        "{piege}アイテムボックスとインベントリが満杯{}：受け取ったアイテムが空きを待っています",
+        "{piege}Baúl e inventario llenos{}: un objeto recibido espera un hueco libre",
+        "{piege}Baú e inventário cheios{}: um item recebido está esperando um espaço livre",
+        "{piege}Сундук и инвентарь заполнены{}: полученный предмет ждёт свободного места",
+        "{piege}道具箱和物品栏已满{}：收到的物品正在等待空位"),
+    "ap_dll_malle_coupee": (
+        "{piege}Malle à distance désactivée{} : tu as trouvé une vraie malle.",
+        "{piege}Remote item box disabled{}: you found a real item box.",
+        "{piege}どこでもアイテムボックスは無効になりました{}：本物のアイテムボックスを見つけました。",
+        "{piege}Baúl a distancia desactivado{}: has encontrado un baúl de verdad.",
+        "{piege}Baú à distância desativado{}: você encontrou um baú de verdade.",
+        "{piege}Сундук на расстоянии отключён{}: вы нашли настоящий сундук.",
+        "{piege}远程道具箱已停用{}：你找到了真正的道具箱。"),
+})
+ALLEMAND_ITALIEN.update({
+    "ap_dll_malle_pleine": ("{piege}Kiste und Inventar voll{}: Ein erhaltener Gegenstand wartet auf einen freien Platz",
+                            "{piege}Baule e inventario pieni{}: un oggetto ricevuto aspetta uno spazio libero"),
+    "ap_dll_malle_coupee": ("{piege}Kiste aus der Ferne deaktiviert{}: Du hast eine echte Kiste gefunden.",
+                            "{piege}Baule a distanza disattivato{}: hai trovato un vero baule."),
+})
+# ------------------------------------------------------------ onglet Archipelago refait (09/12/2026) : 3 étapes + en jeu
+T.update({
+    "ap_resume": (
+        "Joue à Resident Evil HD Remaster dans une partie Archipelago, avec d'autres joueurs et d'autres jeux : les "
+        "objets de ta partie peuvent atterrir chez eux, et les leurs chez toi.",
+        "Play Resident Evil HD Remaster in an Archipelago game, with other players and other games: the items of "
+        "your game can end up in theirs, and theirs in yours.",
+        "Resident Evil HD Remaster を Archipelago のゲームで、ほかのプレイヤーやほかのゲームと一緒に遊べます。"
+        "あなたのアイテムが相手のゲームに、相手のアイテムがあなたのゲームに置かれることがあります。",
+        "Juega a Resident Evil HD Remaster en una partida de Archipelago, con otros jugadores y otros juegos: los "
+        "objetos de tu partida pueden acabar en la suya, y los suyos en la tuya.",
+        "Jogue Resident Evil HD Remaster numa partida do Archipelago, com outros jogadores e outros jogos: os itens "
+        "da sua partida podem ir parar na deles, e os deles na sua.",
+        "Играйте в Resident Evil HD Remaster в партии Archipelago вместе с другими игроками и другими играми: "
+        "предметы из вашей игры могут оказаться у них, а их предметы — у вас.",
+        "在 Archipelago 游戏中与其他玩家、其他游戏一起玩 Resident Evil HD Remaster：你的物品可能出现在他们的游戏里，"
+        "他们的物品也可能出现在你的游戏里。"),
+    "ap_limites": (
+        "Version de test : Chris uniquement, difficulté Facile. DeathLink n'est pas encore actif, et les armes bonus "
+        "ne font pas partie d'Archipelago.",
+        "Test version: Chris only, Easy difficulty. DeathLink is not active yet, and the bonus weapons are not part "
+        "of Archipelago.",
+        "テスト版：クリスのみ、難易度イージー。DeathLink はまだ動作せず、ボーナス武器は Archipelago に含まれません。",
+        "Versión de prueba: solo Chris, dificultad Fácil. DeathLink aún no funciona y las armas extra no forman parte "
+        "de Archipelago.",
+        "Versão de teste: só o Chris, dificuldade Fácil. O DeathLink ainda não funciona, e as armas bônus não fazem "
+        "parte do Archipelago.",
+        "Тестовая версия: только Крис, лёгкая сложность. DeathLink пока не работает, а бонусное оружие не входит "
+        "в Archipelago.",
+        "测试版：仅限克里斯，简单难度。DeathLink 尚未生效，奖励武器不在 Archipelago 中。"),
+    "carte_ap_etape1": ("Étape 1  ·  Installer le monde du jeu", "Step 1  ·  Install the game's world",
+                        "ステップ 1  ·  ゲームのワールドをインストール", "Paso 1  ·  Instalar el mundo del juego",
+                        "Passo 1  ·  Instalar o mundo do jogo", "Шаг 1  ·  Установить мир игры",
+                        "第 1 步  ·  安装游戏的世界"),
+    "ap_etape1": (
+        "Pour générer la partie, Archipelago a besoin du « monde » de Resident Evil HD Remaster (fichier "
+        "re_hd_remaster.apworld). Seule la personne qui génère la partie en a besoin, souvent l'hôte. Le bouton le "
+        "copie dans le dossier custom_worlds d'Archipelago (version 0.6.8 ou plus).",
+        "To generate the game, Archipelago needs the Resident Evil HD Remaster “world” (re_hd_remaster.apworld "
+        "file). Only the person who generates the game needs it, usually the host. The button copies it into "
+        "Archipelago's custom_worlds folder (version 0.6.8 or newer).",
+        "ゲームを生成するには、Archipelago に Resident Evil HD Remaster の「ワールド」（re_hd_remaster.apworld "
+        "ファイル）が必要です。必要なのはゲームを生成する人（たいていホスト）だけです。ボタンを押すと Archipelago "
+        "の custom_worlds フォルダーにコピーされます（バージョン 0.6.8 以降）。",
+        "Para generar la partida, Archipelago necesita el «mundo» de Resident Evil HD Remaster (archivo "
+        "re_hd_remaster.apworld). Solo lo necesita quien genera la partida, normalmente el anfitrión. El botón lo "
+        "copia en la carpeta custom_worlds de Archipelago (versión 0.6.8 o posterior).",
+        "Para gerar a partida, o Archipelago precisa do “mundo” de Resident Evil HD Remaster (arquivo "
+        "re_hd_remaster.apworld). Só quem gera a partida precisa dele, normalmente o anfitrião. O botão o copia "
+        "para a pasta custom_worlds do Archipelago (versão 0.6.8 ou mais recente).",
+        "Чтобы создать партию, Archipelago нужен «мир» Resident Evil HD Remaster (файл re_hd_remaster.apworld). "
+        "Он нужен только тому, кто создаёт партию, обычно хосту. Кнопка копирует его в папку custom_worlds "
+        "Archipelago (версия 0.6.8 или новее).",
+        "生成游戏时，Archipelago 需要 Resident Evil HD Remaster 的“世界”（re_hd_remaster.apworld 文件）。只有生成"
+        "游戏的人需要它，通常是房主。按钮会把它复制到 Archipelago 的 custom_worlds 文件夹（0.6.8 或更高版本）。"),
+    "carte_ap_etape2": ("Étape 2  ·  Créer ton fichier .yaml", "Step 2  ·  Create your .yaml file",
+                        "ステップ 2  ·  .yaml ファイルを作成", "Paso 2  ·  Crear tu archivo .yaml",
+                        "Passo 2  ·  Criar seu arquivo .yaml", "Шаг 2  ·  Создать файл .yaml",
+                        "第 2 步  ·  创建你的 .yaml 文件"),
+    "ap_etape2": (
+        "Le .yaml décrit ta partie pour le générateur. Il reprend les options choisies dans les onglets du mode "
+        "solo : armes aléatoires, arme de départ, clés et objets d'énigme, lance-flammes, fusées éclairantes, serre "
+        "dangereuse et autodéfense dès le départ. Indique ton nom de joueur, crée le fichier, puis envoie-le à l'hôte.",
+        "The .yaml describes your game for the generator. It uses the options chosen in the solo mode tabs: random "
+        "weapons, starting weapon, keys and puzzle items, flamethrower, flares, dangerous greenhouse and self-defense "
+        "from the start. Enter your player name, create the file, then send it to the host.",
+        ".yaml はジェネレーターにあなたのゲームを伝えるファイルです。ソロモードのタブで選んだオプション（ランダム"
+        "武器、初期武器、鍵と謎解きアイテム、火炎放射器、照明弾、危険な温室、最初からの護身）がそのまま使われます。"
+        "プレイヤー名を入力してファイルを作成し、ホストに送ってください。",
+        "El .yaml describe tu partida para el generador. Usa las opciones elegidas en las pestañas del modo solo: "
+        "armas aleatorias, arma inicial, llaves y objetos de puzle, lanzallamas, bengalas, invernadero peligroso y "
+        "autodefensa desde el inicio. Escribe tu nombre de jugador, crea el archivo y envíaselo al anfitrión.",
+        "O .yaml descreve sua partida para o gerador. Ele usa as opções escolhidas nas abas do modo solo: armas "
+        "aleatórias, arma inicial, chaves e itens de enigma, lança-chamas, sinalizadores, estufa perigosa e "
+        "autodefesa desde o início. Informe seu nome de jogador, crie o arquivo e envie-o ao anfitrião.",
+        "Файл .yaml описывает вашу игру для генератора. В него попадают параметры, выбранные на вкладках одиночного "
+        "режима: случайное оружие, стартовое оружие, ключи и предметы для головоломок, огнемёт, сигнальные ракеты, "
+        "опасная оранжерея и самооборона с начала игры. Введите имя игрока, создайте файл и отправьте его хосту.",
+        ".yaml 文件向生成器描述你的游戏。它沿用单人模式各标签页中选择的选项：随机武器、初始武器、钥匙和谜题物品、"
+        "火焰喷射器、照明弹、危险温室以及开局自卫。填写玩家名，创建文件，然后发给房主。"),
+    "carte_ap_etape3": ("Étape 3  ·  Se connecter et jouer", "Step 3  ·  Connect and play",
+                        "ステップ 3  ·  接続してプレイ", "Paso 3  ·  Conectarse y jugar", "Passo 3  ·  Conectar e jogar",
+                        "Шаг 3  ·  Подключиться и играть", "第 3 步  ·  连接并开始游戏"),
+    "ap_deathlink_bientot": (
+        "DeathLink (quand un joueur meurt, tout le monde meurt)  ·  bientôt",
+        "DeathLink (when one player dies, everyone dies)  ·  coming soon",
+        "DeathLink（誰かが死ぬと全員が死ぬ）  ·  近日対応",
+        "DeathLink (cuando un jugador muere, mueren todos)  ·  próximamente",
+        "DeathLink (quando um jogador morre, todos morrem)  ·  em breve",
+        "DeathLink (когда умирает один игрок, умирают все)  ·  скоро",
+        "DeathLink（一名玩家死亡，所有人都会死亡）  ·  即将推出"),
+    "carte_ap_en_jeu": ("Ce qui change en jeu", "What changes in game", "ゲーム内で変わること",
+                        "Lo que cambia en el juego", "O que muda no jogo", "Что меняется в игре", "游戏中的变化"),
+    "ap_point_objets": (
+        "Objets Archipelago : les objets des autres joueurs ont la forme du logo Archipelago et s'appellent « Objet "
+        "Archipelago ». Les ramasser les envoie à leur propriétaire.",
+        "Archipelago items: other players' items look like the Archipelago logo and are called “Archipelago item”. "
+        "Picking them up sends them to their owner.",
+        "Archipelago アイテム：ほかのプレイヤーのアイテムは Archipelago のロゴの形をしていて、「Archipelago "
+        "アイテム」という名前です。拾うと持ち主に送られます。",
+        "Objetos de Archipelago: los objetos de otros jugadores tienen la forma del logo de Archipelago y se llaman "
+        "«Objeto de Archipelago». Al recogerlos se envían a su dueño.",
+        "Itens do Archipelago: os itens de outros jogadores têm a forma do logo do Archipelago e se chamam “Item do "
+        "Archipelago”. Ao pegá-los, eles são enviados ao dono.",
+        "Предметы Archipelago: предметы других игроков выглядят как логотип Archipelago и называются «Предмет "
+        "Archipelago». Подобрав их, вы отправляете их владельцу.",
+        "Archipelago 物品：其他玩家的物品外形是 Archipelago 的标志，名为“Archipelago 物品”。拾取后会发送给它的主人。"),
+    "ap_point_messages": (
+        "Messages : en haut à gauche de l'écran, ce que tu reçois, ce que tu envoies et à qui, avec l'icône de "
+        "l'objet. Pas besoin de regarder l'application en jouant.",
+        "Messages: in the top-left corner of the screen, what you receive, what you send and to whom, with the "
+        "item's icon. No need to look at the app while playing.",
+        "メッセージ：画面の左上に、受け取ったもの、送ったものと送り先が、アイテムのアイコン付きで表示されます。"
+        "プレイ中にアプリを見る必要はありません。",
+        "Mensajes: arriba a la izquierda de la pantalla, lo que recibes, lo que envías y a quién, con el icono del "
+        "objeto. No hace falta mirar la aplicación mientras juegas.",
+        "Mensagens: no canto superior esquerdo da tela, o que você recebe, o que envia e para quem, com o ícone do "
+        "item. Não é preciso olhar o aplicativo enquanto joga.",
+        "Сообщения: в левом верхнем углу экрана — что вы получаете, что отправляете и кому, со значком предмета. "
+        "Во время игры смотреть в приложение не нужно.",
+        "消息：屏幕左上角会显示你收到了什么、发送了什么以及发给谁，并带有物品图标。游戏时无需查看应用。"),
+    "ap_point_recus": (
+        "Objets reçus : ils arrivent dans la malle (voir la malle à distance ci-dessus), ou dans l'inventaire si "
+        "elle est pleine. S'il n'y a de place nulle part, ils attendent une place libre.",
+        "Received items: they arrive in the item box (see the remote item box above), or in the inventory if it is "
+        "full. If there is no room anywhere, they wait for a free slot.",
+        "受け取ったアイテム：アイテムボックスに届きます（上の「どこでもアイテムボックス」を参照）。ボックスが"
+        "いっぱいならインベントリに入ります。どこにも空きがなければ、空くまで待ちます。",
+        "Objetos recibidos: llegan al baúl (ver el baúl a distancia más arriba), o al inventario si está lleno. Si no "
+        "hay sitio en ninguna parte, esperan un hueco libre.",
+        "Itens recebidos: eles chegam ao baú (veja o baú à distância acima), ou ao inventário se ele estiver cheio. "
+        "Se não houver espaço em lugar nenhum, esperam um espaço livre.",
+        "Полученные предметы: попадают в сундук (см. сундук на расстоянии выше), а если он полон — в инвентарь. "
+        "Если места нигде нет, они ждут свободной ячейки.",
+        "收到的物品：会进入道具箱（见上方的远程道具箱），道具箱满了则进入物品栏。都没有空位时，会等待空出位置。"),
+    "ap_point_defense": (
+        "Objets de défense : les poignards et grenades aveuglantes reçus vont directement dans l'Arsenal tactique, "
+        "comme au ramassage.",
+        "Defense items: received daggers and flash grenades go straight into the tactical arsenal, as when you pick "
+        "them up.",
+        "防御アイテム：受け取ったダガーと閃光手榴弾は、拾ったときと同じように直接タクティカルアーセナルに入ります。",
+        "Objetos de defensa: las dagas y granadas cegadoras recibidas van directamente al arsenal táctico, como al "
+        "recogerlas.",
+        "Itens de defesa: as adagas e granadas de luz recebidas vão direto para o arsenal tático, como ao pegá-las.",
+        "Предметы самообороны: полученные кинжалы и светошумовые гранаты сразу попадают в тактический арсенал, как "
+        "при подборе.",
+        "防御物品：收到的匕首和闪光弹会像拾取时一样直接进入战术军械库。"),
+    "ap_point_cles": (
+        "Clés et objets d'énigme : même logique que le mode solo, la partie reste toujours finissable. Une clé peut "
+        "se trouver dans le jeu d'un autre joueur.",
+        "Keys and puzzle items: same logic as solo mode, the game always stays finishable. A key can be in another "
+        "player's game.",
+        "鍵と謎解きアイテム：ソロモードと同じロジックで、ゲームは必ずクリアできます。鍵がほかのプレイヤーのゲームに"
+        "あることもあります。",
+        "Llaves y objetos de puzle: misma lógica que el modo solo, la partida siempre se puede terminar. Una llave "
+        "puede estar en el juego de otro jugador.",
+        "Chaves e itens de enigma: mesma lógica do modo solo, a partida sempre pode ser concluída. Uma chave pode "
+        "estar no jogo de outro jogador.",
+        "Ключи и предметы для головоломок: та же логика, что в одиночном режиме, игру всегда можно пройти. Ключ "
+        "может оказаться в игре другого игрока.",
+        "钥匙和谜题物品：与单人模式相同的逻辑，游戏始终可以通关。钥匙可能在其他玩家的游戏里。"),
+    "ap_point_fin": (
+        "Objectif : atteindre la fin du jeu prévient le serveur que ta partie est terminée.",
+        "Goal: reaching the ending tells the server that your game is finished.",
+        "目標：エンディングに到達すると、あなたのゲームが終わったことがサーバーに伝わります。",
+        "Objetivo: llegar al final del juego avisa al servidor de que tu partida ha terminado.",
+        "Objetivo: chegar ao final do jogo avisa o servidor de que sua partida terminou.",
+        "Цель: когда вы доходите до концовки, сервер узнаёт, что ваша игра завершена.",
+        "目标：到达结局后，服务器会知道你的游戏已经完成。"),
+})
+ALLEMAND_ITALIEN.update({
+    "ap_resume": (
+        "Spiele Resident Evil HD Remaster in einem Archipelago-Spiel mit anderen Spielern und anderen Spielen: Die "
+        "Gegenstände deines Spiels können bei ihnen landen und ihre bei dir.",
+        "Gioca a Resident Evil HD Remaster in una partita Archipelago, con altri giocatori e altri giochi: gli "
+        "oggetti della tua partita possono finire nella loro, e i loro nella tua."),
+    "ap_limites": (
+        "Testversion: nur Chris, Schwierigkeit Leicht. DeathLink ist noch nicht aktiv, und die Bonuswaffen sind "
+        "nicht Teil von Archipelago.",
+        "Versione di prova: solo Chris, difficoltà Facile. Il DeathLink non è ancora attivo e le armi bonus non "
+        "fanno parte di Archipelago."),
+    "carte_ap_etape1": ("Schritt 1  ·  Die Welt des Spiels installieren", "Passo 1  ·  Installare il mondo del gioco"),
+    "ap_etape1": (
+        "Um das Spiel zu generieren, braucht Archipelago die „Welt“ von Resident Evil HD Remaster (Datei "
+        "re_hd_remaster.apworld). Nur wer das Spiel generiert, braucht sie, meist der Host. Die Schaltfläche kopiert "
+        "sie in den Ordner custom_worlds von Archipelago (Version 0.6.8 oder neuer).",
+        "Per generare la partita, Archipelago ha bisogno del «mondo» di Resident Evil HD Remaster (file "
+        "re_hd_remaster.apworld). Serve solo a chi genera la partita, di solito l'host. Il pulsante lo copia nella "
+        "cartella custom_worlds di Archipelago (versione 0.6.8 o successiva)."),
+    "carte_ap_etape2": ("Schritt 2  ·  Deine .yaml-Datei erstellen", "Passo 2  ·  Creare il tuo file .yaml"),
+    "ap_etape2": (
+        "Die .yaml beschreibt dein Spiel für den Generator. Sie übernimmt die in den Tabs des Solomodus gewählten "
+        "Optionen: zufällige Waffen, Startwaffe, Schlüssel und Rätselgegenstände, Flammenwerfer, Leuchtfackeln, "
+        "gefährliches Gewächshaus und Selbstverteidigung von Anfang an. Gib deinen Spielernamen ein, erstelle die "
+        "Datei und schicke sie dem Host.",
+        "Il .yaml descrive la tua partita per il generatore. Riprende le opzioni scelte nelle schede della modalità "
+        "singola: armi casuali, arma iniziale, chiavi e oggetti degli enigmi, lanciafiamme, razzi di segnalazione, "
+        "serra pericolosa e autodifesa dall'inizio. Inserisci il tuo nome giocatore, crea il file e mandalo all'host."),
+    "carte_ap_etape3": ("Schritt 3  ·  Verbinden und spielen", "Passo 3  ·  Connettersi e giocare"),
+    "ap_deathlink_bientot": ("DeathLink (stirbt ein Spieler, sterben alle)  ·  bald",
+                             "DeathLink (quando un giocatore muore, muoiono tutti)  ·  in arrivo"),
+    "carte_ap_en_jeu": ("Was sich im Spiel ändert", "Cosa cambia nel gioco"),
+    "ap_point_objets": (
+        "Archipelago-Gegenstände: Die Gegenstände anderer Spieler haben die Form des Archipelago-Logos und heißen "
+        "„Archipelago-Gegenstand“. Wenn du sie aufhebst, gehen sie an ihren Besitzer.",
+        "Oggetti Archipelago: gli oggetti degli altri giocatori hanno la forma del logo Archipelago e si chiamano "
+        "«Oggetto Archipelago». Raccoglierli li invia al loro proprietario."),
+    "ap_point_messages": (
+        "Meldungen: oben links auf dem Bildschirm, was du erhältst, was du schickst und an wen, mit dem Symbol des "
+        "Gegenstands. Beim Spielen musst du nicht in die App schauen.",
+        "Messaggi: in alto a sinistra sullo schermo, cosa ricevi, cosa invii e a chi, con l'icona dell'oggetto. Non "
+        "serve guardare l'app mentre giochi."),
+    "ap_point_recus": (
+        "Erhaltene Gegenstände: Sie landen in der Kiste (siehe Kiste aus der Ferne oben) oder im Inventar, wenn sie "
+        "voll ist. Ist nirgends Platz, warten sie auf einen freien Platz.",
+        "Oggetti ricevuti: arrivano nel baule (vedi il baule a distanza qui sopra), o nell'inventario se è pieno. Se "
+        "non c'è posto da nessuna parte, aspettano uno spazio libero."),
+    "ap_point_defense": (
+        "Verteidigungsgegenstände: Erhaltene Dolche und Blendgranaten kommen direkt ins taktische Arsenal, wie beim "
+        "Aufheben.",
+        "Oggetti di difesa: i pugnali e le granate accecanti ricevuti vanno direttamente nell'arsenale tattico, come "
+        "quando li raccogli."),
+    "ap_point_cles": (
+        "Schlüssel und Rätselgegenstände: gleiche Logik wie im Solomodus, das Spiel bleibt immer schaffbar. Ein "
+        "Schlüssel kann im Spiel eines anderen Spielers liegen.",
+        "Chiavi e oggetti degli enigmi: stessa logica della modalità singola, la partita resta sempre completabile. "
+        "Una chiave può trovarsi nel gioco di un altro giocatore."),
+    "ap_point_fin": ("Ziel: Wenn du das Ende erreichst, weiß der Server, dass dein Spiel abgeschlossen ist.",
+                     "Obiettivo: raggiungere il finale avvisa il server che la tua partita è finita."),
+})
+T.update({
+    "ap_fermer_appli": (
+        "Une fois activé, tu n'as plus besoin de garder cette application ouverte : le client Archipelago démarre "
+        "et s'arrête tout seul avec le jeu.",
+        "Once enabled, you don't need to keep this app open: the Archipelago client starts and stops by itself with "
+        "the game.",
+        "有効にしたら、このアプリを開いたままにする必要はありません。Archipelago クライアントはゲームと一緒に自動で"
+        "起動・終了します。",
+        "Una vez activado, no hace falta dejar esta aplicación abierta: el cliente de Archipelago se inicia y se "
+        "cierra solo con el juego.",
+        "Depois de ativado, não é preciso deixar este aplicativo aberto: o cliente do Archipelago abre e fecha "
+        "sozinho junto com o jogo.",
+        "После включения это приложение можно закрыть: клиент Archipelago сам запускается и закрывается вместе "
+        "с игрой.",
+        "启用后无需保持此应用打开：Archipelago 客户端会随游戏自动启动和关闭。"),
+    "ap_malle_touches": (
+        "Ouvrir la malle n'importe où :   B (clavier)   ·   L3 + R3 (manette)",
+        "Open the item box anywhere:   B (keyboard)   ·   L3 + R3 (controller)",
+        "どこでもアイテムボックスを開く：   B（キーボード）   ·   L3 + R3（コントローラー）",
+        "Abrir el baúl en cualquier sitio:   B (teclado)   ·   L3 + R3 (mando)",
+        "Abrir o baú em qualquer lugar:   B (teclado)   ·   L3 + R3 (controle)",
+        "Открыть сундук где угодно:   B (клавиатура)   ·   L3 + R3 (геймпад)",
+        "随处打开道具箱：   B（键盘）   ·   L3 + R3（手柄）"),
+})
+ALLEMAND_ITALIEN.update({
+    "ap_fermer_appli": (
+        "Nach dem Aktivieren musst du diese App nicht offen lassen: Der Archipelago-Client startet und beendet sich "
+        "von selbst mit dem Spiel.",
+        "Una volta attivato, non serve tenere aperta questa app: il client Archipelago si avvia e si chiude da solo "
+        "insieme al gioco."),
+    "ap_malle_touches": ("Kiste überall öffnen:   B (Tastatur)   ·   L3 + R3 (Controller)",
+                         "Aprire il baule ovunque:   B (tastiera)   ·   L3 + R3 (controller)"),
+})
+T.update({
+    "ap_jeu_injoignable": (
+        "{nom} : serveur injoignable, nouvel essai dans {s} s", "{nom}: server unreachable, retrying in {s} s",
+        "{nom}：サーバーに接続できません。{s} 秒後に再試行します", "{nom}: servidor inaccesible, nuevo intento en {s} s",
+        "{nom}: servidor inacessível, nova tentativa em {s} s", "{nom}: сервер недоступен, новая попытка через {s} с",
+        "{nom}：无法连接服务器，{s} 秒后重试"),
+    "ap_jeu_perdue": (
+        "{nom} : connexion perdue, nouvel essai dans {s} s", "{nom}: connection lost, retrying in {s} s",
+        "{nom}：接続が切れました。{s} 秒後に再試行します", "{nom}: conexión perdida, nuevo intento en {s} s",
+        "{nom}: conexão perdida, nova tentativa em {s} s", "{nom}: соединение потеряно, новая попытка через {s} с",
+        "{nom}：连接已断开，{s} 秒后重试"),
+    "ap_jeu_reconnecte": (
+        "{nom} : reconnecté au serveur", "{nom}: reconnected to the server", "{nom}：サーバーに再接続しました",
+        "{nom}: reconectado al servidor", "{nom}: reconectado ao servidor", "{nom}: снова подключено к серверу",
+        "{nom}：已重新连接到服务器"),
+})
+ALLEMAND_ITALIEN.update({
+    "ap_jeu_injoignable": ("{nom}: Server nicht erreichbar, neuer Versuch in {s} s",
+                           "{nom}: server irraggiungibile, nuovo tentativo tra {s} s"),
+    "ap_jeu_perdue": ("{nom}: Verbindung verloren, neuer Versuch in {s} s",
+                      "{nom}: connessione persa, nuovo tentativo tra {s} s"),
+    "ap_jeu_reconnecte": ("{nom}: wieder mit dem Server verbunden", "{nom}: riconnesso al server"),
+})
+# ------------------------------------------------------------ onglet Info compacté, remerciements complétés (09/12/2026)
+T.update({
+    "info_bhdtool": (
+        "BhdTool (eleval) : noms et liaisons des pièces, saut des portes de l'onglet Qualité de vie, et aide "
+        "précieuse pour les relevés.",
+        "BhdTool (eleval): room names and connections, the door skip of the Quality of Life tab, and a great help "
+        "for the surveys.",
+        "BhdTool（eleval）：部屋の名前とつながり、「快適性」タブのドアスキップ、そして調査への大きな助け。",
+        "BhdTool (eleval): nombres y conexiones de las salas, el salto de puertas de la pestaña Calidad de vida, y una "
+        "gran ayuda para los registros.",
+        "BhdTool (eleval): nomes e ligações das salas, o pulo de portas da aba Qualidade de vida, e uma grande ajuda para os "
+        "levantamentos.",
+        "BhdTool (eleval): названия и связи комнат, пропуск дверей во вкладке «Удобство» и большая помощь при "
+        "сборе данных.",
+        "BhdTool（eleval）：房间名称与连接、“便利设置”标签页的跳过开门动画，以及对物品记录的巨大帮助。"),
+    "info_fluffyquack": (
+        "FluffyQuack : le son de l'ascenseur du labo pour le saut des portes (mod Door Skip), et ARCtool pour "
+        "explorer les archives du jeu.",
+        "FluffyQuack: the lab elevator sound for the door skip (Door Skip mod), and ARCtool to explore the game's "
+        "archives.",
+        "FluffyQuack：ドアスキップ用の研究所エレベーターの音（Door Skip MOD）、そしてゲームのアーカイブを調べる "
+        "ARCtool。",
+        "FluffyQuack: el sonido del ascensor del laboratorio para el salto de puertas (mod Door Skip), y ARCtool "
+        "para explorar los archivos del juego.",
+        "FluffyQuack: o som do elevador do laboratório para o pulo de portas (mod Door Skip), e o ARCtool para "
+        "explorar os arquivos do jogo.",
+        "FluffyQuack: звук лифта лаборатории для пропуска дверей (мод Door Skip) и ARCtool для изучения архивов "
+        "игры.",
+        "FluffyQuack：跳过开门动画所用的实验室电梯音效（Door Skip 模组），以及用来研究游戏档案的 ARCtool。"),
+    "info_inspiration": (
+        "Inspiré des randomizers de la communauté : BioRand et l'ancien randomizer de Benn Powell, dont les données "
+        "d'objets servent aux difficultés provisoires.",
+        "Inspired by community randomizers: BioRand and Benn Powell's former randomizer, whose item data is used "
+        "for the provisional difficulties.",
+        "コミュニティのランダマイザーに着想を得ています：BioRand と Benn Powell の旧ランダマイザー（そのアイテム"
+        "データを暫定の難易度に使用）。",
+        "Inspirado en los randomizers de la comunidad: BioRand y el antiguo randomizer de Benn Powell, cuyos datos "
+        "de objetos sirven para las dificultades provisionales.",
+        "Inspirado nos randomizers da comunidade: BioRand e o antigo randomizer de Benn Powell, cujos dados de "
+        "itens servem para as dificuldades provisórias.",
+        "Вдохновлено рандомайзерами сообщества: BioRand и прежним рандомайзером Benn Powell, чьи данные о "
+        "предметах используются для временных уровней сложности.",
+        "灵感来自社区的随机器：BioRand 以及 Benn Powell 以前的随机器，其物品数据用于暂定的难度。"),
+    "info_archipelago": (
+        "Archipelago : le randomizer multi-jeux qui permet de jouer en multi-mondes avec d'autres jeux.",
+        "Archipelago: the multi-game randomizer that lets you play in a multiworld with other games.",
+        "Archipelago：ほかのゲームとマルチワールドで遊べる、複数ゲーム対応のランダマイザー。",
+        "Archipelago: el randomizer multijuego que permite jugar en multimundo con otros juegos.",
+        "Archipelago: o randomizer multijogos que permite jogar em multimundo com outros jogos.",
+        "Archipelago: рандомайзер для нескольких игр, позволяющий играть в мультимире с другими играми.",
+        "Archipelago：跨游戏的随机器，可以与其他游戏一起进行多世界游戏。"),
+})
+ALLEMAND_ITALIEN.update({
+    "info_bhdtool": (
+        "BhdTool (eleval): Raumnamen und -verbindungen, das Türüberspringen im Tab Komfort und eine große Hilfe bei "
+        "der Erfassung.",
+        "BhdTool (eleval): nomi e collegamenti delle stanze, il salto delle porte della scheda Qualità della vita, e un grande "
+        "aiuto per i rilevamenti."),
+    "info_fluffyquack": (
+        "FluffyQuack: der Sound des Labor-Aufzugs für das Türüberspringen (Mod Door Skip) und ARCtool, um die "
+        "Archive des Spiels zu erkunden.",
+        "FluffyQuack: il suono dell'ascensore del laboratorio per il salto delle porte (mod Door Skip), e ARCtool "
+        "per esplorare gli archivi del gioco."),
+    "info_inspiration": (
+        "Inspiriert von Randomizern der Community: BioRand und der frühere Randomizer von Benn Powell, dessen "
+        "Gegenstandsdaten für die vorläufigen Schwierigkeitsgrade dienen.",
+        "Ispirato ai randomizer della community: BioRand e il vecchio randomizer di Benn Powell, i cui dati sugli "
+        "oggetti servono per le difficoltà provvisorie."),
+    "info_archipelago": (
+        "Archipelago: der Multi-Game-Randomizer, mit dem man in einer Multiworld mit anderen Spielen spielt.",
+        "Archipelago: il randomizer multigioco che permette di giocare in multimondo con altri giochi."),
+})
+T.update({
+    "journal_emplacement": ("Ouvrir l'emplacement du journal", "Open the log's location", "ログの場所を開く",
+                            "Abrir la ubicación del registro", "Abrir o local do registro",
+                            "Открыть расположение журнала", "打开日志所在位置"),
+})
+ALLEMAND_ITALIEN.update({
+    "journal_emplacement": ("Speicherort des Protokolls öffnen", "Apri il percorso del registro"),
+})
+T.update({
+    "ap_yaml_emplacement": ("Ouvrir l'emplacement du .yaml", "Open the .yaml's location", ".yaml の場所を開く",
+                            "Abrir la ubicación del .yaml", "Abrir o local do .yaml", "Открыть расположение .yaml",
+                            "打开 .yaml 所在位置"),
+    "ap_yaml_absent": ("Aucun fichier .yaml créé pour l'instant : clique d'abord sur « Créer mon fichier .yaml ».",
+                       "No .yaml file created yet: first click “Create my .yaml file”.",
+                       ".yaml ファイルはまだ作成されていません。先に「.yaml ファイルを作成」を押してください。",
+                       "Todavía no se ha creado ningún archivo .yaml: primero pulsa «Crear mi archivo .yaml».",
+                       "Nenhum arquivo .yaml criado ainda: primeiro clique em “Criar meu arquivo .yaml”.",
+                       "Файл .yaml ещё не создан: сначала нажмите «Создать файл .yaml».",
+                       "还没有创建 .yaml 文件：请先点击“创建我的 .yaml 文件”。"),
+})
+ALLEMAND_ITALIEN.update({
+    "ap_yaml_emplacement": ("Speicherort der .yaml öffnen", "Apri il percorso del .yaml"),
+    "ap_yaml_absent": ("Noch keine .yaml-Datei erstellt: Klicke zuerst auf „Meine .yaml-Datei erstellen“.",
+                       "Nessun file .yaml creato per ora: clicca prima su «Crea il mio file .yaml»."),
+})
+T.update({
+    "ap_nom_verrouille": (
+        "Grisé car Archipelago est activé avec ce nom : clique sur « Désactiver » (étape 3) pour en changer.",
+        "Greyed out because Archipelago is enabled with this name: click “Disable” (step 3) to change it.",
+        "この名前で Archipelago が有効になっているため変更できません。変更するにはステップ 3 の「無効にする」を押してください。",
+        "En gris porque Archipelago está activado con este nombre: pulsa «Desactivar» (paso 3) para cambiarlo.",
+        "Desativado porque o Archipelago está ativado com este nome: clique em “Desativar” (passo 3) para mudá-lo.",
+        "Недоступно, так как Archipelago включён с этим именем: нажмите «Отключить» (шаг 3), чтобы его изменить.",
+        "Archipelago 已用此名称启用，因此不可更改：要更改，请点击第 3 步的“停用”。"),
+})
+ALLEMAND_ITALIEN.update({
+    "ap_nom_verrouille": (
+        "Ausgegraut, weil Archipelago mit diesem Namen aktiviert ist: Klicke auf „Deaktivieren“ (Schritt 3), um ihn zu ändern.",
+        "Disattivato perché Archipelago è attivato con questo nome: clicca su «Disattiva» (passo 3) per cambiarlo."),
+})
+# ------------------------------------------------------------ Archipelago : toutes les difficultés de Chris (10/12/2026)
+T.update({
+    'ap_note_activer': ("« Activer » se connecte une fois pour installer la seed Archipelago dans le jeu (jeu fermé), puis enregistre la connexion : ensuite, un petit client sans fenêtre démarre avec le jeu et s'arrête avec lui. Tu peux fermer l'application. Commence avec Chris une partie dans la difficulté choisie pour le .yaml. « Désactiver » arrête ce démarrage automatique (installe ensuite une seed normale pour rejouer en solo).", '“Enable” connects once to install the Archipelago seed in the game (game closed), then saves the connection: from then on, a small windowless client starts with the game and stops with it. You can close the app. Start a game with Chris in the difficulty chosen for the .yaml. “Disable” stops this automatic start (then install a normal seed to play solo again).', '「有効にする」は一度接続して Archipelago のシードをゲームにインストールし（ゲームを閉じた状態で）、接続情報を保存します。以後、ウィンドウのない小さなクライアントがゲームと一緒に起動・終了します。アプリは閉じてかまいません。クリスで、.yaml に選んだ難易度のゲームを始めてください。「無効にする」で自動起動を止めます（その後、ソロで遊ぶには通常のシードをインストールしてください）。', '«Activar» se conecta una vez para instalar la semilla de Archipelago en el juego (con el juego cerrado) y guarda la conexión: después, un pequeño cliente sin ventana se inicia con el juego y se detiene con él. Puedes cerrar la aplicación. Empieza una partida con Chris en la dificultad elegida para el .yaml. «Desactivar» detiene este inicio automático (luego instala una semilla normal para volver a jugar en solitario).', '“Ativar” conecta uma vez para instalar a semente do Archipelago no jogo (com o jogo fechado) e salva a conexão: depois, um pequeno cliente sem janela inicia com o jogo e para junto com ele. Você pode fechar o aplicativo. Comece uma partida com o Chris na dificuldade escolhida para o .yaml. “Desativar” interrompe esse início automático (depois instale uma semente normal para voltar a jogar sozinho).', '«Включить» один раз подключается, чтобы установить сид Archipelago в игру (игра закрыта), и сохраняет подключение: дальше маленький клиент без окна запускается и останавливается вместе с игрой. Приложение можно закрыть. Начните игру за Криса на сложности, выбранной для .yaml. «Отключить» убирает этот автозапуск (затем установите обычный сид, чтобы снова играть одному).', '「启用」会连接一次，把 Archipelago 种子安装到游戏中（游戏需关闭），并保存连接信息：之后，一个没有窗口的小客户端会随游戏启动和退出。你可以关闭本程序。用克里斯以 .yaml 中选择的难度开始游戏。「停用」会取消自动启动（之后安装普通种子即可回到单人游戏）。'),
+    'ap_limites': ("Version de test : Chris uniquement, toutes difficultés (Normal et Difficile provisoires). DeathLink n'est pas encore actif, et les armes bonus ne font pas partie d'Archipelago.", 'Test version: Chris only, all difficulties (Normal and Hard provisional). DeathLink is not active yet, and the bonus weapons are not part of Archipelago.', 'テスト版：クリスのみ、全難易度（ノーマルとハードは暫定）。DeathLink はまだ動作せず、ボーナス武器は Archipelago に含まれません。', 'Versión de prueba: solo Chris, todas las dificultades (Normal y Difícil provisionales). DeathLink aún no funciona y las armas extra no forman parte de Archipelago.', 'Versão de teste: só o Chris, todas as dificuldades (Normal e Difícil provisórias). O DeathLink ainda não funciona, e as armas bônus não fazem parte do Archipelago.', 'Тестовая версия: только Крис, все уровни сложности (Нормальный и Сложный — временные). DeathLink пока не работает, а бонусное оружие не входит в Archipelago.', '测试版：仅限克里斯，所有难度（普通和困难为暂定）。DeathLink 尚未生效，奖励武器不在 Archipelago 中。'),
+    'ap_etape2': ("Le .yaml décrit ta partie pour le générateur. Il reprend les options choisies dans les onglets du mode solo : difficulté (et « Une fois de plus »), armes aléatoires, arme de départ, clés et objets d'énigme, lance-flammes, fusées éclairantes, serre dangereuse et autodéfense dès le départ. Indique ton nom de joueur, crée le fichier, puis envoie-le à l'hôte.", 'The .yaml describes your game for the generator. It uses the options chosen in the solo mode tabs: difficulty (and “Once Again”), random weapons, starting weapon, keys and puzzle items, flamethrower, flares, dangerous greenhouse and self-defense from the start. Enter your player name, create the file, then send it to the host.', '.yaml はジェネレーターにあなたのゲームを伝えるファイルです。ソロモードのタブで選んだオプション（難易度と「2周目」、ランダム武器、初期武器、鍵と謎解きアイテム、火炎放射器、照明弾、危険な温室、最初からの護身）がそのまま使われます。プレイヤー名を入力してファイルを作成し、ホストに送ってください。', 'El .yaml describe tu partida para el generador. Usa las opciones elegidas en las pestañas del modo solo: dificultad (y «Nueva partida+»), armas aleatorias, arma inicial, llaves y objetos de puzle, lanzallamas, bengalas, invernadero peligroso y autodefensa desde el inicio. Escribe tu nombre de jugador, crea el archivo y envíaselo al anfitrión.', 'O .yaml descreve sua partida para o gerador. Ele usa as opções escolhidas nas abas do modo solo: dificuldade (e “Novo jogo+”), armas aleatórias, arma inicial, chaves e itens de enigma, lança-chamas, sinalizadores, estufa perigosa e autodefesa desde o início. Informe seu nome de jogador, crie o arquivo e envie-o ao anfitrião.', 'Файл .yaml описывает вашу игру для генератора. В него попадают параметры, выбранные на вкладках одиночного режима: сложность (и «Новая игра+»), случайное оружие, стартовое оружие, ключи и предметы для головоломок, огнемёт, сигнальные ракеты, опасная оранжерея и самооборона с начала игры. Введите имя игрока, создайте файл и отправьте его хосту.', '.yaml 文件向生成器描述你的游戏。它沿用单人模式各标签页中选择的选项：难度（及“二周目”）、随机武器、初始武器、钥匙和谜题物品、火焰喷射器、照明弹、危险温室以及开局自卫。填写玩家名，创建文件，然后发给房主。'),
+})
+ALLEMAND_ITALIEN.update({
+    'ap_note_activer': ('„Aktivieren“ verbindet sich einmal, um den Archipelago-Seed ins Spiel zu installieren (Spiel geschlossen), und speichert die Verbindung: Danach startet ein kleiner Client ohne Fenster mit dem Spiel und endet mit ihm. Du kannst die App schließen. Beginne ein Spiel mit Chris in der für die .yaml gewählten Schwierigkeit. „Deaktivieren“ beendet diesen automatischen Start (installiere danach einen normalen Seed, um wieder solo zu spielen).', "«Attiva» si collega una volta per installare il seed di Archipelago nel gioco (a gioco chiuso) e salva la connessione: da quel momento un piccolo client senza finestra si avvia con il gioco e si chiude con lui. Puoi chiudere l'app. Inizia una partita con Chris nella difficoltà scelta per il .yaml. «Disattiva» ferma questo avvio automatico (poi installa un seed normale per tornare a giocare da solo)."),
+    'ap_limites': ('Testversion: nur Chris, alle Schwierigkeitsgrade (Normal und Schwer vorläufig). DeathLink ist noch nicht aktiv, und die Bonuswaffen sind nicht Teil von Archipelago.', 'Versione di prova: solo Chris, tutte le difficoltà (Normale e Difficile provvisorie). Il DeathLink non è ancora attivo e le armi bonus non fanno parte di Archipelago.'),
+    'ap_etape2': ('Die .yaml beschreibt dein Spiel für den Generator. Sie übernimmt die in den Tabs des Solomodus gewählten Optionen: Schwierigkeit (und „Neues Spiel+“), zufällige Waffen, Startwaffe, Schlüssel und Rätselgegenstände, Flammenwerfer, Leuchtfackeln, gefährliches Gewächshaus und Selbstverteidigung von Anfang an. Gib deinen Spielernamen ein, erstelle die Datei und schicke sie dem Host.', "Il .yaml descrive la tua partita per il generatore. Riprende le opzioni scelte nelle schede della modalità singola: difficoltà (e «Nuova partita+»), armi casuali, arma iniziale, chiavi e oggetti degli enigmi, lanciafiamme, razzi di segnalazione, serra pericolosa e autodifesa dall'inizio. Inserisci il tuo nome giocatore, crea il file e mandalo all'host."),
+})
+# ------------------------------------------------------------ Archipelago : Jill (10/12/2026)
+T.update({
+    'ap_limites': ("Version de test : Chris (toutes difficultés, Normal et Difficile provisoires) et Jill (Très facile). DeathLink n'est pas encore actif, et les armes bonus ne font pas partie d'Archipelago.", 'Test version: Chris (all difficulties, Normal and Hard provisional) and Jill (Very Easy). DeathLink is not active yet, and the bonus weapons are not part of Archipelago.', 'テスト版：クリス（全難易度、ノーマルとハードは暫定）とジル（ベリーイージー）。DeathLink はまだ動作せず、ボーナス武器は Archipelago に含まれません。', 'Versión de prueba: Chris (todas las dificultades, Normal y Difícil provisionales) y Jill (Muy fácil). DeathLink aún no funciona y las armas extra no forman parte de Archipelago.', 'Versão de teste: Chris (todas as dificuldades, Normal e Difícil provisórias) e Jill (Muito fácil). O DeathLink ainda não funciona, e as armas bônus não fazem parte do Archipelago.', 'Тестовая версия: Крис (все уровни сложности, Нормальный и Сложный — временные) и Джилл (очень лёгкий). DeathLink пока не работает, а бонусное оружие не входит в Archipelago.', '测试版：克里斯（所有难度，普通和困难为暂定）和吉尔（非常简单）。DeathLink 尚未生效，奖励武器不在 Archipelago 中。'),
+    'ap_note_activer': ("« Activer » se connecte une fois pour installer la seed Archipelago dans le jeu (jeu fermé), puis enregistre la connexion : ensuite, un petit client sans fenêtre démarre avec le jeu et s'arrête avec lui. Tu peux fermer l'application. Commence une partie avec le personnage et la difficulté choisis pour le .yaml. « Désactiver » arrête ce démarrage automatique (installe ensuite une seed normale pour rejouer en solo).", '“Enable” connects once to install the Archipelago seed in the game (game closed), then saves the connection: from then on, a small windowless client starts with the game and stops with it. You can close the app. Start a game with the character and difficulty chosen for the .yaml. “Disable” stops this automatic start (then install a normal seed to play solo again).', '「有効にする」は一度接続して Archipelago のシードをゲームにインストールし（ゲームを閉じた状態で）、接続情報を保存します。以後、ウィンドウのない小さなクライアントがゲームと一緒に起動・終了します。アプリは閉じてかまいません。.yaml に選んだキャラクターと難易度でゲームを始めてください。「無効にする」で自動起動を止めます（その後、ソロで遊ぶには通常のシードをインストールしてください）。', '«Activar» se conecta una vez para instalar la semilla de Archipelago en el juego (con el juego cerrado) y guarda la conexión: después, un pequeño cliente sin ventana se inicia con el juego y se detiene con él. Puedes cerrar la aplicación. Empieza una partida con el personaje y la dificultad elegidos para el .yaml. «Desactivar» detiene este inicio automático (luego instala una semilla normal para volver a jugar en solitario).', '“Ativar” conecta uma vez para instalar a semente do Archipelago no jogo (com o jogo fechado) e salva a conexão: depois, um pequeno cliente sem janela inicia com o jogo e para junto com ele. Você pode fechar o aplicativo. Comece uma partida com o personagem e a dificuldade escolhidos para o .yaml. “Desativar” interrompe esse início automático (depois instale uma semente normal para voltar a jogar sozinho).', '«Включить» один раз подключается, чтобы установить сид Archipelago в игру (игра закрыта), и сохраняет подключение: дальше маленький клиент без окна запускается и останавливается вместе с игрой. Приложение можно закрыть. Начните игру за персонажа и на сложности, выбранных для .yaml. «Отключить» убирает этот автозапуск (затем установите обычный сид, чтобы снова играть одному).', '「启用」会连接一次，把 Archipelago 种子安装到游戏中（游戏需关闭），并保存连接信息：之后，一个没有窗口的小客户端会随游戏启动和退出。你可以关闭本程序。以 .yaml 中选择的角色和难度开始游戏。「停用」会取消自动启动（之后安装普通种子即可回到单人游戏）。'),
+    'ap_etape2': ("Le .yaml décrit ta partie pour le générateur. Il reprend les options choisies dans les onglets du mode solo : personnage, difficulté (et « Une fois de plus »), armes aléatoires, arme de départ, clés et objets d'énigme, lance-flammes, fusées éclairantes, serre dangereuse et autodéfense dès le départ. Indique ton nom de joueur, crée le fichier, puis envoie-le à l'hôte.", 'The .yaml describes your game for the generator. It uses the options chosen in the solo mode tabs: character, difficulty (and “Once Again”), random weapons, starting weapon, keys and puzzle items, flamethrower, flares, dangerous greenhouse and self-defense from the start. Enter your player name, create the file, then send it to the host.', '.yaml はジェネレーターにあなたのゲームを伝えるファイルです。ソロモードのタブで選んだオプション（キャラクター、難易度と「2周目」、ランダム武器、初期武器、鍵と謎解きアイテム、火炎放射器、照明弾、危険な温室、最初からの護身）がそのまま使われます。プレイヤー名を入力してファイルを作成し、ホストに送ってください。', 'El .yaml describe tu partida para el generador. Usa las opciones elegidas en las pestañas del modo solo: personaje, dificultad (y «Nueva partida+»), armas aleatorias, arma inicial, llaves y objetos de puzle, lanzallamas, bengalas, invernadero peligroso y autodefensa desde el inicio. Escribe tu nombre de jugador, crea el archivo y envíaselo al anfitrión.', 'O .yaml descreve sua partida para o gerador. Ele usa as opções escolhidas nas abas do modo solo: personagem, dificuldade (e “Novo jogo+”), armas aleatórias, arma inicial, chaves e itens de enigma, lança-chamas, sinalizadores, estufa perigosa e autodefesa desde o início. Informe seu nome de jogador, crie o arquivo e envie-o ao anfitrião.', 'Файл .yaml описывает вашу игру для генератора. В него попадают параметры, выбранные на вкладках одиночного режима: персонаж, сложность (и «Новая игра+»), случайное оружие, стартовое оружие, ключи и предметы для головоломок, огнемёт, сигнальные ракеты, опасная оранжерея и самооборона с начала игры. Введите имя игрока, создайте файл и отправьте его хосту.', '.yaml 文件向生成器描述你的游戏。它沿用单人模式各标签页中选择的选项：角色、难度（及“二周目”）、随机武器、初始武器、钥匙和谜题物品、火焰喷射器、照明弹、危险温室以及开局自卫。填写玩家名，创建文件，然后发给房主。'),
+})
+ALLEMAND_ITALIEN.update({
+    'ap_limites': ('Testversion: Chris (alle Schwierigkeitsgrade, Normal und Schwer vorläufig) und Jill (Sehr leicht). DeathLink ist noch nicht aktiv, und die Bonuswaffen sind nicht Teil von Archipelago.', 'Versione di prova: Chris (tutte le difficoltà, Normale e Difficile provvisorie) e Jill (Molto facile). Il DeathLink non è ancora attivo e le armi bonus non fanno parte di Archipelago.'),
+    'ap_note_activer': ('„Aktivieren“ verbindet sich einmal, um den Archipelago-Seed ins Spiel zu installieren (Spiel geschlossen), und speichert die Verbindung: Danach startet ein kleiner Client ohne Fenster mit dem Spiel und endet mit ihm. Du kannst die App schließen. Beginne ein Spiel mit der für die .yaml gewählten Figur und Schwierigkeit. „Deaktivieren“ beendet diesen automatischen Start (installiere danach einen normalen Seed, um wieder solo zu spielen).', "«Attiva» si collega una volta per installare il seed di Archipelago nel gioco (a gioco chiuso) e salva la connessione: da quel momento un piccolo client senza finestra si avvia con il gioco e si chiude con lui. Puoi chiudere l'app. Inizia una partita con il personaggio e la difficoltà scelti per il .yaml. «Disattiva» ferma questo avvio automatico (poi installa un seed normale per tornare a giocare da solo)."),
+    'ap_etape2': ('Die .yaml beschreibt dein Spiel für den Generator. Sie übernimmt die in den Tabs des Solomodus gewählten Optionen: Figur, Schwierigkeit (und „Neues Spiel+“), zufällige Waffen, Startwaffe, Schlüssel und Rätselgegenstände, Flammenwerfer, Leuchtfackeln, gefährliches Gewächshaus und Selbstverteidigung von Anfang an. Gib deinen Spielernamen ein, erstelle die Datei und schicke sie dem Host.', "Il .yaml descrive la tua partita per il generatore. Riprende le opzioni scelte nelle schede della modalità singola: personaggio, difficoltà (e «Nuova partita+»), armi casuali, arma iniziale, chiavi e oggetti degli enigmi, lanciafiamme, razzi di segnalazione, serra pericolosa e autodifesa dall'inizio. Inserisci il tuo nome giocatore, crea il file e mandalo all'host."),
+})
+# ------------------------------------------------------------ Archipelago : Jill Normal / Difficile (10/12/2026)
+T.update({
+    'ap_limites': ("Version de test : Chris (toutes difficultés, Normal et Difficile provisoires) et Jill (Très facile ; Normal et Difficile provisoires). DeathLink n'est pas encore actif, et les armes bonus ne font pas partie d'Archipelago.", 'Test version: Chris (all difficulties, Normal and Hard provisional) and Jill (Very Easy; Normal and Hard provisional). DeathLink is not active yet, and the bonus weapons are not part of Archipelago.', 'テスト版：クリス（全難易度、ノーマルとハードは暫定）とジル（ベリーイージー、ノーマルとハードは暫定）。DeathLink はまだ動作せず、ボーナス武器は Archipelago に含まれません。', 'Versión de prueba: Chris (todas las dificultades, Normal y Difícil provisionales) y Jill (Muy fácil; Normal y Difícil provisionales). DeathLink aún no funciona y las armas extra no forman parte de Archipelago.', 'Versão de teste: Chris (todas as dificuldades, Normal e Difícil provisórias) e Jill (Muito fácil; Normal e Difícil provisórias). O DeathLink ainda não funciona, e as armas bônus não fazem parte do Archipelago.', 'Тестовая версия: Крис (все уровни сложности, Нормальный и Сложный — временные) и Джилл (очень лёгкий; Нормальный и Сложный — временные). DeathLink пока не работает, а бонусное оружие не входит в Archipelago.', '测试版：克里斯（所有难度，普通和困难为暂定）和吉尔（非常简单；普通和困难为暂定）。DeathLink 尚未生效，奖励武器不在 Archipelago 中。'),
+})
+ALLEMAND_ITALIEN.update({
+    'ap_limites': ('Testversion: Chris (alle Schwierigkeitsgrade, Normal und Schwer vorläufig) und Jill (Sehr leicht; Normal und Schwer vorläufig). DeathLink ist noch nicht aktiv, und die Bonuswaffen sind nicht Teil von Archipelago.', 'Versione di prova: Chris (tutte le difficoltà, Normale e Difficile provvisorie) e Jill (Molto facile; Normale e Difficile provvisorie). Il DeathLink non è ancora attivo e le armi bonus non fanno parte di Archipelago.'),
 })
 for _cle, _traductions in ALLEMAND_ITALIEN.items():
     T[_cle] = T[_cle] + _traductions

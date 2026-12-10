@@ -9,11 +9,13 @@ Construire le .exe   :  construire_exe.bat
 """
 import json
 import os
+import queue
 import re
 import shutil
 import subprocess
 import sys
 import threading
+import time
 import webbrowser
 import tkinter as tk
 import unicodedata
@@ -21,23 +23,26 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 from tkinter import font as tkfont
 
+import client_archipelago
 import generateur_seed as gen
 import mise_a_jour
 import progression
 import textes
+import modele_archipelago
 import modeles_sol
 import navigation_manette
 import qualite_vie
 import steam_raccourci
 
-VERSION = "0.9.8.9.1"
+VERSION = "0.9.9"
 TAILLE_BHD_EXE = 9640360
 URL_DEPOT = "https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer"
 # Crédits (onglet Info) : (pseudo, nom complet, profil GitHub)
 AUTEURS = [("Jojo / Michiyo", "Delage Jordan", "https://github.com/Michiy0")]
 # (pseudo, nom complet, petit mot à côté du pseudo — non traduit)
 # (pseudo, nom, petit mot, rôle : clé de textes.py ou None)
-TESTEURS = [("Nico", "De Oliveira Gomes Nicolas", "Number One Chris Fan", "role_releves")]
+TESTEURS = [("Nico", "De Oliveira Gomes Nicolas", "Number One Chris Fan", "role_releves"),
+            ("Arver", "Arnaud L.", None, "role_releves")]   # relevé complet Chris / Très facile (09/12/2026)
 # Très gros bêta-testeurs (tuile dorée, au-dessus des testeurs ; Jojo, 05/12/2026)
 GRANDS_TESTEURS = [("Nefer", "Quentin B", None, "role_beta_releves")]   # bêta-test et beaucoup de relevés
 SHA256_BHD_EXE = "39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A"
@@ -48,11 +53,16 @@ TITRE = f"{NOM_APPLI} v{VERSION}"
 VERIF_MAJ_MS = 10 * 60 * 1000
 # Difficultés relevées par personnage (« type:difficulté » de l'onglet Personnage et difficulté) : Chris en Facile
 # (nouvelle partie et « Une fois de plus »), Jill en Très facile (« III. Casual », relevé de Nefer, 04/12/2026)
-DIFFICULTES_DISPO = {"Chris": ("nouvelle:Facile", "ufp:Facile", "nouvelle:Normal", "ufp:Normal", "ufp:Difficile"),
-                     "Jill": ("nouvelle:Très facile", "ufp:Très facile")}
+# Chris Très facile (10/12/2026) : relevé d'Arver + malle vérifiée ; « Une fois de plus » comme en Facile (clé du
+# placard en case 1, même contenu décalé), à confirmer à la première partie
+DIFFICULTES_DISPO = {"Chris": ("nouvelle:Très facile", "ufp:Très facile", "nouvelle:Facile", "ufp:Facile",
+                               "nouvelle:Normal", "ufp:Normal", "ufp:Difficile"),
+                     # Jill Normal / Difficile provisoires (10/12/2026) : relevé Très facile + tables de Benn
+                     "Jill": ("nouvelle:Très facile", "ufp:Très facile", "nouvelle:Normal", "ufp:Normal",
+                              "ufp:Difficile")}
 # Difficultés « provisoires » (06/12/2026) : objets repris des données du randomizer de Benn (et de notre relevé dans
 # une autre difficulté), pas encore entièrement relevées
-DIFFICULTES_PROVISOIRES = {"Chris": ("Normal", "Difficile"), "Jill": ()}
+DIFFICULTES_PROVISOIRES = {"Chris": ("Normal", "Difficile"), "Jill": ("Normal", "Difficile")}
 SOUS_WINDOWS = sys.platform == "win32"
 # Appli Windows lancée par Proton / Wine (Steam Deck en mode Jeu, 28/11/2026) : pas de barre de titre non plus
 SOUS_WINE = SOUS_WINDOWS and bool(os.environ.get("STEAM_COMPAT_DATA_PATH") or os.environ.get("WINEPREFIX")
@@ -461,10 +471,14 @@ def appliquer_style(racine):
     s.configure("Titre.TLabel", font=(POLICE, 20, "bold"), foreground="#ffffff")
     s.configure("SousTitre.TLabel", font=(POLICE, 10), foreground=c["discret"])
     s.configure("Section.TLabel", background=c["carte"], font=(POLICE, 9, "bold"), foreground=c["discret"])
+    s.configure("SectionRouge.TLabel", background=c["carte"], font=(POLICE, 10, "bold"), foreground=c["alerte"])
     s.configure("Note.TLabel", background=c["carte"], font=(POLICE, 9), foreground=c["discret"])
     s.configure("NotePage.TLabel", background=c["fond"], font=(POLICE, 10), foreground=c["discret"])
     s.configure("AlertePage.TLabel", background=c["fond"], font=(POLICE, 10, "bold"), foreground=c["alerte"])
     s.configure("Nom.TLabel", background=c["carte"], font=(POLICE, 11, "bold"), foreground=c["texte"])
+    s.configure("Point.TLabel", background=c["carte"], font=(POLICE, 10, "bold"), foreground=c["texte"])
+    s.configure("ToucheOr.TLabel", background=c["carte"], font=(POLICE, 13, "bold"), foreground=c["or"])
+    s.configure("OkGras.TLabel", background=c["carte"], font=(POLICE, 10, "bold"), foreground=c["ok"])
     s.configure("Mot.TLabel", background=c["carte"], font=(POLICE, 10), foreground=c["discret"])
     s.configure("Emoji.TLabel", background=c["carte"], font=("Segoe UI Emoji", 13), foreground=c["texte"])
     s.configure("Lien.TLabel", background=c["carte"], font=(POLICE, 10, "underline"), foreground=c["lien"])
@@ -916,11 +930,12 @@ class Application(tk.Tk):
         return textes.tr(cle, self.langue.get(), **valeurs)
 
     # ------------------------------------------------------------------ interface
-    def carte(self, parent, titre, doree=False):
-        """Section à fond légèrement plus clair, avec un petit titre en capitales (doree : cadre et titre dorés)."""
+    def carte(self, parent, titre, doree=False, rouge=False):
+        """Section à fond légèrement plus clair, avec un petit titre en capitales (doree : cadre et titre dorés ;
+        rouge : titre rouge, un peu plus grand, pour les étapes d'Archipelago)."""
         cadre = ttk.Frame(parent, style="Or.TFrame" if doree else "Carte.TFrame", padding=(16, 12, 16, 14))
-        ttk.Label(cadre, text=titre.upper(), style="SectionOr.TLabel" if doree else "Section.TLabel"
-                  ).pack(anchor="w", pady=(0, 8))
+        style = "SectionOr.TLabel" if doree else "SectionRouge.TLabel" if rouge else "Section.TLabel"
+        ttk.Label(cadre, text=titre.upper(), style=style).pack(anchor="w", pady=(0, 8))
         interieur = ttk.Frame(cadre, style="Carte.TFrame", borderwidth=0)
         interieur.pack(fill="both", expand=True)
         return cadre, interieur
@@ -1888,32 +1903,41 @@ class Application(tk.Tk):
         defile = Defilable(page)
         defile.grid(row=0, column=0, sticky="nsew")
         cadre = defile.interieur
-        cadre.columnconfigure(0, weight=1)
+        # Jojo, 09/12/2026 : tout voir sans défiler, sans grands vides. À gauche le projet (avec l'auteur), à droite
+        # les gros bêta-testeurs au-dessus des testeurs ; les remerciements sur toute la largeur en dessous
+        cadre.columnconfigure((0, 1), weight=1, uniform="info")
+        largeur = 470
 
         projet, p = self.carte(cadre, self.t("carte_projet"))
-        projet.grid(row=0, column=0, sticky="nsew")
+        projet.grid(row=0, column=0, sticky="nsew", padx=(0, 6))
         ttk.Label(p, text=f"{NOM_APPLI}  ·  v{VERSION}", style="Nom.TLabel"
                   ).pack(anchor="w")
-        ttk.Label(p, text=self.t("info_description"), style="Carte.TLabel", wraplength=660,
+        ttk.Label(p, text=self.t("info_description"), style="Carte.TLabel", wraplength=largeur,
                   justify="left").pack(anchor="w", pady=(4, 6))
         self.lien(p, "→  " + self.t("lien_projet"), URL_DEPOT).pack(anchor="w")
-        ttk.Label(p, text=self.t("info_licence"), style="Note.TLabel").pack(anchor="w", pady=(8, 0))
-        ttk.Label(p, text=self.t("info_fan"), style="Note.TLabel", wraplength=660, justify="left"
+
+        for nom, nom_complet, url in AUTEURS:                # auteur : une seule ligne dans la carte Projet
+            ligne = ttk.Frame(p, style="Carte.TFrame", borderwidth=0)
+            ligne.pack(anchor="w", pady=(10, 0))
+            ttk.Label(ligne, text=self.t("carte_auteur"), style="Mot.TLabel").pack(side="left", padx=(0, 10))
+            ttk.Label(ligne, text=nom, style="Nom.TLabel").pack(side="left")
+            ttk.Label(ligne, text=nom_complet, style="Mot.TLabel").pack(side="left", padx=(10, 0), pady=(1, 0))
+            if url:
+                self.lien(p, "→  " + self.t("lien_profil"), url).pack(anchor="w", pady=(2, 0))
+        ttk.Label(p, text=self.t("info_licence"), style="Note.TLabel", wraplength=largeur, justify="left"
+                  ).pack(anchor="w", pady=(8, 0))
+        ttk.Label(p, text=self.t("info_fan"), style="Note.TLabel", wraplength=largeur, justify="left"
                   ).pack(anchor="w")
 
-        auteur, a = self.carte(cadre, self.t("carte_auteur"))
-        auteur.grid(row=1, column=0, sticky="nsew", pady=(16, 0))
-        for nom, nom_complet, url in AUTEURS:
-            ttk.Label(a, text=nom, style="Nom.TLabel").pack(anchor="w")
-            ttk.Label(a, text=nom_complet, style="Carte.TLabel").pack(anchor="w")
-            if url:
-                self.lien(a, "→  " + self.t("lien_profil"), url).pack(anchor="w", pady=(2, 0))
-
         # très gros bêta-testeurs (cadre doré), puis les testeurs
-        grands, gt = self.carte(cadre, self.t("carte_grands_testeurs"), doree=True)
-        grands.grid(row=2, column=0, sticky="nsew", pady=(16, 0))
-        tests, te = self.carte(cadre, self.t("carte_tests"))
-        tests.grid(row=3, column=0, sticky="nsew", pady=(16, 0))
+        droite = ttk.Frame(cadre)
+        droite.grid(row=0, column=1, sticky="nsew", padx=(6, 0))
+        droite.columnconfigure(0, weight=1)
+        droite.rowconfigure(1, weight=1)
+        grands, gt = self.carte(droite, self.t("carte_grands_testeurs"), doree=True)
+        grands.grid(row=0, column=0, sticky="nsew")
+        tests, te = self.carte(droite, self.t("carte_tests"))
+        tests.grid(row=1, column=0, sticky="nsew", pady=(12, 0))
         for te, nom, nom_complet, mot, role in ([(gt, *x) for x in GRANDS_TESTEURS] + [(te, *x) for x in TESTEURS]):
             ligne = ttk.Frame(te, style="Carte.TFrame", borderwidth=0)
             ligne.pack(anchor="w")
@@ -1924,18 +1948,29 @@ class Application(tk.Tk):
                 ttk.Label(ligne, text=f"« {mot} »", style="Mot.TLabel").pack(side="left", padx=(10, 0), pady=(1, 0))
                 if SOUS_WINDOWS:                      # sous Linux, pas toujours de police d'emoji
                     ttk.Label(ligne, text="👊", style="Emoji.TLabel").pack(side="left", padx=(6, 0))
-            ttk.Label(te, text=nom_complet, style="Carte.TLabel").pack(anchor="w", pady=(0, 6))
+            if nom_complet:
+                ttk.Label(te, text=nom_complet, style="Carte.TLabel").pack(anchor="w", pady=(0, 6))
+            else:
+                ligne.pack_configure(pady=(0, 6))
 
         merci, m = self.carte(cadre, self.t("carte_remerciements"))
-        merci.grid(row=4, column=0, sticky="nsew", pady=(16, 0))
-        ttk.Label(m, text=self.t("info_bhdtool"), style="Carte.TLabel", wraplength=660, justify="left"
-                  ).pack(anchor="w")
-        self.lien(m, "→  github.com/eleval/BhdTool", "https://github.com/eleval/BhdTool").pack(anchor="w", pady=(2, 8))
-        ttk.Label(m, text=self.t("info_inspiration"), style="Carte.TLabel", wraplength=660, justify="left"
-                  ).pack(anchor="w")
+        merci.grid(row=1, column=0, columnspan=2, sticky="nsew", pady=(12, 0))
+        for cle, lien in (("info_bhdtool", ("github.com/eleval/BhdTool", "https://github.com/eleval/BhdTool")),
+                          ("info_fluffyquack", None),
+                          ("info_archipelago", ("archipelago.gg", "https://archipelago.gg")),
+                          ("info_inspiration", None)):
+            ligne = ttk.Frame(m, style="Carte.TFrame", borderwidth=0)
+            ligne.pack(anchor="w", fill="x", pady=(0, 4))
+            ttk.Label(ligne, text="•", style="Carte.TLabel").pack(side="left", anchor="n", padx=(0, 8))
+            ttk.Label(ligne, text=self.t(cle), style="Carte.TLabel", wraplength=1000, justify="left"
+                      ).pack(side="left", anchor="n")
+            if lien:
+                self.lien(ligne, "→  " + lien[0], lien[1]).pack(side="left", anchor="n", padx=(12, 0))
 
-    # --- onglet « Archipelago » : préparé pour plus tard (champs grisés, liste de ce qu'il reste à faire)
+    # --- onglet « Archipelago » (version de test, 09/12/2026) : connexion à une partie, journal
     def construire_archipelago(self, page):
+        """Onglet Archipelago (refait le 09/12/2026) : présentation, les 3 étapes (monde, .yaml, connexion), ce qui
+        change en jeu, la malle à distance, puis le journal."""
         page.columnconfigure(0, weight=1)
         page.rowconfigure(0, weight=1)
         defile = Defilable(page)
@@ -1943,49 +1978,353 @@ class Application(tk.Tk):
         cadre = defile.interieur
         cadre.columnconfigure(0, weight=1)
 
-        intro, i = self.carte(cadre, self.t("carte_archipelago"))
-        intro.grid(row=0, column=0, sticky="nsew")
-        ttk.Label(i, text=self.t("ap_intro"), style="Carte.TLabel", wraplength=640, justify="left"
-                  ).pack(anchor="w", fill="x")
-        self.lien(i, "→  archipelago.gg", "https://archipelago.gg").pack(anchor="w", pady=(8, 0))
+        # variables gardées d'une construction à l'autre (changement de langue) ; serveur et nom mémorisés
+        if not hasattr(self, "ap_serveur"):
+            prefs = lire_preferences()
+            self.ap_serveur = tk.StringVar(value=prefs.get("ap_serveur", "archipelago.gg:38281"))
+            self.ap_joueur = tk.StringVar(value=prefs.get("ap_joueur", ""))
+            self.ap_mot_de_passe = tk.StringVar()
+            self.ap_deathlink = tk.BooleanVar(value=False)
+            self.ap_client = None
+            self.ap_etat_actuel = "deconnecte"
+            self.ap_messages = []                   # (heure, Msg, genre) : réaffichés après un changement de langue
+            self.ap_file = queue.Queue()
+            self.ap_langue = self.langue.get()
+            self.after(200, self.ap_lire_file)
 
-        # connexion : tout est prêt mais grisé tant que le support n'existe pas
-        connexion, c = self.carte(cadre, self.t("carte_ap_connexion"))
-        connexion.grid(row=1, column=0, sticky="nsew", pady=(16, 0))
+        # deux colonnes (Jojo, 09/12/2026 : moins de défilement) : présentation ; étape 1 | malle à distance ;
+        # étape 2 | étape 3 ; journal sur toute la largeur ; « Ce qui change en jeu » sur toute la largeur, ses points
+        # sur deux colonnes
+        cadre.columnconfigure((0, 1), weight=1, uniform="ap")
+        DEMI, PLEIN = 470, 1000
+
+        def texte(parent, cle, style="Carte.TLabel", largeur=DEMI, **grille):
+            etiquette = ttk.Label(parent, text=self.t(cle), style=style, wraplength=largeur, justify="left")
+            if grille:
+                etiquette.grid(sticky="w", **grille)
+            else:
+                etiquette.pack(anchor="w", fill="x")
+            return etiquette
+
+        def champ(parent, ligne, cle, variable, cache=False):
+            ttk.Label(parent, text=self.t(cle), style="Carte.TLabel").grid(row=ligne, column=0, sticky="w",
+                                                                        pady=4, padx=(0, 12))
+            entree = ttk.Entry(parent, textvariable=variable, width=26, font=(POLICE, 11), show="•" if cache else "")
+            entree.grid(row=ligne, column=1, sticky="w", pady=4)
+            self.ap_champs.append(entree)
+
+        def section(cle, ligne, colonne, doree=False, parent=None, largeur=1, haut=12, rouge=False):
+            carte, interieur = self.carte(parent or cadre, self.t(cle), doree=doree, rouge=rouge)
+            gauche = parent is None and largeur == 1 and colonne == 0
+            droite = parent is None and largeur == 1 and colonne == 1
+            carte.grid(row=ligne, column=colonne, columnspan=largeur, sticky="nsew",
+                       pady=(0 if ligne == 0 else haut, 0), padx=(0, 6) if gauche else (6, 0) if droite else 0)
+            return interieur
+
+        # présentation et limites de la version de test
+        i = section("carte_archipelago", 0, 0, largeur=2)
+        texte(i, "ap_resume", largeur=PLEIN)
+        texte(i, "ap_limites", style="Alerte.TLabel", largeur=PLEIN).pack_configure(pady=(6, 0))
+        self.lien(i, "→  archipelago.gg", "https://archipelago.gg").pack(anchor="w", pady=(6, 0))
+
+        self.ap_champs = []
+        # étape 1 : le monde (.apworld) dans Archipelago
+        e1 = section("carte_ap_etape1", 1, 0, rouge=True)
+        texte(e1, "ap_etape1")
+        ttk.Button(e1, text=self.t("ap_apworld"), command=self.ap_installer_apworld).pack(anchor="w", pady=(10, 0))
+
+        # étape 2 : le .yaml (nom du joueur + options des onglets solo)
+        e2 = section("carte_ap_etape2", 2, 0, rouge=True)
+        e2.columnconfigure(1, weight=1)
+        texte(e2, "ap_etape2", row=0, column=0, columnspan=2, pady=(0, 8))
+        champ(e2, 1, "ap_joueur", self.ap_joueur)
+        # nom grisé quand Archipelago est activé : c'est celui de la connexion enregistrée (le dire, Jojo 10/12/2026)
+        self.ap_note_nom = ttk.Label(e2, text=self.t("ap_nom_verrouille"), style="Note.TLabel", wraplength=DEMI,
+                                     justify="left")
+        self.ap_note_nom.grid(row=2, column=0, columnspan=2, sticky="w")
+        boutons = ttk.Frame(e2, style="Carte.TFrame", borderwidth=0)
+        boutons.grid(row=3, column=0, columnspan=2, sticky="w", pady=(10, 0))
+        ttk.Button(boutons, text=self.t("ap_yaml"), command=self.ap_creer_yaml).pack(side="left")
+        # cliquable seulement s'il existe déjà un .yaml (Jojo, 10/12/2026)
+        # grisé, il garde un contour (cadre de 1 px, Jojo 10/12/2026 : sinon on ne voit plus que c'est un bouton)
+        self.ap_cadre_yaml = tk.Frame(boutons, bg=COULEURS["grise"], padx=1, pady=1)
+        self.ap_cadre_yaml.pack(side="left", padx=(8, 0))
+        self.ap_bouton_yaml = ttk.Button(self.ap_cadre_yaml, text=self.t("ap_yaml_emplacement"),
+                                         command=self.ap_montrer_yaml)
+        self.ap_bouton_yaml.pack()
+
+        # étape 3 : connexion (le client démarre ensuite avec le jeu)
+        c = section("carte_ap_etape3", 2, 1, rouge=True)
         c.columnconfigure(1, weight=1)
-        self.ap_serveur = tk.StringVar(value="archipelago.gg:38281")
-        self.ap_joueur = tk.StringVar()
-        self.ap_mot_de_passe = tk.StringVar()
-        self.ap_deathlink = tk.BooleanVar(value=False)
-        for ligne, (cle, variable, cache) in enumerate((("ap_serveur", self.ap_serveur, False),
-                                                        ("ap_joueur", self.ap_joueur, False),
-                                                        ("ap_mot_de_passe", self.ap_mot_de_passe, True))):
-            ttk.Label(c, text=self.t(cle), style="Carte.TLabel").grid(row=ligne, column=0, sticky="w",
-                                                                    pady=4, padx=(0, 12))
-            champ = ttk.Entry(c, textvariable=variable, width=36, font=(POLICE, 11), show="•" if cache else "")
-            champ.grid(row=ligne, column=1, sticky="w", pady=4)
-            champ.state(["disabled"])
-        ttk.Checkbutton(c, text=self.t("ap_deathlink"), variable=self.ap_deathlink, state="disabled"
-                        ).grid(row=3, column=0, columnspan=2, sticky="w", pady=(6, 0))
+        champ(c, 0, "ap_serveur", self.ap_serveur)
+        champ(c, 1, "ap_mot_de_passe", self.ap_mot_de_passe, cache=True)
+        ttk.Checkbutton(c, text=self.t("ap_deathlink_bientot"), variable=self.ap_deathlink, state="disabled"
+                        ).grid(row=2, column=0, columnspan=2, sticky="w", pady=(6, 0))
         bas = ttk.Frame(c, style="Carte.TFrame", borderwidth=0)
-        bas.grid(row=4, column=0, columnspan=2, sticky="w", pady=(10, 0))
-        bouton = ttk.Button(bas, text=self.t("ap_connecter"), style="Accent.TButton")
-        bouton.pack(side="left")
-        bouton.state(["disabled"])
-        ttk.Label(bas, text=self.t("ap_etat"), style="Note.TLabel").pack(side="left", padx=(12, 0))
+        bas.grid(row=3, column=0, columnspan=2, sticky="w", pady=(10, 0))
+        self.ap_bouton = ttk.Button(bas, style="Accent.TButton", command=self.ap_basculer)
+        self.ap_bouton.pack(side="left")
+        self.ap_etiquette = ttk.Label(bas, style="Note.TLabel")
+        self.ap_etiquette.pack(side="left", padx=(12, 0))
+        texte(c, "ap_fermer_appli", style="OkGras.TLabel", row=4, column=0, columnspan=2, pady=(10, 0))
+        texte(c, "ap_note_activer", style="Note.TLabel", row=5, column=0, columnspan=2, pady=(6, 0))
+        # Linux / Steam Deck : le client démarre avec le jeu par l'option de lancement Steam (à coller)
+        self.ap_cadre_linux = ttk.Frame(c, style="Carte.TFrame", borderwidth=0)
+        self.ap_cadre_linux.grid(row=6, column=0, columnspan=2, sticky="we", pady=(10, 0))
+        ttk.Label(self.ap_cadre_linux, text=self.t("ap_option_linux"), style="Carte.TLabel", wraplength=DEMI,
+                  justify="left").pack(anchor="w")
+        ligne_option = ttk.Frame(self.ap_cadre_linux, style="Carte.TFrame", borderwidth=0)
+        ligne_option.pack(anchor="w", fill="x", pady=(4, 0))
+        self.ap_option_linux = tk.StringVar()
+        ttk.Entry(ligne_option, textvariable=self.ap_option_linux, width=40, font=(POLICE, 10), state="readonly"
+                  ).pack(side="left", fill="x", expand=True)
+        ttk.Button(ligne_option, text=self.t("copier"), command=self.ap_copier_option_linux
+                   ).pack(side="left", padx=(8, 0))
 
-        # ce qu'il reste à faire pour qu'Archipelago fonctionne
-        reste, r = self.carte(cadre, self.t("carte_ap_avancement"))
-        reste.grid(row=2, column=0, sticky="nsew", pady=(16, 0))
-        couleurs = {"ap_fait": "Ok.TLabel", "ap_en_cours": "Alerte.TLabel", "ap_a_faire": "Neutre.TLabel"}
-        for etape, etat in (("ap_etape_releves", "ap_en_cours"), ("ap_etape_cles", "ap_a_faire"),
-                            ("ap_etape_envoyer", "ap_a_faire"), ("ap_etape_recevoir", "ap_a_faire"),
-                            ("ap_etape_monde", "ap_a_faire"), ("ap_etape_objectif", "ap_a_faire")):
-            ligne = ttk.Frame(r, style="Carte.TFrame", borderwidth=0)
-            ligne.pack(anchor="w", fill="x", pady=2)
-            ttk.Label(ligne, text=f"●  {self.t(etat)}", style=couleurs[etat], width=16).pack(side="left")
-            ttk.Label(ligne, text=self.t(etape), style="Carte.TLabel", wraplength=560, justify="left"
-                      ).pack(side="left")
+        # malle à distance : mise en avant (carte dorée, touches en gros) juste après la connexion (Jojo, 09/12/2026)
+        m = section("carte_ap_malle", 1, 1, doree=True)
+        texte(m, "ap_malle_touches", style="ToucheOr.TLabel")
+        texte(m, "ap_malle_explication").pack_configure(pady=(8, 0))
+
+        # ce qui n'existe qu'en Archipelago (points sur deux colonnes)
+        j = section("carte_ap_en_jeu", 4, 0, largeur=2)
+        j.columnconfigure((0, 1), weight=1, uniform="points")
+        for n, cle in enumerate(("ap_point_objets", "ap_point_messages", "ap_point_recus", "ap_point_defense",
+                                 "ap_point_cles", "ap_point_fin")):
+            # « Titre : explication » -> titre en gras sur sa ligne, explication dessous
+            titre, suite = (re.split(r"\s?:\s|：", self.t(cle), maxsplit=1) + [""])[:2]
+            point = ttk.Frame(j, style="Carte.TFrame", borderwidth=0)
+            point.grid(row=n // 2, column=n % 2, sticky="nw", pady=(0, 8), padx=(0, 16) if n % 2 == 0 else 0)
+            ttk.Label(point, text=titre if suite else "", style="Point.TLabel").pack(anchor="w")
+            ttk.Label(point, text=suite[:1].upper() + suite[1:] if suite else titre, style="Carte.TLabel",
+                      wraplength=DEMI - 20, justify="left").pack(anchor="w", fill="x")
+
+        j = section("carte_ap_journal", 3, 0, largeur=2)
+        zone = tk.Frame(j, bg=COULEURS["bord"], padx=1, pady=1)
+        zone.pack(fill="both", expand=True)
+        self.ap_journal = tk.Text(zone, width=1, height=6, wrap="word", state="disabled", font=self.police_texte(),
+                                  bg=COULEURS["journal"], fg=COULEURS["texte"], insertbackground=COULEURS["texte"],
+                                  selectbackground=COULEURS["accent"], relief="flat", borderwidth=0,
+                                  padx=12, pady=10, highlightthickness=0)
+        for genre, couleur in (("ok", "#7bd88f"), ("alerte", "#ffb454")):
+            self.ap_journal.tag_configure(genre, foreground=couleur)
+        defil = ttk.Scrollbar(zone, orient="vertical", style="Mince.Vertical.TScrollbar",
+                              command=self.ap_journal.yview)
+        self.ap_journal.configure(yscrollcommand=defil.set)
+        defil.pack(side="right", fill="y")
+        self.ap_journal.pack(side="left", fill="both", expand=True)
+        for heure, message, genre in self.ap_messages:
+            self.ap_ecrire(message, genre, heure=heure)
+        self.ap_afficher_etat()
+
+    def ap_ecrire(self, message, genre="info", heure=None):
+        """heure : déjà noté (réaffichage après un changement de langue) ; sinon nouveau message, gardé."""
+        if heure is None:
+            heure = time.strftime("%H:%M:%S")
+            self.ap_messages.append((heure, message, genre))
+            del self.ap_messages[:-300]
+        if not hasattr(self, "ap_journal"):
+            return
+        texte = heure + "  " + textes.rendre(message, self.langue.get())
+        self.ap_journal.configure(state="normal")
+        self.ap_journal.insert("end", texte + "\n", (genre,) if genre in ("ok", "alerte") else ())
+        self.ap_journal.see("end")
+        self.ap_journal.configure(state="disabled")
+
+    def ap_lire_file(self):
+        """Événements du fil du client (jamais d'appel à l'interface depuis le fil)."""
+        self.ap_langue = self.langue.get()          # lue par le fil (une variable Tk ne se lit pas hors du fil)
+        try:
+            while True:
+                message, genre = self.ap_file.get_nowait()
+                if genre == "etat":
+                    self.ap_etat_actuel = message
+                    if message == "active":
+                        self.ap_activation_reussie()
+                    if message in ("active", "deconnecte") and self.ap_client and (
+                            message == "active" or not self.ap_client.is_alive()):
+                        self.ap_client.arreter()
+                        self.ap_client = None
+                    self.ap_afficher_etat()
+                else:
+                    self.ap_ecrire(message, genre)
+        except queue.Empty:
+            pass
+        self.after(200, self.ap_lire_file)
+
+    def ap_actif(self):
+        """Archipelago activé : le client invisible se lancera avec le jeu."""
+        return lire_preferences().get("ap_auto") == "1"
+
+    def ap_commande_client(self):
+        """Ligne de commande du client invisible (l'exe, ou Python avec le script en développement)."""
+        exe, _dossier, options = steam_raccourci.commande_appli(Path(__file__))
+        return " ".join(x for x in (f'"{exe}"', options, "--archipelago") if x)
+
+    def ap_afficher_etat(self):
+        if not hasattr(self, "ap_bouton"):
+            return
+        en_cours, actif = self.ap_client is not None, self.ap_actif()
+        self.ap_bouton.configure(text=self.t("ap_desactiver" if actif and not en_cours else "ap_activer"))
+        self.ap_bouton.state(["disabled"] if en_cours else ["!disabled"])
+        if en_cours:
+            cle, style = "ap_etat_connexion", "Alerte.TLabel"
+        elif actif:
+            cle, style = "ap_etat_active", "Ok.TLabel"
+        else:
+            cle, style = "ap_etat_inactif", "Note.TLabel"
+        self.ap_etiquette.configure(text=self.t(cle), style=style)
+        for champ in self.ap_champs:
+            champ.state(["disabled"] if en_cours or actif else ["!disabled"])
+        if actif and not en_cours:
+            self.ap_note_nom.grid()
+        else:
+            self.ap_note_nom.grid_remove()
+        dossier = self.ap_dossier_yaml()
+        existe = dossier.is_dir() and any(dossier.glob("*.yaml"))
+        self.ap_bouton_yaml.state(["!disabled"] if existe else ["disabled"])
+        self.ap_cadre_yaml.configure(bg=COULEURS["carte"] if existe else COULEURS["grise"])
+        if SOUS_WINDOWS or not actif:
+            self.ap_cadre_linux.grid_remove()
+        else:
+            # le client démarre avant le jeu (en arrière-plan) ; l'option Proton de l'onglet Installation suit
+            self.ap_option_linux.set(f"{self.ap_commande_client()} & {self.option_proton.get()}")
+            self.ap_cadre_linux.grid()
+
+    def ap_copier_option_linux(self):
+        self.clipboard_clear()
+        self.clipboard_append(self.ap_option_linux.get())
+        self.ap_ecrire(textes.Msg("ap_option_copiee"), "ok")
+
+    def ap_basculer(self):
+        if self.ap_client is not None:
+            return
+        dossier = Path(self.dossier_jeu.get())
+        if self.ap_actif():                                  # Désactiver
+            enregistrer_preference("ap_auto", "0")
+            if SOUS_WINDOWS and (dossier / "randomizer.ini").exists() and not qualite_vie.jeu_lance():
+                ecrire_option_ini(dossier, "ClientArchipelago", None)
+            self.ap_ecrire(textes.Msg("ap_desactive"), "ok")
+            self.ap_afficher_etat()
+            return
+        serveur, joueur = self.ap_serveur.get().strip(), self.ap_joueur.get().strip()
+        if not serveur or not joueur:
+            self.ap_ecrire(textes.Msg("ap_champs_vides"), "alerte")
+            return
+        if not (dossier / "bhd.exe").exists():
+            self.ap_ecrire(textes.Msg("ap_jeu_introuvable"), "alerte")
+            return
+        if qualite_vie.jeu_lance():                          # seed à installer, et pas deux clients en même temps
+            self.ap_ecrire(textes.Msg("ap_fermer_jeu"), "alerte")
+            return
+        chemin = trouver_ressource(client_archipelago.FICHIER_DONNEES)
+        try:
+            donnees = json.loads(Path(chemin).read_text(encoding="utf-8"))
+        except (OSError, TypeError, ValueError):
+            self.ap_ecrire(textes.Msg("ap_donnees_absentes"), "alerte")
+            return
+        enregistrer_preference("ap_serveur", serveur)
+        enregistrer_preference("ap_joueur", joueur)
+        self.ap_client = client_archipelago.Client(
+            serveur, joueur, self.ap_mot_de_passe.get(), dossier, donnees, lambda: self.ap_langue,
+            lambda message, genre: self.ap_file.put((message, genre)), une_fois=True)
+        self.ap_afficher_etat()
+        self.ap_client.start()
+
+    def ap_activation_reussie(self):
+        """Seed en place : connexion enregistrée, le client invisible prendra le relais au lancement du jeu."""
+        dossier = Path(self.dossier_jeu.get())
+        enregistrer_preference("ap_mdp", self.ap_mot_de_passe.get())
+        enregistrer_preference("ap_dossier", str(dossier))
+        enregistrer_preference("ap_auto", "1")
+        if SOUS_WINDOWS:
+            ecrire_option_ini(dossier, "ClientArchipelago", self.ap_commande_client())
+            self.ap_ecrire(textes.Msg("ap_active_windows"), "ok")
+        else:
+            self.ap_ecrire(textes.Msg("ap_active_linux"), "ok")
+
+    def ap_installer_apworld(self):
+        """Monde Archipelago (re_hd_remaster.apworld) : copié dans custom_worlds d'Archipelago s'il est trouvé, sinon
+        enregistré où le joueur veut (un double-clic l'installe avec l'Archipelago Launcher)."""
+        source = trouver_ressource(client_archipelago.FICHIER_APWORLD)
+        if not source:
+            self.ap_ecrire(textes.Msg("ap_apworld_absent"), "alerte")
+            return
+        ecrits = client_archipelago.installer_apworld(source)
+        if ecrits:
+            for chemin in ecrits:
+                self.ap_ecrire(textes.Msg("ap_apworld_installe", chemin=chemin), "ok")
+            return
+        chemin = filedialog.asksaveasfilename(title=self.t("ap_apworld"), initialfile=client_archipelago.FICHIER_APWORLD,
+                                              defaultextension=".apworld", filetypes=[("Archipelago", "*.apworld")])
+        if not chemin:
+            return
+        try:
+            shutil.copyfile(source, chemin)
+        except OSError as e:
+            self.ap_ecrire(textes.Msg("ap_seed_erreur", e=e), "alerte")
+            return
+        self.ap_ecrire(textes.Msg("ap_apworld_enregistre", chemin=chemin), "ok")
+
+    def ap_creer_yaml(self):
+        """Fichier .yaml du joueur, à donner à celui qui crée la partie Archipelago."""
+        joueur = self.ap_joueur.get().strip()
+        if not joueur:
+            self.ap_ecrire(textes.Msg("ap_yaml_nom"), "alerte")
+            return
+        nom = re.sub(r'[\\/:*?"<>|]', "_", joueur)
+        # rangé automatiquement dans un dossier fixe (Jojo, 10/12/2026), à côté du dossier des seeds : le bouton
+        # « Ouvrir l'emplacement » retrouve ainsi tous les .yaml créés, pas seulement le dernier
+        chemin = self.ap_dossier_yaml() / f"{nom}.yaml"
+        echappe = joueur.replace("\\", "\\\\").replace('"', '\\"')
+        # difficulté et « Une fois de plus » de l'onglet Générer (Personnage et difficulté), comme les autres options
+        difficulte = {"Très facile": "very_easy", "Facile": "easy", "Normal": "normal",
+                      "Difficile": "hard"}.get(self.difficulte.get(), "easy")
+        texte = (f'name: "{echappe}"\n'
+                 f'description: "{NOM_APPLI} v{VERSION}"\n'
+                 f'game: {client_archipelago.JEU}\n'
+                 f'{client_archipelago.JEU}:\n'
+                 f'  character: {"jill" if self.personnage.get() == "Jill" else "chris"}\n'
+                 f'  difficulty: {difficulte}\n'
+                 f'  once_again: {"true" if self.ufp.get() else "false"}\n'
+                 f'  death_link: false\n'
+                 f'  random_weapons: {"true" if self.armes.get() else "false"}\n'
+                 f'  starting_weapon: {"true" if self.arme_depart.get() else "false"}\n'
+                 + "".join(f"  {cle}: {'true' if var.get() else 'false'}\n" for cle, var in (
+                     ("shuffle_keys", self.cles), ("shuffle_puzzle_items", self.enigmes),
+                     ("random_flamethrower", self.lance_flammes), ("random_flares", self.fusees),
+                     ("dangerous_greenhouse", self.serre_dangereuse), ("self_defense_start", self.autodefense),
+                     ("random_knife", self.couteau), ("random_item_box", self.malle))))
+        try:
+            chemin.parent.mkdir(parents=True, exist_ok=True)
+            chemin.write_text(texte, encoding="utf-8")
+        except OSError as e:
+            self.ap_ecrire(textes.Msg("ap_seed_erreur", e=e), "alerte")
+            return
+        enregistrer_preference("ap_yaml", str(chemin))
+        self.ap_ecrire(textes.Msg("ap_yaml_cree", chemin=str(chemin)), "ok")
+        self.ap_afficher_etat()                     # le bouton « Ouvrir l'emplacement » devient cliquable
+
+    def ap_dossier_yaml(self):
+        """Dossier fixe des .yaml Archipelago (à côté du dossier des seeds)."""
+        return self.dossier_seeds.parent / "yaml_archipelago"
+
+    def ap_montrer_yaml(self):
+        """Ouvre le dossier des .yaml, le dernier créé sélectionné (pour l'envoyer à l'hôte)."""
+        dossier = self.ap_dossier_yaml()
+        fichiers = sorted(dossier.glob("*.yaml"), key=lambda f: f.stat().st_mtime) if dossier.is_dir() else []
+        if not fichiers:
+            self.ap_ecrire(textes.Msg("ap_yaml_absent"), "alerte")
+            return
+        dernier = Path(lire_preferences().get("ap_yaml", "") or ".")
+        chemin = dernier if dernier.is_file() and dernier.parent == dossier else fichiers[-1]
+        try:
+            if SOUS_WINDOWS and not SOUS_WINE:
+                subprocess.Popen(["explorer", "/select,", str(chemin)])
+            else:
+                ouvrir(chemin.parent)
+        except OSError:
+            ouvrir(chemin.parent)
 
     # --- onglet « Qualité de vie » (07/12/2026) : réglages d'affichage du jeu (config.ini), puis le confort en jeu
     # (DLL, à venir)
@@ -2243,6 +2582,9 @@ class Application(tk.Tk):
         liens = ttk.Frame(r, style="Carte.TFrame", borderwidth=0)
         liens.pack(anchor="w", pady=(12, 0))
         ttk.Button(liens, text=self.t("journal_du_jeu"), command=self.ouvrir_journal).pack(side="left")
+        # idée d'Arver (09/12/2026) : ouvrir le dossier avec le journal sélectionné, pour l'envoyer facilement
+        ttk.Button(liens, text=self.t("journal_emplacement"), command=self.montrer_journal
+                   ).pack(side="left", padx=(8, 0))
         ttk.Button(liens, text=self.t("signaler_github"),
                    command=lambda: webbrowser.open(URL_DEPOT + "/issues")).pack(side="left", padx=(8, 0))
 
@@ -2488,7 +2830,8 @@ class Application(tk.Tk):
             self.badge_dll.configure(text=self.t("badge_dll_ancienne"), style="Alerte.TLabel")
         elif dll_ok:
             self.badge_dll.configure(text=self.t("badge_installe"), style="Ok.TLabel")
-            if not modeles_sol.presents(d):    # DLL déjà à jour mais modèles au sol pas encore fabriqués
+            if (not modeles_sol.presents(d) or not modele_archipelago.present(d)) and not qualite_vie.jeu_lance():
+                # DLL déjà à jour mais modèles au sol pas encore fabriqués
                 self.fabriquer_modeles(d, silencieux=True)
         else:
             self.badge_dll.configure(text=self.t("badge_origine"), style="Neutre.TLabel")
@@ -2608,6 +2951,7 @@ class Application(tk.Tk):
             if not dll.exists():
                 try:
                     modeles_sol.retirer(dll.parent)
+                    modele_archipelago.retirer(dll.parent)
                 except OSError:
                     pass
                 self.ecrire(self.t("sans_randomizer"))
@@ -2639,6 +2983,10 @@ class Application(tk.Tk):
         except Exception as e:                 # sans eux, le jeu marche : la DLL garde les modèles du jeu
             if not silencieux:
                 self.ecrire(self.t("modeles_sol_err", e=e))
+        try:                                   # objet Archipelago (pièce au logo) : sans lui, l'objet garde son modèle
+            modele_archipelago.fabriquer(dossier)
+        except Exception:
+            pass
 
     def regler_option_proton(self):
         """Ligne à copier selon la case dinput8, et mention « détecté » si le fichier est là."""
@@ -2660,6 +3008,21 @@ class Application(tk.Tk):
             ouvrir(journal)
         else:
             messagebox.showinfo(TITRE, self.t("pas_de_journal"))
+
+    def montrer_journal(self):
+        """Ouvre le dossier du jeu avec randomizer_journal.txt sélectionné (Explorateur), pour le joindre à un message."""
+        dossier = Path(self.dossier_jeu.get())
+        journal = dossier / "randomizer_journal.txt"
+        if not journal.exists():
+            messagebox.showinfo(TITRE, self.t("pas_de_journal"))
+            return
+        try:
+            if SOUS_WINDOWS and not SOUS_WINE:
+                subprocess.Popen(["explorer", "/select,", str(journal)])
+            else:
+                ouvrir(dossier)
+        except OSError:
+            ouvrir(dossier)
 
     def lancer_jeu(self):
         """Lance le jeu par Steam (comme son bouton Jouer : options de lancement et Proton compris)."""
@@ -2805,5 +3168,17 @@ def sans_accents(texte):
     return "".join(unicodedata.normalize("NFD", c)[0] for c in texte).lower()
 
 
+def client_invisible():
+    """Lancé avec --archipelago (par la DLL ou l'option de lancement Steam) : client Archipelago sans fenêtre."""
+    chemin = trouver_ressource(client_archipelago.FICHIER_DONNEES)
+    try:
+        donnees = json.loads(Path(chemin).read_text(encoding="utf-8"))
+    except (OSError, TypeError, ValueError):
+        return 1
+    return client_archipelago.mode_automatique(lire_preferences(), donnees, langue_effective(lire_langue()))
+
+
 if __name__ == "__main__":
+    if "--archipelago" in sys.argv:
+        sys.exit(client_invisible())
     Application().mainloop()

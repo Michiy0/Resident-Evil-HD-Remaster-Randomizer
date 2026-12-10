@@ -25,7 +25,8 @@ EXTENSIONS = {v: k for k, v in TYPES.items()}
 OBJETS = (("i001p", "wep00", "wep01"), ("i005p", "wep00", "wep0b"), ("i014p", "wep00", "wep07"),
           ("i001j", "wep10", "wep11"))
 GABARIT = "i112p"            # le poignard : matériau d'objet posé, cubemap et EmiUV
-MARQUES = ("model\\wep\\wep00\\", "model\\wep\\wep10\\")   # nos archives : textures de l'arme tenue en main
+MARQUES = ("model\\wep\\wep00\\", "model\\wep\\wep10\\",
+           "model\\item\\i200\\")                       # i200 : objet Archipelago (modele_archipelago.py) ; nos archives : textures de l'arme tenue en main
 
 
 def lire_arc(chemin):

@@ -28,16 +28,16 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 - **Qualité de vie** : saut des portes, fenêtre sans bordure, 120 images/s, curseur de la souris caché et
   réglages d'affichage du jeu, intégrés ; plus des boutons **Lancer le jeu** et **Ajouter à Steam** (avec ses
   propres images Steam).
-- **Chris et Jill** : Chris en Facile (Normal et Expert provisoires), Jill en Très facile, en nouvelle partie
-  et en *Une fois de plus*.
+- **Chris et Jill** : Chris en Très facile et Facile, Jill en Très facile, en nouvelle partie et en *Une fois de
+  plus* ; Normal et Expert sont jouables pour les deux (provisoires).
 - **Windows et Steam Deck** : application Windows, et application Linux native pour le Steam Deck.
   L'application se pilote aussi à la **manette** (et avec les pads tactiles sur Steam Deck).
 - **9 langues** : français, anglais, allemand, italien, japonais, espagnol, portugais, russe et chinois (langue du système
   par défaut).
 - **Projet communautaire** : chaque joueur peut aider à relever les objets du jeu, grâce à un mode relevé
   intégré.
-- **Support d'Archipelago à venir** : le randomizer se prépare pour [Archipelago](https://archipelago.gg),
-  le randomizer multi-jeux (voir [Archipelago](#archipelago-à-venir)).
+- **Archipelago (bêta)** : joue à Resident Evil HD Remaster dans une partie [Archipelago](https://archipelago.gg)
+  multi-mondes, avec d'autres joueurs et d'autres jeux (voir [Archipelago](#archipelago-bêta)).
 
 ## Aperçu
 
@@ -62,11 +62,11 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 </tr>
 </table>
 
-## État : version 0.9.8.9.1
+## État : version 0.9.9
 
 | Pris en charge | À venir |
 |---|---|
-| Chris, difficulté Facile (tout le jeu relevé, laboratoire compris) ; **Chris, Normal et Expert : provisoires** (notre relevé Facile et les données de Benn Powell, vérifiés par de petits relevés ; les clés et objets importants ne vont que sur des emplacements sûrs) ; **Jill, difficulté Très facile** (tout le jeu relevé par Nefer, nouvelle partie et *Une fois de plus* ; logique des clés adaptée : crochet, briquet, lance-grenades ; option bouteilles vides du V-JOLT, aléatoires ou toujours avant la Plante 42 ; à tester en jeu) | Autres difficultés |
+| **Chris, Très facile et Facile** (tout le jeu relevé, laboratoire compris ; Très facile par Arver) ; **Chris, Normal et Expert : provisoires** (notre relevé Facile et les données de Benn Powell, vérifiés par de petits relevés ; les clés et objets importants ne vont que sur des emplacements sûrs) ; **Jill, Très facile** (tout le jeu relevé par Nefer ; logique des clés adaptée : crochet, briquet, lance-grenades ; option bouteilles vides du V-JOLT, aléatoires ou toujours avant la Plante 42) ; **Jill, Normal et Expert : provisoires** (relevé Très facile de Nefer et données de Benn Powell). Nouvelle partie et *Une fois de plus* | Jill en Facile (à relever) |
 | 164 emplacements d'objets posés : munitions (pistolet, fusil et Magnum), herbes vertes, rouges et bleues, rubans encreurs, poignards, grenades aveuglantes, pistolet d'autodéfense, sprays et trousses de premiers secours | — |
 | Options **clés aléatoires** et **objets d'énigme aléatoires**, **avec logique** : la partie reste toujours finissable (une clé ne se retrouve jamais derrière la porte qu'elle ouvre). Chaque clé et chaque objet d'énigme se coche ou se décoche ; les 3 disques MO se choisissent un par un. Manoir, cour, résidence et laboratoire, énigmes comprises (statue du tigre, collier du chien, symboles de la tombe, aquarium, insecticide, filtre à diapos, terminaux MO, fusibles, capsule de carburant…) | Le spécimen d'abeille et le leurre sans hameçon de l'énigme de l'aquarium (l'énigme se bloque s'ils sont déplacés : ils restent à leur place) |
 | **Objets visibles par terre** : le nouvel objet s'affiche dans le décor et dans l'aperçu avant ramassage, y compris les objets lâchés ou révélés pendant la partie (collier du chien, symboles de la tombe), les objets obtenus en examinant quelque chose (emblème de la cheminée, hameçon) et ceux pris pendant une petite scène (machine de la capsule, salle d'Enrico) ; option **malle de départ aléatoire** (aussi en *Une fois de plus*) ; option **clé du placard dès le départ** | — |
@@ -75,7 +75,8 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 | Section **Fun** : **armes bonus** (Samurai Edge et lance-roquettes illimités, chacun à la place d'un objet au hasard) et **capsule de carburant pleine au ramassage** (elle explose si on court, si on se fait attaquer ou si on tire !). **Pour les fous** : objets importants dans la serre, **fusées de signalisation n'importe où**, **emblème doré mélangé**, **lance-flammes mélangé** (Chris : l'avoir sur soi avant de ramasser l'objet du passage du rocher, la porte se referme derrière soi), **pistolet d'autodéfense au départ possible** (avec l'arme garantie, le pistolet d'autodéfense, une seule balle, peut sortir comme une arme), **fin garantie seulement** (seule la fin est vérifiée : des clés ou objets peuvent rester introuvables) et **sans logique** (hasard pur, la partie est presque toujours bloquée) | — |
 | Onglet **Indices** : où est chaque objet important (zone, puis pièce exacte) et si chaque pièce cache quelque chose, chaque indice caché jusqu'au clic, avec une barre de recherche. **Spoiler** avec un code couleur par type d'objet (clés, objets d'énigme, armes, soins, munitions, rubans), munitions des armes écrites en toutes lettres et inventaire de départ | — |
 | Onglet **Qualité de vie** : **saut des portes** (plus d'animation d'ouverture), **fenêtre sans bordure**, **120 images/s** (sans bordure ou fenêtré), **curseur de la souris caché**, et réglages d'affichage du jeu (résolution, fréquence de l'écran, synchronisation verticale) ; boutons **Lancer le jeu** et **Ajouter à Steam** (raccourci hors Steam avec ses propres images et, sur Steam Deck, ses propres contrôles : pad droit = souris, pad gauche = défilement) | — |
-| Windows et **Steam Deck** (testé en jeu sous Proton, carte SD comprise) ; Linux. **Support de la manette** dans l'appli : croix pour se déplacer, A pour valider, B pour annuler, LT / RT pour changer d'onglet, LB / RB pour les sous-onglets, stick droit pour défiler | Support d'**[Archipelago](#archipelago-à-venir)** |
+| Windows et **Steam Deck** (testé en jeu sous Proton, carte SD comprise) ; Linux. **Support de la manette** dans l'appli : croix pour se déplacer, A pour valider, B pour annuler, LT / RT pour changer d'onglet, LB / RB pour les sous-onglets, stick droit pour défiler | — |
+| **[Archipelago](#archipelago-bêta)** (bêta) : Chris (toutes difficultés) et Jill (Très facile, Normal, Expert) ; le monde s'installe depuis l'appli, le `.yaml` reprend les options solo, le client démarre avec le jeu ; les objets des autres joueurs ont le logo Archipelago et leur vrai nom, les objets reçus vont dans une malle à distance | DeathLink, objets donnés par des scènes (comme le lance-grenades de Barry) |
 
 **Version du jeu requise** : la version Steam actuelle de `bhd.exe` (9 640 360 octets, SHA-256
 `39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A`). L'application le vérifie ; sur une
@@ -85,32 +86,62 @@ autre version, le randomizer se met en veille et le jeu reste intact.
 
 Le randomizer est déjà jouable, mais il reste beaucoup de choses prévues. À peu près dans l'ordre :
 
-1. **Jill** : tester en jeu la logique des clés, le modèle au sol du couteau et les bouteilles du V-JOLT.
-2. **Les autres difficultés** : Chris Normal et Expert sont déjà jouables (provisoires) ; ensuite Jill en Normal et
-   Expert (d'après les données de Benn Powell, vérifiées en jeu), puis Chris Débutant et Jill Facile, à relever.
+1. **Les autres difficultés** : Jill en Facile reste à relever (nouvelle partie, *II. Gamer*) ; de petits relevés en
+   Normal et Expert confirmeraient les données provisoires, pour Chris et Jill.
+2. **[Archipelago](#archipelago-bêta)** (bêta) : une vraie partie à plusieurs, DeathLink, et les objets donnés par des
+   scènes.
 3. **Le lance-flammes** (Chris seulement) : tester en jeu l'option *Pour les fous*.
 4. **Ennemis aléatoires** : mélanger les ennemis de chaque pièce.
 5. **Portes aléatoires** : chaque porte mène vers une autre pièce que d'habitude.
-6. **[Archipelago](#archipelago-à-venir)** : jouer en multi-mondes avec d'autres jeux. Les objets reçus des autres joueurs s'afficheront **dans le jeu**.
 
 Tu peux aider dès maintenant en relevant les emplacements d'objets : voir [Aider le projet](#aider-le-projet).
 
-## Archipelago (à venir)
+## Archipelago (bêta)
 
-<p align="center"><img src="../images/messages_archipelago.gif" alt="Messages en jeu : objets reçus et envoyés aux autres joueurs, avec les icônes d'objets du jeu" width="720"><br><sub>Déjà fonctionnel dans le jeu (démonstration avec des messages d'exemple) : les objets reçus des autres joueurs et ceux que tu leur envoies s'affichent en haut à gauche, avec l'icône de l'objet du jeu — pas besoin de regarder l'appli pendant la partie</sub></p>
+[Archipelago](https://archipelago.gg) est un randomizer multi-jeux : les objets de ta partie peuvent se retrouver
+dans le jeu d'autres joueurs (et inversement), chacun sur son propre jeu, en même temps.
 
-[Archipelago](https://archipelago.gg) est un randomizer multi-jeux : les objets de ta partie peuvent se
-retrouver dans le jeu d'autres joueurs (et inversement), chacun sur son propre jeu, en même temps. Le support
-de Resident Evil HD Remaster est en préparation.
+<p align="center"><img src="../images/messages_archipelago.gif" alt="Messages en jeu : objets reçus et envoyés aux autres joueurs, avec les icônes d'objets du jeu" width="720"><br><sub>Les objets reçus des autres joueurs et ceux que tu leur envoies s'affichent en haut à gauche, avec l'icône de l'objet du jeu — pas besoin de regarder l'appli pendant la partie</sub></p>
 
-- **Déjà dans l'application** : un onglet *Archipelago* avec le formulaire de connexion (serveur, nom du
-  joueur, mot de passe, DeathLink), grisé pour l'instant, et la liste de ce qu'il reste à faire.
-- **Reste à faire** : l'envoi au serveur de chaque emplacement ramassé, la réception des objets des autres joueurs (dans la malle, puis une file d'attente quand elle est pleine), le « monde »
-  Archipelago du jeu (fichier `.apworld` : objets, emplacements, règles) et l'envoi de l'objectif (fin du jeu)
-  au serveur.
+**Ce qu'il faut** : [Archipelago](https://github.com/ArchipelagoMW/Archipelago/releases) 0.6.8 ou plus, et
+l'application du randomizer.
 
-Pas encore de date. Les clés et objets d'énigme avec logique, l'étape qu'il fallait d'abord, sont faits depuis
-la v0.9.8.
+### Mise en place
+
+1. **Installer le monde** (`re_hd_remaster.apworld`) : onglet *Archipelago* de l'appli, **Installer le monde dans
+   Archipelago**. À la main : le fichier est dans le dossier de l'appli et sur la page des versions, à mettre dans
+   le dossier `custom_worlds` d'Archipelago. Seul celui qui génère la partie en a besoin (souvent l'hôte).
+2. **Créer ton `.yaml`** : choisis tes options dans les onglets du mode solo (personnage, difficulté, armes,
+   clés et objets d'énigme, couteau et malle de départ…), indique ton nom de joueur dans l'onglet *Archipelago*,
+   puis **Créer mon fichier .yaml**. Envoie-le à l'hôte, qui génère la partie comme pour n'importe quel jeu.
+3. **Se connecter** : dans l'onglet *Archipelago*, indique le serveur (adresse:port), ton nom de joueur et le
+   mot de passe s'il y en a un, puis **Activer**. Le client démarre ensuite tout seul **avec le jeu** : aucune
+   fenêtre à garder ouverte. Sous Linux / Steam Deck, l'onglet donne une option de lancement à copier dans Steam
+   (pas encore testée).
+4. **Jouer** : commence une **nouvelle partie** avec le personnage et la difficulté de ton `.yaml`.
+
+### En jeu
+
+<p align="center"><img src="../images/objet_archipelago.gif" alt="Un objet Archipelago en jeu : un petit logo Archipelago qui brille, sur une caisse de la réserve de l'aile est, à côté de Jill" width="640"><br><sub>Un objet qui appartient à un autre joueur : le logo Archipelago, avec un éclat pour bien le repérer</sub></p>
+
+- **Objets Archipelago** (ceux des autres joueurs) : un petit logo Archipelago. Au ramassage, le jeu affiche le vrai
+  nom de l'objet et son propriétaire (par exemple *Map Bombs (Nefer)*) ; il part chez son propriétaire et ne prend
+  jamais de case dans l'inventaire, même plein.
+- **Objets reçus** : ils arrivent dans la **malle**. Comme aucune malle n'est accessible sans clé au début, une
+  **malle à distance** s'ouvre n'importe où avec la touche **B** (clavier) ou **L3 + R3** (les deux sticks
+  enfoncés, manette), dès le premier objet reçu. Elle se coupe pour toute la partie dès que tu entres dans une
+  pièce qui a une vraie malle (un message le dit).
+- **Objets de défense** reçus (poignard, grenade aveuglante, batterie au lithium de Jill) : directement dans
+  l'**Arsenal tactique**, comme au ramassage.
+- **Objectif** : atteindre la fin prévient le serveur que ta partie est terminée.
+- **Clés et objets d'énigme** : même logique que le mode solo, la partie reste toujours finissable.
+
+### Limites de la bêta
+
+- **Chris** : toutes les difficultés (Normal et Expert avec des données provisoires) ; **Jill** : Très facile,
+  Normal et Expert (provisoires) ; son Facile n'est pas encore relevé.
+- **DeathLink** est dans les options mais ne fait encore rien en jeu.
+- Les armes bonus ne font pas partie d'Archipelago.
 
 ## Avancement des relevés
 
@@ -125,7 +156,7 @@ Pourcentage de pièces relevées en **nouvelle partie** pour chaque personnage e
 
 | Personnage | Difficulté | Pièces complètes | Visitées (partie commencée) | Objets relevés |
 |---|---|---|---|---|
-| Chris | Très facile | 0/118 (0 %) | 0 | 0 |
+| Chris | Très facile | 118/118 (100 %) | 0 | 260 |
 | Chris | Facile | 118/118 (100 %) | 0 | 260 |
 | Chris | Normal | 0/118 (0 %) | 12 | 24 |
 | Chris | Difficile | 0/118 (0 %) | 11 | 24 |
@@ -134,7 +165,7 @@ Pourcentage de pièces relevées en **nouvelle partie** pour chaque personnage e
 | Jill | Normal | 0/118 (0 %) | 0 | 0 |
 | Jill | Difficile | 0/118 (0 %) | 0 | 0 |
 
-Armes bonus : 2/2 identifiées. Mis à jour le 08/12/2026.
+Armes bonus : 2/2 identifiées. Mis à jour le 10/12/2026.
 
 </details>
 
@@ -187,7 +218,7 @@ pilotent l'appli, pad droit = souris, pad gauche = défilement). Le bouton **Qui
 ferme proprement.
 
 > **Testé et confirmé sur Steam Deck** : la DLL fonctionne dans le jeu sous Proton (jeu installé sur la
-> carte SD). En cas de souci, le bouton **Journal du jeu** montre ce qui s'est passé.
+> carte SD). En cas de souci, le bouton **Ouvrir le journal** montre ce qui s'est passé.
 
 ### Revenir au jeu d'origine
 
@@ -203,7 +234,7 @@ système, anglais sinon).
   jour / désinstaller la DLL (et l'option de lancement sur Steam Deck). L'application s'ouvre ici tant
   que la DLL n'est pas installée et à jour.
 - **Générer une seed** — débloqué une fois la DLL en place, avec huit sous-onglets :
-  - *Personnage et difficulté* : Chris (Facile ; Normal et Expert provisoires) ou Jill (Très facile) ; ce qui n'existe que pour un personnage
+  - *Personnage et difficulté* : Chris (Très facile, Facile ; Normal et Expert provisoires) ou Jill (Très facile ; Normal et Expert provisoires) ; ce qui n'existe que pour un personnage
     n'est montré qu'avec lui. La difficulté en deux colonnes, *Nouvelle partie* (réponse à la première
     question : I. Old school, II. Gamer, III. Casual) et *Une fois de plus* (jeu déjà terminé, difficulté
     choisie par son nom ; les armes infinies débloquées ne sont pas données, passer par *Armes bonus*), et l'option
@@ -235,14 +266,15 @@ système, anglais sinon).
 - **Qualité de vie** — les réglages d'affichage du jeu (résolution, fréquence de l'écran, plein écran / fenêtré /
   fenêtre sans bordure, 30 / 60 / 120 images/s, synchronisation verticale ; ce qui ne s'applique pas au mode
   choisi est grisé), puis le saut des portes et le curseur caché. Pris en compte au prochain lancement du jeu.
-- **Archipelago** — à venir : le formulaire de connexion (grisé) et ce qu'il reste à faire.
+- **Archipelago** (bêta) — installer le monde, créer son `.yaml`, se connecter (le client démarre avec le jeu),
+  et le fonctionnement de la malle à distance (voir [Archipelago](#archipelago-bêta)).
 - **Aider le projet** — le mode relevé et les barres d'avancement (voir plus bas).
 - **Info** — les crédits (auteur, très gros bêta-testeurs dans une tuile dorée, testeurs, remerciements) et le lien vers cette page.
 
 En bas de la fenêtre, **Lancer le jeu** le démarre par Steam, et **Ajouter à Steam** ajoute l'application à ta
 bibliothèque Steam avec ses images (ferme Steam d'abord).
 
-Les options marquées « à venir » (ennemis, portes, Archipelago…) sont visibles mais grisées.
+Les options marquées « à venir » (ennemis, portes…) sont visibles mais grisées.
 
 **Manette** : dès qu'on touche une manette, un cadre rouge montre l'élément choisi. Croix ou stick gauche
 pour se déplacer, **A** pour valider (ouvrir une liste déroulante, puis A pour choisir), **B** pour annuler,
@@ -277,7 +309,7 @@ Le randomizer ne mélange que les objets déjà **relevés**. Tout le monde peut
 2. Lance une **nouvelle partie** : les objets déjà ramassés n'existent plus en mémoire.
 3. Visite les pièces sans rien ramasser ; reste environ 2 secondes dans chacune. La DLL note les objets
    présents dans le journal du jeu (petite saccade d'environ 0,3 s à l'entrée d'une pièce).
-4. Ouvre le journal (bouton **Journal du jeu**) et joins-le à une
+4. Ouvre le journal (bouton **Ouvrir le journal**) et joins-le à une
    [issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues), en précisant le personnage et la difficulté.
 
 **Astuce : [BhdTool](https://github.com/eleval/BhdTool) fait gagner beaucoup de temps.** Cet outil d'eleval, fait pour l'entraînement
@@ -295,7 +327,7 @@ signale-la aussi (les textes sont dans `Randomizer/textes.py`).
 ## Signaler un problème
 
 Ouvre une [issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues) en joignant `randomizer_journal.txt`
-(bouton **Journal du jeu**), avec la graine, les options, ta plateforme (Windows ou Steam Deck) et ce qui
+(bouton **Ouvrir le journal**), avec la graine, les options, ta plateforme (Windows ou Steam Deck) et ce qui
 s'est passé.
 
 ---
@@ -336,7 +368,7 @@ Randomizer/
   manette.py                  lecture de la manette (XInput sous Windows, evdev sous Linux)
   navigation_manette.py       mode manette de l'application ; creer_touches_manette.py dessine les touches LT / RT / LB / RB
   manette_steam_deck.vdf      configuration Steam Input installée pour le Steam Deck
-  icones_jeu.py               icônes d'objets des messages en jeu (Archipelago, à venir), depuis le jeu installé
+  icones_jeu.py               icônes d'objets des messages en jeu (Archipelago), depuis le jeu installé
   importer_journal.py         importe les journaux de relevés dans le tableur
   progression.py              barres d'avancement de ce README
   textes.py                   toutes les traductions
@@ -370,10 +402,12 @@ preparer_publication.py       prépare le dépôt, le zip Windows et l'archive L
 - **Auteur** : **Jojo / Michiyo** (Delage Jordan) — [profil GitHub](https://github.com/Michiy0).
 - 🏅 **Très gros bêta-testeur** : **Nefer** (Quentin B) — bêta-test et une grande partie des relevés des objets
 - **Tests et relevés des objets** : **Nico** (De Oliveira Gomes Nicolas) — « Number One Chris Fan » 👊
+- **Tests et relevés des objets** : **Arver** (Arnaud L.)
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3) : son `rooms.json` fournit les noms et liaisons des pièces,
   le saut des portes de l'onglet *Qualité de vie* vient de lui, et l'outil aide beaucoup pour les relevés (voir
   [Aider le projet](#aider-le-projet)). La correction du son de l'ascenseur du labo vient du mod Door Skip de
   FluffyQuack.
+- **[Archipelago](https://archipelago.gg)** : le randomizer multi-jeux qui permet de jouer en multi-mondes. **ARCtool** (FluffyQuack) a servi à explorer les archives du jeu.
 - Inspiré des randomizers de la communauté (BioRand, ancien randomizer de Benn Powell). Les difficultés provisoires utilisent les données d'objets du randomizer de Benn Powell.
 
 ## Licence

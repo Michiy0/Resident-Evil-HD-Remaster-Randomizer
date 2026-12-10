@@ -103,7 +103,9 @@ ARETES_EN_PLUS = [
 # grotte (307) = bassin vidé avec la manivelle carrée ; trappe de la cabane vers la chambre de Lisa : seulement depuis
 # la chambre de Lisa.
 REMPLACEMENTS = {
-    ("300", "302"): "batterie",
+    # Nefer (Jill, 10/12/2026) : la batterie se pose sur l'ascenseur DEPUIS LES CHUTES ; il faut donc y être allé une
+    # fois par le bassin (manivelle carrée) : jardin -> chutes par l'ascenseur = batterie ET manivelle (« grotte »)
+    ("300", "302"): "grotte",
     # Cour (joueur, 26/11/2026) : la première fois, on passe du jardin aux chutes par le bassin, vidé avec la manivelle
     # carrée (ascenseur jardin <-> chutes : seulement avec la batterie, dans les deux sens). Pour entrer dans la grotte,
     # il faut arrêter la cascade : remonter par l'ascenseur (batterie), remettre l'eau du bassin (manivelle carrée) ;
@@ -198,6 +200,9 @@ CONDITIONS_EMPLACEMENT = {
     # serre (joueur, 26/11/2026) : le désherbant (76, extérieur de la chaufferie 114) tue la plante qui cache le
     # masque sans yeux ; le mauvais tuyau tue les herbes (emplacements protégés, generateur_seed.EMPLACEMENTS_RISQUES)
     ("10c", 126): (76,),
+    # Nefer (Jill, 10/12/2026) : on n'atteint AUCUN objet de la serre sans tuer la plante d'abord (désherbant) ; les
+    # herbes (34) de la serre demandent donc aussi le désherbant (seuls objets relevés en 10C avec le masque 126)
+    ("10c", 34): (76,),
     # résidence (joueur, 26/11/2026) : l'insecticide (100) versé dans le trou derrière la carte de la résidence (couloir
     # central 405) tue les abeilles de la galerie : la clé de la salle 003, sous la ruche, devient accessible
     ("408", 50): (100,),

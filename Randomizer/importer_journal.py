@@ -128,6 +128,20 @@ def noms_du_jeu():
     return {}, {}
 
 
+def zones_reposees(ws):
+    """Zones (pièce, empreinte) déjà marquées « reposé par le joueur » dans n'importe quel scénario : un support où le
+    joueur repose un objet (objet en métal et pierre en 11A), pas un emplacement d'origine. Revue dans un autre
+    relevé, la même zone est importée ignorée (bug de Nefer en Jill, 10/12/2026 : herbe à la place de l'objet)."""
+    zones = set()
+    for ligne in ws.iter_rows(min_row=2, values_only=True):
+        ligne = tuple(ligne) + (None,) * 14
+        piece, empreinte, chemin = ligne[COL["piece"] - 1], ligne[COL["empreinte"] - 1], ligne[COL["chemin"] - 1]
+        m = MOTIF_EMPREINTE_TABLEUR.search(str(empreinte or ""))
+        if piece and m and chemin and "reposé" in str(chemin):
+            zones.add((str(piece).lower(), tuple(v.upper() for v in m.group(1).split())))
+    return zones
+
+
 def premiere_ligne_libre(ws, colonne):
     derniere = max((r for r in range(2, ws.max_row + 1) if ws.cell(r, colonne).value), default=1)
     return derniere + 1
@@ -234,6 +248,12 @@ def main():
     for r, autre in fantomes:
         print(f"  fantôme ignoré : [{r['piece'].upper():>3}] id {r['id']} — zone déjà relevée en {autre.upper()}")
     noms_apercu = noms_du_jeu()[0] if nouveaux else {}
+    reposees = zones_reposees(ws)
+    for r in nouveaux:
+        r["repose"] = (r["piece"], tuple(v.upper() for v in r["empreinte"])) in reposees
+        if r["repose"]:
+            print(f"  [{r['piece'].upper():>3}] id {r['id']} : support où le joueur repose un objet (déjà marqué dans "
+                  "un autre scénario) -> importé ignoré")
     for r in nouveaux:
         qte = "?" if r["qte"] is None else r["qte"]
         inconnu = "" if r["id"] in ids_objets else "   <- id nouveau"
@@ -271,8 +291,8 @@ def main():
                                              if r["num"] else "(position à décrire)")
         ws.cell(ligne, COL["ident"]).value = r["id"]
         ws.cell(ligne, COL["qte"]).value = r["qte"]
-        ws.cell(ligne, COL["chemin"]).value = "posé"
-        ws.cell(ligne, COL["statut"]).value = "relevé"
+        ws.cell(ligne, COL["chemin"]).value = "reposé par le joueur" if r["repose"] else "posé"
+        ws.cell(ligne, COL["statut"]).value = ("pas un emplacement d'origine (ignoré)" if r["repose"] else "relevé")
         ws.cell(ligne, COL["empreinte"]).value = "brut +0x10..+0x2C = " + " ".join(r["empreinte"])
         ws.cell(ligne, COL["remarque"]).value = (f"Importé{source} le {date} depuis {r['fichier']} "
                                                  f"(ligne de {r['heure']})."

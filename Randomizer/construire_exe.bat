@@ -17,6 +17,8 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed --name "Resident 
     --add-data "%~dp0..\DLL\xinput1_4.dll;." ^
     --add-data "%~dp0icone.png;." --add-data "%~dp0steam_jaquette.png;." --add-data "%~dp0steam_banniere.png;." ^
     --add-data "%~dp0steam_fond.png;." --add-data "%~dp0steam_logo.png;." --add-data "%~dp0manette_steam_deck.vdf;." ^
+    --add-data "%~dp0archipelago_donnees.json;." ^
+    --add-data "%~dp0re_hd_remaster.apworld;." ^
     --add-data "%~dp0touche_LT.png;." --add-data "%~dp0touche_RT.png;." --add-data "%~dp0touche_LB.png;." --add-data "%~dp0touche_RB.png;." ^
     application.py
 if errorlevel 1 (
