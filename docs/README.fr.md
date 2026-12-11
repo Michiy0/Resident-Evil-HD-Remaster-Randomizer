@@ -60,9 +60,13 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 <td align="center"><img src="../images/appli_indices_fr.png" alt="Indices : un indice à la fois" width="420"><br><sub>Indices : un indice à la fois</sub></td>
 <td align="center"><img src="../images/appli_qualite_fr.png" alt="Qualité de vie : réglages d'affichage, saut des portes, curseur caché" width="420"><br><sub>Qualité de vie : réglages d'affichage, saut des portes, curseur caché</sub></td>
 </tr>
+<tr>
+<td align="center"><img src="../images/appli_archipelago_fr.png" alt="Archipelago : bandeau d'état, connexion et rappel de la malle à distance" width="420"><br><sub>Archipelago : bandeau d'état, connexion et rappel de la malle à distance</sub></td>
+<td align="center"><img src="../images/appli_archipelago_jeu_fr.png" alt="Archipelago, En jeu : fonctionnement de la malle à distance et ses touches" width="420"><br><sub>Archipelago, En jeu : fonctionnement de la malle à distance et ses touches</sub></td>
+</tr>
 </table>
 
-## État : version 0.9.9.1
+## État : version 0.9.9.2
 
 | Pris en charge | À venir |
 |---|---|
@@ -108,13 +112,13 @@ l'application du randomizer.
 
 ### Mise en place
 
-1. **Installer le monde** (`re_hd_remaster.apworld`) : onglet *Archipelago* de l'appli, **Installer le monde dans
+1. **Installer le monde** (`re_hd_remaster.apworld`) : onglet *Archipelago* (*Préparer apworld / yaml*) de l'appli, **Installer le monde dans
    Archipelago**. À la main : le fichier est dans le dossier de l'appli et sur la page des versions, à mettre dans
    le dossier `custom_worlds` d'Archipelago. Seul celui qui génère la partie en a besoin (souvent l'hôte).
 2. **Créer ton `.yaml`** : choisis tes options dans les onglets du mode solo (personnage, difficulté, armes,
-   clés et objets d'énigme, couteau et malle de départ…), indique ton nom de joueur dans l'onglet *Archipelago*,
+   clés et objets d'énigme, couteau et malle de départ…), indique ton nom de joueur dans l'onglet *Archipelago* (*Préparer apworld / yaml*),
    puis **Créer mon fichier .yaml**. Envoie-le à l'hôte, qui génère la partie comme pour n'importe quel jeu.
-3. **Se connecter** : dans l'onglet *Archipelago*, indique le serveur (adresse:port), ton nom de joueur et le
+3. **Se connecter** : dans l'onglet *Archipelago* (*Jouer*), indique le serveur (adresse:port), ton nom de joueur et le
    mot de passe s'il y en a un, puis **Activer**. Le client démarre ensuite tout seul **avec le jeu** : aucune
    fenêtre à garder ouverte. Sous Linux / Steam Deck, l'onglet donne une option de lancement à copier dans Steam
    (pas encore testée).
@@ -166,7 +170,7 @@ Pourcentage de pièces relevées en **nouvelle partie** pour chaque personnage e
 | Jill | Normal | 0/118 (0 %) | 0 | 0 |
 | Jill | Difficile | 0/118 (0 %) | 0 | 0 |
 
-Armes bonus : 2/2 identifiées. Mis à jour le 10/12/2026.
+Armes bonus : 2/2 identifiées. Mis à jour le 11/12/2026.
 
 </details>
 

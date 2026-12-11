@@ -59,6 +59,10 @@
 <td align="center"><img src="../images/appli_indices_en.png" alt="ヒント：1 つずつ表示" width="420"><br><sub>ヒント：1 つずつ表示</sub></td>
 <td align="center"><img src="../images/appli_qualite_en.png" alt="快適さ：表示設定、ドア演出のスキップ、カーソルの非表示" width="420"><br><sub>快適さ：表示設定、ドア演出のスキップ、カーソルの非表示</sub></td>
 </tr>
+<tr>
+<td align="center"><img src="../images/appli_archipelago_en.png" alt="Archipelago：状態バー、接続、どこでもアイテムボックスの案内" width="420"><br><sub>Archipelago：状態バー、接続、どこでもアイテムボックスの案内</sub></td>
+<td align="center"><img src="../images/appli_archipelago_jeu_en.png" alt="Archipelago、ゲーム内：どこでもアイテムボックスの仕組みとキー" width="420"><br><sub>Archipelago、ゲーム内：どこでもアイテムボックスの仕組みとキー</sub></td>
+</tr>
 </table>
 
 ## 対応状況
@@ -104,13 +108,13 @@
 
 ### 準備
 
-1. **ワールドをインストール**（`re_hd_remaster.apworld`）：アプリの *Archipelago* タブで **Archipelago にワールドを
+1. **ワールドをインストール**（`re_hd_remaster.apworld`）：アプリの *Archipelago*（*apworld / yaml の準備*） タブで **Archipelago にワールドを
    インストール** をクリック。手動の場合：ファイルはアプリのフォルダーとリリースページにあり、Archipelago の
    `custom_worlds` フォルダーに入れます。必要なのはゲームを生成する人（たいていホスト）だけです。
 2. **`.yaml` を作成**：ソロモードのタブでオプション（キャラクター、難易度、武器、鍵と謎解きアイテム、初期ナイフと
-   アイテムボックスなど）を選び、*Archipelago* タブでプレイヤー名を入力して **.yaml ファイルを作成** をクリック。
+   アイテムボックスなど）を選び、*Archipelago*（*apworld / yaml の準備*） タブでプレイヤー名を入力して **.yaml ファイルを作成** をクリック。
    ホストに送れば、ほかのゲームと同じようにゲームを生成してもらえます。
-3. **接続**：*Archipelago* タブでサーバー（アドレス:ポート）、プレイヤー名、パスワード（あれば）を入力し、
+3. **接続**：*Archipelago*（*プレイ*） タブでサーバー（アドレス:ポート）、プレイヤー名、パスワード（あれば）を入力し、
    **有効にする** をクリック。以後、クライアントは**ゲームと一緒に**自動で起動します。開いておくウィンドウは
    ありません。Linux / Steam Deck では、タブに Steam にコピーする起動オプションが表示されます（未テスト）。
 4. **プレイ**：`.yaml` のキャラクターと難易度で**ニューゲーム**を始めます。

@@ -63,6 +63,10 @@ tempi o strategie.
 <td align="center"><img src="../images/appli_indices_en.png" alt="Indizi: uno alla volta" width="420"><br><sub>Indizi: uno alla volta</sub></td>
 <td align="center"><img src="../images/appli_qualite_en.png" alt="Qualità della vita: impostazioni dello schermo, salto delle porte, cursore nascosto" width="420"><br><sub>Qualità della vita: impostazioni dello schermo, salto delle porte, cursore nascosto</sub></td>
 </tr>
+<tr>
+<td align="center"><img src="../images/appli_archipelago_en.png" alt="Archipelago: barra di stato, connessione e promemoria del baule a distanza" width="420"><br><sub>Archipelago: barra di stato, connessione e promemoria del baule a distanza</sub></td>
+<td align="center"><img src="../images/appli_archipelago_jeu_en.png" alt="Archipelago, In gioco: come funziona il baule a distanza e i suoi tasti" width="420"><br><sub>Archipelago, In gioco: come funziona il baule a distanza e i suoi tasti</sub></td>
+</tr>
 </table>
 
 ## Stato
@@ -108,14 +112,14 @@ randomizer.
 
 ### Preparazione
 
-1. **Installare il mondo** (`re_hd_remaster.apworld`): scheda *Archipelago* dell'app, **Installa il mondo in
+1. **Installare il mondo** (`re_hd_remaster.apworld`): scheda *Archipelago* (*Prepara apworld / yaml*) dell'app, **Installa il mondo in
    Archipelago**. A mano: il file è nella cartella dell'app e nella pagina delle versioni; va nella cartella
    `custom_worlds` di Archipelago. Serve solo a chi genera la partita (di solito l'host).
 2. **Creare il tuo `.yaml`**: scegli le opzioni nelle schede della modalità singola (personaggio, difficoltà, armi,
    chiavi e oggetti degli enigmi, coltello e baule iniziali…), inserisci il tuo nome giocatore nella scheda
-   *Archipelago* e clicca su **Crea il mio file .yaml**. Mandalo all'host, che genera la partita come per qualsiasi
+   *Archipelago* (*Prepara apworld / yaml*) e clicca su **Crea il mio file .yaml**. Mandalo all'host, che genera la partita come per qualsiasi
    altro gioco.
-3. **Connettersi**: nella scheda *Archipelago*, inserisci il server (indirizzo:porta), il tuo nome giocatore e la
+3. **Connettersi**: nella scheda *Archipelago* (*Gioca*), inserisci il server (indirizzo:porta), il tuo nome giocatore e la
    password se c'è, poi clicca su **Attiva**. Il client si avvia da solo **con il gioco**: nessuna finestra da
    tenere aperta. Su Linux / Steam Deck, la scheda dà un'opzione di avvio da copiare in Steam (non ancora provata).
 4. **Giocare**: inizia una **nuova partita** con il personaggio e la difficoltà del tuo `.yaml`.

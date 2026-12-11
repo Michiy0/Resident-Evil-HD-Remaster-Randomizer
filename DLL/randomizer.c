@@ -28,6 +28,7 @@
 #include <string.h>
 #include <stdarg.h>
 #include <ctype.h>
+#include <math.h>
 
 #define TAILLE_BHD_EXE  9640360u             /* seule version prise en charge */
 #define BASE_JEU        0x400000u            /* bhd.exe n'utilise pas l'ASLR */
@@ -1234,6 +1235,200 @@ static void remettre_tailles(void)
     }
 }
 
+/* Logo Archipelago qui tourne (10/12/2026, idée de Jojo) : le modèle du logo (objet d'un autre joueur) tourne sur
+ * lui-même, comme les objets des jeux de plateforme ; vu de profil, la pièce était presque invisible. À sa création
+ * (bhd.exe+81A89), son adresse est retenue ; un fil à part augmente son angle 60 fois par seconde. Rotation du modèle
+ * : quaternion (x, y, z, w) en [modèle+0x50..+0x5C] (relevé du logo : 0 0 0 1 ; 1er essai en y écrit comme un angle :
+ * logo étiré sur les côtés, test de Jojo du 11/12/2026) ; axe vertical supposé = y (LogoTourneAxe=0/1/2 = x/y/z,
+ * LogoTourneVitesse en degrés par seconde,
+ * LogoTourne=0 pour couper). Un modèle est oublié au changement de pièce, ou dès que sa mémoire ne ressemble plus à
+ * ce qu'on y a vu (classe en +0, taille 1 en +0x60, dernier angle écrit) : objet ramassé, modèle détruit. */
+#define MAX_TOURNE 16
+static volatile DWORD g_tourne_adr[MAX_TOURNE];
+static DWORD g_tourne_classe[MAX_TOURNE], g_tourne_piece[MAX_TOURNE];
+static float g_tourne_angle[MAX_TOURNE], g_tourne_q0[MAX_TOURNE][4], g_tourne_q[MAX_TOURNE][4];
+static BYTE g_tourne_vu[MAX_TOURNE];
+static volatile LONG g_placement_ap;            /* GetTickCount() | 1 : le placement en cours est un logo Archipelago */
+static int g_logo_tourne = 1, g_logo_axe = 1, g_logo_vitesse = 90;
+static volatile LONG g_logos_places, g_logos_crees;   /* compteurs pour le journal (diagnostic) */
+/* 3e test (Jojo, 11/12/2026) : placement du logo reconnu mais pas son modèle (le jeu ne crée pas toujours le modèle
+ * juste après le placement : un autre placement passait entre les deux). Le modèle est donc retrouvé par sa position
+ * : on retient où chaque logo est posé, et tout modèle créé dans les 5 s qui suit est un candidat ; le fil garde
+ * celui dont la position ([modèle+0x40..+0x48]) est celle d'un logo. */
+#define MAX_LOGO_POS 8
+#define MAX_CANDIDATS 48
+static float g_logo_pos[MAX_LOGO_POS][4];       /* zone du logo : x min, x max, z min, z max */
+static volatile LONG g_logo_pos_n;
+static volatile DWORD g_logo_pos_quand;
+static volatile DWORD g_candidat[MAX_CANDIDATS], g_candidat_quand[MAX_CANDIDATS];
+static volatile LONG g_candidat_n;
+static int g_messages_logo;
+
+static void noter_position_logo(const float *zone)   /* depuis le gestionnaire d'exceptions : 4 coins (x, z) */
+{
+    LONG n;
+    int i;
+    float *b;
+    if (GetTickCount() - g_logo_pos_quand > 5000) g_logo_pos_n = 0;   /* nouvelle pièce */
+    n = g_logo_pos_n;
+    if (n >= MAX_LOGO_POS) return;
+    b = g_logo_pos[n];
+    b[0] = b[1] = zone[0];
+    b[2] = b[3] = zone[1];
+    for (i = 1; i < 4; i++) {
+        if (zone[2 * i] < b[0]) b[0] = zone[2 * i];
+        if (zone[2 * i] > b[1]) b[1] = zone[2 * i];
+        if (zone[2 * i + 1] < b[2]) b[2] = zone[2 * i + 1];
+        if (zone[2 * i + 1] > b[3]) b[3] = zone[2 * i + 1];
+    }
+    g_logo_pos_quand = GetTickCount();
+    g_logo_pos_n = n + 1;
+}
+
+static void noter_candidat(DWORD modele)        /* depuis le gestionnaire d'exceptions */
+{
+    LONG k;
+    if (!g_logo_pos_n || GetTickCount() - g_logo_pos_quand > 5000) return;
+    k = InterlockedIncrement(&g_candidat_n) - 1;
+    k %= MAX_CANDIDATS;
+    g_candidat_quand[k] = GetTickCount();
+    g_candidat[k] = modele;
+}
+
+static void noter_logo(DWORD modele)
+{
+    int k;
+    for (k = 0; k < MAX_TOURNE; k++) if (g_tourne_adr[k] == modele) return;
+    for (k = 0; k < MAX_TOURNE; k++)
+        if (!g_tourne_adr[k]) {
+            g_tourne_vu[k] = 0;
+            g_tourne_adr[k] = modele;
+            InterlockedIncrement(&g_logos_crees);
+            return;
+        }
+}
+
+static DWORD WINAPI tourner_logos(LPVOID inutile)
+{
+    DWORD avant = GetTickCount();
+    LONG places_vus = 0, crees_vus = 0;
+    (void)inutile;
+    for (;;) {
+        DWORD maintenant, piece = 0;
+        float pas;
+        int k, a_piece;
+        Sleep(16);
+        maintenant = GetTickCount();
+        pas = (float)(maintenant - avant) * (float)g_logo_vitesse * 3.14159265f / 180000.0f;
+        avant = maintenant;
+        a_piece = piece_actuelle(&piece);
+        if (g_logos_places != places_vus || g_logos_crees != crees_vus) {
+            places_vus = g_logos_places;
+            crees_vus = g_logos_crees;
+            journal("Logo Archipelago : %ld placement(s) reconnu(s), %ld modele(s) retenu(s) depuis le lancement ; "
+                    "zone du dernier : x %.1f a %.1f, z %.1f a %.1f.", (long)places_vus, (long)crees_vus,
+                    g_logo_pos_n ? (double)g_logo_pos[g_logo_pos_n - 1][0] : 0.0,
+                    g_logo_pos_n ? (double)g_logo_pos[g_logo_pos_n - 1][1] : 0.0,
+                    g_logo_pos_n ? (double)g_logo_pos[g_logo_pos_n - 1][2] : 0.0,
+                    g_logo_pos_n ? (double)g_logo_pos[g_logo_pos_n - 1][3] : 0.0);
+        }
+        for (k = 0; k < MAX_CANDIDATS; k++) {          /* modèles créés près d'un logo : lequel est à sa place ? */
+            DWORD m = g_candidat[k];
+            LONG j, n = g_logo_pos_n;
+            if (!m) continue;
+            if (maintenant - g_candidat_quand[k] > 5000) {
+                if (g_messages_logo < 40 && lisible((void *)(m + 0x40), 12, 0)) {
+                    const float *p = (const float *)(m + 0x40);
+                    g_messages_logo++;
+                    journal("Logo Archipelago : modele %08lX en %.1f %.1f %.1f, hors de la zone du logo.",
+                            (unsigned long)m, (double)p[0], (double)p[1], (double)p[2]);
+                }
+                g_candidat[k] = 0;
+                continue;
+            }
+            if (!a_piece || !lisible((void *)(m + 0x40), 12, 0)) continue;
+            for (j = 0; j < n && j < MAX_LOGO_POS; j++) {
+                const float *p = (const float *)(m + 0x40);
+                const float *b = g_logo_pos[j];
+                if (p[0] >= b[0] - 30.0f && p[0] <= b[1] + 30.0f && p[2] >= b[2] - 30.0f && p[2] <= b[3] + 30.0f) {
+                    noter_logo(m);
+                    g_candidat[k] = 0;
+                    break;
+                }
+            }
+        }
+        for (k = 0; k < MAX_TOURNE; k++) {
+            DWORD m = g_tourne_adr[k];
+            float *q, *t, rot[4], dc, ds;
+            if (!m) continue;
+            /* Pas de pièce pendant le chargement (le modèle est créé pendant le chargement de la pièce : le logo
+             * était oublié tout de suite, test de Jojo du 11/12/2026, Generator Room 309) : on attend. */
+            if (!a_piece) continue;
+            if (!lisible((void *)m, 0x70, 1)) {
+                if (!g_tourne_vu[k]) journal("Logo Archipelago en %08lX : memoire illisible, oublie.", (unsigned long)m);
+                g_tourne_adr[k] = 0;
+                continue;
+            }
+            q = (float *)(m + 0x50);
+            t = (float *)(m + 0x60);
+            if (!g_tourne_vu[k]) {                      /* première fois : ce qu'on retient du modèle */
+                const float *f = (const float *)(m + 0x30);
+                g_tourne_classe[k] = *(DWORD *)m;
+                g_tourne_piece[k] = piece;
+                memcpy(g_tourne_q0[k], q, 16);
+                memcpy(g_tourne_q[k], q, 16);
+                g_tourne_angle[k] = 0.0f;
+                g_tourne_vu[k] = 1;
+                journal("Logo Archipelago en %08lX (piece %lX) : +30 %.2f %.2f %.2f %.2f | +40 %.2f %.2f %.2f %.2f | "
+                        "+50 %.3f %.3f %.3f %.3f | +60 %.2f %.2f %.2f %.2f ; rotation autour de %c.", (unsigned long)m,
+                        (unsigned long)piece, f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], f[8], f[9], f[10],
+                        f[11], f[12], f[13], f[14], f[15], "xyz"[g_logo_axe]);
+                if (fabsf(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3] - 1.0f) > 0.01f) {
+                    journal("Logo Archipelago en %08lX : +50 n'est pas un quaternion, il ne tournera pas.",
+                            (unsigned long)m);
+                    g_tourne_adr[k] = 0;
+                }
+                continue;
+            }
+            if (piece != g_tourne_piece[k] || *(DWORD *)m != g_tourne_classe[k]) {
+                journal("Logo Archipelago en %08lX : %s, oublie.", (unsigned long)m,
+                        piece != g_tourne_piece[k] ? "piece changee" : "modele detruit ou remplace");
+                g_tourne_adr[k] = 0;
+                continue;
+            }
+            if (t[0] != t[1] || t[1] != t[2] || t[0] < 0.5f || t[0] > 3.0f) {
+                journal("Logo Archipelago en %08lX : taille %.2f %.2f %.2f inattendue, oublie.", (unsigned long)m,
+                        (double)t[0], (double)t[1], (double)t[2]);
+                g_tourne_adr[k] = 0;
+                continue;
+            }
+            if (memcmp(q, g_tourne_q[k], 16) != 0) {    /* quelqu'un d'autre a écrit : le jeu, ou ce n'est plus lui */
+                journal("Logo Archipelago en %08lX : orientation changee par le jeu (%.3f %.3f %.3f %.3f), on arrete.",
+                        (unsigned long)m, (double)q[0], (double)q[1], (double)q[2], (double)q[3]);
+                g_tourne_adr[k] = 0;
+                continue;
+            }
+            g_tourne_angle[k] += pas;
+            if (g_tourne_angle[k] > 6.2831853f) g_tourne_angle[k] -= 6.2831853f;
+            /* rotation autour de l'axe choisi, appliquée par-dessus l'orientation d'origine : rot * q0 */
+            dc = cosf(g_tourne_angle[k] * 0.5f);
+            ds = sinf(g_tourne_angle[k] * 0.5f);
+            {
+                const float *a = g_tourne_q0[k];
+                float r3[3] = { 0.0f, 0.0f, 0.0f };
+                r3[g_logo_axe] = ds;
+                rot[0] = dc * a[0] + a[3] * r3[0] + (r3[1] * a[2] - r3[2] * a[1]);
+                rot[1] = dc * a[1] + a[3] * r3[1] + (r3[2] * a[0] - r3[0] * a[2]);
+                rot[2] = dc * a[2] + a[3] * r3[2] + (r3[0] * a[1] - r3[1] * a[0]);
+                rot[3] = dc * a[3] - (r3[0] * a[0] + r3[1] * a[1] + r3[2] * a[2]);
+            }
+            memcpy(q, rot, 16);
+            memcpy(g_tourne_q[k], rot, 16);
+        }
+    }
+    return 0;
+}
+
 static void copier_modeles_notes(void)
 {
     LONG k;
@@ -1277,6 +1472,7 @@ static void noter_placement(const CONTEXT *c)
     journal("%s", txt);
 }
 
+static float g_derniere_zone[8];    /* zone (4 coins x, z) du dernier placement remplacé : retrouver le logo */
 static void remplacer_au_placement(CONTEXT *c)
 {
     DWORD esp = c->Esp, scene, liste, nb, tableau, evt, piece, valeurs[8], ancien_id, ancienne_qte, idx;
@@ -1293,6 +1489,7 @@ static void remplacer_au_placement(CONTEXT *c)
     evt = *(DWORD *)(tableau + idx * 4);
     if (!lisible((void *)(evt + 0x10), 0x28, 0) || !piece_actuelle(&piece)) return;
     memcpy(valeurs, (void *)(evt + 0x10), sizeof valeurs);
+    memcpy(g_derniere_zone, valeurs, sizeof g_derniere_zone);
     e = chercher_emplacement(piece, valeurs, *(DWORD *)(evt + 0x30) >> 16);
     if (!e) {
         /* objet mobile (27/11/2026) : le collier lâché par le chien est créé par SpawnItem avec un événement encore
@@ -3142,6 +3339,39 @@ static void malle_distance_tour(void)
                    "bhd.exe+2947D0");
 }
 
+/* Plantages (11/12/2026 : crash de Jojo en changeant la résolution dans les options, sans rapport Windows) : toute
+ * exception grave est notée au journal (adresse, module, adresse lue ou écrite), 8 fois au plus. Rien n'est changé :
+ * l'exception continue son chemin. Appelé en dernier, après notre gestionnaire des points d'arrêt. */
+static LONG CALLBACK noter_plantage(EXCEPTION_POINTERS *ep)
+{
+    static volatile LONG nb;
+    DWORD code = ep->ExceptionRecord->ExceptionCode;
+    HMODULE mod = NULL;
+    char nom[MAX_PATH] = "?";
+    const char *court;
+    DWORD adr = (DWORD)ep->ExceptionRecord->ExceptionAddress;
+    if (code != EXCEPTION_ACCESS_VIOLATION && code != EXCEPTION_ILLEGAL_INSTRUCTION &&
+        code != EXCEPTION_INT_DIVIDE_BY_ZERO && code != EXCEPTION_STACK_OVERFLOW && code != 0xC0000409u &&
+        code != EXCEPTION_PRIV_INSTRUCTION && code != EXCEPTION_IN_PAGE_ERROR)
+        return EXCEPTION_CONTINUE_SEARCH;
+    if (InterlockedIncrement(&nb) > 8) return EXCEPTION_CONTINUE_SEARCH;
+    if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                           (LPCSTR)adr, &mod) && mod)
+        GetModuleFileNameA(mod, nom, sizeof nom);
+    court = strrchr(nom, '\\') ? strrchr(nom, '\\') + 1 : nom;
+    journal("PLANTAGE ? exception %08lX en %08lX (%s+%lX), fil %lu%s%s %08lX ; eax=%08lX ecx=%08lX edx=%08lX esi=%08lX "
+            "edi=%08lX esp=%08lX.", (unsigned long)code, (unsigned long)adr, court,
+            (unsigned long)(adr - (DWORD)mod), (unsigned long)GetCurrentThreadId(),
+            code == EXCEPTION_ACCESS_VIOLATION ? " ; " : "",
+            code == EXCEPTION_ACCESS_VIOLATION ? (ep->ExceptionRecord->ExceptionInformation[0] ? "ecriture en" :
+                                                  "lecture en") : "",
+            code == EXCEPTION_ACCESS_VIOLATION ? (unsigned long)ep->ExceptionRecord->ExceptionInformation[1] : 0ul,
+            (unsigned long)ep->ContextRecord->Eax, (unsigned long)ep->ContextRecord->Ecx,
+            (unsigned long)ep->ContextRecord->Edx, (unsigned long)ep->ContextRecord->Esi,
+            (unsigned long)ep->ContextRecord->Edi, (unsigned long)ep->ContextRecord->Esp);
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+
 static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
 {
     CONTEXT *c = ep->ContextRecord;
@@ -3257,6 +3487,9 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
     if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
         (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_SPAWN_OBJ) {
         if (g_spawn_obj_pose && c->Eax && InterlockedExchange(&g_placement_remplace, 0)) noter_modele_remplace(c->Eax);
+        {
+            if (g_spawn_obj_pose && c->Eax) noter_candidat(c->Eax);  /* logo Archipelago ? (le fil vérifie) */
+        }
         if (g_test_placement && g_spawn_obj_pose && c->Eax && g_nb_modeles_notes < MAX_MODELES_NOTES &&
             lisible((void *)(c->Ebp + 0x1C), 4, 0)) {
             LONG k = InterlockedIncrement(&g_nb_modeles_notes) - 1;
@@ -3352,6 +3585,12 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
             if (!g_coupe && bonne_difficulte()) remplacer_au_placement(c);
             apres = lisible((void *)(c->Esp + 4), 4, 0) ? *(DWORD *)(c->Esp + 4) : 0;
             InterlockedExchange(&g_placement_remplace, apres != avant);    /* modèle à remettre à la taille 1 */
+            InterlockedExchange(&g_placement_ap, (g_ap && g_logo_tourne && g_modeles_perso[3].actif && apres != avant
+                                                  && apres == g_modeles_perso[3].classe) ? (LONG)(GetTickCount() | 1) : 0);
+            if (g_placement_ap) {
+                InterlockedIncrement(&g_logos_places);
+                noter_position_logo(g_derniere_zone);
+            }
             for (k = 0; k < NB_MODELES_PERSO; k++)
                 if (classe_par_placement(k)) {  /* modèle échangé seulement pour notre objet de cette classe */
                     int notre = apres != avant && apres == g_modeles_perso[k].classe;
@@ -4004,7 +4243,8 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.9 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.9.2 : demarrage");
+    AddVectoredExceptionHandler(0, noter_plantage);  /* en dernier : nos points d'arrêt passent avant */
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,
          * on ne pose rien (le jeu tourne normalement, XInput reste transmis). */
@@ -4131,6 +4371,14 @@ static void demarrer(void)
         journal("Pieges actifs : creation des objets de piece (bhd.exe+8026B) puis ecriture de leur id.");
     }
 
+    g_logo_tourne = GetPrivateProfileIntA("Randomizer", "LogoTourne", 1, ini);
+    g_logo_axe = GetPrivateProfileIntA("Randomizer", "LogoTourneAxe", 1, ini);
+    if (g_logo_axe < 0 || g_logo_axe > 2) g_logo_axe = 1;
+    g_logo_vitesse = GetPrivateProfileIntA("Randomizer", "LogoTourneVitesse", 90, ini);
+    if (g_ap && g_visible && g_logo_tourne) {
+        journal("Logo Archipelago qui tourne : axe %c, %d degres par seconde.", "xyz"[g_logo_axe], g_logo_vitesse);
+        CloseHandle(CreateThread(NULL, 0, tourner_logos, NULL, 0, NULL));
+    }
     CloseHandle(CreateThread(NULL, 0, surveillance, NULL, 0, NULL));
 }
 

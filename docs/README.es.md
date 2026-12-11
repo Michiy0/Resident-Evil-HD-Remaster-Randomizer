@@ -63,6 +63,10 @@ tiempos o estrategias.
 <td align="center"><img src="../images/appli_indices_en.png" alt="Pistas: una a la vez" width="420"><br><sub>Pistas: una a la vez</sub></td>
 <td align="center"><img src="../images/appli_qualite_en.png" alt="Calidad de vida: ajustes de pantalla, saltar puertas, cursor oculto" width="420"><br><sub>Calidad de vida: ajustes de pantalla, saltar puertas, cursor oculto</sub></td>
 </tr>
+<tr>
+<td align="center"><img src="../images/appli_archipelago_en.png" alt="Archipelago: barra de estado, conexión y recordatorio del baúl a distancia" width="420"><br><sub>Archipelago: barra de estado, conexión y recordatorio del baúl a distancia</sub></td>
+<td align="center"><img src="../images/appli_archipelago_jeu_en.png" alt="Archipelago, En el juego: cómo funciona el baúl a distancia y sus teclas" width="420"><br><sub>Archipelago, En el juego: cómo funciona el baúl a distancia y sus teclas</sub></td>
+</tr>
 </table>
 
 ## Estado
@@ -108,13 +112,13 @@ aplicación del randomizer.
 
 ### Preparación
 
-1. **Instalar el mundo** (`re_hd_remaster.apworld`): pestaña *Archipelago* de la aplicación, **Instalar el mundo en
+1. **Instalar el mundo** (`re_hd_remaster.apworld`): pestaña *Archipelago* (*Preparar apworld / yaml*) de la aplicación, **Instalar el mundo en
    Archipelago**. A mano: el archivo está en la carpeta de la aplicación y en la página de versiones; va en la carpeta
    `custom_worlds` de Archipelago. Solo lo necesita quien genera la partida (normalmente el anfitrión).
 2. **Crear tu `.yaml`**: elige tus opciones en las pestañas del modo solo (personaje, dificultad, armas, llaves y
-   objetos de puzle, cuchillo y baúl iniciales…), escribe tu nombre de jugador en la pestaña *Archipelago* y pulsa
+   objetos de puzle, cuchillo y baúl iniciales…), escribe tu nombre de jugador en la pestaña *Archipelago* (*Preparar apworld / yaml*) y pulsa
    **Crear mi archivo .yaml**. Envíaselo al anfitrión, que genera la partida como para cualquier otro juego.
-3. **Conectarse**: en la pestaña *Archipelago*, escribe el servidor (dirección:puerto), tu nombre de jugador y la
+3. **Conectarse**: en la pestaña *Archipelago* (*Jugar*), escribe el servidor (dirección:puerto), tu nombre de jugador y la
    contraseña si la hay, y pulsa **Activar**. El cliente se inicia solo **con el juego**: ninguna ventana que dejar
    abierta. En Linux / Steam Deck, la pestaña da una opción de lanzamiento para copiar en Steam (aún sin probar).
 4. **Jugar**: empieza una **partida nueva** con el personaje y la dificultad de tu `.yaml`.

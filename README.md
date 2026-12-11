@@ -56,9 +56,13 @@ or strategies.
 <td align="center"><img src="images/appli_indices_en.png" alt="Hints: reveal one clue at a time" width="420"><br><sub>Hints: reveal one clue at a time</sub></td>
 <td align="center"><img src="images/appli_qualite_en.png" alt="Quality of Life: display settings, door skip, hidden cursor" width="420"><br><sub>Quality of Life: display settings, door skip, hidden cursor</sub></td>
 </tr>
+<tr>
+<td align="center"><img src="images/appli_archipelago_en.png" alt="Archipelago: status bar, connection and a reminder of the remote item box" width="420"><br><sub>Archipelago: status bar, connection and a reminder of the remote item box</sub></td>
+<td align="center"><img src="images/appli_archipelago_jeu_en.png" alt="Archipelago, In game: how the remote item box works and its keys" width="420"><br><sub>Archipelago, In game: how the remote item box works and its keys</sub></td>
+</tr>
 </table>
 
-## Status: version 0.9.9.1
+## Status: version 0.9.9.2
 
 | Supported | Coming |
 |---|---|
@@ -104,15 +108,15 @@ randomizer app.
 
 ### Setting up
 
-1. **Install the world** (`re_hd_remaster.apworld`): in the app's *Archipelago* tab, click **Install the world into
+1. **Install the world** (`re_hd_remaster.apworld`): in the app's *Archipelago* (*Prepare apworld / yaml*) tab, click **Install the world into
    Archipelago**. You can also do it by hand: the file is in the app's folder and on the release page; put it in
    Archipelago's `custom_worlds` folder. Everyone who generates the multiworld needs it (usually the host).
 2. **Create your `.yaml`**: choose your options in the solo tabs (character, difficulty, random weapons, starting weapon, keys and puzzle
    items, flamethrower, flares, dangerous greenhouse, self-defense start,
    random starting knife and item box), enter your player name in the
-   *Archipelago* tab, then click **Create my .yaml file**. Send it to the host, who generates the multiworld as
+   *Archipelago* (*Prepare apworld / yaml*) tab, then click **Create my .yaml file**. Send it to the host, who generates the multiworld as
    for any other game.
-3. **Connect**: in the *Archipelago* tab, enter the server (address:port), your player name and the password if
+3. **Connect**: in the *Archipelago* (*Play*) tab, enter the server (address:port), your player name and the password if
    there is one, then click **Enable**. The client then starts by itself **with the game**: no window to keep
    open. On Linux / Steam Deck, the tab gives a launch option to copy into Steam (not tested yet).
 4. **Play**: start a **new game** with the character and difficulty of your `.yaml` (see the limits below). The randomized items are placed when you
@@ -165,7 +169,7 @@ Percentage of rooms surveyed in a **new game**, for each character and difficult
 | Jill | Normal | 0/118 (0%) | 0 | 0 |
 | Jill | Hard | 0/118 (0%) | 0 | 0 |
 
-Bonus weapons: 2/2 identified. Updated 2026-12-10.
+Bonus weapons: 2/2 identified. Updated 2026-12-11.
 
 </details>
 

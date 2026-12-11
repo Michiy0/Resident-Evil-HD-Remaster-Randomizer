@@ -54,6 +54,10 @@ Steam Deck 上玩同一局游戏，比较用时或打法。
 <td align="center"><img src="../images/appli_indices_en.png" alt="提示：一次揭示一条" width="420"><br><sub>提示：一次揭示一条</sub></td>
 <td align="center"><img src="../images/appli_qualite_en.png" alt="便利设置：显示设置、跳过开门动画、隐藏指针" width="420"><br><sub>便利设置：显示设置、跳过开门动画、隐藏指针</sub></td>
 </tr>
+<tr>
+<td align="center"><img src="../images/appli_archipelago_en.png" alt="Archipelago：状态栏、连接和远程道具箱提示" width="420"><br><sub>Archipelago：状态栏、连接和远程道具箱提示</sub></td>
+<td align="center"><img src="../images/appli_archipelago_jeu_en.png" alt="Archipelago，游戏中：远程道具箱的用法和按键" width="420"><br><sub>Archipelago，游戏中：远程道具箱的用法和按键</sub></td>
+</tr>
 </table>
 
 ## 当前状态
@@ -96,11 +100,11 @@ Steam Deck 上玩同一局游戏，比较用时或打法。
 
 ### 准备
 
-1. **安装世界**（`re_hd_remaster.apworld`）：在应用的 *Archipelago* 标签页点击 **将世界安装到 Archipelago**。手动安装：
+1. **安装世界**（`re_hd_remaster.apworld`）：在应用的 *Archipelago*（*准备 apworld / yaml*） 标签页点击 **将世界安装到 Archipelago**。手动安装：
    文件在应用文件夹和发布页面中，放入 Archipelago 的 `custom_worlds` 文件夹。只有生成游戏的人需要它（通常是房主）。
 2. **创建你的 `.yaml`**：在单人模式的标签页中选择选项（角色、难度、武器、钥匙和谜题物品、初始小刀和道具箱等），在
-   *Archipelago* 标签页填写玩家名，然后点击 **创建我的 .yaml 文件**。把它发给房主，房主像其他游戏一样生成游戏。
-3. **连接**：在 *Archipelago* 标签页填写服务器（地址:端口）、玩家名和密码（如果有），然后点击 **启用**。之后客户端会
+   *Archipelago*（*准备 apworld / yaml*） 标签页填写玩家名，然后点击 **创建我的 .yaml 文件**。把它发给房主，房主像其他游戏一样生成游戏。
+3. **连接**：在 *Archipelago*（*游玩*） 标签页填写服务器（地址:端口）、玩家名和密码（如果有），然后点击 **启用**。之后客户端会
    **随游戏**自动启动：无需保持任何窗口打开。在 Linux / Steam Deck 上，标签页会给出一个需要复制到 Steam 的启动选项
    （尚未测试）。
 4. **游戏**：用 `.yaml` 中的角色和难度开始**新游戏**。

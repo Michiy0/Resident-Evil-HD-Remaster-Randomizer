@@ -63,6 +63,10 @@ oder Strategien zu vergleichen.
 <td align="center"><img src="../images/appli_indices_en.png" alt="Hinweise: einer nach dem anderen" width="420"><br><sub>Hinweise: einer nach dem anderen</sub></td>
 <td align="center"><img src="../images/appli_qualite_en.png" alt="Komfort: Anzeigeeinstellungen, Türen überspringen, ausgeblendeter Mauszeiger" width="420"><br><sub>Komfort: Anzeigeeinstellungen, Türen überspringen, ausgeblendeter Mauszeiger</sub></td>
 </tr>
+<tr>
+<td align="center"><img src="../images/appli_archipelago_en.png" alt="Archipelago: Statusleiste, Verbindung und Hinweis auf die Kiste aus der Ferne" width="420"><br><sub>Archipelago: Statusleiste, Verbindung und Hinweis auf die Kiste aus der Ferne</sub></td>
+<td align="center"><img src="../images/appli_archipelago_jeu_en.png" alt="Archipelago, Im Spiel: wie die Kiste aus der Ferne funktioniert, und ihre Tasten" width="420"><br><sub>Archipelago, Im Spiel: wie die Kiste aus der Ferne funktioniert, und ihre Tasten</sub></td>
+</tr>
 </table>
 
 ## Stand
@@ -108,14 +112,14 @@ Randomizer-App.
 
 ### Einrichtung
 
-1. **Die Welt installieren** (`re_hd_remaster.apworld`): im Tab *Archipelago* der App auf **Welt in Archipelago
+1. **Die Welt installieren** (`re_hd_remaster.apworld`): im Tab *Archipelago* (*apworld / yaml vorbereiten*) der App auf **Welt in Archipelago
    installieren** klicken. Von Hand: Die Datei liegt im Ordner der App und auf der Release-Seite und gehört in den
    Ordner `custom_worlds` von Archipelago. Nur wer das Spiel generiert, braucht sie (meist der Host).
 2. **Deine `.yaml` erstellen**: Wähle deine Optionen in den Tabs des Solomodus (Charakter, Schwierigkeit, Waffen,
-   Schlüssel und Rätselgegenstände, Startmesser und Startkiste…), gib im Tab *Archipelago* deinen Spielernamen ein
+   Schlüssel und Rätselgegenstände, Startmesser und Startkiste…), gib im Tab *Archipelago* (*apworld / yaml vorbereiten*) deinen Spielernamen ein
    und klicke auf **Meine .yaml-Datei erstellen**. Schicke sie dem Host, der das Spiel wie für jedes andere Spiel
    generiert.
-3. **Verbinden**: Gib im Tab *Archipelago* den Server (Adresse:Port), deinen Spielernamen und gegebenenfalls das
+3. **Verbinden**: Gib im Tab *Archipelago* (*Spielen*) den Server (Adresse:Port), deinen Spielernamen und gegebenenfalls das
    Passwort ein und klicke auf **Aktivieren**. Der Client startet dann von selbst **mit dem Spiel**: kein Fenster,
    das offen bleiben muss. Unter Linux / Steam Deck gibt der Tab eine Startoption zum Kopieren in Steam (noch nicht
    getestet).

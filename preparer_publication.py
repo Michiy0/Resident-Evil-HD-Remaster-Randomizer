@@ -107,6 +107,10 @@ FICHIERS = {
     "images/appli_indices_en.png": "images/appli_indices_en.png",
     "images/appli_qualite_fr.png": "images/appli_qualite_fr.png",
     "images/appli_qualite_en.png": "images/appli_qualite_en.png",
+    "images/appli_archipelago_fr.png": "images/appli_archipelago_fr.png",
+    "images/appli_archipelago_en.png": "images/appli_archipelago_en.png",
+    "images/appli_archipelago_jeu_fr.png": "images/appli_archipelago_jeu_fr.png",
+    "images/appli_archipelago_jeu_en.png": "images/appli_archipelago_jeu_en.png",
     "images/avant_apres.gif": "images/avant_apres.gif",
     "images/messages_archipelago.gif": "images/messages_archipelago.gif",
     "images/objet_archipelago.gif": "images/objet_archipelago.gif",   # objet Archipelago en jeu (README)
