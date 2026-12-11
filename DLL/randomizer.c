@@ -1263,13 +1263,19 @@ static volatile DWORD g_logo_pos_quand;
 static volatile DWORD g_candidat[MAX_CANDIDATS], g_candidat_quand[MAX_CANDIDATS];
 static volatile LONG g_candidat_n;
 static int g_messages_logo;
+/* Logo accroché à un autre objet (11/12/2026, journal de Nefer : la dalle de la fausse clé, 'Death' Passage 217) : sa
+ * position est relative à la dalle, 0 0 0, donc hors de toute zone. Un modèle resté en 0 0 0 est pris quand même s'il
+ * est de la même sorte que les logos déjà vus ([modèle+0] identique) et qu'un logo de la pièce n'a pas encore son
+ * modèle. */
+static DWORD g_sorte_logo;
+static volatile LONG g_logos_piece;      /* modèles retenus depuis le premier placement de la pièce */
 
 static void noter_position_logo(const float *zone)   /* depuis le gestionnaire d'exceptions : 4 coins (x, z) */
 {
     LONG n;
     int i;
     float *b;
-    if (GetTickCount() - g_logo_pos_quand > 5000) g_logo_pos_n = 0;   /* nouvelle pièce */
+    if (GetTickCount() - g_logo_pos_quand > 5000) { g_logo_pos_n = 0; g_logos_piece = 0; }   /* nouvelle pièce */
     n = g_logo_pos_n;
     if (n >= MAX_LOGO_POS) return;
     b = g_logo_pos[n];
@@ -1304,6 +1310,8 @@ static void noter_logo(DWORD modele)
             g_tourne_vu[k] = 0;
             g_tourne_adr[k] = modele;
             InterlockedIncrement(&g_logos_crees);
+            InterlockedIncrement(&g_logos_piece);
+            if (lisible((void *)modele, 4, 0)) g_sorte_logo = *(DWORD *)modele;
             return;
         }
 }
@@ -1347,6 +1355,17 @@ static DWORD WINAPI tourner_logos(LPVOID inutile)
                 continue;
             }
             if (!a_piece || !lisible((void *)(m + 0x40), 12, 0)) continue;
+            {
+                const float *p = (const float *)(m + 0x40);
+                if (p[0] == 0.0f && p[1] == 0.0f && p[2] == 0.0f && maintenant - g_candidat_quand[k] > 1000 &&
+                    g_sorte_logo && lisible((void *)m, 4, 0) && *(DWORD *)m == g_sorte_logo && g_logos_piece < n) {
+                    journal("Logo Archipelago : modele %08lX en 0 0 0 (accroche a un autre objet), pris comme logo.",
+                            (unsigned long)m);
+                    noter_logo(m);
+                    g_candidat[k] = 0;
+                    continue;
+                }
+            }
             for (j = 0; j < n && j < MAX_LOGO_POS; j++) {
                 const float *p = (const float *)(m + 0x40);
                 const float *b = g_logo_pos[j];
@@ -2794,6 +2813,34 @@ static void ap_donner(void)
     fclose(f);
 }
 
+/* Objets de défense dans la malle (11/12/2026, partie Archipelago de Nefer : grenade aveuglante tirée pour la malle
+ * de départ mélangée, inutilisable dans la malle). Le jeu ne laisse jamais ranger un objet de défense dans la malle :
+ * s'il y en a un, c'est le randomizer (malle de départ aléatoire, solo comme Archipelago). Il passe dans l'Arsenal
+ * tactique (donner_arsenal), et sa case est retirée (les suivantes remontent d'une case). Un objet par passage. */
+static void defense_hors_malle(void)
+{
+    DWORD partie, i, id = 0, qte = 0, *c;
+    int verrou;
+    if (!lisible((void *)ADR_PTR_PARTIE, 4, 0) || !(partie = *(DWORD *)ADR_PTR_PARTIE)) return;
+    if (!lisible((void *)(partie + 0x88), NB_CASES_MALLE * 8, 1) || !lisible((void *)partie, 0x20, 0)) return;
+    for (i = 0; i < NB_CASES_MALLE; i++) {
+        c = (DWORD *)(partie + 0x88 + i * 8);
+        if (c[0] == 112 || c[0] == 113 || c[0] == 121) { id = c[0]; qte = c[1]; break; }
+    }
+    if (!id || donner_arsenal(id, qte ? qte : 1) < 0) return;     /* pas un objet de défense de ce personnage */
+    verrou = *(BYTE *)(partie + 0x1C) || (lisible((void *)(BASE_JEU + 0x95978Cu), 1, 0) && *(BYTE *)(BASE_JEU + 0x95978Cu));
+    if (verrou) EnterCriticalSection((CRITICAL_SECTION *)(partie + 0x04));
+    c = (DWORD *)(partie + 0x88 + i * 8);
+    if (c[0] == id) {
+        memmove(c, c + 2, (NB_CASES_MALLE - 1 - i) * 8);
+        c = (DWORD *)(partie + 0x88 + (NB_CASES_MALLE - 1) * 8);
+        c[0] = c[1] = 0;
+    }
+    if (verrou) LeaveCriticalSection((CRITICAL_SECTION *)(partie + 0x04));
+    journal("Objet de defense trouve dans la malle (case %lu, id %lu x%lu) : mis dans l'Arsenal tactique.",
+            (unsigned long)i + 1, (unsigned long)id, (unsigned long)qte);
+}
+
 /* Malle de départ : vérifiée à chaque arrivée dans une pièce (sauvegarde chargée puis nouvelle partie : test du
  * 21/11/2026). Remplacée seulement si CHAQUE case prévue contient son objet d'origine et que la malle ne contient
  * rien d'autre (nouvelle partie). Sinon (partie commencée, objets déplacés par le joueur) on ne touche à rien. Une
@@ -4227,6 +4274,10 @@ static DWORD WINAPI surveillance(LPVOID inutile)
             }
             InterlockedExchange(&g_arsenal_etape, 0);
         }
+        if (tour % 4 == 1 && !g_coupe && bonne_difficulte()) {   /* chaque seconde, solo comme Archipelago */
+            DWORD piece_ici = 0;
+            if (piece_actuelle(&piece_ici) && piece_ici) defense_hors_malle();
+        }
         if (g_ap) {
             if (tour % 4 == 2 && !g_coupe && bonne_difficulte() && g_visible) ap_renommer();   /* chaque seconde */
             if (!g_resultats_pose && !g_coupe)
@@ -4253,15 +4304,18 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         if (g_visible && !g_coupe && bonne_difficulte()) mettre_a_jour_evenements();
         if (g_messages_jeu) {
             messages_lire_fichier();
-            if (tour % 40 == 0) {   /* toutes les ~10 s : images par seconde mesurées (étude du + de 60 i/s) */
+            static int mesures_fps;
+            if (tour % 40 == 0 && mesures_fps < 8) {   /* ~10 s : images par seconde, première minute seulement */
                 static LONG avant_p = -1;
                 static DWORD avant_t;
                 LONG p, pc, fs;
                 DWORD t = GetTickCount();
                 messages_bilan(&p, &pc, &fs);
-                if (avant_p >= 0 && t > avant_t && p != avant_p)
+                if (avant_p >= 0 && t > avant_t && p != avant_p) {
                     journal("Images par seconde : %.1f (%ld images en %lu ms).", (p - avant_p) * 1000.0 / (t - avant_t),
                             p - avant_p, (unsigned long)(t - avant_t));
+                    mesures_fps++;
+                }
                 avant_p = p;
                 avant_t = t;
             }
@@ -4497,7 +4551,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.9.3 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.9.3.1 : demarrage");
     AddVectoredExceptionHandler(0, noter_plantage);  /* en dernier : nos points d'arrêt passent avant */
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,
@@ -4536,7 +4590,9 @@ static void demarrer(void)
     }
     g_pieges = g_diagnostic && GetPrivateProfileIntA("Randomizer", "Pieges", 0, ini);
     g_releve = GetPrivateProfileIntA("Randomizer", "Releve", 0, ini);
-    g_messages_jeu = GetPrivateProfileIntA("Randomizer", "MessagesJeu", 0, ini);
+    /* actifs par défaut (11/12/2026 : l'appli n'écrivait jamais MessagesJeu=1, aucun message chez Nefer) ;
+     * MessagesJeu=0 pour les couper */
+    g_messages_jeu = GetPrivateProfileIntA("Randomizer", "MessagesJeu", 1, ini);
     if (g_messages_jeu) journal("MessagesJeu actif : messages lus dans randomizer_messages.txt.");
     g_test_malle = GetPrivateProfileIntA("Randomizer", "TestMalle", 0, ini);
     if (g_test_malle) journal("TestMalle : la structure de partie sera copiee au debut de la partie.");

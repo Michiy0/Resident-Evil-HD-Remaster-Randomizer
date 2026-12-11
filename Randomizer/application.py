@@ -25,6 +25,7 @@ from tkinter import font as tkfont
 
 import client_archipelago
 import generateur_seed as gen
+import icones_jeu
 import mise_a_jour
 import progression
 import textes
@@ -34,7 +35,7 @@ import navigation_manette
 import qualite_vie
 import steam_raccourci
 
-VERSION = "0.9.9.3"
+VERSION = "0.9.9.3.1"
 TAILLE_BHD_EXE = 9640360
 URL_DEPOT = "https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer"
 # Crédits (onglet Info) : (pseudo, nom complet, profil GitHub)
@@ -2465,6 +2466,12 @@ class Application(tk.Tk):
         enregistrer_preference("ap_mdp", self.ap_mot_de_passe.get())
         enregistrer_preference("ap_dossier", str(dossier))
         enregistrer_preference("ap_auto", "1")
+        # messages en jeu (11/12/2026, partie de Nefer : aucun message, MessagesJeu n'était jamais écrit) et leurs icônes
+        ecrire_option_ini(dossier, "MessagesJeu", "1")
+        try:
+            icones_jeu.fabriquer(dossier)
+        except Exception:
+            pass
         if SOUS_WINDOWS:
             ecrire_option_ini(dossier, "ClientArchipelago", self.ap_commande_client())
             self.ap_ecrire(textes.Msg("ap_active_windows"), "ok")
@@ -3213,6 +3220,10 @@ class Application(tk.Tk):
                 self.ecrire(self.t("modeles_sol_err", e=e))
         try:                                   # objet Archipelago (pièce au logo) : sans lui, l'objet garde son modèle
             modele_archipelago.fabriquer(dossier)
+        except Exception:
+            pass
+        try:                                   # icônes des messages en jeu (11/12/2026 : jamais fabriquées avant)
+            icones_jeu.fabriquer(dossier)
         except Exception:
             pass
 

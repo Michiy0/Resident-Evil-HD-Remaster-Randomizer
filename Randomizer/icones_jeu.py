@@ -19,9 +19,40 @@ COLONNES = 16              # 16 x 16 cases : numéros 0 à 255
 ARCHIVE = os.path.join("nativePC", "arc", "id", "e_rom", "subscr", "itemicon.arc")
 
 
+def _dxt5(donnees, largeur, hauteur):
+    """Décode une image DXT5 -> bytearray RGBA (largeur x hauteur). Sans Pillow (11/12/2026 : Pillow n'est pas dans
+    l'exe, la planche n'était jamais fabriquée chez les joueurs)."""
+    rgba = bytearray(largeur * hauteur * 4)
+    pos = 0
+    for by in range(0, hauteur, 4):
+        for bx in range(0, largeur, 4):
+            a0, a1 = donnees[pos], donnees[pos + 1]
+            bits_a = int.from_bytes(donnees[pos + 2:pos + 8], "little")
+            if a0 > a1:
+                alphas = [a0, a1] + [((7 - k) * a0 + k * a1) // 7 for k in range(1, 7)]
+            else:
+                alphas = [a0, a1] + [((5 - k) * a0 + k * a1) // 5 for k in range(1, 5)] + [0, 255]
+            c0, c1, bits_c = struct.unpack_from("<HHI", donnees, pos + 8)
+            pos += 16
+            couleurs = []
+            for c in (c0, c1):
+                r, g, b = (c >> 11) & 31, (c >> 5) & 63, c & 31
+                couleurs.append(((r << 3) | (r >> 2), (g << 2) | (g >> 4), (b << 3) | (b >> 2)))
+            (r0, g0, b0), (r1, g1, b1) = couleurs
+            couleurs.append(((2 * r0 + r1) // 3, (2 * g0 + g1) // 3, (2 * b0 + b1) // 3))
+            couleurs.append(((r0 + 2 * r1) // 3, (g0 + 2 * g1) // 3, (b0 + 2 * b1) // 3))
+            for k in range(16):
+                x, y = bx + (k & 3), by + (k >> 2)
+                if x >= largeur or y >= hauteur:
+                    continue
+                r, g, b = couleurs[(bits_c >> (2 * k)) & 3]
+                i = (y * largeur + x) * 4
+                rgba[i:i + 4] = bytes((r, g, b, alphas[(bits_a >> (3 * k)) & 7]))
+    return rgba
+
+
 def _image_tex(donnees):
-    """Texture MT Framework (TEX v0x9D, une seule image DXT5) -> image Pillow RGBA. None si le format diffère."""
-    from PIL import Image
+    """Texture MT Framework (TEX v0x9D, une seule image DXT5) -> (largeur, hauteur, RGBA). None si le format diffère."""
     if len(donnees) < 20 or donnees[:4] != b"TEX\0":
         return None
     d1, d2, d3 = struct.unpack_from("<III", donnees, 4)
@@ -33,15 +64,49 @@ def _image_tex(donnees):
         return None
     debut = 16 + 4 * mips                    # en-tête + table des positions des niveaux
     taille = (largeur // 4) * (hauteur // 4) * 16
-    entete = (b"DDS " + struct.pack("<7I", 124, 0x1 | 0x2 | 0x4 | 0x1000 | 0x80000, hauteur, largeur, taille, 0, 1)
-              + b"\0" * 44 + struct.pack("<2I4s5I", 32, 4, b"DXT5", 0, 0, 0, 0, 0) + struct.pack("<5I", 0x1000, 0, 0, 0, 0))
-    return Image.open(io.BytesIO(entete + donnees[debut:debut + taille])).convert("RGBA")
+    if len(donnees) < debut + taille:
+        return None
+    return largeur, hauteur, _dxt5(donnees[debut:debut + taille], largeur, hauteur)
+
+
+def _reduire(largeur, hauteur, rgba):
+    """Réduit à CASE x CASE par moyenne de blocs (couleurs pondérées par l'opacité, bords nets)."""
+    pas_x, pas_y = largeur // CASE, hauteur // CASE
+    sortie = bytearray(CASE * CASE * 4)
+    n = pas_x * pas_y
+    for y in range(CASE):
+        for x in range(CASE):
+            r = g = b = a = 0
+            for dy in range(pas_y):
+                i = ((y * pas_y + dy) * largeur + x * pas_x) * 4
+                for _ in range(pas_x):
+                    al = rgba[i + 3]
+                    r += rgba[i] * al
+                    g += rgba[i + 1] * al
+                    b += rgba[i + 2] * al
+                    a += al
+                    i += 4
+            j = (y * CASE + x) * 4
+            if a:
+                sortie[j:j + 4] = bytes((r // a, g // a, b // a, a // n))
+    return sortie
+
+
+def _ecrire_png(chemin, largeur, hauteur, rgba):
+    import zlib
+
+    def bloc(type_, donnees):
+        return struct.pack(">I", len(donnees)) + type_ + donnees + struct.pack(">I", zlib.crc32(type_ + donnees))
+    lignes = b"".join(b"\0" + bytes(rgba[y * largeur * 4:(y + 1) * largeur * 4]) for y in range(hauteur))
+    with open(chemin, "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n" + bloc(b"IHDR", struct.pack(">IIBBBBB", largeur, hauteur, 8, 6, 0, 0, 0))
+                + bloc(b"IDAT", zlib.compress(lignes, 9)) + bloc(b"IEND", b""))
 
 
 def fabriquer(dossier_jeu):
     """Fabrique randomizer_icones.png dans le dossier du jeu. Renvoie le nombre d'icônes placées."""
-    from PIL import Image
-    planche = Image.new("RGBA", (CASE * COLONNES, CASE * COLONNES), (0, 0, 0, 0))
+    cote = CASE * COLONNES
+    planche = bytearray(cote * cote * 4)
     placees = 0
     for nom, donnees in modeles_sol.lire_arc(os.path.join(dossier_jeu, ARCHIVE)):
         base = nom.replace("\\", "/").rsplit("/", 1)[-1]          # i046s_ID.tex
@@ -49,14 +114,17 @@ def fabriquer(dossier_jeu):
             continue
         numero = int(base[1:4])
         image = _image_tex(donnees)
-        if image is None or numero >= COLONNES * COLONNES:
+        if image is None or numero >= COLONNES * COLONNES or image[0] < CASE or image[1] < CASE:
             continue
-        image = image.resize((CASE, CASE), Image.LANCZOS)
-        planche.paste(image, ((numero % COLONNES) * CASE, (numero // COLONNES) * CASE))
+        petite = _reduire(*image)
+        ox, oy = (numero % COLONNES) * CASE, (numero // COLONNES) * CASE
+        for y in range(CASE):
+            i = ((oy + y) * cote + ox) * 4
+            planche[i:i + CASE * 4] = petite[y * CASE * 4:(y + 1) * CASE * 4]
         placees += 1
     chemin = os.path.join(dossier_jeu, NOM_PLANCHE)
     temporaire = chemin + ".tmp"
-    planche.save(temporaire, "PNG", optimize=True)
+    _ecrire_png(temporaire, cote, cote, planche)
     os.replace(temporaire, chemin)
     return placees
 
