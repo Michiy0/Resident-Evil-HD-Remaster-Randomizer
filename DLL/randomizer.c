@@ -1595,9 +1595,12 @@ static void remplacer_au_placement(CONTEXT *c)
         int k;
         for (k = 0; k < g_nb; k++)
             if (g_seed[k].obj && g_seed[k].piece == piece && g_seed[k].ancien == id_spawn) { e = &g_seed[k]; break; }
-        if (!e) {
+        if (!e && !valeurs[0] && !valeurs[1] && !valeurs[2] && !valeurs[3]) {
             /* objet qui apparaît pendant une scène (28/11/2026 : insecticide sur le cadavre de la galerie 408, tué
-             * par les abeilles) : même repli, si un seul emplacement de la pièce a cet objet d'origine */
+             * par les abeilles) : même repli, si un seul emplacement de la pièce a cet objet d'origine. Seulement
+             * pour un événement sans zone : un objet qui a sa propre zone et n'est pas dans la seed reste lui-même
+             * (12/12/2026, Nefer : les chargeurs ajoutés plus tard dans la East Wing Storeroom 118 prenaient
+             * l'objet de l'emplacement « chargeur » de la pièce : deux herbes vertes en plus) */
             int trouves = 0;
             for (k = 0; k < g_nb; k++)
                 if (g_seed[k].piece == piece && g_seed[k].ancien == id_spawn) { if (!trouves++) e = &g_seed[k]; }
@@ -4682,7 +4685,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.9.3.5 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.9.3.6 : demarrage");
     AddVectoredExceptionHandler(0, noter_plantage);  /* en dernier : nos points d'arrêt passent avant */
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,
