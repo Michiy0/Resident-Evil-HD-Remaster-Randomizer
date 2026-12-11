@@ -69,7 +69,9 @@ static int   g_visible_seed;              /* objets_visibles = true dans la seed
 /* Modèles décoratifs à remplacer : dans la pièce « salle », un modèle de l'objet « ancien » devient « nouveau »
  * (lignes « salle = …, ancien = …, nouveau = … » de la seed, v0.8.7+). */
 #define MAX_DECORS 512
-typedef struct { DWORD piece, ancien, nouveau; BYTE ok; } Decor;
+/* modele : id réellement demandé au jeu (classe empruntée d'un modèle fait maison, ex. 89 pour le logo Archipelago :
+ * fusil du mur du salon 116 resté affiché en Archipelago, Nefer, 11/12/2026 ; nouveau = 0 : objet d'un autre joueur) */
+typedef struct { DWORD piece, ancien, nouveau, modele; BYTE ok; } Decor;
 static Decor g_decors[MAX_DECORS];
 static int   g_nb_decors;
 
@@ -1140,7 +1142,7 @@ static int ajouter_arc_partout(const char *nom)
 
 static void ajouter_modeles(void)
 {
-    int i, j, k, charge, pieces = 0, ajouts = 0, sans_modele = 0, n;
+    int i, j, k, pieces = 0, ajouts = 0, sans_modele = 0, n;
     for (i = 0; g_visible && i < g_nb; i++) {
         if (piece_traitee(g_seed[i].piece, i, 0)) continue;           /* une seule fois par pièce */
         if ((n = ajouter_modeles_piece(g_seed[i].piece, &sans_modele)) > 0) { pieces++; ajouts += n; }
@@ -1151,14 +1153,26 @@ static void ajouter_modeles(void)
     }
     for (i = 0; g_visible && i < g_nb_decors; i++) {   /* décor : le modèle du nouvel objet doit exister */
         char nom[16], chemin[MAX_PATH];
-        nom_modele(g_decors[i].nouveau, nom, sizeof nom, "p");
-        _snprintf(chemin, MAX_PATH, "%snativePC\\arc\\model\\item\\%s.arc", g_dossier, nom);
-        charge = 0;
-        for (j = 0; j < g_nb && !charge; j++)           /* et être chargé dans la pièce (objet de la seed) */
-            if (g_seed[j].piece == g_decors[i].piece && g_seed[j].id == g_decors[i].nouveau && g_modele_ok[j]) charge = 1;
-        for (k = 0; k < g_nb_examens && !charge; k++)   /* ou objet examiné de la pièce (aquarium, 27/11/2026) */
-            if (g_examens[k].piece == g_decors[i].piece && g_examens[k].id == g_decors[i].nouveau) charge = 1;
-        g_decors[i].ok = charge && GetFileAttributesA(chemin) != INVALID_FILE_ATTRIBUTES;
+        Decor *d = &g_decors[i];
+        d->ok = 0;
+        d->modele = d->nouveau;
+        /* chargé dans la pièce (objet de la seed) : on reprend le modèle que la seed y pose (classe empruntée d'un
+         * modèle fait maison, logo Archipelago pour l'objet d'un autre joueur, ou modèle de substitution) */
+        for (j = 0; j < g_nb && !d->ok; j++)
+            if (g_seed[j].piece == d->piece && g_seed[j].id == d->nouveau && g_modele_ok[j]) {
+                _snprintf(chemin, MAX_PATH, "%snativePC\\arc\\model\\item\\%s.arc", g_dossier, g_noms_modeles[j]);
+                if (GetFileAttributesA(chemin) != INVALID_FILE_ATTRIBUTES) {
+                    d->modele = g_id_modele[j] ? g_id_modele[j] : d->nouveau;
+                    d->ok = 1;
+                }
+            }
+        for (k = 0; k < g_nb_examens && !d->ok; k++)   /* ou objet examiné de la pièce (aquarium, 27/11/2026) */
+            if (g_examens[k].piece == d->piece && g_examens[k].id == d->nouveau) {
+                nom_modele(d->nouveau, nom, sizeof nom, "p");
+                _snprintf(chemin, MAX_PATH, "%snativePC\\arc\\model\\item\\%s.arc", g_dossier, nom);
+                d->ok = GetFileAttributesA(chemin) != INVALID_FILE_ATTRIBUTES;
+            }
+        if (d->modele == d->ancien) d->ok = 0;
     }
     journal("Modeles : %d ajoute(s) dans %d piece(s) (objets visibles : %s, objets examines : %d) ; "
             "%d objet(s) sans modele (remplaces seulement au ramassage, sans apercu).",
@@ -1174,11 +1188,11 @@ static void remplacer_decor(CONTEXT *c)
     id = *(DWORD *)(esp + 4);
     for (i = 0; i < g_nb_decors; i++)
         if (g_decors[i].piece == piece && g_decors[i].ancien == id && g_decors[i].ok) {
-            *(DWORD *)(esp + 4) = g_decors[i].nouveau;
+            *(DWORD *)(esp + 4) = g_decors[i].modele;
             if (g_messages < 500) {
                 g_messages++;
                 journal("Piece %X : modele decoratif remplace : id %lu -> id %lu", piece,
-                        (unsigned long)id, (unsigned long)g_decors[i].nouveau);
+                        (unsigned long)id, (unsigned long)g_decors[i].modele);
             }
             return;
         }
@@ -1258,6 +1272,9 @@ static volatile LONG g_logos_places, g_logos_crees;   /* compteurs pour le journ
 #define MAX_LOGO_POS 8
 #define MAX_CANDIDATS 48
 static float g_logo_pos[MAX_LOGO_POS][4];       /* zone du logo : x min, x max, z min, z max */
+/* Un seul modèle par logo (11/12/2026, Nefer : une plante bleue du Outside Boiler tournait avec le logo, elle était
+ * dans la zone) : une zone prise est fermée ; parmi les candidats d'une zone, le plus proche du centre. */
+static volatile LONG g_logo_zone_prise[MAX_LOGO_POS];
 static volatile LONG g_logo_pos_n;
 static volatile DWORD g_logo_pos_quand;
 static volatile DWORD g_candidat[MAX_CANDIDATS], g_candidat_quand[MAX_CANDIDATS];
@@ -1288,6 +1305,7 @@ static void noter_position_logo(const float *zone)   /* depuis le gestionnaire d
         if (zone[2 * i + 1] > b[3]) b[3] = zone[2 * i + 1];
     }
     g_logo_pos_quand = GetTickCount();
+    g_logo_zone_prise[n] = 0;
     g_logo_pos_n = n + 1;
 }
 
@@ -1340,7 +1358,32 @@ static DWORD WINAPI tourner_logos(LPVOID inutile)
                     g_logo_pos_n ? (double)g_logo_pos[g_logo_pos_n - 1][2] : 0.0,
                     g_logo_pos_n ? (double)g_logo_pos[g_logo_pos_n - 1][3] : 0.0);
         }
-        for (k = 0; k < MAX_CANDIDATS; k++) {          /* modèles créés près d'un logo : lequel est à sa place ? */
+        {   /* pour chaque logo de la pièce sans modèle : le candidat de sa zone le plus proche du centre */
+            LONG j, n = g_logo_pos_n;
+            for (j = 0; a_piece && j < n && j < MAX_LOGO_POS; j++) {
+                const float *b = g_logo_pos[j];
+                float cx = (b[0] + b[1]) * 0.5f, cz = (b[2] + b[3]) * 0.5f, meilleur = 1e30f;
+                int choix = -1;
+                if (g_logo_zone_prise[j]) continue;
+                for (k = 0; k < MAX_CANDIDATS; k++) {
+                    DWORD m = g_candidat[k];
+                    const float *p;
+                    float d;
+                    if (!m || maintenant - g_candidat_quand[k] < 500 || !lisible((void *)(m + 0x40), 12, 0)) continue;
+                    p = (const float *)(m + 0x40);
+                    if (p[0] == 0.0f && p[1] == 0.0f && p[2] == 0.0f) continue;
+                    if (p[0] < b[0] - 30.0f || p[0] > b[1] + 30.0f || p[2] < b[2] - 30.0f || p[2] > b[3] + 30.0f) continue;
+                    d = (p[0] - cx) * (p[0] - cx) + (p[2] - cz) * (p[2] - cz);
+                    if (d < meilleur) { meilleur = d; choix = k; }
+                }
+                if (choix >= 0) {
+                    noter_logo(g_candidat[choix]);
+                    g_candidat[choix] = 0;
+                    g_logo_zone_prise[j] = 1;
+                }
+            }
+        }
+        for (k = 0; k < MAX_CANDIDATS; k++) {          /* candidats restants : accrochés (0 0 0) ou trop vieux */
             DWORD m = g_candidat[k];
             LONG j, n = g_logo_pos_n;
             if (!m) continue;
@@ -1357,22 +1400,17 @@ static DWORD WINAPI tourner_logos(LPVOID inutile)
             if (!a_piece || !lisible((void *)(m + 0x40), 12, 0)) continue;
             {
                 const float *p = (const float *)(m + 0x40);
-                if (p[0] == 0.0f && p[1] == 0.0f && p[2] == 0.0f && maintenant - g_candidat_quand[k] > 1000 &&
-                    g_sorte_logo && lisible((void *)m, 4, 0) && *(DWORD *)m == g_sorte_logo && g_logos_piece < n) {
-                    journal("Logo Archipelago : modele %08lX en 0 0 0 (accroche a un autre objet), pris comme logo.",
-                            (unsigned long)m);
-                    noter_logo(m);
-                    g_candidat[k] = 0;
-                    continue;
-                }
-            }
-            for (j = 0; j < n && j < MAX_LOGO_POS; j++) {
-                const float *p = (const float *)(m + 0x40);
-                const float *b = g_logo_pos[j];
-                if (p[0] >= b[0] - 30.0f && p[0] <= b[1] + 30.0f && p[2] >= b[2] - 30.0f && p[2] <= b[3] + 30.0f) {
-                    noter_logo(m);
-                    g_candidat[k] = 0;
-                    break;
+                if (p[0] == 0.0f && p[1] == 0.0f && p[2] == 0.0f && maintenant - g_candidat_quand[k] > 2000 &&
+                    g_sorte_logo && lisible((void *)m, 4, 0) && *(DWORD *)m == g_sorte_logo) {
+                    for (j = 0; j < n && j < MAX_LOGO_POS; j++)
+                        if (!g_logo_zone_prise[j]) break;
+                    if (j < n && j < MAX_LOGO_POS) {   /* un logo de la pièce n'a toujours pas de modèle */
+                        journal("Logo Archipelago : modele %08lX en 0 0 0 (accroche a un autre objet), pris comme logo.",
+                                (unsigned long)m);
+                        noter_logo(m);
+                        g_candidat[k] = 0;
+                        g_logo_zone_prise[j] = 1;
+                    }
                 }
             }
         }
@@ -2807,6 +2845,19 @@ static void ap_donner(void)
         attente = 0;
         e->ap_recus = v[0];
         donnes++;
+        {   /* le client annonce en jeu les objets redonnés (rechargement, nouvelle partie : 11/12/2026, Nefer) */
+            char chemin_d[MAX_PATH], ligne_d[48];
+            HANDLE h;
+            DWORD ecrit;
+            _snprintf(chemin_d, MAX_PATH, "%srandomizer_ap_donnes.txt", g_dossier);
+            h = CreateFileA(chemin_d, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_ALWAYS,
+                            FILE_ATTRIBUTE_NORMAL, NULL);
+            if (h != INVALID_HANDLE_VALUE) {
+                _snprintf(ligne_d, sizeof ligne_d, "%lu\r\n", (unsigned long)v[0]);
+                WriteFile(h, ligne_d, (DWORD)strlen(ligne_d), &ecrit, NULL);
+                CloseHandle(h);
+            }
+        }
         journal("Archipelago : objet recu n. %lu donne (id %lu x%lu, %s).", (unsigned long)v[0], (unsigned long)v[1],
                 (unsigned long)v[2], important ? "important" : "normal");
     }
@@ -4577,7 +4628,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.9.3.3 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.9.3.4 : demarrage");
     AddVectoredExceptionHandler(0, noter_plantage);  /* en dernier : nos points d'arrêt passent avant */
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,

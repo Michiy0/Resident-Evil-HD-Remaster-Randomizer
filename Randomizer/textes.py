@@ -3748,6 +3748,20 @@ ALLEMAND_ITALIEN.update({
         "DeathLink (wenn angehakt): Stirbst du, sterben die anderen Spieler; stirbt einer von ihnen, stirbt deine Figur, sobald du die Kontrolle hast (nie während einer Tür oder Szene).",
         "DeathLink (se la casella è spuntata): quando muori, muoiono gli altri giocatori; quando muore uno di loro, il tuo personaggio muore appena hai il controllo (mai durante una porta o una scena)."),
 })
+# objets redonnés par la DLL (11/12/2026)
+T.update({
+    "ap_jeu_redonne": ("Objet récupéré : {objet}", "Item recovered: {objet}", "アイテムを回収：{objet}",
+                       "Objeto recuperado: {objet}", "Item recuperado: {objet}", "Предмет возвращён: {objet}",
+                       "物品已找回：{objet}"),
+    "ap_jeu_redonnes_plus": ("… et {n} autres objets récupérés", "… and {n} more items recovered",
+                             "……ほか {n} 個のアイテムを回収", "… y {n} objetos recuperados más",
+                             "… e mais {n} itens recuperados", "… и ещё {n} предметов возвращено",
+                             "……以及另外 {n} 个物品已找回"),
+})
+ALLEMAND_ITALIEN.update({
+    "ap_jeu_redonne": ("Gegenstand zurückerhalten: {objet}", "Oggetto recuperato: {objet}"),
+    "ap_jeu_redonnes_plus": ("… und {n} weitere Gegenstände zurückerhalten", "… e altri {n} oggetti recuperati"),
+})
 for _cle, _traductions in ALLEMAND_ITALIEN.items():
     T[_cle] = T[_cle] + _traductions
 

@@ -96,6 +96,9 @@ class Client(threading.Thread):
         self.dl_actif = False
         self.f_morts = self.dossier / "randomizer_ap_morts.txt"
         self.f_tuer = self.dossier / "randomizer_ap_tuer.txt"
+        # objets donnés par la DLL (une ligne = numéro de l'objet reçu) : on annonce en jeu ceux qui n'ont pas eu leur
+        # message en direct (rechargement d'une sauvegarde, nouvelle partie, objets reçus jeu fermé)
+        self.f_donnes = self.dossier / "randomizer_ap_donnes.txt"
         self._arret = threading.Event()
         self.ws = None
 
@@ -195,6 +198,11 @@ class Client(threading.Thread):
             self.pos_morts = self.f_morts.stat().st_size
         except OSError:
             self.pos_morts = 0
+        try:
+            self.pos_donnes = self.f_donnes.stat().st_size
+        except OSError:
+            self.pos_donnes = 0
+        self.recus_en_direct, self.donnes_session = set(), set()
         prochain_essai = 0
         while not self._arret.is_set():
             texte = self.ws.recevoir(0.5)
@@ -206,6 +214,7 @@ class Client(threading.Thread):
                 self.verifier_fin()
                 if self.dl_actif:
                     self.lire_morts()
+                self.lire_donnes()
             if texte is None:
                 continue
             for p in json.loads(texte):
@@ -257,6 +266,8 @@ class Client(threading.Thread):
         elif cmd == "ReceivedItems":
             if p["index"] == 0:
                 self.recus.clear()
+            else:                             # reçus pendant la session : déjà annoncés par le serveur
+                self.recus_en_direct.update(range(p["index"] + 1, p["index"] + 1 + len(p["items"])))
             for k, it in enumerate(p["items"]):
                 ident, qte = id_jeu(it["item"]) if it["item"] >= BASE_OBJET else (0, 0)
                 if ident:
@@ -295,6 +306,39 @@ class Client(threading.Thread):
         else:
             self.message_jeu("ap_jeu_trouve", objet="%s{%s}%s{}" % (icone, b, nom_jeu), lieu="{lieu}%s{}" % lieu)
             self.dire("ap_trouve", objet=objet, lieu=lieu)
+
+    def lire_donnes(self):
+        """Objets que la DLL vient de donner : message « Objet récupéré » s'il n'a pas été annoncé en direct (ou s'il
+        est redonné une 2e fois dans la session : sauvegarde rechargée). Au-delà de 6 d'un coup : un message résumé."""
+        try:
+            taille = self.f_donnes.stat().st_size
+        except OSError:
+            return
+        if taille < self.pos_donnes:
+            self.pos_donnes = taille
+        if taille == self.pos_donnes:
+            return
+        try:
+            with open(self.f_donnes, "rb") as f:
+                f.seek(self.pos_donnes)
+                donnees = f.read()
+                self.pos_donnes = f.tell()
+        except OSError:
+            return
+        a_annoncer = []
+        for ligne in donnees.decode("ascii", "replace").split():
+            if not ligne.isdigit():
+                continue
+            n = int(ligne)
+            if (n not in self.recus_en_direct or n in self.donnes_session) and n in self.recus:
+                a_annoncer.append(n)
+            self.donnes_session.add(n)
+        for n in a_annoncer[:6]:
+            ident, qte, imp = self.recus[n]
+            objet = "{#%d}{%s}%s{}" % (ident, "prog" if imp else "objet", nom_objet_jeu(ident, qte, self.langue()))
+            self.message_jeu("ap_jeu_redonne", objet=objet)
+        if len(a_annoncer) > 6:
+            self.message_jeu("ap_jeu_redonnes_plus", n=len(a_annoncer) - 6)
 
     # ------------------------------------------------------------------ DeathLink
     def mort_recue(self, data):
@@ -393,7 +437,7 @@ class Client(threading.Thread):
                   "  perso = %d," % int(self.donnees.get("jeu_perso", 0)), "  placard = 0,",
                   "  ufp = %d," % (1 if self.options_partie.get("once_again") else 0),
                   "  remplacements = {"]
-        inventaire, coffre = [], {}
+        inventaire, coffre, decors = [], {}, {}
         for it in infos:
             lieu = self.lieux.get(it["location"])
             if not lieu:
@@ -410,7 +454,14 @@ class Client(threading.Thread):
             emp = ", ".join("0x" + v.upper() for v in lieu["empreinte"])
             lignes.append(f"    {{ piece = 0x{lieu['piece'].upper()}, empreinte = {{ {emp} }}, id = {ident}, "
                           f"qte = {qte}, ancien = {ancien} }},")
-        lignes += ["  },"] + [f"  {nom} = {{\n  }}," for nom in ("decors", "mobiles", "examens", "decalages")]
+            # modèles décoratifs (fusil accroché au mur du salon 116), comme en solo : sans eux le mur montrait
+            # encore le fusil alors que le lieu contenait un autre objet (Nefer, 11/12/2026). id 0 = logo (DLL)
+            if ident != ancien and (lieu["piece"].lower(), ancien) not in gen.DECORS_EXCLUS:
+                decors.setdefault((lieu["piece"].upper(), ancien), set()).add(ident)
+        lignes += ["  },", "  decors = {"]
+        lignes += [f"    {{ salle = 0x{piece}, ancien = {a}, nouveau = {next(iter(nv))} }},"
+                   for (piece, a), nv in sorted(decors.items()) if len(nv) == 1]
+        lignes += ["  },"] + [f"  {nom} = {{\n  }}," for nom in ("mobiles", "examens", "decalages")]
         # malle de départ (random_item_box) ; « Une fois de plus » : clé du placard en case 1, le reste décalé (solo)
         if coffre and self.options_partie.get("once_again"):
             coffre = {0: (gen.ID_CLE_PLACARD, gen.ID_CLE_PLACARD, 1), **{c + 1: v for c, v in coffre.items()}}
@@ -477,6 +528,15 @@ class Client(threading.Thread):
         installee = gen.seed_installee(self.dossier)
         meme = installee is not None and installee[0] == str(self.graine)
         if meme and "archipelago = 1" in self.f_seed.read_text(encoding="utf-8", errors="replace"):
+            # partie déjà installée : seed réécrite si une nouvelle version de l'application l'écrit autrement
+            # (décors du fusil du mur, 0.9.9.3.4), sans toucher aux lieux ramassés ni aux objets reçus
+            if not qualite_vie.jeu_lance():
+                try:
+                    texte = self.texte_seed(infos)
+                    if texte != self.f_seed.read_text(encoding="utf-8", errors="replace"):
+                        self.f_seed.write_text(texte, encoding="utf-8")
+                except OSError:
+                    pass
             if not self.seed_prete:
                 self.dire("ap_seed_deja", "ok", graine=self.graine)
             self.infos_seed, self.seed_prete = None, True
