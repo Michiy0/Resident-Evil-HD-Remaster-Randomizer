@@ -140,7 +140,9 @@ def lire_emplacements(chemin, personnage="Chris", difficulte="Facile"):
             "chemin": chemin_ramassage or "",
             "empreinte": m.group(1).split() if m else None,
         }
-        zone = (fiche["piece"], tuple(fiche["empreinte"] or ()))
+        # même zone + même objet d'origine = doublon. Plusieurs objets d'origine DIFFÉRENTS dans une zone (les 3 symboles
+        # de la tombe de droite, 312) : la DLL les distingue par l'objet d'origine (12/12/2026, voulu par Jojo)
+        zone = (fiche["piece"], tuple(fiche["empreinte"] or ()), fiche["id"])
         if statut and "non confirmé" in str(statut) and fiche["empreinte"]:
             ZONES_NON_SURES.add((fiche["piece"], str(fiche["empreinte"][0]).upper()))
         # « événement (énigme) » : objet qui apparaît après une énigme puis se ramasse comme un objet posé (lance-flammes
@@ -152,9 +154,7 @@ def lire_emplacements(chemin, personnage="Chris", difficulte="Facile"):
         elif fiche["chemin"] not in ("posé", "événement (énigme)", "événement (boss)") or not fiche["empreinte"]:
             ignores.append((fiche, "pas de valeurs fixes complètes ou pas un objet posé"))
         elif zone in zones_vues:
-            # plusieurs objets dans la même zone (ex. les symboles d'une tombe) : la DLL reconnaît un emplacement
-            # à sa zone, elle ne saurait pas lequel remplacer → seul le premier est utilisé
-            ignores.append((fiche, "zone partagée avec un autre objet de la pièce"))
+            ignores.append((fiche, "zone partagée avec le même objet de la pièce (doublon)"))
         elif qte is None:
             # sans quantité, on placerait par exemple un chargeur vide ailleurs : on laisse l'objet en place
             fiche["description"] = (fiche["description"] or "") + " (quantité inconnue)"

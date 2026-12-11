@@ -117,14 +117,14 @@ static DWORD   g_secours_piece, g_secours_id, g_secours_qte;
 static volatile LONG g_secours_a_donner;
 /* Archipelago (version de test, 09/12/2026) : seed « archipelago = 1 » écrite par le client de l'appli. Chaque
  * ramassage d'un emplacement de la seed est noté (file g_ap_*) puis écrit par la boucle de surveillance dans
- * randomizer_ap_lieux.txt (une ligne « piece empreinte0 ») ; l'appli l'envoie au serveur. Les objets reçus des autres
+ * randomizer_ap_lieux.txt (une ligne « piece empreinte0 ancien », ancien = objet d'origine : zones partagées) ; l'appli l'envoie au serveur. Les objets reçus des autres
  * joueurs arrivent dans randomizer_ap_objets.txt (lignes « index id qte », index à partir de 1) : la DLL donne ceux
  * dont l'index dépasse EtatPartie.ap_recus (rangé dans la sauvegarde : jamais deux fois, et un vieux chargement les
  * redonne). Un objet d'un autre joueur ramassé ici est remplacé par « rien » (id 0, quantité 0 : l'objet disparaît
  * du sol et n'arrive pas dans l'inventaire, test du 09/12/2026). */
 static int g_ap;
 #define AP_FILE 64
-static DWORD g_ap_piece[AP_FILE], g_ap_emp[AP_FILE];
+static DWORD g_ap_piece[AP_FILE], g_ap_emp[AP_FILE], g_ap_ancien[AP_FILE];
 static volatile LONG g_ap_ecrit, g_ap_lu;
 
 #define MAX_MALLE 32
@@ -568,7 +568,7 @@ static void charger_noms_defaut(void)
 }
 
 /* « Prendre ? » d'un objet Archipelago : nom de l'objet de ce lieu (sinon « Objet Archipelago ») + point d'arrêt. */
-static void ap_preparer_nom(DWORD piece, DWORD empreinte0)
+static void ap_preparer_nom(DWORD piece, DWORD empreinte0, DWORD ancien)
 {
     char chemin[MAX_PATH], ligne[2048];
     FILE *f;
@@ -578,9 +578,13 @@ static void ap_preparer_nom(DWORD piece, DWORD empreinte0)
     _snprintf(chemin, MAX_PATH, "%srandomizer_ap_noms_lieux.txt", g_dossier);
     if ((f = fopen(chemin, "rb")) != NULL) {
         while (fgets(ligne, sizeof ligne, f)) {
-            unsigned long p, e;
+            unsigned long p, e, a;
             char *c;
             if (sscanf(ligne, "%lx %lx", &p, &e) != 2 || p != piece || e != empreinte0) continue;
+            /* « piece empreinte0/ancien » (12/12/2026) : zone partagée (symboles de la tombe de droite, 312) */
+            c = strchr(ligne, '/');
+            if (c && c < strchr(strchr(ligne, ' ') + 1, ' ') && sscanf(c + 1, "%lu", &a) == 1 && ancien && a != ancien)
+                continue;
             c = strchr(ligne, ' ');
             c = c ? strchr(c + 1, ' ') : NULL;
             for (j = 0; c && j < NB_LANGUES_NOM; j++) {
@@ -651,11 +655,36 @@ static void ecrire_fichier(const char *nom, const void *donnees, DWORD taille)
     CloseHandle(h);
 }
 
+/* Événement -> emplacement de la seed, noté à son placement (12/12/2026) : dans une zone partagée (symboles de la
+ * tombe de droite, 312) deux emplacements peuvent recevoir le même objet ; au ramassage, l'id ne suffit plus. */
+#define MAX_EVT_EMP 64
+static volatile DWORD g_evt_adr[MAX_EVT_EMP];
+static volatile LONG g_evt_idx[MAX_EVT_EMP], g_evt_n;
+static void noter_evt_emp(DWORD evt, int idx)
+{
+    LONG k;
+    for (k = 0; k < MAX_EVT_EMP; k++) if (g_evt_adr[k] == evt) { g_evt_idx[k] = idx; return; }
+    k = InterlockedIncrement(&g_evt_n) % MAX_EVT_EMP;
+    g_evt_idx[k] = idx;
+    g_evt_adr[k] = evt;
+}
+/* emplacement noté pour cet événement, s'il correspond toujours (pièce + zone), sinon -1 */
+static int evt_emp(DWORD evt, DWORD piece, const DWORD *valeurs, DWORD obj)
+{
+    int k;
+    for (k = 0; k < MAX_EVT_EMP; k++)
+        if (g_evt_adr[k] == evt) {
+            LONG i = g_evt_idx[k];
+            return (i >= 0 && i < g_nb && correspond(&g_seed[i], piece, valeurs, obj)) ? (int)i : -1;
+        }
+    return -1;
+}
+
 static void traiter_objet(DWORD structure)
 {
     if (g_test_arsenal && g_arsenal_etape == 0) InterlockedExchange(&g_arsenal_etape, 1);
     DWORD piece, valeurs[8], maintenant = GetTickCount();
-    int i;
+    int i, n, premier, zone_vue = 0;
 
     /* garde-fou repris du script Lua : plus de 30 déclenchements en 2 s = quelque chose cloche */
     if (maintenant - g_fenetre_debut > 2000) { g_fenetre_debut = maintenant; g_fenetre_compte = 0; }
@@ -675,14 +704,20 @@ static void traiter_objet(DWORD structure)
     if (g_secours_id && piece == g_secours_piece && !etat_a(ETAT_CHIEN_PRIS) && !etat_a(ETAT_SECOURS_DONNE))
         InterlockedExchange(&g_secours_a_donner, 1);
 
-    for (i = 0; i < g_nb; i++) {
-        const Emplacement *e = &g_seed[i];
+    /* emplacement noté au placement de cet événement : essayé en premier */
+    premier = evt_emp(structure, piece, valeurs, *(DWORD *)(structure + 0x30) >> 16);
+    for (n = (premier >= 0 ? -1 : 0); n < g_nb; n++) {
+        const Emplacement *e;
+        i = n < 0 ? premier : n;
+        if (n >= 0 && n == premier) continue;
+        e = &g_seed[i];
         if (correspond(e, piece, valeurs, *(DWORD *)(structure + 0x30) >> 16)) {
             if (e->ancien && lisible((void *)(structure + 0x34), 4, 0)) {
                 /* objet d'origine, ou déjà remplacé à son apparition (id de la seed ou du modèle emprunté) ; un objet
-                 * posé là par le joueur (fausse clé…) n'est pas touché */
+                 * posé là par le joueur (fausse clé…) n'est pas touché. Zone partagée (symboles de la tombe de droite,
+                 * 312, 12/12/2026) : l'emplacement suivant de la même zone peut être le bon */
                 DWORD actuel = *(DWORD *)(structure + 0x34) >> 16;
-                if (actuel != e->ancien && actuel != e->id && actuel != g_id_modele[i]) return;
+                if (actuel != e->ancien && actuel != e->id && actuel != g_id_modele[i]) { zone_vue = 1; continue; }
             }
             if (e->obj && e->piece == PIECE_CHIEN && !etat_a(ETAT_CHIEN_PRIS)) {
                 etat_noter(ETAT_CHIEN_PRIS);
@@ -692,7 +727,7 @@ static void traiter_objet(DWORD structure)
                 /* lieu envoyé seulement si l'objet est vraiment pris (voir ap_suivre_prises), pas à l'ouverture du
                  * « Prendre ? » (annuler l'envoyait quand même : logo, Jojo 09/12/2026 ; objets de ce jeu, 10/12) */
                 ap_attendre_prise(structure, i, !e->id && g_id_modele[i]);
-                if (!e->id && g_id_modele[i]) ap_preparer_nom(e->piece, e->empreinte[0]);   /* vrai nom */
+                if (!e->id && g_id_modele[i]) ap_preparer_nom(e->piece, e->empreinte[0], e->ancien);   /* vrai nom */
             }
             /* objet Archipelago : l'événement garde la classe du logo pendant le « Prendre ? » (le jeu en tire
              * l'aperçu, i200v, et le nom) ; s'il est pris, la DLL retire l'objet de l'inventaire (ap_suivre_prises) */
@@ -709,7 +744,7 @@ static void traiter_objet(DWORD structure)
         }
     }
 
-    {
+    if (!zone_vue) {
         DWORD courant = lisible((void *)(structure + 0x34), 4, 0) ? *(DWORD *)(structure + 0x34) : 0;
         journal("Non repertorie\tpiece=%X\tid=%lu\tqte=%lu\tvaleurs=%X:%08X,%08X,%08X,%08X,%08X,%08X,%08X,%08X",
                 piece, (unsigned long)(courant >> 16), (unsigned long)(courant & 0xFFFF), piece,
@@ -746,13 +781,18 @@ static void traiter_objet(DWORD structure)
 #endif
 static int g_visible;
 
-static const Emplacement *chercher_emplacement(DWORD piece, const DWORD *valeurs, DWORD obj)
+/* id = objet que le jeu place : dans une zone partagée (symboles de la tombe de droite, 312), l'emplacement dont c'est
+ * l'objet d'origine ; sinon le premier de la zone (le contrôle de l'objet d'origine se fait ensuite) */
+static const Emplacement *chercher_emplacement(DWORD piece, const DWORD *valeurs, DWORD obj, DWORD id)
 {
+    const Emplacement *premier = NULL;
     int i;
     for (i = 0; i < g_nb; i++)
-        if (correspond(&g_seed[i], piece, valeurs, obj))
-            return &g_seed[i];
-    return NULL;
+        if (correspond(&g_seed[i], piece, valeurs, obj)) {
+            if (!g_seed[i].ancien || g_seed[i].ancien == id) return &g_seed[i];
+            if (!premier) premier = &g_seed[i];
+        }
+    return premier;
 }
 
 /* Le modèle 3D d'un objet posé (arc\model\item\iNNNp.arc, NNN = id sur 3 chiffres) n'est chargé que s'il
@@ -1547,7 +1587,7 @@ static void remplacer_au_placement(CONTEXT *c)
     if (!lisible((void *)(evt + 0x10), 0x28, 0) || !piece_actuelle(&piece)) return;
     memcpy(valeurs, (void *)(evt + 0x10), sizeof valeurs);
     memcpy(g_derniere_zone, valeurs, sizeof g_derniere_zone);
-    e = chercher_emplacement(piece, valeurs, *(DWORD *)(evt + 0x30) >> 16);
+    e = chercher_emplacement(piece, valeurs, *(DWORD *)(evt + 0x30) >> 16, *(DWORD *)(esp + 0x04));
     if (!e) {
         /* objet mobile (27/11/2026) : le collier lâché par le chien est créé par SpawnItem avec un événement encore
          * vide (identifiant d'objet 0, zone pas encore écrite) : on le reconnaît par la pièce et l'id d'origine */
@@ -1576,6 +1616,7 @@ static void remplacer_au_placement(CONTEXT *c)
     /* Seulement l'objet d'origine : un objet que le joueur pose au même endroit (fausse clé sur la dalle du passage
      * de la Mort, test du 25/11/2026) est recréé là et ne doit pas redevenir l'objet de la seed. */
     if (e->ancien && ancien_id != e->ancien) return;
+    noter_evt_emp(evt, (int)(e - g_seed));
     *(DWORD *)(esp + 0x04) = g_id_modele[e - g_seed] ? g_id_modele[e - g_seed] : e->id;
     *(DWORD *)(esp + 0x10) = e->qte ? e->qte : 1;   /* objet Archipelago (id 0, quantité 0) : posé x1 */
     /* +1C : drapeaux du placement (relevé TestPlacement, 10/12/2026). Joyau bleu de la statue (salle à manger 105) :
@@ -2378,6 +2419,7 @@ static void ap_suivre_prises(void)
                 LONG n = g_ap_ecrit % AP_FILE;
                 g_ap_piece[n] = e->piece;
                 g_ap_emp[n] = e->empreinte[0];
+                g_ap_ancien[n] = e->ancien;
                 InterlockedIncrement(&g_ap_ecrit);
             }
             journal("Archipelago : objet pris (piece %X) : lieu envoye%s.", e->piece,
@@ -2403,7 +2445,7 @@ static void mettre_a_jour_evenements(void)
 {
     static DWORD evts[512];
     DWORD piece, valeurs[8], voulu;
-    int n, k, i;
+    int n, k, i, m, premier;
     if (g_ap) ap_suivre_prises();
     if (!piece_actuelle(&piece) || piece == 0) return;
     for (i = 0; i < g_nb && g_seed[i].piece != piece; i++) {}
@@ -2414,9 +2456,20 @@ static void mettre_a_jour_evenements(void)
         if (!lisible((void *)(o + 0x10), 0x28, 1)) continue;
         if ((*(DWORD *)(o + 0x30) & 0xFF) != 4) continue;           /* objet à ramasser seulement */
         memcpy(valeurs, (void *)(o + 0x10), sizeof valeurs);
-        for (i = 0; i < g_nb; i++) {
-            const Emplacement *e = &g_seed[i];
+        premier = evt_emp(o, piece, valeurs, *(DWORD *)(o + 0x30) >> 16);   /* noté au placement : d'abord */
+        for (m = (premier >= 0 ? -1 : 0); m < g_nb; m++) {
+            const Emplacement *e;
+            i = m < 0 ? premier : m;
+            if (m >= 0 && m == premier) continue;
+            e = &g_seed[i];
             if (!g_modele_ok[i] || !correspond(e, piece, valeurs, *(DWORD *)(o + 0x30) >> 16)) continue;
+            /* seulement l'objet d'origine (ou déjà remplacé), comme au ramassage : les symboles du soleil et de
+             * l'étoile de la tombe de droite (Small Headstone Area 312) ont la même zone que celui de la lune ; ils
+             * devenaient eux aussi des objets Archipelago au ramassage et étaient perdus (Nefer, 11/12/2026) */
+            if (e->ancien) {
+                DWORD actuel = *(volatile DWORD *)(o + 0x34) >> 16;
+                if (actuel != e->ancien && actuel != e->id && actuel != g_id_modele[i]) continue;
+            }
             voulu = (e->id << 16) | (e->qte & 0xFFFF);
             /* objet Archipelago (id 0, quantité 0) : l'événement garde la classe du logo x1, sinon le jeu le croit
              * vide et ne propose plus de le ramasser (Jojo, 09/12/2026 : on examinait la bougie à côté) ; il devient
@@ -2750,7 +2803,8 @@ static void ap_ecrire_lieux(void)
     if (!f) return;
     while (g_ap_lu != g_ap_ecrit) {
         LONG n = g_ap_lu % AP_FILE;
-        _snprintf(ligne, sizeof ligne, "%03lX %08lX\r\n", (unsigned long)g_ap_piece[n], (unsigned long)g_ap_emp[n]);
+        _snprintf(ligne, sizeof ligne, "%03lX %08lX %lu\r\n", (unsigned long)g_ap_piece[n], (unsigned long)g_ap_emp[n],
+                  (unsigned long)g_ap_ancien[n]);
         fputs(ligne, f);
         journal("Archipelago : lieu ramasse (piece %03lX, empreinte %08lX), envoye a l'appli.",
                 (unsigned long)g_ap_piece[n], (unsigned long)g_ap_emp[n]);
@@ -4628,7 +4682,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.9.3.4 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.9.3.5 : demarrage");
     AddVectoredExceptionHandler(0, noter_plantage);  /* en dernier : nos points d'arrêt passent avant */
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,

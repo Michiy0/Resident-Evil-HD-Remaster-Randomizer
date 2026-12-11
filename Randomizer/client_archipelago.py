@@ -108,8 +108,15 @@ class Client(threading.Thread):
         self.donnees = donnees
         self.lieux = {l["id"]: l for l in donnees["lieux"]}
         self.objets = {o["nom"]: o for o in donnees["objets"]}
-        self.par_empreinte = {(l["piece"].upper().zfill(3), l["empreinte"][0].upper()): l["id"]
-                              for l in donnees["lieux"]}
+        # lieu ramassé : pièce + zone (+ objet d'origine depuis la 0.9.9.3.5 : zones partagées, tombe de droite 312) ;
+        # la clé sans objet d'origine garde le premier lieu de la zone (anciennes DLL)
+        self.par_empreinte = {}
+        for l in donnees["lieux"]:
+            if not l.get("empreinte"):
+                continue
+            cle = (l["piece"].upper().zfill(3), l["empreinte"][0].upper())
+            self.par_empreinte.setdefault(cle, l["id"])
+            self.par_empreinte[cle + (str(l.get("objet_jeu")),)] = l["id"]
 
     # ------------------------------------------------------------------ outils
     def dire(self, cle, genre="info", **valeurs):
@@ -420,9 +427,11 @@ class Client(threading.Thread):
         ids = []
         for ligne in donnees.decode("ascii", "replace").splitlines():
             morceaux = ligne.split()
-            if len(morceaux) == 2:
+            if len(morceaux) in (2, 3):
                 cle = (morceaux[0].upper().zfill(3), morceaux[1].upper())
-                if cle in self.par_empreinte:
+                if tuple(morceaux[2:]) and cle + (morceaux[2],) in self.par_empreinte:
+                    ids.append(self.par_empreinte[cle + (morceaux[2],)])
+                elif cle in self.par_empreinte:
                     ids.append(self.par_empreinte[cle])
         if ids:
             self.envoyer({"cmd": "LocationChecks", "locations": ids})
@@ -514,7 +523,9 @@ class Client(threading.Thread):
                     noms.append(t.encode(encodage).hex() if t else "-")
                 except (UnicodeEncodeError, LookupError):
                     noms.append("-")
-            lignes.append(f"{lieu['piece'].upper()} {lieu['empreinte'][0].upper()} {' '.join(noms)}\n")
+            # « /objet d'origine » : zone partagée (symboles de la tombe de droite, 312) ; ignoré par les anciennes DLL
+            lignes.append(f"{lieu['piece'].upper()} {lieu['empreinte'][0].upper()}/{lieu['objet_jeu']} "
+                          f"{' '.join(noms)}\n")
         try:
             (self.dossier / FICHIER_NOMS_LIEUX).write_text("".join(lignes), encoding="ascii")
         except OSError:
