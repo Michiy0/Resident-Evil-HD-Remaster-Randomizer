@@ -12,6 +12,7 @@ Le client tourne dans un fil à part et parle au serveur Archipelago (ws_mini, s
 Le fil ne touche jamais à l'interface : il appelle evenement(Msg), que l'application affiche (file + after).
 """
 import json
+import random
 import os
 import threading
 import time
@@ -432,12 +433,26 @@ class Client(threading.Thread):
         """randomizer_ap_noms_lieux.txt : nom de l'objet (et son joueur) pour chaque lieu à objet d'un autre joueur."""
         encodages = encodages_jeu(self.dossier)
         lignes = []
+        # Pièges (11/12/2026, Jojo et Nefer : « Ice Trap (Jojo) » se lisait au « Prendre ? », on pouvait l'éviter) :
+        # un piège prend le nom d'un vrai objet du même joueur (objets de cette partie, sinon du jeu), toujours le
+        # même pour un lieu donné. On ne le découvre qu'après l'avoir pris.
+        vrais = {}
+        for it in infos:
+            if not it["flags"] & 4 and it["player"] != self.moi:
+                vrais.setdefault(it["player"], set()).add(it["item"])
         for it in infos:
             lieu = self.lieux.get(it["location"])
             if not lieu or lieu.get("propre") or it["player"] == self.moi:
                 continue
             jeu = self.jeux.get(it["player"], "")
-            objet = self.noms_objets.get(jeu, {}).get(it["item"], "?")
+            noms_jeu = self.noms_objets.get(jeu, {})
+            objet = noms_jeu.get(it["item"], "?")
+            if it["flags"] & 4:
+                choix = sorted(noms_jeu[i] for i in vrais.get(it["player"], ()) if i in noms_jeu)
+                if not choix:
+                    choix = sorted(n for n in noms_jeu.values() if "trap" not in n.lower())
+                if choix:
+                    objet = random.Random(f"{self.graine}-{it['location']}").choice(choix)
             texte = f"{objet} ({self.joueurs.get(it['player'], '?')})"
             if len(texte) > LONGUEUR_NOM:
                 texte = texte[:LONGUEUR_NOM - 3] + "..."
