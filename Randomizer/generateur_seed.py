@@ -401,17 +401,20 @@ EMPLACEMENTS_RISQUES = {("412", 13), ("408", 100), ("210", 13)}
 PIECE_CHIEN, ID_CHIEN, PIECE_PLANTE_42 = "203", 24, "40c"
 
 
-# Objets qui n'apparaissent que plus tard (pièces qui « se remplissent ») : repérés par leur zone (1re valeur de
-# l'empreinte), car la même pièce a aussi des objets dès la première visite. Nefer (29/11/2026) : serpent de la
-# bibliothèque tué avant celui du grenier, les objets de la réserve de l'aile est (118) ne sont jamais apparus (cause
-# exacte inconnue : ordre des serpents ou personnage mort). Toujours protégés : seul un objet ordinaire y va.
-ZONES_TARDIVES = {
-    ("118", "C257817D"), ("118", "C2C5F18F"), ("118", "C2C6F4FB"), ("118", "C22EA89F"), ("118", "C23763B2"),
-}
+# Objets qui n'apparaissent que plus tard (pièces qui « se remplissent ») et qui ne peuvent recevoir que des objets
+# ordinaires : repérés par leur zone (1re valeur de l'empreinte). Vide depuis le 12/12/2026 (voir ZONES_118_APRES).
+ZONES_TARDIVES = set()
+# Réserve de l'aile est (118) : 5 objets ajoutés plus tard. Déclencheur trouvé dans le code du jeu (12/12/2026) et
+# confirmé par Nefer dans une partie sans randomizer : l'objet de la dalle du passage de la Mort (217) pris (échange
+# avec la fausse clé). Pièce logique « 118+ » (logique_cles.PIECES_APRES / CONDITIONS_APRES) : tous les objets permis
+# (Jojo), la logique n'y met jamais ce qu'il faut pour les faire apparaître (collier, fausse clé, clés d'avant…).
+# Avant : protégés (Nefer, 29/11 : jamais apparus, la dalle n'avait pas été prise).
+ZONES_118_APRES = {("118", "C257817D"), ("118", "C2C5F18F"), ("118", "C2C6F4FB"), ("118", "C22EA89F"),
+                   ("118", "C23763B2")}
 # Abri de jardin (11B) : 4 objets laissés par Wesker après la Plante 42 (relevé du 19/11 ; ceux de départ, relevé du
 # 17/11 : spray, munitions de fusil, grenade). Wesker ne meurt qu'à la fin (Jojo) : pas protégés, mais pour la logique
 # ils sont dans la pièce « 11b+ » (logique_cles.PIECES_APRES : salle de la Plante 42 atteinte).
-ZONES_APRES = {("11b", "C257BBFA"), ("11b", "C3372AA6"), ("11b", "C300B57A"), ("11b", "C24C8103")}
+ZONES_APRES = {("11b", "C257BBFA"), ("11b", "C3372AA6"), ("11b", "C300B57A"), ("11b", "C24C8103")} | ZONES_118_APRES
 
 
 def piece_pour_logique(e):

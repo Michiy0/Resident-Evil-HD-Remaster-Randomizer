@@ -351,7 +351,16 @@ EMPLACEMENTS_103B = {("103", 113), ("103", 112),  # grenade aveuglante et poigna
 # la Plante 42 (40C). Le générateur les nomme « 11b+ » (generateur_seed.ZONES_APRES) : comptés comme l'abri, mais
 # seulement une fois la salle de la Plante 42 atteinte. Les 3 objets de départ de l'abri (Jojo : spray, munitions de
 # fusil, grenade) restent « 11b ».
-PIECES_APRES = {"11b+": "40c"}
+# Objets ajoutés plus tard dans la réserve de l'aile est (118) : le code de la pièce (bhd.exe+4ACA11) ne les pose que
+# si le drapeau (3, 0x155) est allumé ; c'est le drapeau de ramassage de l'objet de la dalle du passage de la Mort
+# (217, clé de l'armure d'origine) : allumé quand on le prend, éteint si on y repose la clé de l'armure
+# (bhd.exe+628FB1). Trouvé le 12/12/2026 (journal de Nefer : objets apparus juste après la dalle). « 118+ » :
+# seulement une fois l'objet de la dalle pris (217 atteinte + la fausse clé pour l'échange).
+# Abri de jardin (11B) : même mécanisme (12/12/2026, recherche de Jojo et Nefer confirmée dans le code) : le code de
+# l'abri (bhd.exe+4AD75C) teste le drapeau (3, 0x45), drapeau de ramassage de la clé du casque de la salle de la
+# Plante 42 (bhd.exe+4C358B / 6505AD, x4, événement 0). « 11b+ » = 40C atteinte = condition de cet emplacement.
+PIECES_APRES = {"11b+": "40c", "118+": "217"}
+CONDITIONS_APRES = {"118+": ("fausse_cle",)}
 
 
 def piece_logique(piece, origine):
@@ -451,7 +460,7 @@ def parcourir(emplacements, contenu, depart_possede=(), sans_vieilles=False, blo
                 continue
             if piece in PIECES_APRES and PIECES_APRES[piece] not in pieces:
                 continue
-            besoin = CONDITIONS.get((piece, origine), ())
+            besoin = CONDITIONS.get((piece, origine), ()) + CONDITIONS_APRES.get(piece, ())
             if all(_possede(possede, x) for x in besoin):
                 ramasses.add(i); possede[_id(contenu[i])] += 1; avance = True
         for k, (piece, objet, besoin) in enumerate(DONS):
