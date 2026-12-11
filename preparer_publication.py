@@ -113,7 +113,7 @@ FICHIERS = {
     "images/appli_archipelago_jeu_en.png": "images/appli_archipelago_jeu_en.png",
     "images/avant_apres.gif": "images/avant_apres.gif",
     "images/messages_archipelago.gif": "images/messages_archipelago.gif",
-    "images/objet_archipelago.gif": "images/objet_archipelago.gif",   # objet Archipelago en jeu (README)
+    "images/logo_archipelago_tourne.gif": "images/logo_archipelago_tourne.gif",   # logo Archipelago qui tourne (README)
     "Randomizer/creer_icone.py": "Randomizer/creer_icone.py",
     "Randomizer/construire_exe.bat": "Randomizer/construire_exe.bat",
     "Randomizer/construire_linux.sh": "Randomizer/construire_linux.sh",

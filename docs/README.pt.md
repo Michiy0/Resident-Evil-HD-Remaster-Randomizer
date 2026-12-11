@@ -124,7 +124,7 @@ o app do randomizer.
 
 ### No jogo
 
-<p align="center"><img src="../images/objet_archipelago.gif" alt="Um item do Archipelago no jogo: um pequeno logo do Archipelago que brilha, sobre uma caixa do depósito da ala leste, ao lado de Jill" width="640"><br><sub>Um item que pertence a outro jogador: o logo do Archipelago, com um brilho para ser bem visto</sub></p>
+<p align="center"><img src="../images/logo_archipelago_tourne.gif" alt="Um item do Archipelago no jogo: o logo do Archipelago girando no chão da sala do gerador" width="480"><br><sub>Um item que pertence a outro jogador: o logo do Archipelago gira sobre si mesmo para ser bem visto</sub></p>
 
 - **Itens do Archipelago** (os de outros jogadores): um pequeno logo do Archipelago. Ao pegá-lo, o jogo mostra o
   nome real do item e o dono (por exemplo *Map Bombs (Nefer)*); ele vai para o dono e nunca ocupa espaço no

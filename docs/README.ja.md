@@ -121,7 +121,7 @@
 
 ### ゲーム内
 
-<p align="center"><img src="../images/objet_archipelago.gif" alt="ゲーム内の Archipelago アイテム：東ウイング倉庫の木箱の上で光る小さな Archipelago のロゴ、ジルの隣" width="640"><br><sub>ほかのプレイヤーのアイテム：見つけやすいように光る Archipelago のロゴ</sub></p>
+<p align="center"><img src="../images/logo_archipelago_tourne.gif" alt="ゲーム内の Archipelago アイテム：発電機室の床で回転する Archipelago のロゴ" width="480"><br><sub>ほかのプレイヤーのアイテム：見つけやすいように回転する Archipelago のロゴ</sub></p>
 
 - **Archipelago アイテム**（ほかのプレイヤーのアイテム）：小さな Archipelago のロゴ。拾うと、アイテムの本当の名前と
   持ち主が表示されます（例：*Map Bombs (Nefer)*）。持ち主に送られ、インベントリが満杯でも枠を使いません。

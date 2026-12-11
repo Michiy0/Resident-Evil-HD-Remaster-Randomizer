@@ -124,7 +124,7 @@ randomizer app.
 
 ### In game
 
-<p align="center"><img src="../images/objet_archipelago.gif" alt="An Archipelago item in game: a small Archipelago logo with a blinking glow, on a crate of the East Wing Storeroom, next to Jill" width="640"><br><sub>An item that belongs to another player: the Archipelago logo, with a glow so it is easy to spot</sub></p>
+<p align="center"><img src="../images/logo_archipelago_tourne.gif" alt="An Archipelago item in game: the Archipelago logo spinning on the floor of the Generator Room" width="480"><br><sub>An item that belongs to another player: the Archipelago logo spins on itself, so it is easy to spot</sub></p>
 
 - **Archipelago items** (items that belong to other players) look like a small Archipelago logo. When you pick
   one up, the game shows the real name of the item and its owner (for example *Map Bombs (Nefer)*); it is sent

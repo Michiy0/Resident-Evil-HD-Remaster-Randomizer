@@ -127,7 +127,7 @@ Randomizer-App.
 
 ### Im Spiel
 
-<p align="center"><img src="../images/objet_archipelago.gif" alt="Ein Archipelago-Gegenstand im Spiel: ein kleines, leuchtendes Archipelago-Logo auf einer Kiste im Lager des Ostflügels, neben Jill" width="640"><br><sub>Ein Gegenstand, der einem anderen Spieler gehört: das Archipelago-Logo, mit einem Leuchten, damit man es gut sieht</sub></p>
+<p align="center"><img src="../images/logo_archipelago_tourne.gif" alt="Ein Archipelago-Gegenstand im Spiel: das Archipelago-Logo dreht sich auf dem Boden des Generatorraums" width="480"><br><sub>Ein Gegenstand, der einem anderen Spieler gehört: das Archipelago-Logo dreht sich, damit man es gut sieht</sub></p>
 
 - **Archipelago-Gegenstände** (die anderer Spieler): ein kleines Archipelago-Logo. Beim Aufheben zeigt das Spiel den
   echten Namen des Gegenstands und seinen Besitzer (zum Beispiel *Map Bombs (Nefer)*); er geht an seinen Besitzer

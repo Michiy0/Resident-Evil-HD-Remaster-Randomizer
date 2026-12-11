@@ -111,7 +111,7 @@ Steam Deck 上玩同一局游戏，比较用时或打法。
 
 ### 游戏中
 
-<p align="center"><img src="../images/objet_archipelago.gif" alt="游戏中的 Archipelago 物品：东翼储藏室箱子上一个发光的小 Archipelago 标志，在吉尔旁边" width="640"><br><sub>属于其他玩家的物品：带光芒的 Archipelago 标志，便于发现</sub></p>
+<p align="center"><img src="../images/logo_archipelago_tourne.gif" alt="游戏中的 Archipelago 物品：在发电机房地面上旋转的 Archipelago 标志" width="480"><br><sub>属于其他玩家的物品：旋转的 Archipelago 标志，便于发现</sub></p>
 
 - **Archipelago 物品**（其他玩家的物品）：一个小小的 Archipelago 标志。拾取时，游戏会显示物品的真实名称和主人（例如
   *Map Bombs (Nefer)*）；物品会发送给主人，即使物品栏已满也不会占用格子。

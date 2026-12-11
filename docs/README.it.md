@@ -126,7 +126,7 @@ randomizer.
 
 ### Nel gioco
 
-<p align="center"><img src="../images/objet_archipelago.gif" alt="Un oggetto Archipelago nel gioco: un piccolo logo Archipelago che brilla, su una cassa del magazzino dell'ala est, accanto a Jill" width="640"><br><sub>Un oggetto che appartiene a un altro giocatore: il logo Archipelago, con un bagliore per vederlo bene</sub></p>
+<p align="center"><img src="../images/logo_archipelago_tourne.gif" alt="Un oggetto Archipelago nel gioco: il logo Archipelago che ruota sul pavimento della sala del generatore" width="480"><br><sub>Un oggetto che appartiene a un altro giocatore: il logo Archipelago ruota su sé stesso per vederlo bene</sub></p>
 
 - **Oggetti Archipelago** (quelli degli altri giocatori): un piccolo logo Archipelago. Quando lo raccogli, il gioco
   mostra il vero nome dell'oggetto e il suo proprietario (per esempio *Map Bombs (Nefer)*); va al suo proprietario e
