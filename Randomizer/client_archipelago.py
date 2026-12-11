@@ -446,7 +446,7 @@ class Client(threading.Thread):
                   "  perso = %d," % int(self.donnees.get("jeu_perso", 0)), "  placard = 0,",
                   "  ufp = %d," % (1 if self.options_partie.get("once_again") else 0),
                   "  remplacements = {"]
-        inventaire, coffre, decors = [], {}, {}
+        inventaire, coffre, decors, examens = [], {}, {}, []
         for it in infos:
             lieu = self.lieux.get(it["location"])
             if not lieu:
@@ -467,10 +467,17 @@ class Client(threading.Thread):
             # encore le fusil alors que le lieu contenait un autre objet (Nefer, 11/12/2026). id 0 = logo (DLL)
             if ident != ancien and (lieu["piece"].lower(), ancien) not in gen.DECORS_EXCLUS:
                 decors.setdefault((lieu["piece"].upper(), ancien), set()).add(ident)
+            # objet posé mais donné par une scène (manivelle hexagonale d'Enrico 30A…, gen.EXAMENS_LIES) : ligne
+            # « examen » avec le lieu, comme en solo ; la DLL envoie le lieu à la prise (Nefer, 12/12/2026 : il avait
+            # eu une 2e manivelle au lieu de l'objet Archipelago)
+            # (même si l'objet ne change pas : le lieu doit quand même être envoyé)
+            if (lieu["piece"].lower(), ancien) in gen.EXAMENS_LIES:
+                examens.append(f"    {{ examen = 0x{lieu['piece'].upper()}, ancien = {ancien}, id = {ident}, "
+                               f"qte = {qte}, lieu = 0x{lieu['empreinte'][0].upper()} }},")
         lignes += ["  },", "  decors = {"]
         lignes += [f"    {{ salle = 0x{piece}, ancien = {a}, nouveau = {next(iter(nv))} }},"
                    for (piece, a), nv in sorted(decors.items()) if len(nv) == 1]
-        lignes += ["  },"] + [f"  {nom} = {{\n  }}," for nom in ("mobiles", "examens", "decalages")]
+        lignes += ["  },", "  mobiles = {\n  },", "  examens = {"] + examens + ["  },", "  decalages = {\n  },"]
         # malle de départ (random_item_box) ; « Une fois de plus » : clé du placard en case 1, le reste décalé (solo)
         if coffre and self.options_partie.get("once_again"):
             coffre = {0: (gen.ID_CLE_PLACARD, gen.ID_CLE_PLACARD, 1), **{c + 1: v for c, v in coffre.items()}}

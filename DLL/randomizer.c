@@ -79,7 +79,9 @@ static int   g_nb_decors;
  * de Wesker…) : dans la pièce « examen », l'objet d'id « ancien » devient id / qte
  * (lignes « examen = …, ancien = …, id = …, qte = … » de la seed, v0.9.3+). */
 #define MAX_EXAMENS 256
-typedef struct { DWORD piece, ancien, id, qte; } Examen;
+/* lieu (Archipelago, 12/12/2026) : 1re valeur de l'empreinte du lieu posé que le jeu donne par une scène (manivelle
+ * hexagonale sur le corps d'Enrico, 30A : Nefer en a eu une 2e au lieu de l'objet Archipelago) ; 0 = pas un lieu AP */
+typedef struct { DWORD piece, ancien, id, qte, lieu; } Examen;
 static Examen g_examens[MAX_EXAMENS];
 static int    g_nb_examens;
 
@@ -297,10 +299,12 @@ static int charger_seed(const char *chemin)
             }
         } else if (strstr(ligne, "examen =")) {
             DWORD v[5];
-            if (lire_nombres(ligne, v, 5) == 4 && g_nb_examens < MAX_EXAMENS) {
+            int nv = lire_nombres(ligne, v, 5);
+            if (nv >= 4 && g_nb_examens < MAX_EXAMENS) {
                 g_examens[g_nb_examens].piece = v[0];
                 g_examens[g_nb_examens].ancien = v[1];
                 g_examens[g_nb_examens].id = v[2];
+                g_examens[g_nb_examens].lieu = nv == 5 ? v[4] : 0;
                 g_examens[g_nb_examens++].qte = v[3];
             } else {
                 journal("Ligne de seed ignoree (format inattendu) : %.200s", ligne);
@@ -2403,12 +2407,59 @@ static void ap_renommer(void)
     if (redirige) g_nom_ap_fait = 1;
 }
 
+/* Lieu Archipelago donné par une scène (« objet examiné », 12/12/2026) : le « Prendre ? » peut être refusé, et il n'y a
+ * pas d'événement à surveiller. On compte l'objet donné dans l'inventaire au moment de l'examen ; s'il augmente dans
+ * la minute, l'objet est pris : lieu envoyé (et logo retiré de l'inventaire). */
+static volatile LONG g_exa_attente;
+static DWORD g_exa_piece, g_exa_lieu, g_exa_ancien, g_exa_id, g_exa_avant, g_exa_quand, g_exa_logo;
+static DWORD compte_inventaire(DWORD id)        /* somme (quantité + 1) des cases de cet objet ; -1 si illisible */
+{
+    DWORD partie, nb_cases, i, n = 0;
+    if (!lisible((void *)ADR_PTR_PARTIE, 4, 0) || !(partie = *(DWORD *)ADR_PTR_PARTIE)) return (DWORD)-1;
+    if (!lisible((void *)(partie + 0x38), 10 * 8, 0) || !lisible((void *)(partie + 0x5110), 4, 0)) return (DWORD)-1;
+    nb_cases = *(DWORD *)(partie + 0x5110) == 1 ? 8 : 6;
+    for (i = 0; i < nb_cases; i++)
+        if (*(DWORD *)(partie + 0x38 + i * 8) == id) n += *(DWORD *)(partie + 0x3C + i * 8) + 1;
+    return n;
+}
+static void ap_examen_attendre(DWORD piece, const Examen *e, DWORD donne, int logo)
+{
+    DWORD n = compte_inventaire(donne);
+    if (n == (DWORD)-1) return;
+    g_exa_piece = piece; g_exa_lieu = e->lieu; g_exa_ancien = e->ancien; g_exa_id = donne; g_exa_avant = n;
+    g_exa_logo = logo; g_exa_quand = GetTickCount();
+    InterlockedExchange(&g_exa_attente, 1);
+}
+
 static void ap_suivre_prises(void)
 {
     static DWORD a_retirer, depuis;
     int k;
     if (a_retirer) {                                    /* l'objet arrive dans l'inventaire juste après la prise */
         if (retirer_inventaire(a_retirer) >= 0 || GetTickCount() - depuis > 5000) a_retirer = 0;
+    }
+    if (g_exa_attente) {
+        DWORD n = compte_inventaire(g_exa_id);
+        if (n != (DWORD)-1 && n > g_exa_avant) {
+            InterlockedExchange(&g_exa_attente, 0);
+            if (g_ap_ecrit - g_ap_lu < AP_FILE) {
+                LONG q = g_ap_ecrit % AP_FILE;
+                g_ap_piece[q] = g_exa_piece;
+                g_ap_emp[q] = g_exa_lieu;
+                g_ap_ancien[q] = g_exa_ancien;
+                InterlockedIncrement(&g_ap_ecrit);
+            }
+            journal("Archipelago : objet donne par une scene pris (piece %X) : lieu envoye%s.", g_exa_piece,
+                    g_exa_logo ? " (logo retire de l'inventaire)" : "");
+            if (g_exa_logo) {
+                a_retirer = g_exa_id;
+                depuis = GetTickCount();
+                if (retirer_inventaire(a_retirer) >= 0) a_retirer = 0;
+            }
+        } else if (GetTickCount() - g_exa_quand > 60000) {
+            InterlockedExchange(&g_exa_attente, 0);
+            journal("Archipelago : objet donne par une scene non pris (piece %X) : rien n'est envoye.", g_exa_piece);
+        }
     }
     for (k = 0; k < MAX_PRISES; k++) {
         DWORD o = g_prise_evt[k];
@@ -3407,6 +3458,18 @@ static const Examen *chercher_examen(DWORD piece, DWORD id)
     return NULL;
 }
 
+/* Écrit l'objet de la seed à la place de l'objet examiné. Archipelago : objet d'un autre joueur (id 0) = classe du
+ * logo x1 (nom « Objet Archipelago », aperçu du logo), retirée de l'inventaire une fois prise ; lieu envoyé à la prise. */
+static void donner_examen(DWORD esi, DWORD piece, const Examen *e)
+{
+    DWORD id = e->id, qte = e->qte;
+    int logo = 0;
+    if (g_ap && !id) { id = g_modeles_perso[3].classe; qte = 1; logo = 1; }
+    *(volatile DWORD *)(esi + 0x624C) = id;
+    *(volatile DWORD *)(esi + 0x6254) = qte;
+    if (g_ap && e->lieu) ap_examen_attendre(piece, e, id, logo);
+}
+
 /* bhd.exe+148ECC : objet donné sans objet posé ([esi+0x6864] == -1), avant le chargement de son aperçu. */
 static void remplacer_avant_apercu(DWORD esi)
 {
@@ -3421,9 +3484,8 @@ static void remplacer_avant_apercu(DWORD esi)
     g_tot_esi = esi;
     g_tot_ancien = id;
     g_tot_qte = *(DWORD *)(esi + 0x6254);
-    g_tot_id = e->id;
-    *(volatile DWORD *)(esi + 0x624C) = e->id;
-    *(volatile DWORD *)(esi + 0x6254) = e->qte;
+    donner_examen(esi, piece, e);
+    g_tot_id = *(DWORD *)(esi + 0x624C);
 }
 
 static void traiter_examen(DWORD esi)
@@ -3450,8 +3512,7 @@ static void traiter_examen(DWORD esi)
     }
     e = chercher_examen(piece, id);
     if (e) {
-        *(volatile DWORD *)(esi + 0x624C) = e->id;
-        *(volatile DWORD *)(esi + 0x6254) = e->qte;
+        donner_examen(esi, piece, e);
         journal("Objet examine\tpiece=%X\tid=%lu\tqte=%lu\tremplace par id %lu (quantite %lu, sans apercu)",
                 piece, (unsigned long)id, (unsigned long)qte, (unsigned long)e->id, (unsigned long)e->qte);
         return;
@@ -4685,7 +4746,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.9.3.7 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.9.3.8 : demarrage");
     AddVectoredExceptionHandler(0, noter_plantage);  /* en dernier : nos points d'arrêt passent avant */
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,
