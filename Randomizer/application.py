@@ -34,7 +34,7 @@ import navigation_manette
 import qualite_vie
 import steam_raccourci
 
-VERSION = "0.9.9.2"
+VERSION = "0.9.9.3"
 TAILLE_BHD_EXE = 9640360
 URL_DEPOT = "https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer"
 # Crédits (onglet Info) : (pseudo, nom complet, profil GitHub)
@@ -2019,7 +2019,7 @@ class Application(tk.Tk):
             self.ap_serveur = tk.StringVar(value=prefs.get("ap_serveur", "archipelago.gg:38281"))
             self.ap_joueur = tk.StringVar(value=prefs.get("ap_joueur", ""))
             self.ap_mot_de_passe = tk.StringVar()
-            self.ap_deathlink = tk.BooleanVar(value=False)
+            self.ap_deathlink = tk.BooleanVar(value=prefs.get("ap_deathlink") == "1")
             self.ap_client = None
             self.ap_etat_actuel = "deconnecte"
             self.ap_messages = []                   # (heure, Msg, genre) : réaffichés après un changement de langue
@@ -2102,7 +2102,9 @@ class Application(tk.Tk):
         champ(c, 0, "ap_serveur", self.ap_serveur)
         champ(c, 1, "ap_joueur", self.ap_joueur)
         champ(c, 2, "ap_mot_de_passe", self.ap_mot_de_passe, cache=True)
-        ttk.Checkbutton(c, text=self.t("ap_deathlink_bientot"), variable=self.ap_deathlink, state="disabled"
+        # DeathLink (11/12/2026) : mémorisé tout de suite (le client invisible le lit au lancement du jeu)
+        ttk.Checkbutton(c, text=self.t("ap_deathlink"), variable=self.ap_deathlink,
+                        command=lambda: enregistrer_preference("ap_deathlink", "1" if self.ap_deathlink.get() else "0")
                         ).grid(row=3, column=0, columnspan=2, sticky="w", pady=(6, 0))
         self.ap_note_nom = ttk.Label(c, text=self.t("ap_nom_verrouille"), style="Note.TLabel", wraplength=DEMI,
                                      justify="left")
@@ -2192,7 +2194,7 @@ class Application(tk.Tk):
         j = carte(jeu, "carte_ap_en_jeu", row=1, column=0, columnspan=2, pady=(12, 0))
         j.columnconfigure((0, 1), weight=1, uniform="points")
         for n, cle in enumerate(("ap_point_objets", "ap_point_messages", "ap_point_recus", "ap_point_defense",
-                                 "ap_point_cles", "ap_point_fin")):
+                                 "ap_point_cles", "ap_point_fin", "ap_point_deathlink")):
             # « Titre : explication » -> titre en gras sur sa ligne, explication dessous
             titre, suite = (re.split(r"\s?:\s|：", self.t(cle), maxsplit=1) + [""])[:2]
             point = ttk.Frame(j, style="Carte.TFrame", borderwidth=0)
@@ -2452,7 +2454,8 @@ class Application(tk.Tk):
         enregistrer_preference("ap_joueur", joueur)
         self.ap_client = client_archipelago.Client(
             serveur, joueur, self.ap_mot_de_passe.get(), dossier, donnees, lambda: self.ap_langue,
-            lambda message, genre: self.ap_file.put((message, genre)), une_fois=True)
+            lambda message, genre: self.ap_file.put((message, genre)), une_fois=True,
+            deathlink=self.ap_deathlink.get())
         self.ap_afficher_etat()
         self.ap_client.start()
 
@@ -2512,7 +2515,7 @@ class Application(tk.Tk):
                  f'  character: {"jill" if self.personnage.get() == "Jill" else "chris"}\n'
                  f'  difficulty: {difficulte}\n'
                  f'  once_again: {"true" if self.ufp.get() else "false"}\n'
-                 f'  death_link: false\n'
+                 f'  death_link: {"true" if self.ap_deathlink.get() else "false"}\n'
                  f'  random_weapons: {"true" if self.armes.get() else "false"}\n'
                  f'  starting_weapon: {"true" if self.arme_depart.get() else "false"}\n'
                  + "".join(f"  {cle}: {'true' if var.get() else 'false'}\n" for cle, var in (

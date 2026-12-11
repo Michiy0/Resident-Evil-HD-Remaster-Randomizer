@@ -83,7 +83,7 @@ oder Strategien zu vergleichen.
 | Tab **Hinweise**: wo jeder wichtige Gegenstand ist (Bereich, dann genauer Raum) und ob ein Raum etwas verbirgt, jeder Hinweis bis zum Klick verborgen, mit Suchleiste. **Spoiler** mit Farbcode nach Art des Gegenstands (Schlüssel, Rätselgegenstände, Waffen, Heilung, Munition, Farbbänder, Verteidigungsgegenstände), Munition der Waffen ausgeschrieben und Startinventar | — |
 | Tab **Komfort**: **Türen überspringen** (keine Türanimationen mehr), **randloses Fenster**, **120 FPS** (randlos oder im Fenster), **ausgeblendeter Mauszeiger** und die Anzeigeeinstellungen des Spiels (Auflösung, Bildwiederholrate, vertikale Synchronisation); Knöpfe **Spiel starten** und **Zu Steam hinzufügen** (Nicht-Steam-Verknüpfung mit eigenen Bildern und, auf dem Steam Deck, eigener Steuerung: rechtes Trackpad = Maus, linkes Trackpad = Scrollen) | — |
 | Windows und **Steam Deck** (im Spiel unter Proton getestet, auch SD-Karte); Linux. **Controller-Unterstützung** in der App: Steuerkreuz zum Bewegen, A zum Bestätigen, B zum Abbrechen, LT / RT für die Tabs, LB / RB für die Untertabs, rechter Stick zum Scrollen | — |
-| **[Archipelago](#archipelago-beta)** (Beta): Chris (alle Schwierigkeitsgrade) und Jill (Sehr leicht, Normal, Schwer); die Welt wird aus der App installiert, die `.yaml` übernimmt die Solo-Optionen, der Client startet mit dem Spiel; Gegenstände anderer Spieler zeigen das Archipelago-Logo und ihren echten Namen, erhaltene Gegenstände landen in einer Kiste aus der Ferne | DeathLink, durch Szenen erhaltene Gegenstände (wie Barrys Granatwerfer) |
+| **[Archipelago](#archipelago-beta)** (Beta): Chris (alle Schwierigkeitsgrade) und Jill (Sehr leicht, Normal, Schwer); die Welt wird aus der App installiert, die `.yaml` übernimmt die Solo-Optionen, der Client startet mit dem Spiel; Gegenstände anderer Spieler zeigen das Archipelago-Logo und ihren echten Namen, erhaltene Gegenstände landen in einer Kiste aus der Ferne; **DeathLink** | Durch Szenen erhaltene Gegenstände (wie Barrys Granatwerfer) |
 
 **Benötigte Spielversion**: die aktuelle Steam-`bhd.exe` (9.640.360 Bytes). Die App prüft das; bei jeder
 anderen Version bleibt der Randomizer inaktiv und das Spiel unverändert.
@@ -94,7 +94,7 @@ Der Randomizer ist schon spielbar, aber vieles ist noch geplant, ungefähr in di
 
 1. **Weitere Schwierigkeitsgrade**: Jill in Leicht muss noch erfasst werden (neues Spiel, *II. Gamer*); kurze
    Erfassungen in Normal und Schwer würden die vorläufigen Daten bestätigen, für Chris und Jill.
-2. **[Archipelago](#archipelago-beta)** (Beta): ein echtes Spiel mit mehreren Spielern, DeathLink und die durch
+2. **[Archipelago](#archipelago-beta)** (Beta): ein echtes Spiel mit mehreren Spielern und die durch
    Szenen erhaltenen Gegenstände.
 3. **Der Flammenwerfer** (nur Chris): die Option *Für Verrückte* im Spiel testen.
 4. **Zufällige Gegner**: die Gegner jedes Raums mischen.
@@ -141,12 +141,13 @@ Randomizer-App.
   Arsenal**, wie beim Aufheben.
 - **Ziel**: Wenn du das Ende erreichst, weiß der Server, dass dein Spiel abgeschlossen ist.
 - **Schlüssel und Rätselgegenstände**: gleiche Logik wie im Solomodus, das Spiel bleibt immer schaffbar.
+- Erhaltene **Munition und Farbbänder** kommen in das Kistenfach, das sie schon enthält (bis 255 pro Fach, wie im Spiel), statt viele kleine Stapel zu bilden.
+- **DeathLink** (Kästchen im Tab *Archipelago* der App): Stirbst du, sterben die anderen Spieler; stirbt einer von ihnen, stirbt deine Figur, sobald du die Kontrolle hast (nie während einer Tür oder Szene). Todesmeldungen erscheinen in Rot.
 
 ### Grenzen der Beta
 
 - **Chris**: alle Schwierigkeitsgrade (Normal und Schwer mit vorläufigen Daten); **Jill**: Sehr leicht, Normal und
   Schwer (vorläufig); ihr Leicht ist noch nicht erfasst.
-- **DeathLink** ist in den Optionen, hat im Spiel aber noch keine Wirkung.
 - Die Bonuswaffen gehören nicht zu Archipelago.
 
 ## Fortschritt der Erfassung

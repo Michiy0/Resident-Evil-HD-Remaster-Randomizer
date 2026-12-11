@@ -2584,29 +2584,101 @@ static void copier_partie_vers(const char *nom)
 static DWORD g_test_malle_id, g_test_malle_qte;
 static int   g_test_malle_donne;
 
+/* Objets empilés dans la malle (11/12/2026, idée de Nefer) : un objet reçu qui s'empile (munitions, rubans encreurs)
+ * s'ajoute à une case de la malle qui a déjà le même objet, au lieu de faire plusieurs petits tas ; une case ne
+ * dépasse jamais PileMalle (randomizer.ini, 255 par défaut ; 0 = jamais empiler). Testé par Jojo le 11/12/2026
+ * (TestPiles) : 200, 255, 256 et 300 de chaque objet bien affichés ; 300 balles prises, rechargement -> 285, sauvegarde
+ * et rechargement de la partie -> 285 : le jeu supporte plus. Mais quand le joueur combine des munitions, le jeu
+ * s'arrête à 255 par tas (Jojo, même jour ; la limite dont parlait Nefer) : on suit la règle du jeu. Le reste éventuel va dans une case
+ * vide. Armes (quantité = balles chargées), clés et objets uniques : toujours une case à eux. */
+static int g_pile_malle = 255;
+static int empilable(DWORD id)
+{
+    switch (id) {
+    case 16: case 17: case 18: case 19: case 20: case 25:   /* grenades, balles de pistolet, cartouches, acides,
+                                                               incendiaires, balles de Magnum */
+    case 68:                                                /* ruban encreur */
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+/* TestPiles=1 (recherche, 11/12/2026) : au début de la partie, met dans des cases vides de la malle chaque objet
+ * empilable en 200, 255, 256 et 300, sans limite, pour voir jusqu'où le jeu suit (affichage, inventaire, sauvegarde). */
+static int g_test_piles, g_test_piles_fait;
+static void tester_piles(void)
+{
+    static const DWORD ids[] = { 17, 18, 25, 16, 19, 20, 68 }, qtes[] = { 200, 255, 256, 300 };
+    DWORD partie, i;
+    int k, q, verrou, mis = 0;
+    if (!lisible((void *)ADR_PTR_PARTIE, 4, 0) || !(partie = *(DWORD *)ADR_PTR_PARTIE)) return;
+    if (!lisible((void *)(partie + 0x88), NB_CASES_MALLE * 8, 1) || !lisible((void *)partie, 0x20, 0)) return;
+    verrou = *(BYTE *)(partie + 0x1C) || (lisible((void *)(BASE_JEU + 0x95978Cu), 1, 0) && *(BYTE *)(BASE_JEU + 0x95978Cu));
+    if (verrou) EnterCriticalSection((CRITICAL_SECTION *)(partie + 0x04));
+    i = 0;
+    for (k = 0; k < (int)(sizeof ids / sizeof ids[0]); k++)
+        for (q = 0; q < (int)(sizeof qtes / sizeof qtes[0]); q++) {
+            DWORD *c;
+            while (i < NB_CASES_MALLE && *(DWORD *)(partie + 0x88 + i * 8)) i++;
+            if (i >= NB_CASES_MALLE) break;
+            c = (DWORD *)(partie + 0x88 + i * 8);
+            c[1] = qtes[q];
+            c[0] = ids[k];
+            mis++;
+        }
+    if (verrou) LeaveCriticalSection((CRITICAL_SECTION *)(partie + 0x04));
+    journal("TestPiles : %d case(s) de la malle remplie(s) (ids 17 18 25 16 19 20 68, quantites 200 255 256 300).", mis);
+}
+
 static int donner_malle(DWORD id, DWORD qte)
 {
-    DWORD partie, i;
-    int verrou;
+    DWORD partie, i, place = 0, reste, premiere = NB_CASES_MALLE, vide = NB_CASES_MALLE;
+    int verrou, pile;
     if (!lisible((void *)ADR_PTR_PARTIE, 4, 0) || !(partie = *(DWORD *)ADR_PTR_PARTIE)) return -1;
     if (!lisible((void *)(partie + 0x88), NB_CASES_MALLE * 8, 1) || !lisible((void *)partie, 0x20, 0)) return -1;
     verrou = *(BYTE *)(partie + 0x1C) || (lisible((void *)(BASE_JEU + 0x95978Cu), 1, 0) && *(BYTE *)(BASE_JEU + 0x95978Cu));
+    pile = g_pile_malle > 0 && qte > 0 && empilable(id);
     if (verrou) EnterCriticalSection((CRITICAL_SECTION *)(partie + 0x04));
+    /* place libre sur les cases du même objet, et première case vide */
     for (i = 0; i < NB_CASES_MALLE; i++) {
         DWORD *c = (DWORD *)(partie + 0x88 + i * 8);
-        if (c[0] == 0) {
-            c[1] = qte;
-            c[0] = id;
-            break;
+        if (c[0] == 0) { if (vide == NB_CASES_MALLE) vide = i; }
+        else if (pile && c[0] == id && c[1] < (DWORD)g_pile_malle) {
+            if (premiere == NB_CASES_MALLE) premiere = i;
+            place += (DWORD)g_pile_malle - c[1];
         }
     }
+    reste = qte;
+    if (pile && premiere < NB_CASES_MALLE && (place >= qte || vide < NB_CASES_MALLE)) {
+        for (i = premiere; i < NB_CASES_MALLE && reste; i++) {    /* sur les tas existants */
+            DWORD *c = (DWORD *)(partie + 0x88 + i * 8), ajout;
+            if (c[0] != id || c[1] >= (DWORD)g_pile_malle) continue;
+            ajout = (DWORD)g_pile_malle - c[1] < reste ? (DWORD)g_pile_malle - c[1] : reste;
+            c[1] += ajout;
+            reste -= ajout;
+        }
+    }
+    i = premiere;
+    if (reste && vide < NB_CASES_MALLE) {                         /* le reste (ou tout) dans une case vide */
+        DWORD *c = (DWORD *)(partie + 0x88 + vide * 8);
+        c[1] = reste;
+        c[0] = id;
+        i = vide;
+        reste = 0;
+    }
     if (verrou) LeaveCriticalSection((CRITICAL_SECTION *)(partie + 0x04));
-    if (i < NB_CASES_MALLE)
+    if (!reste && qte && i != vide && i < NB_CASES_MALLE) {
+        journal("Objet empile dans la malle : id %lu x%lu ajoute a la case %lu (maximum %d par case)",
+                (unsigned long)id, (unsigned long)qte, (unsigned long)i + 1, g_pile_malle);
+        return (int)i;
+    }
+    if (!reste && i < NB_CASES_MALLE)
         journal("Objet mis dans la malle : id %lu x%lu (case %lu sur %d)", (unsigned long)id, (unsigned long)qte,
                 (unsigned long)i + 1, NB_CASES_MALLE);
     else
         journal("Objet NON mis dans la malle (pleine) : id %lu x%lu", (unsigned long)id, (unsigned long)qte);
-    return i < NB_CASES_MALLE ? (int)i : -1;
+    return (!reste && i < NB_CASES_MALLE) ? (int)i : -1;
 }
 
 /* ------------------------------------------------- Archipelago (version de test, 09/12/2026) */
@@ -2961,7 +3033,7 @@ static void test_donner(void)
     static int deja;
     DWORD piece;
     if ((g_test_donne || !g_test_donner_id) && ((g_malle_faite && g_test_malle != 2) || !g_test_malle) &&
-        (g_test_malle_donne || !g_test_malle_id)) return;
+        (g_test_malle_donne || !g_test_malle_id) && (g_test_piles_fait || !g_test_piles)) return;
     if (!piece_actuelle(&piece) || piece == 0) return;
     if (premiere == 0xFFFFFFFF) premiere = piece;
     if (piece == premiere && piece_vue == 0xFFFFFFFF) return;
@@ -2973,6 +3045,7 @@ static void test_donner(void)
     /* (inventaire et malle de départ : vérifiés en continu dans la boucle de surveillance) */
     if (g_test_donner_id && !g_test_donne) { g_test_donne = 1; donner_objet(g_test_donner_id, g_test_donner_qte); }
     if (g_test_malle_id && !g_test_malle_donne) { g_test_malle_donne = 1; donner_malle(g_test_malle_id, g_test_malle_qte); }
+    if (g_test_piles && !g_test_piles_fait) { g_test_piles_fait = 1; tester_piles(); }
 }
 
 static void diagnostic_periodique(void)
@@ -3289,11 +3362,13 @@ static int malle_distance_possible(void)
 }
 
 /* Appelé à chaque lecture de la manette par le jeu (et 4 fois par seconde en secours) : front montant de la touche. */
+static void vie_touche(void);
 static void malle_touche(WORD boutons, int manette)
 {
     static int avant_clavier, avant_manette;
     int clavier = 0, appui = 0;
     DWORD pid = 0;
+    if (manette) vie_touche();
     if (!g_ap) return;
     if (manette) {
         int b = g_boutons_malle && (boutons & g_boutons_malle) == g_boutons_malle;
@@ -3312,11 +3387,190 @@ static void malle_touche(WORD boutons, int manette)
                "bhd.exe+8B128");
 }
 
+/* TestVie=1 (recherche DeathLink, 11/12/2026) : à chaque appui sur F7 (jeu au premier plan), copie la structure du
+ * personnage (0x8000 octets) et la structure de partie dans randomizer_joueur_N.bin / randomizer_partie_N.bin, pour
+ * trouver hors du jeu où est la vie (pleine santé, après un coup, après une herbe). Fichiers personnels, jamais
+ * publiés. */
+static int g_test_vie;
+static volatile LONG g_vie_demande;      /* F7 vu (à chaque lecture des touches) : copie faite par la surveillance */
+static volatile LONG g_tuer_demande;     /* F8 vu (TestVie) : vie mise à 0 par la surveillance (essai DeathLink) */
+static volatile LONG g_suicide_demande;  /* F9 vu (TestVie) : mort comme tué par un ennemi (envoyée en DeathLink) */
+static void vie_touche(void)
+{
+    static int avant, avant8, avant9;
+    DWORD pid = 0;
+    int appui, appui8, appui9;
+    if (!g_test_vie) return;
+    GetWindowThreadProcessId(GetForegroundWindow(), &pid);
+    appui = pid == GetCurrentProcessId() && (GetAsyncKeyState(VK_F7) & 0x8000);
+    appui8 = pid == GetCurrentProcessId() && (GetAsyncKeyState(VK_F8) & 0x8000);
+    if (appui && !avant) InterlockedExchange(&g_vie_demande, 1);
+    appui9 = pid == GetCurrentProcessId() && (GetAsyncKeyState(VK_F9) & 0x8000);
+    if (appui8 && !avant8) InterlockedExchange(&g_tuer_demande, 1);
+    if (appui9 && !avant9) InterlockedExchange(&g_suicide_demande, 1);
+    avant = appui;
+    avant8 = appui8;
+    avant9 = appui9;
+}
+
+/* Vie du personnage (relevé TestVie de Jojo, 11/12/2026, Jill : 960 -> 472 après des coups -> 712 après une herbe
+ * verte) : [personnage+0x13BC] = vie actuelle, [personnage+0x13C0] = vie maximale (960 pour Jill). Surveillance 4 fois
+ * par seconde : la vie qui passe de plus de 0 à 0 ou moins, sur le même personnage, = mort du joueur. */
+#define VIE_ACTUELLE 0x13BC
+#define VIE_MAX      0x13C0
+/* État du personnage (bhd.exe+281190 = « changer d'état » : [+0x1430] état, [+0x1434..+0x143C] détails). Après un
+ * coup, le jeu fait : vie > 0 -> état (1, 0xA, 4, 0) (retour à la normale), sinon état (3, 0, 0, 0) = MORT, avec
+ * l'animation (bhd.exe+177D22, 178366, 1785AF…). 1 = normal (le joueur a la main). */
+#define ETAT_PERSO   0x1430
+static volatile LONG g_tuer_attente;    /* mort demandée, en attente que le personnage soit dans l'état normal */
+static int tuer_joueur(DWORD j)
+{
+    DWORD *e = (DWORD *)(j + ETAT_PERSO);
+    if (!lisible(e, 16, 1) || e[0] != 1) return 0;        /* pas pendant une porte, une scène, un coup… */
+    *(LONG *)(j + VIE_ACTUELLE) = 0;
+    e[1] = 0;
+    e[2] = 0;
+    e[3] = 0;
+    InterlockedExchange((LONG *)&e[0], 3);
+    return 1;
+}
+static DWORD g_vie_adr;
+static LONG  g_vie_avant;
+/* DeathLink (11/12/2026), échange avec le client Archipelago de l'appli par deux fichiers du dossier du jeu :
+ *   - randomizer_ap_morts.txt (écrit ici) : une ligne par mort du joueur ; le client prévient les autres joueurs ;
+ *   - randomizer_ap_tuer.txt (écrit par le client) : une ligne par mort d'un autre joueur (son nom) ; le personnage
+ *     meurt dès qu'il est dans l'état normal. Les lignes déjà là au lancement du jeu sont ignorées. */
+static LONG g_pos_tuer = -1;
+static void deathlink_lire(void)
+{
+    char chemin[MAX_PATH], tampon[512];
+    HANDLE f;
+    DWORD taille, lu = 0;
+    _snprintf(chemin, MAX_PATH, "%srandomizer_ap_tuer.txt", g_dossier);
+    f = CreateFileA(chemin, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING,
+                    FILE_ATTRIBUTE_NORMAL, NULL);
+    if (f == INVALID_HANDLE_VALUE) { if (g_pos_tuer < 0) g_pos_tuer = 0; return; }
+    taille = GetFileSize(f, NULL);
+    if (g_pos_tuer < 0 || taille < (DWORD)g_pos_tuer) g_pos_tuer = (LONG)taille;   /* anciennes : ignorées */
+    else if (taille > (DWORD)g_pos_tuer) {
+        DWORD a_lire = taille - (DWORD)g_pos_tuer;
+        if (a_lire >= sizeof tampon) {            /* beaucoup d'un coup : seule la fin compte */
+            g_pos_tuer = (LONG)(taille - (sizeof tampon - 1));
+            a_lire = sizeof tampon - 1;
+        }
+        SetFilePointer(f, g_pos_tuer, NULL, FILE_BEGIN);
+        if (ReadFile(f, tampon, a_lire, &lu, NULL) && lu) {
+            char *fin, *debut;
+            tampon[lu] = 0;
+            g_pos_tuer += (LONG)lu;
+            fin = tampon + lu;
+            while (fin > tampon && (fin[-1] == '\n' || fin[-1] == '\r')) *--fin = 0;
+            debut = fin;
+            while (debut > tampon && debut[-1] != '\n') debut--;
+            journal("DeathLink recu (%s) : le personnage va mourir.", debut);
+            InterlockedExchange(&g_tuer_attente, (LONG)(GetTickCount() | 1));
+        }
+    }
+    CloseHandle(f);
+}
+
+static void deathlink_noter_mort(void)
+{
+    char chemin[MAX_PATH], ligne[32];
+    HANDLE f;
+    DWORD ecrit;
+    _snprintf(chemin, MAX_PATH, "%srandomizer_ap_morts.txt", g_dossier);
+    f = CreateFileA(chemin, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_ALWAYS,
+                    FILE_ATTRIBUTE_NORMAL, NULL);
+    if (f == INVALID_HANDLE_VALUE) return;
+    _snprintf(ligne, sizeof ligne, "mort %lu\r\n", (unsigned long)GetTickCount());
+    WriteFile(f, ligne, (DWORD)strlen(ligne), &ecrit, NULL);
+    CloseHandle(f);
+}
+
+static void surveiller_vie(void)
+{
+    DWORD j;
+    LONG vie, max;
+    if (g_coupe || !bonne_difficulte()) { g_vie_adr = 0; return; }
+    if (g_ap) deathlink_lire();
+    j = adresse_joueur();
+    if (!j || !lisible((void *)(j + VIE_ACTUELLE), 8, 1)) { g_vie_adr = 0; return; }
+    vie = *(LONG *)(j + VIE_ACTUELLE);
+    max = *(LONG *)(j + VIE_MAX);
+    if (max <= 0 || max > 10000) { g_vie_adr = 0; return; }
+    if (InterlockedExchange(&g_tuer_demande, 0)) {
+        journal("TestVie : F8, vie %ld/%ld, etat %lu %lu %lu %lu : mort demandee.", (long)vie, (long)max,
+                (unsigned long)((DWORD *)(j + ETAT_PERSO))[0], (unsigned long)((DWORD *)(j + ETAT_PERSO))[1],
+                (unsigned long)((DWORD *)(j + ETAT_PERSO))[2], (unsigned long)((DWORD *)(j + ETAT_PERSO))[3]);
+        InterlockedExchange(&g_tuer_attente, (LONG)(GetTickCount() | 1));
+    }
+    if (InterlockedExchange(&g_suicide_demande, 0) && tuer_joueur(j)) {
+        journal("TestVie : F9, mort comme tuee par un ennemi.");
+        return;                              /* g_vie_avant garde la vie d'avant : la mort sera détectée */
+    }
+    if (g_tuer_attente && vie <= 0) InterlockedExchange(&g_tuer_attente, 0);   /* déjà mort : rien à faire */
+    if (g_tuer_attente && vie > 0) {
+        if (tuer_joueur(j)) {
+            journal("Mort envoyee au personnage (vie 0, etat 3).");
+            InterlockedExchange(&g_tuer_attente, 0);
+            g_vie_avant = 0;                     /* pas de « mort du joueur detectee » pour une mort reçue */
+            g_vie_adr = j;
+            return;
+        }
+    }
+    if (j == g_vie_adr && g_vie_avant > 0 && vie <= 0) {
+        journal("Mort du joueur detectee (vie %ld -> %ld sur %ld)%s.", (long)g_vie_avant, (long)vie, (long)max,
+                g_ap ? " : envoyee au client Archipelago (DeathLink)" : "");
+        if (g_ap) deathlink_noter_mort();
+    }
+    g_vie_adr = j;
+    g_vie_avant = vie;
+}
+static void copier_zone(DWORD adr, DWORD taille, const char *nom)
+{
+    static BYTE tampon[4096];
+    char chemin[MAX_PATH];
+    DWORD a, ecrit, illisibles = 0;
+    HANDLE f;
+    _snprintf(chemin, MAX_PATH, "%s%s", g_dossier, nom);
+    f = CreateFileA(chemin, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (f == INVALID_HANDLE_VALUE) return;
+    for (a = 0; a < taille; a += sizeof tampon) {
+        if (!copier(adr + a, tampon, sizeof tampon)) { memset(tampon, 0, sizeof tampon); illisibles++; }
+        WriteFile(f, tampon, sizeof tampon, &ecrit, NULL);
+    }
+    CloseHandle(f);
+    journal("TestVie : %08lX copie dans %s (%lu page(s) illisible(s)).", (unsigned long)adr, nom,
+            (unsigned long)illisibles);
+}
+static void test_vie_touche(void)
+{
+    static int n;
+    DWORD joueur;
+    char nom[64];
+    if (!g_test_vie) return;
+    vie_touche();
+    if (InterlockedExchange(&g_vie_demande, 0) && n < 9) {
+        n++;
+        joueur = adresse_joueur();
+        journal("TestVie : releve %d, personnage en %08lX.", n, (unsigned long)joueur);
+        if (joueur) {
+            _snprintf(nom, sizeof nom, "randomizer_joueur_%d.bin", n);
+            copier_zone(joueur, 0x8000, nom);
+        }
+        _snprintf(nom, sizeof nom, "randomizer_partie_%d.bin", n);
+        copier_partie_vers(nom);
+    }
+}
+
 /* Surveillance (4 fois par seconde) : demande trop ancienne, malle vue, point d'arrêt de détection des malles. */
 static void malle_distance_tour(void)
 {
     LONG d = g_malle_demande;
     int voulu;
+    test_vie_touche();
+    surveiller_vie();                    /* DeathLink : mort du joueur, mort reçue */
     malle_touche(0, 0);
     if (d && GetTickCount() - (DWORD)d > 1500) {          /* menus interdits (cinématique, porte…) : abandon */
         InterlockedExchange(&g_malle_demande, 0);
@@ -3923,7 +4177,7 @@ static DWORD WINAPI surveillance(LPVOID inutile)
                 donner_malle(g_secours_id, g_secours_qte);
             }
         }
-        if ((g_test_donner_id || g_test_malle || g_test_malle_id) && !g_coupe)
+        if ((g_test_donner_id || g_test_malle || g_test_malle_id || g_test_piles) && !g_coupe)
             test_donner();
         if (g_test_marque && !g_coupe) test_marque();
         if (g_test_arsenal && g_arsenal_etape == 0 && tour % 4 == 0) {
@@ -4243,7 +4497,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.9.2 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.9.3 : demarrage");
     AddVectoredExceptionHandler(0, noter_plantage);  /* en dernier : nos points d'arrêt passent avant */
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,
@@ -4354,6 +4608,10 @@ static void demarrer(void)
     g_test_placard = GetPrivateProfileIntA("Randomizer", "TestPlacard", 0, ini);
     g_test_placard_ofs = GetPrivateProfileIntA("Randomizer", "TestPlacardOfs", 0x5124, ini);
     g_touche_malle = GetPrivateProfileIntA("Randomizer", "ToucheMalle", 0x42, ini);
+    g_pile_malle = GetPrivateProfileIntA("Randomizer", "PileMalle", 255, ini);
+    g_test_piles = GetPrivateProfileIntA("Randomizer", "TestPiles", 0, ini);
+    g_test_vie = GetPrivateProfileIntA("Randomizer", "TestVie", 0, ini);
+    if (g_pile_malle > 999) g_pile_malle = 999;   /* l'affichage du jeu a 3 chiffres */
     g_test_evt_ap = GetPrivateProfileIntA("Randomizer", "TestEvtAP", 0, ini);
     g_test_arsenal = GetPrivateProfileIntA("Randomizer", "TestArsenal", 0, ini);
     g_test_ramassage = GetPrivateProfileIntA("Randomizer", "TestRamassage", 0, ini);

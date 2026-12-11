@@ -66,7 +66,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 </tr>
 </table>
 
-## État : version 0.9.9.2
+## État : version 0.9.9.3
 
 | Pris en charge | À venir |
 |---|---|
@@ -80,7 +80,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 | Onglet **Indices** : où est chaque objet important (zone, puis pièce exacte) et si chaque pièce cache quelque chose, chaque indice caché jusqu'au clic, avec une barre de recherche. **Spoiler** avec un code couleur par type d'objet (clés, objets d'énigme, armes, soins, munitions, rubans), munitions des armes écrites en toutes lettres et inventaire de départ | — |
 | Onglet **Qualité de vie** : **saut des portes** (plus d'animation d'ouverture), **fenêtre sans bordure**, **120 images/s** (sans bordure ou fenêtré), **curseur de la souris caché**, et réglages d'affichage du jeu (résolution, fréquence de l'écran, synchronisation verticale) ; boutons **Lancer le jeu** et **Ajouter à Steam** (raccourci hors Steam avec ses propres images et, sur Steam Deck, ses propres contrôles : pad droit = souris, pad gauche = défilement) | — |
 | Windows et **Steam Deck** (testé en jeu sous Proton, carte SD comprise) ; Linux. **Support de la manette** dans l'appli : croix pour se déplacer, A pour valider, B pour annuler, LT / RT pour changer d'onglet, LB / RB pour les sous-onglets, stick droit pour défiler | — |
-| **[Archipelago](#archipelago-bêta)** (bêta) : Chris (toutes difficultés) et Jill (Très facile, Normal, Expert) ; le monde s'installe depuis l'appli, le `.yaml` reprend les options solo, le client démarre avec le jeu ; les objets des autres joueurs ont le logo Archipelago et leur vrai nom, les objets reçus vont dans une malle à distance | DeathLink, objets donnés par des scènes (comme le lance-grenades de Barry) |
+| **[Archipelago](#archipelago-bêta)** (bêta) : Chris (toutes difficultés) et Jill (Très facile, Normal, Expert) ; le monde s'installe depuis l'appli, le `.yaml` reprend les options solo, le client démarre avec le jeu ; les objets des autres joueurs ont le logo Archipelago et leur vrai nom, les objets reçus vont dans une malle à distance ; **DeathLink** | Objets donnés par des scènes (comme le lance-grenades de Barry) |
 
 **Version du jeu requise** : la version Steam actuelle de `bhd.exe` (9 640 360 octets, SHA-256
 `39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A`). L'application le vérifie ; sur une
@@ -92,7 +92,7 @@ Le randomizer est déjà jouable, mais il reste beaucoup de choses prévues. À 
 
 1. **Les autres difficultés** : Jill en Facile reste à relever (nouvelle partie, *II. Gamer*) ; de petits relevés en
    Normal et Expert confirmeraient les données provisoires, pour Chris et Jill.
-2. **[Archipelago](#archipelago-bêta)** (bêta) : une vraie partie à plusieurs, DeathLink, et les objets donnés par des
+2. **[Archipelago](#archipelago-bêta)** (bêta) : une vraie partie à plusieurs, et les objets donnés par des
    scènes.
 3. **Le lance-flammes** (Chris seulement) : tester en jeu l'option *Pour les fous*.
 4. **Ennemis aléatoires** : mélanger les ennemis de chaque pièce.
@@ -140,12 +140,13 @@ l'application du randomizer.
   l'**Arsenal tactique**, comme au ramassage.
 - **Objectif** : atteindre la fin prévient le serveur que ta partie est terminée.
 - **Clés et objets d'énigme** : même logique que le mode solo, la partie reste toujours finissable.
+- Les **munitions et rubans encreurs** reçus s'ajoutent à la case de la malle qui en contient déjà (jusqu'à 255 par case, comme le jeu), au lieu de faire plein de petits tas.
+- **DeathLink** (case à cocher dans l'onglet *Archipelago* de l'appli) : quand tu meurs, les autres joueurs meurent ; quand l'un d'eux meurt, ton personnage meurt dès que tu as la main (jamais pendant une porte ou une scène). Les messages de mort sont en rouge.
 
 ### Limites de la bêta
 
 - **Chris** : toutes les difficultés (Normal et Expert avec des données provisoires) ; **Jill** : Très facile,
   Normal et Expert (provisoires) ; son Facile n'est pas encore relevé.
-- **DeathLink** est dans les options mais ne fait encore rien en jeu.
 - Les armes bonus ne font pas partie d'Archipelago.
 
 ## Avancement des relevés

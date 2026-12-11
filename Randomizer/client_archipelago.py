@@ -67,7 +67,8 @@ def id_jeu(ap_id):
 
 
 class Client(threading.Thread):
-    def __init__(self, adresse, nom, mot_de_passe, dossier_jeu, donnees, langue, evenement, une_fois=False):
+    def __init__(self, adresse, nom, mot_de_passe, dossier_jeu, donnees, langue, evenement, une_fois=False,
+                 deathlink=False):
         """langue : fonction qui renvoie la langue actuelle de l'application ; evenement(Msg, genre) : journal
         (genre « etat » : nouvel état « deconnecte », « connexion », « connecte » ou « active »). une_fois :
         activation depuis l'appli : on s'arrête dès que la seed est en place (état « active »)."""
@@ -87,6 +88,13 @@ class Client(threading.Thread):
         self.f_lieux = self.dossier / "randomizer_ap_lieux.txt"
         self.f_seed = self.dossier / gen.NOM_SEED_JEU
         self.f_fin = self.dossier / "randomizer_ap_fin.txt"     # écrit par la DLL à l'écran des résultats
+        # DeathLink (11/12/2026) : la DLL écrit une ligne par mort du joueur dans randomizer_ap_morts.txt ; on écrit
+        # une ligne (nom du joueur mort) par mort reçue dans randomizer_ap_tuer.txt, la DLL fait mourir le personnage.
+        # Actif si la case de l'appli est cochée ou si le .yaml le demande (death_link, dans slot_data).
+        self.deathlink_pref = bool(deathlink)
+        self.dl_actif = False
+        self.f_morts = self.dossier / "randomizer_ap_morts.txt"
+        self.f_tuer = self.dossier / "randomizer_ap_tuer.txt"
         self._arret = threading.Event()
         self.ws = None
 
@@ -114,12 +122,14 @@ class Client(threading.Thread):
     def envoyer(self, *paquets):
         self.ws.envoyer(json.dumps(list(paquets)))
 
-    def message_jeu(self, cle, **valeurs):
+    def message_jeu(self, cle, rouge=False, **valeurs):
         """Message en jeu (balises {joueur}… dans les valeurs, texte traduit autour). Après le but, plus de messages
         d'objets : le serveur libère alors tous les objets restants, des centaines de messages (journal seulement)."""
         if getattr(self, "but_envoye", False) and cle in ("ap_jeu_recu", "ap_jeu_envoye", "ap_jeu_trouve"):
             return
         texte = Msg(cle, **valeurs).en(self.langue())
+        if rouge:                             # DeathLink : tout le message en rouge (balise {mort} de la DLL)
+            texte = "{mort}" + texte + "{}"
         try:
             with open(self.f_messages, "a", encoding="utf-8") as f:
                 f.write(texte.replace("\n", " ") + "\n")
@@ -179,6 +189,11 @@ class Client(threading.Thread):
         self.seed_prete = False               # notre seed est celle du jeu : on peut lire les lieux ramassés
         self.infos_seed = None                # seed en attente (jeu lancé avec une autre seed)
         self.but_envoye = False
+        self.dl_actif = False
+        try:                                  # morts d'avant la connexion : pas envoyées
+            self.pos_morts = self.f_morts.stat().st_size
+        except OSError:
+            self.pos_morts = 0
         prochain_essai = 0
         while not self._arret.is_set():
             texte = self.ws.recevoir(0.5)
@@ -188,6 +203,8 @@ class Client(threading.Thread):
             if self.seed_prete:
                 self.lire_lieux()
                 self.verifier_fin()
+                if self.dl_actif:
+                    self.lire_morts()
             if texte is None:
                 continue
             for p in json.loads(texte):
@@ -222,6 +239,10 @@ class Client(threading.Thread):
             self.options_partie = p.get("slot_data") or {}
             self.choisir_scenario(self.options_partie.get("personnage", "Chris"),
                                   self.options_partie.get("difficulte", "Facile"))
+            self.dl_actif = self.deathlink_pref or bool(self.options_partie.get("death_link"))
+            if self.dl_actif:
+                self.envoyer({"cmd": "ConnectUpdate", "tags": ["DeathLink"]})
+                self.dire("ap_deathlink_actif", "ok")
             a_voir = set(p.get("missing_locations", [])) | set(p.get("checked_locations", []))
             # inventaire / malle de départ (options random_knife / random_item_box) : objets donnés par la seed, lieux
             # validés dès la seed en place (rien à ramasser)
@@ -242,6 +263,8 @@ class Client(threading.Thread):
             self.ecrire_objets()
         elif cmd == "PrintJSON" and p.get("type") == "ItemSend":
             self.item_send(p)
+        elif cmd == "Bounced" and "DeathLink" in (p.get("tags") or []):
+            self.mort_recue(p.get("data") or {})
 
     # ------------------------------------------------------------------ objets envoyés / reçus
     def nom_objet(self, item, jeu, langue):
@@ -271,6 +294,47 @@ class Client(threading.Thread):
         else:
             self.message_jeu("ap_jeu_trouve", objet="%s{%s}%s{}" % (icone, b, nom_jeu), lieu="{lieu}%s{}" % lieu)
             self.dire("ap_trouve", objet=objet, lieu=lieu)
+
+    # ------------------------------------------------------------------ DeathLink
+    def mort_recue(self, data):
+        if not self.dl_actif:
+            return
+        source = str(data.get("source") or "?")
+        if source in (self.nom, self.joueurs.get(self.moi)) or data.get("time") == getattr(self, "derniere_mort", None):
+            return                            # notre propre mort, renvoyée par le serveur
+        try:
+            with open(self.f_tuer, "a", encoding="utf-8") as f:
+                f.write(source.replace("\n", " ") + "\n")
+        except OSError:
+            return
+        self.message_jeu("ap_jeu_mort_recue", rouge=True, qui=source)
+        self.dire("ap_mort_recue", "alerte", qui=source)
+
+    def lire_morts(self):
+        try:
+            taille = self.f_morts.stat().st_size
+        except OSError:
+            return
+        if taille < self.pos_morts:
+            self.pos_morts = taille
+        if taille == self.pos_morts:
+            return
+        try:
+            with open(self.f_morts, "rb") as f:
+                f.seek(self.pos_morts)
+                donnees = f.read()
+                self.pos_morts = f.tell()
+        except OSError:
+            return
+        if not any(l.strip() for l in donnees.decode("ascii", "replace").splitlines()):
+            return
+        self.derniere_mort = time.time()
+        nom = self.joueurs.get(self.moi, self.nom)
+        self.envoyer({"cmd": "Bounce", "tags": ["DeathLink"],
+                      "data": {"time": self.derniere_mort, "source": nom,
+                               "cause": f"{nom} est mort dans Resident Evil HD Remaster."}})
+        self.message_jeu("ap_jeu_mort_envoyee", rouge=True)
+        self.dire("ap_mort_envoyee", "alerte")
 
     def verifier_fin(self):
         """Écran des résultats atteint dans cette partie (graine) : but atteint (StatusUpdate « goal »). Renvoyé à
@@ -597,7 +661,7 @@ def mode_automatique(prefs, donnees, langue="fr", attente_jeu=180):
             return 0
         time.sleep(2)
     client = Client(prefs.get("ap_serveur", ""), prefs.get("ap_joueur", ""), prefs.get("ap_mdp", ""), dossier,
-                    donnees, lambda: langue, noter)
+                    donnees, lambda: langue, noter, deathlink=prefs.get("ap_deathlink") == "1")
     client.start()
     absent = 0
     while client.is_alive():

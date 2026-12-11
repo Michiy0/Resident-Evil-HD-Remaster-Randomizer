@@ -13,7 +13,7 @@
  * Les messages arrivent par messages_ajouter() (UTF-8) : depuis le fichier randomizer_messages.txt (une ligne =
  * un message, lu 4 fois par seconde) en attendant la liaison directe avec l'appli.
  *
- * Couleurs (celles du client texte d'Archipelago) : balises {moi} {joueur} {prog} {utile} {piege} {objet} {lieu},
+ * Couleurs (celles du client texte d'Archipelago) : balises {moi} {joueur} {prog} {utile} {piege} {objet} {lieu} {mort},
  * {} revient au blanc. {#N} place l'icône de l'objet N du jeu (planche randomizer_icones.png, fabriquée par l'appli
  * depuis le jeu du joueur : icones_jeu.py). Exemple :  {joueur}Nefer{} t'envoie {#46}{prog}Clé de l'armure{}
  */
@@ -39,8 +39,9 @@ static FonctionJournal g_noter;
 #define SORTIE_MS       450
 #define MIN_AFFICHE_MS  1500    /* un message n'est poussé dehors qu'après ce temps */
 
-enum { C_TEXTE, C_MOI, C_JOUEUR, C_PROG, C_UTILE, C_PIEGE, C_OBJET, C_LIEU, NB_COULEURS };
-static const char *const g_balises[NB_COULEURS] = { "", "moi", "joueur", "prog", "utile", "piege", "objet", "lieu" };
+enum { C_TEXTE, C_MOI, C_JOUEUR, C_PROG, C_UTILE, C_PIEGE, C_OBJET, C_LIEU, C_MORT, NB_COULEURS };
+static const char *const g_balises[NB_COULEURS] = { "", "moi", "joueur", "prog", "utile", "piege", "objet", "lieu",
+                                                    "mort" };
 static const DWORD g_couleurs[NB_COULEURS] = {
     0xFFFFFF,   /* texte */
     0xEE00EE,   /* moi : magenta */
@@ -50,6 +51,7 @@ static const DWORD g_couleurs[NB_COULEURS] = {
     0xFA8072,   /* piège : saumon */
     0x00EEEE,   /* objet ordinaire : cyan */
     0x00FF7F,   /* emplacement : vert */
+    0xFF3B30,   /* DeathLink : rouge (11/12/2026, demande de Jojo) */
 };
 
 typedef struct {
@@ -105,7 +107,8 @@ static void lire_balises(const WCHAR *ligne, Message *m)
                 }
                 if (trouve >= 0) {
                     couleur = trouve;
-                    if (m->accent < 0 && trouve >= C_PROG && trouve <= C_OBJET) m->accent = trouve;
+                    if (m->accent < 0 && ((trouve >= C_PROG && trouve <= C_OBJET) || trouve == C_MORT))
+                        m->accent = trouve;
                     s = NULL;
                     ligne = fin + 1;
                     continue;

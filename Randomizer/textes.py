@@ -3680,6 +3680,74 @@ ALLEMAND_ITALIEN.update({
         "Oggetti di difesa: i pugnali, le granate accecanti e le batterie al litio ricevuti vanno direttamente "
         "nell'arsenale tattico, come quando li raccogli."),
 })
+# DeathLink (11/12/2026)
+T.update({
+    "ap_deathlink": ("DeathLink : si un joueur meurt, tout le monde meurt", "DeathLink: when a player dies, everyone dies",
+                     "DeathLink：誰かが死ぬと全員が死ぬ", "DeathLink: si un jugador muere, mueren todos",
+                     "DeathLink: se um jogador morre, todos morrem", "DeathLink: если один игрок умирает, умирают все",
+                     "DeathLink：一名玩家死亡，所有人都会死亡"),
+    "ap_deathlink_actif": ("DeathLink activé : ta mort est envoyée aux autres joueurs, et la leur te tue.",
+                           "DeathLink on: your deaths are sent to the other players, and theirs kill you.",
+                           "DeathLink 有効：自分の死はほかのプレイヤーに送られ、ほかのプレイヤーの死で自分も死ぬ。",
+                           "DeathLink activado: tu muerte se envía a los demás jugadores, y la suya te mata.",
+                           "DeathLink ativado: sua morte é enviada aos outros jogadores, e a deles mata você.",
+                           "DeathLink включён: твоя смерть отправляется другим игрокам, а их смерть убивает тебя.",
+                           "DeathLink 已开启：你的死亡会发送给其他玩家，他们的死亡也会让你死亡。"),
+    "ap_mort_envoyee": ("Tu es mort : DeathLink envoyé aux autres joueurs.",
+                        "You died: DeathLink sent to the other players.",
+                        "死亡：DeathLink をほかのプレイヤーに送信した。",
+                        "Has muerto: DeathLink enviado a los demás jugadores.",
+                        "Você morreu: DeathLink enviado aos outros jogadores.",
+                        "Ты умер: DeathLink отправлен другим игрокам.",
+                        "你死了：已向其他玩家发送 DeathLink。"),
+    "ap_mort_recue": ("DeathLink : {qui} est mort, ton personnage meurt aussi.",
+                      "DeathLink: {qui} died, your character dies too.",
+                      "DeathLink：{qui} が死んだため、自分のキャラクターも死ぬ。",
+                      "DeathLink: {qui} ha muerto, tu personaje también muere.",
+                      "DeathLink: {qui} morreu, seu personagem também morre.",
+                      "DeathLink: {qui} умер, твой персонаж тоже умирает.",
+                      "DeathLink：{qui} 死了，你的角色也会死亡。"),
+    "ap_jeu_mort_envoyee": ("DeathLink : ta mort emporte les autres joueurs !",
+                            "DeathLink: your death takes the other players with you!",
+                            "DeathLink：ほかのプレイヤーも道連れだ！",
+                            "DeathLink: ¡tu muerte se lleva a los demás jugadores!",
+                            "DeathLink: sua morte leva os outros jogadores junto!",
+                            "DeathLink: твоя смерть забирает с собой других игроков!",
+                            "DeathLink：你的死亡带走了其他玩家！"),
+    "ap_jeu_mort_recue": ("DeathLink : {qui} est mort… toi aussi !", "DeathLink: {qui} died… and so do you!",
+                          "DeathLink：{qui} が死んだ……自分も道連れだ！", "DeathLink: {qui} ha muerto… ¡y tú también!",
+                          "DeathLink: {qui} morreu… e você também!", "DeathLink: {qui} умер… и ты тоже!",
+                          "DeathLink：{qui} 死了……你也一样！"),
+})
+ALLEMAND_ITALIEN.update({
+    "ap_deathlink": ("DeathLink: Stirbt ein Spieler, sterben alle", "DeathLink: se un giocatore muore, muoiono tutti"),
+    "ap_deathlink_actif": ("DeathLink an: Dein Tod wird an die anderen Spieler gesendet, und ihrer tötet dich.",
+                           "DeathLink attivo: la tua morte viene inviata agli altri giocatori, e la loro uccide te."),
+    "ap_mort_envoyee": ("Du bist gestorben: DeathLink an die anderen Spieler gesendet.",
+                        "Sei morto: DeathLink inviato agli altri giocatori."),
+    "ap_mort_recue": ("DeathLink: {qui} ist gestorben, deine Figur stirbt auch.",
+                      "DeathLink: {qui} è morto, muore anche il tuo personaggio."),
+    "ap_jeu_mort_envoyee": ("DeathLink: Dein Tod reißt die anderen Spieler mit!",
+                            "DeathLink: la tua morte trascina con sé gli altri giocatori!"),
+    "ap_jeu_mort_recue": ("DeathLink: {qui} ist gestorben… und du auch!", "DeathLink: {qui} è morto… e anche tu!"),
+})
+T.update({
+    "ap_limites": ("Version de test : Chris (toutes difficultés, Normal et Difficile provisoires) et Jill (Très facile ; Normal et Difficile provisoires). Les armes bonus ne font pas partie d'Archipelago.", 'Test version: Chris (all difficulties, Normal and Hard provisional) and Jill (Very Easy; Normal and Hard provisional). The bonus weapons are not part of Archipelago.', 'テスト版：クリス（全難易度、ノーマルとハードは暫定）とジル（ベリーイージー、ノーマルとハードは暫定）。ボーナス武器は Archipelago に含まれません。', 'Versión de prueba: Chris (todas las dificultades, Normal y Difícil provisionales) y Jill (Muy fácil; Normal y Difícil provisionales). Las armas extra no forman parte de Archipelago.', 'Versão de teste: Chris (todas as dificuldades, Normal e Difícil provisórias) e Jill (Muito fácil; Normal e Difícil provisórias). As armas bônus não fazem parte do Archipelago.', 'Тестовая версия: Крис (все уровни сложности, Нормальный и Сложный — временные) и Джилл (очень лёгкий; Нормальный и Сложный — временные). Бонусное оружие не входит в Archipelago.', '测试版：克里斯（所有难度，普通和困难为暂定）和吉尔（非常简单；普通和困难为暂定）。奖励武器不在 Archipelago 中。'),
+    "ap_point_deathlink": (
+        "DeathLink (si la case est cochée) : quand tu meurs, les autres joueurs meurent ; quand l'un d'eux meurt, ton personnage meurt dès qu'il a la main (jamais pendant une porte ou une scène).",
+        "DeathLink (if the box is ticked): when you die, the other players die; when one of them dies, your character dies as soon as you have control (never during a door or a scene).",
+        "DeathLink（チェック時）：自分が死ぬとほかのプレイヤーも死ぬ。ほかのプレイヤーが死ぬと、操作できるようになった時点で自分のキャラクターも死ぬ（ドアやシーンの最中は除く）。",
+        "DeathLink (si la casilla está marcada): cuando mueres, mueren los demás jugadores; cuando muere uno de ellos, tu personaje muere en cuanto tienes el control (nunca durante una puerta o una escena).",
+        "DeathLink (se a caixa estiver marcada): quando você morre, os outros jogadores morrem; quando um deles morre, seu personagem morre assim que você tiver o controle (nunca durante uma porta ou uma cena).",
+        "DeathLink (если отмечено): когда ты умираешь, умирают другие игроки; когда умирает один из них, твой персонаж умирает, как только ты получаешь управление (не во время двери или сцены).",
+        "DeathLink（勾选时）：你死亡时，其他玩家也会死亡；其他玩家死亡时，你的角色会在你能操作时立即死亡（不会在开门或过场中）。"),
+})
+ALLEMAND_ITALIEN.update({
+    "ap_limites": ('Testversion: Chris (alle Schwierigkeitsgrade, Normal und Schwer vorläufig) und Jill (Sehr leicht; Normal und Schwer vorläufig). Die Bonuswaffen sind nicht Teil von Archipelago.', 'Versione di prova: Chris (tutte le difficoltà, Normale e Difficile provvisorie) e Jill (Molto facile; Normale e Difficile provvisorie). Le armi bonus non fanno parte di Archipelago.'),
+    "ap_point_deathlink": (
+        "DeathLink (wenn angehakt): Stirbst du, sterben die anderen Spieler; stirbt einer von ihnen, stirbt deine Figur, sobald du die Kontrolle hast (nie während einer Tür oder Szene).",
+        "DeathLink (se la casella è spuntata): quando muori, muoiono gli altri giocatori; quando muore uno di loro, il tuo personaggio muore appena hai il controllo (mai durante una porta o una scena)."),
+})
 for _cle, _traductions in ALLEMAND_ITALIEN.items():
     T[_cle] = T[_cle] + _traductions
 

@@ -83,7 +83,7 @@ tempi o strategie.
 | Scheda **Indizi**: dove si trova ogni oggetto importante (zona, poi stanza esatta) e se ogni stanza nasconde qualcosa, ogni indizio nascosto fino al clic, con barra di ricerca. **Spoiler** con un codice colore per tipo di oggetto (chiavi, oggetti degli enigmi, armi, cure, munizioni, nastri, oggetti di difesa), munizioni delle armi scritte per esteso e inventario iniziale | — |
 | Scheda **Qualità della vita**: **salto delle porte** (niente animazione di apertura), **finestra senza bordi**, **120 FPS** (senza bordi o in finestra), **cursore del mouse nascosto** e le impostazioni dello schermo del gioco (risoluzione, frequenza dello schermo, sincronizzazione verticale); pulsanti **Avvia il gioco** e **Aggiungi a Steam** (collegamento non Steam con le sue immagini e, su Steam Deck, i suoi comandi: trackpad destro = mouse, trackpad sinistro = scorrimento) | — |
 | Windows e **Steam Deck** (testato in gioco con Proton, anche su scheda SD); Linux. **Supporto del controller** nell'app: croce direzionale per muoversi, A per confermare, B per annullare, LT / RT per cambiare scheda, LB / RB per le sottoschede, stick destro per scorrere | — |
-| **[Archipelago](#archipelago-beta)** (beta): Chris (tutte le difficoltà) e Jill (Molto facile, Normale, Difficile); il mondo si installa dall'app, il `.yaml` riprende le opzioni della modalità singola, il client si avvia con il gioco; gli oggetti degli altri giocatori mostrano il logo Archipelago e il loro vero nome, gli oggetti ricevuti vanno in un baule a distanza | DeathLink, oggetti dati da una scena (come il lanciagranate di Barry) |
+| **[Archipelago](#archipelago-beta)** (beta): Chris (tutte le difficoltà) e Jill (Molto facile, Normale, Difficile); il mondo si installa dall'app, il `.yaml` riprende le opzioni della modalità singola, il client si avvia con il gioco; gli oggetti degli altri giocatori mostrano il logo Archipelago e il loro vero nome, gli oggetti ricevuti vanno in un baule a distanza; **DeathLink** | Oggetti dati da una scena (come il lanciagranate di Barry) |
 
 **Versione del gioco richiesta**: il `bhd.exe` attuale di Steam (9.640.360 byte). L'app lo controlla; con
 qualsiasi altra versione il randomizer resta inattivo e il gioco non viene toccato.
@@ -94,7 +94,7 @@ Il randomizer è già giocabile, ma c'è ancora molto in programma, più o meno 
 
 1. **Altre difficoltà**: Jill in Facile è da rilevare (nuova partita, *II. Gamer*); brevi rilevamenti in Normale e
    Difficile confermerebbero i dati provvisori, per Chris e Jill.
-2. **[Archipelago](#archipelago-beta)** (beta): una vera partita con più giocatori, il DeathLink e gli oggetti dati da
+2. **[Archipelago](#archipelago-beta)** (beta): una vera partita con più giocatori e gli oggetti dati da
    una scena.
 3. **Il lanciafiamme** (solo Chris): provare in gioco l'opzione *Per i pazzi*.
 4. **Nemici casuali**: mescolare i nemici di ogni stanza.
@@ -140,12 +140,13 @@ randomizer.
   nell'**arsenale tattico**, come quando li raccogli.
 - **Obiettivo**: raggiungere il finale avvisa il server che la tua partita è finita.
 - **Chiavi e oggetti degli enigmi**: stessa logica della modalità singola, la partita resta sempre completabile.
+- **Munizioni e nastri** ricevuti si aggiungono alla casella del baule che li contiene già (fino a 255 per casella, come il gioco), invece di formare tanti piccoli mucchi.
+- **DeathLink** (casella nella scheda *Archipelago* dell'app): quando muori, muoiono gli altri giocatori; quando muore uno di loro, il tuo personaggio muore appena hai il controllo (mai durante una porta o una scena). I messaggi di morte sono in rosso.
 
 ### Limiti della beta
 
 - **Chris**: tutte le difficoltà (Normale e Difficile con dati provvisori); **Jill**: Molto facile, Normale e
   Difficile (provvisorie); il suo Facile non è ancora rilevato.
-- Il **DeathLink** è nelle opzioni ma non fa ancora nulla nel gioco.
 - Le armi bonus non fanno parte di Archipelago.
 
 ## Avanzamento dei rilevamenti

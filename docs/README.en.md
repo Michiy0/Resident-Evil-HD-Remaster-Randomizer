@@ -62,7 +62,7 @@ or strategies.
 </tr>
 </table>
 
-## Status: version 0.9.9.2
+## Status: version 0.9.9.3
 
 | Supported | Coming |
 |---|---|
@@ -76,7 +76,7 @@ or strategies.
 | **Hints** tab: where is each important item (area, then exact room) and does each room hide something, every hint hidden until you click it, with a search bar. **Spoiler** with a colour code by kind of item (keys, puzzle items, weapons, healing, ammo, ink ribbons), weapon ammo spelled out and the starting inventory | — |
 | **Quality of Life** tab: **door skip** (no door-opening animations), **borderless window**, **120 FPS** (borderless or windowed), **hidden mouse cursor**, and the game's display settings (resolution, refresh rate, vertical sync); **Launch the game** and **Add to Steam** buttons (non-Steam shortcut with its own artwork and, on Steam Deck, its own controls: right trackpad = mouse, left trackpad = scroll) | — |
 | Windows and **Steam Deck** (tested in game under Proton, SD card included); Linux. **Controller support** in the app: D-pad to move, A to confirm, B to cancel, LT / RT to change tabs, LB / RB for sub-tabs, right stick to scroll | — |
-| **[Archipelago](#archipelago-beta)** (beta): Chris (all difficulties) and Jill (Very Easy, Normal, Hard); the world installs from the app, the `.yaml` uses the solo options, the client starts with the game; other players' items show the Archipelago logo and their real name, received items go to a remote item box | DeathLink, items given by scenes (such as Barry's grenade launcher) |
+| **[Archipelago](#archipelago-beta)** (beta): Chris (all difficulties) and Jill (Very Easy, Normal, Hard); the world installs from the app, the `.yaml` uses the solo options, the client starts with the game; other players' items show the Archipelago logo and their real name, received items go to a remote item box; **DeathLink** | Items given by scenes (such as Barry's grenade launcher) |
 
 **Required game version**: the current Steam `bhd.exe` (9,640,360 bytes, SHA-256
 `39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A`). The app checks it; on any other
@@ -88,7 +88,7 @@ The randomizer is already playable, but a lot is still planned. Roughly in order
 
 1. **Other difficulties**: Jill in Easy needs a survey (new game, *II. Gamer*); short surveys in Normal and Hard
    would confirm the provisional data, for Chris and Jill.
-2. **[Archipelago](#archipelago-beta)** (beta): a real game with several players, DeathLink, and the items given by
+2. **[Archipelago](#archipelago-beta)** (beta): a real game with several players, and the items given by
    scenes.
 3. **The flamethrower** (Chris only): test the *For the crazy ones* option in game.
 4. **Random enemies**: shuffle which enemies appear in each room.
@@ -139,12 +139,13 @@ randomizer app.
   pick them up.
 - **Goal**: reaching the ending tells the server your game is finished.
 - **Keys and puzzle items** follow the same logic as solo mode, so the game always stays finishable.
+- **Ammo and ink ribbons** you receive stack on the item box slot that already holds them (up to 255 per slot, like the game), instead of making many small piles.
+- **DeathLink** (box to tick in the app's *Archipelago* tab): when you die, the other players die; when one of them dies, your character dies as soon as you have control (never during a door or a scene). Death messages are shown in red.
 
 ### Limits of the beta
 
 - **Chris**: all difficulties (Normal and Hard use provisional item data); **Jill**: Very Easy, plus Normal and Hard
   (provisional); her Easy difficulty is not surveyed yet.
-- **DeathLink** is in the options but does nothing in game yet.
 - The bonus weapons are not part of Archipelago.
 
 ## Survey progress
