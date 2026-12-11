@@ -66,7 +66,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 </tr>
 </table>
 
-## État : version 0.9.9.3.1
+## État : version 0.9.9.3.2
 
 | Pris en charge | À venir |
 |---|---|

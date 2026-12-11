@@ -3272,6 +3272,14 @@ static volatile LONG g_np_armes_pose;
 #define ADR_NP_SAUT_JILL     (BASE_JEU + 0xEE985u)
 static const BYTE g_np_armes_jill_attendu[10] = { 0xF6, 0x47, 0x28, 0x14, 0x0F, 0x85, 0x1A, 0x01, 0x00, 0x00 };
 static volatile LONG g_np_armes_jill_pose;
+/* Nouvelle partie (11/12/2026, partie Archipelago de Nefer : game over sans sauvegarde, nouvelle partie, AUCUN objet
+ * reçu redonné, clé de l'armure perdue). La fonction de nouvelle partie (bhd.exe+EE840, ecx = partie) remet
+ * l'inventaire et la malle à neuf mais pas [partie+0x5000] : l'état du randomizer de la partie d'avant restait là
+ * (ap_recus = objets déjà donnés). À son entrée, on efface donc cet état ; un chargement de sauvegarde réécrit ensuite
+ * le sien. Instruction remplacée : push ebx (1 octet). */
+#define ADR_NOUVELLE_PARTIE (BASE_JEU + 0xEE840u)
+static const BYTE g_nouvelle_partie_attendu[7] = { 0x53, 0x8B, 0x1D, 0x90, 0x91, 0xC1, 0x00 };
+static volatile LONG g_nouvelle_partie_pose, g_nouvelle_partie_vue;
 
 static int poser_examen(int poser)
 {
@@ -3687,6 +3695,18 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
         if (!g_coupe && *(DWORD *)(esi + 0x6864) == 0xFFFFFFFFu && bonne_difficulte()) remplacer_avant_apercu(esi);
         c->Eax = *(DWORD *)(esi + 0x6864);     /* l'instruction remplacée : mov eax,[esi+0x6864] */
         c->Eip = ADR_APERCU + 6;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
+        (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_NOUVELLE_PARTIE) {
+        /* sans condition : de 0x885 à 0x5088 la partie ne contient que des zéros (sauvegardes relevées) */
+        if (g_nouvelle_partie_pose && lisible((void *)(c->Ecx + OFS_ETAT), sizeof(EtatPartie), 1)) {
+            memset((void *)(c->Ecx + OFS_ETAT), 0, sizeof(EtatPartie));
+            InterlockedExchange(&g_nouvelle_partie_vue, 1);
+        }
+        c->Esp -= 4;                           /* l'instruction remplacée : push ebx */
+        *(DWORD *)c->Esp = c->Ebx;
+        c->Eip = ADR_NOUVELLE_PARTIE + 1;
         return EXCEPTION_CONTINUE_EXECUTION;
     }
     if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
@@ -4138,6 +4158,9 @@ static DWORD WINAPI surveillance(LPVOID inutile)
     AddVectoredExceptionHandler(1, gestionnaire);
     InterlockedExchange(&g_actif, 1);
     journal("Point d'arret pose en bhd.exe+1512ED.");
+    if (poser_int3(ADR_NOUVELLE_PARTIE, g_nouvelle_partie_attendu, sizeof g_nouvelle_partie_attendu,
+                   &g_nouvelle_partie_pose, 1, "bhd.exe+EE840"))
+        journal("Nouvelle partie : point d'arret pose en bhd.exe+EE840 (etat du randomizer remis a zero).");
     /* Jill (05/12/2026) : son propre point d'arrêt (ADR_NP_ARMES_JILL) : départ normal comme sans armes infinies */
     if (g_ufp && g_perso == 1 && poser_int3(ADR_NP_ARMES_JILL, g_np_armes_jill_attendu, sizeof g_np_armes_jill_attendu,
                                             &g_np_armes_jill_pose, 1, "bhd.exe+EE861"))
@@ -4274,6 +4297,9 @@ static DWORD WINAPI surveillance(LPVOID inutile)
             }
             InterlockedExchange(&g_arsenal_etape, 0);
         }
+        if (InterlockedExchange(&g_nouvelle_partie_vue, 0))
+            journal("Nouvelle partie : etat du randomizer de la partie d'avant efface (objets Archipelago recus "
+                    "redonnes, secours du chien remis a zero).");
         if (tour % 4 == 1 && !g_coupe && bonne_difficulte()) {   /* chaque seconde, solo comme Archipelago */
             DWORD piece_ici = 0;
             if (piece_actuelle(&piece_ici) && piece_ici) defense_hors_malle();
@@ -4551,7 +4577,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.9.3.1 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.9.3.2 : demarrage");
     AddVectoredExceptionHandler(0, noter_plantage);  /* en dernier : nos points d'arrêt passent avant */
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,
