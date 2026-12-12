@@ -29,7 +29,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
   réglages d'affichage du jeu, intégrés ; plus des boutons **Lancer le jeu** et **Ajouter à Steam** (avec ses
   propres images Steam).
 - **Chris et Jill** : Chris en Très facile et Facile, Jill en Très facile, en nouvelle partie et en *Une fois de
-  plus* ; Normal et Expert sont jouables pour les deux (provisoires).
+  plus* ; Normal et Expert arriveront après leur relevé.
 - **Windows et Steam Deck** : application Windows, et application Linux native pour le Steam Deck.
   L'application se pilote aussi à la **manette** (et avec les pads tactiles sur Steam Deck).
 - **9 langues** : français, anglais, allemand, italien, japonais, espagnol, portugais, russe et chinois (langue du système
@@ -66,21 +66,21 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 </tr>
 </table>
 
-## État : version 0.9.9.3.8
+## État : version 0.9.9.3.9
 
 | Pris en charge | À venir |
 |---|---|
-| **Chris, Très facile et Facile** (tout le jeu relevé, laboratoire compris ; Très facile par Arver) ; **Chris, Normal et Expert : provisoires** (notre relevé Facile et les données de Benn Powell, vérifiés par de petits relevés ; les clés et objets importants ne vont que sur des emplacements sûrs) ; **Jill, Très facile** (tout le jeu relevé par Nefer ; logique des clés adaptée : crochet, briquet, lance-grenades ; option bouteilles vides du V-JOLT, aléatoires ou toujours avant la Plante 42) ; **Jill, Normal et Expert : provisoires** (relevé Très facile de Nefer et données de Benn Powell). Nouvelle partie et *Une fois de plus* | Jill en Facile (à relever) |
+| **Chris, Très facile et Facile** (tout le jeu relevé, laboratoire compris ; Très facile par Arver) ; **Jill, Très facile** (tout le jeu relevé par Nefer ; logique des clés adaptée : crochet, briquet, lance-grenades ; option bouteilles vides du V-JOLT, aléatoires ou toujours avant la Plante 42). Nouvelle partie et *Une fois de plus* | Normal et Expert pour les deux (à relever en jeu) ; Jill en Facile (à relever) |
 | 164 emplacements d'objets posés : munitions (pistolet, fusil et Magnum), herbes vertes, rouges et bleues, rubans encreurs, poignards, grenades aveuglantes, pistolet d'autodéfense, sprays et trousses de premiers secours | — |
 | Options **clés aléatoires** et **objets d'énigme aléatoires**, **avec logique** : la partie reste toujours finissable (une clé ne se retrouve jamais derrière la porte qu'elle ouvre). Chaque clé et chaque objet d'énigme se coche ou se décoche ; les 3 disques MO se choisissent un par un. Manoir, cour, résidence et laboratoire, énigmes comprises (statue du tigre, collier du chien, symboles de la tombe, aquarium, insecticide, filtre à diapos, terminaux MO, fusibles, capsule de carburant…) | Le spécimen d'abeille et le leurre sans hameçon de l'énigme de l'aquarium (l'énigme se bloque s'ils sont déplacés : ils restent à leur place) |
 | **Objets visibles par terre** : le nouvel objet s'affiche dans le décor et dans l'aperçu avant ramassage, y compris les objets lâchés ou révélés pendant la partie (collier du chien, symboles de la tombe), les objets obtenus en examinant quelque chose (emblème de la cheminée, hameçon) et ceux pris pendant une petite scène (machine de la capsule, salle d'Enrico) ; option **malle de départ aléatoire** (aussi en *Une fois de plus*) ; option **clé du placard dès le départ** | — |
 | Option **armes aléatoires**, avec le choix des armes à mélanger (pistolet, fusil, fusil d'assaut, Magnum ; lance-grenades avec Jill) et option **arme garantie au départ** (donnée dans l'inventaire au début, avec ses munitions ; avec Jill, elle remplace le pistolet de départ) ; option **couteau de départ aléatoire** (on peut commencer sans arme !) ; vrais modèles au sol (avec Chris et Jill) pour le couteau (celui de Jill avec Jill), le Samurai Edge illimité et le lance-roquettes illimité | Le lance-flammes comme arme ordinaire, ennemis aléatoires, portes aléatoires |
 | **Gourde** : gourde aléatoire (toujours trouvable) et gourde remplie au ramassage (2 charges) | — |
-| Section **Fun** : **armes bonus** (Samurai Edge et lance-roquettes illimités, chacun à la place d'un objet au hasard) et **capsule de carburant pleine au ramassage** (elle explose si on court, si on se fait attaquer ou si on tire !). **Pour les fous** : objets importants dans la serre, **fusées de signalisation n'importe où**, **emblème doré mélangé**, **lance-flammes mélangé** (Chris : l'avoir sur soi avant de ramasser l'objet du passage du rocher, la porte se referme derrière soi), **pistolet d'autodéfense au départ possible** (avec l'arme garantie, le pistolet d'autodéfense, une seule balle, peut sortir comme une arme), **fin garantie seulement** (seule la fin est vérifiée : des clés ou objets peuvent rester introuvables) et **sans logique** (hasard pur, la partie est presque toujours bloquée) | — |
+| Section **Fun** : **armes bonus** (Samurai Edge et lance-roquettes illimités, chacun à la place d'un objet au hasard) et **capsule de carburant pleine au ramassage** (elle explose si on court, si on se fait attaquer ou si on tire !). **Pour les fous** : objets importants dans la serre, **fusées de signalisation n'importe où**, **emblème doré mélangé**, **lance-flammes mélangé** (Chris : l'avoir sur soi avant de ramasser l'objet du passage du rocher, la porte se referme derrière soi), **pistolet d'autodéfense au départ possible** (avec l'arme garantie, le pistolet d'autodéfense, une seule balle, compte comme une arme de départ : il peut sortir comme une arme, mais jamais à la place du couteau ; s'il n'est pas tiré, il peut être n'importe où ailleurs, malle de départ comprise), **fin garantie seulement** (seule la fin est vérifiée : des clés ou objets peuvent rester introuvables) et **sans logique** (hasard pur, la partie est presque toujours bloquée) | — |
 | Onglet **Indices** : où est chaque objet important (zone, puis pièce exacte) et si chaque pièce cache quelque chose, chaque indice caché jusqu'au clic, avec une barre de recherche. **Spoiler** avec un code couleur par type d'objet (clés, objets d'énigme, armes, soins, munitions, rubans), munitions des armes écrites en toutes lettres et inventaire de départ | — |
 | Onglet **Qualité de vie** : **saut des portes** (plus d'animation d'ouverture), **fenêtre sans bordure**, **120 images/s** (sans bordure ou fenêtré), **curseur de la souris caché**, et réglages d'affichage du jeu (résolution, fréquence de l'écran, synchronisation verticale) ; boutons **Lancer le jeu** et **Ajouter à Steam** (raccourci hors Steam avec ses propres images et, sur Steam Deck, ses propres contrôles : pad droit = souris, pad gauche = défilement) | — |
 | Windows et **Steam Deck** (testé en jeu sous Proton, carte SD comprise) ; Linux. **Support de la manette** dans l'appli : croix pour se déplacer, A pour valider, B pour annuler, LT / RT pour changer d'onglet, LB / RB pour les sous-onglets, stick droit pour défiler | — |
-| **[Archipelago](#archipelago-bêta)** (bêta) : Chris (toutes difficultés) et Jill (Très facile, Normal, Expert) ; le monde s'installe depuis l'appli, le `.yaml` reprend les options solo, le client démarre avec le jeu ; les objets des autres joueurs ont le logo Archipelago et leur vrai nom, les objets reçus vont dans une malle à distance ; **DeathLink** | Objets donnés par des scènes (comme le lance-grenades de Barry) |
+| **[Archipelago](#archipelago-bêta)** (bêta) : Chris (Très facile, Facile) et Jill (Très facile) ; le monde s'installe depuis l'appli, le `.yaml` reprend les options solo, le client démarre avec le jeu ; les objets des autres joueurs ont le logo Archipelago et leur vrai nom, les objets reçus vont dans une malle à distance ; **DeathLink** | Objets donnés par des scènes (comme le lance-grenades de Barry) |
 
 **Version du jeu requise** : la version Steam actuelle de `bhd.exe` (9 640 360 octets, SHA-256
 `39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A`). L'application le vérifie ; sur une
@@ -90,8 +90,8 @@ autre version, le randomizer se met en veille et le jeu reste intact.
 
 Le randomizer est déjà jouable, mais il reste beaucoup de choses prévues. À peu près dans l'ordre :
 
-1. **Les autres difficultés** : Jill en Facile reste à relever (nouvelle partie, *II. Gamer*) ; de petits relevés en
-   Normal et Expert confirmeraient les données provisoires, pour Chris et Jill.
+1. **Les autres difficultés** : Jill en Facile reste à relever (nouvelle partie, *II. Gamer*) ; Normal et
+   Expert demandent un relevé complet en jeu, pour Chris et Jill (retirés d'ici là : leurs données provisoires oubliaient des emplacements).
 2. **[Archipelago](#archipelago-bêta)** (bêta) : une vraie partie à plusieurs, et les objets donnés par des
    scènes.
 3. **Le lance-flammes** (Chris seulement) : tester en jeu l'option *Pour les fous*.
@@ -145,8 +145,8 @@ l'application du randomizer.
 
 ### Limites de la bêta
 
-- **Chris** : toutes les difficultés (Normal et Expert avec des données provisoires) ; **Jill** : Très facile,
-  Normal et Expert (provisoires) ; son Facile n'est pas encore relevé.
+- **Chris** : Très facile et Facile ; **Jill** : Très facile (son Facile n'est pas encore relevé). Normal et Expert
+  arriveront après leur relevé.
 - Les armes bonus ne font pas partie d'Archipelago.
 
 ## Avancement des relevés
@@ -171,7 +171,7 @@ Pourcentage de pièces relevées en **nouvelle partie** pour chaque personnage e
 | Jill | Normal | 0/118 (0 %) | 0 | 0 |
 | Jill | Difficile | 0/118 (0 %) | 0 | 0 |
 
-Armes bonus : 2/2 identifiées. Mis à jour le 11/12/2026.
+Armes bonus : 2/2 identifiées. Mis à jour le 12/12/2026.
 
 </details>
 
@@ -240,7 +240,7 @@ système, anglais sinon).
   jour / désinstaller la DLL (et l'option de lancement sur Steam Deck). L'application s'ouvre ici tant
   que la DLL n'est pas installée et à jour.
 - **Générer une seed** — débloqué une fois la DLL en place, avec huit sous-onglets :
-  - *Personnage et difficulté* : Chris (Très facile, Facile ; Normal et Expert provisoires) ou Jill (Très facile ; Normal et Expert provisoires) ; ce qui n'existe que pour un personnage
+  - *Personnage et difficulté* : Chris (Très facile, Facile) ou Jill (Très facile) ; Normal et Expert sont affichés « à venir » ; ce qui n'existe que pour un personnage
     n'est montré qu'avec lui. La difficulté en deux colonnes, *Nouvelle partie* (réponse à la première
     question : I. Old school, II. Gamer, III. Casual) et *Une fois de plus* (jeu déjà terminé, difficulté
     choisie par son nom ; les armes infinies débloquées ne sont pas données, passer par *Armes bonus*), et l'option
@@ -255,7 +255,7 @@ système, anglais sinon).
     objet pour le laisser à sa place ; *Disque MO* déplie les 3 disques, *Vieille clé* les 5 vieilles clés), en deux
     tuiles ; avec Jill, une troisième tuile, *Bouteilles vides (V-JOLT)* : aléatoires, ou aléatoires mais toujours
     trouvées avant la Plante 42. La logique garde la partie finissable ;
-  - *Pour les fous* : fin garantie seulement (seule la fin est vérifiée) et sans logique (hasard pur ; les deux demandent les clés ou objets d'énigme aléatoires), objets importants dans la serre (y ouvrir le mauvais tuyau tue les plantes et peut détruire les objets mis à leur place ; décochée, seuls des objets ordinaires remplacent les plantes), fusées de signalisation n'importe où (pour appeler l'hélicoptère à la fin, il faut d'abord ramasser l'objet posé à leur place sur l'héliport), emblème doré mélangé (dans la cachette du bar, on reçoit un autre objet ; il faut avoir l'emblème sur soi en le prenant, sinon on reste enfermé), lance-flammes mélangé (Chris : ramasser l'objet du passage du rocher referme la porte derrière soi, il faut avoir le lance-flammes sur soi avant) et pistolet d'autodéfense au départ possible (avec l'arme garantie, le pistolet d'autodéfense, une seule balle, peut sortir comme une arme) ;
+  - *Pour les fous* : fin garantie seulement (seule la fin est vérifiée) et sans logique (hasard pur ; les deux demandent les clés ou objets d'énigme aléatoires), objets importants dans la serre (y ouvrir le mauvais tuyau tue les plantes et peut détruire les objets mis à leur place ; décochée, seuls des objets ordinaires remplacent les plantes), fusées de signalisation n'importe où (pour appeler l'hélicoptère à la fin, il faut d'abord ramasser l'objet posé à leur place sur l'héliport), emblème doré mélangé (dans la cachette du bar, on reçoit un autre objet ; il faut avoir l'emblème sur soi en le prenant, sinon on reste enfermé), lance-flammes mélangé (Chris : ramasser l'objet du passage du rocher referme la porte derrière soi, il faut avoir le lance-flammes sur soi avant) et pistolet d'autodéfense au départ possible (avec l'arme garantie, le pistolet d'autodéfense, une seule balle, compte comme une arme de départ : il peut sortir comme une arme, mais jamais à la place du couteau ; s'il n'est pas tiré, il peut être n'importe où ailleurs, malle de départ comprise) ;
   - *Ennemis* : ennemis aléatoires (à venir) ;
   - *Portes* : portes aléatoires, chaque porte mène vers une autre pièce (à venir) ;
   - *Fun* : armes bonus (au choix le Samurai Edge, le lance-roquettes ou les deux) et capsule de carburant pleine
@@ -414,7 +414,7 @@ preparer_publication.py       prépare le dépôt, le zip Windows et l'archive L
   [Aider le projet](#aider-le-projet)). La correction du son de l'ascenseur du labo vient du mod Door Skip de
   FluffyQuack.
 - **[Archipelago](https://archipelago.gg)** : le randomizer multi-jeux qui permet de jouer en multi-mondes. **ARCtool** (FluffyQuack) a servi à explorer les archives du jeu.
-- Inspiré des randomizers de la communauté (BioRand, ancien randomizer de Benn Powell). Les difficultés provisoires utilisent les données d'objets du randomizer de Benn Powell.
+- Inspiré des randomizers de la communauté (BioRand, ancien randomizer de Benn Powell). Les données d'objets de Benn Powell ont été comparées à nos relevés.
 
 ## Licence
 

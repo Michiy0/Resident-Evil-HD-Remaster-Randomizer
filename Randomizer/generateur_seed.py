@@ -305,6 +305,28 @@ ID_AUTODEFENSE = 4
 PIECE_DEPART, ID_DEPART = "106", 3
 
 
+def autodefense_hors_depart(resultat, graine):
+    """Option « Pistolet d'autodéfense au départ possible » (Jojo, 12/12/2026) : il compte alors comme une arme de
+    départ. Il ne doit donc arriver dans l'inventaire de départ QUE par le tirage de l'arme garantie : s'il est tombé
+    à la place du couteau, il est échangé avec un objet ordinaire d'ailleurs (Nefer avait eu l'autodéfense à la place
+    du couteau ET le Magnum en arme de départ). La malle de départ reste permise (Jojo : « complètement aléatoire »,
+    dans la malle ou sur le terrain s'il n'est pas tiré). Renvoie le nombre d'échanges."""
+    a_sortir = [r for r in resultat if r["piece"] == PIECE_INVENTAIRE and r["nouveau"]["id"] == ID_AUTODEFENSE]
+    if not a_sortir:
+        return 0
+    rng = random.Random(graine ^ 0xA07D)
+    places = sorted((r for r in resultat if r["piece"] not in PIECES_SPECIALES
+                     and r["nouveau"]["id"] in IDS_LIBRES_DE_BASE - {ID_AUTODEFENSE}
+                     and not (r["piece"].lower() == PIECE_DEPART and r["ancien"]["id"] == ID_DEPART)),
+                    key=lambda r: (r["piece"], r["empreinte"]))
+    for r in a_sortir:
+        if not places:
+            break
+        autre = places.pop(rng.randrange(len(places)))
+        r["nouveau"], autre["nouveau"] = autre["nouveau"], r["nouveau"]
+    return len(a_sortir)
+
+
 def garantir_arme_depart(resultat, graine, ids_armes):
     """Option « arme garantie au départ » (v0.9.6, choix du joueur le 21/11/2026) : une des armes mélangées, tirée
     au sort selon la graine (toutes ont la même chance, Magnum compris), est DONNÉE dans l'inventaire au début d'une
@@ -969,6 +991,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
         armes_depart = ids_armes - {logique_cles.ID_COUTEAU_ARAIGNEE}
         if autodefense_depart:               # « Pour les fous » : il peut sortir comme une arme
             armes_depart = armes_depart | {ID_AUTODEFENSE}
+            autodefense_hors_depart(resultat, graine)   # jamais à la place du couteau (la malle reste permise)
         depart = (remplacer_pistolet_jill(resultat, graine, armes_depart) if personnage == "Jill"
                   else garantir_arme_depart(resultat, graine, armes_depart))
     # plantes de la serre (sauf option) et emplacements risqués (armes bonus : au dernier passage, plus bas)
@@ -986,6 +1009,8 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     # la logique déplace les objets ordinaires (dont les armes) pour placer les clés : une arme a pu retomber sur un
     # emplacement risqué. On la rééchange avec un objet ordinaire (jamais avec un objet placé par la logique).
     proteger_serre(resultat, graine, IDS_ARMES | IDS_ARMES_BONUS | ids_logique, serre_dangereuse)
+    if autodefense_depart and arme_depart and armes_aleatoires:
+        autodefense_hors_depart(resultat, graine)   # la logique a pu la remettre à la place du couteau
     if gourde_remplie:
         remplir_gourde(resultat, emplacements)
     if capsule_pleine:

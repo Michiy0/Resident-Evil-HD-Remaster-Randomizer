@@ -35,7 +35,7 @@ import navigation_manette
 import qualite_vie
 import steam_raccourci
 
-VERSION = "0.9.9.3.8"
+VERSION = "0.9.9.3.9"
 TAILLE_BHD_EXE = 9640360
 URL_DEPOT = "https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer"
 # Crédits (onglet Info) : (pseudo, nom complet, profil GitHub)
@@ -56,11 +56,11 @@ VERIF_MAJ_MS = 10 * 60 * 1000
 # (nouvelle partie et « Une fois de plus »), Jill en Très facile (« III. Casual », relevé de Nefer, 04/12/2026)
 # Chris Très facile (10/12/2026) : relevé d'Arver + malle vérifiée ; « Une fois de plus » comme en Facile (clé du
 # placard en case 1, même contenu décalé), à confirmer à la première partie
-DIFFICULTES_DISPO = {"Chris": ("nouvelle:Très facile", "ufp:Très facile", "nouvelle:Facile", "ufp:Facile",
-                               "nouvelle:Normal", "ufp:Normal", "ufp:Difficile"),
-                     # Jill Normal / Difficile provisoires (10/12/2026) : relevé Très facile + tables de Benn
-                     "Jill": ("nouvelle:Très facile", "ufp:Très facile", "nouvelle:Normal", "ufp:Normal",
-                              "ufp:Difficile")}
+# Normal et Difficile (Expert) RETIRÉS le 12/12/2026 (Jojo) : leurs données provisoires (tables de Benn, qui ne savent
+# pas quels objets le jeu ne crée pas en Expert : 2 emplacements fantômes dans la West Wing Outer Stairway, partie de
+# Jojo) attendent un vrai relevé. Les lignes restent dans le tableur ; à remettre ici une fois relevées.
+DIFFICULTES_DISPO = {"Chris": ("nouvelle:Très facile", "ufp:Très facile", "nouvelle:Facile", "ufp:Facile"),
+                     "Jill": ("nouvelle:Très facile", "ufp:Très facile")}
 # Difficultés « provisoires » (06/12/2026) : objets repris des données du randomizer de Benn (et de notre relevé dans
 # une autre difficulté), pas encore entièrement relevées
 DIFFICULTES_PROVISOIRES = {"Chris": ("Normal", "Difficile"), "Jill": ("Normal", "Difficile")}

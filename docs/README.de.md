@@ -32,7 +32,7 @@ oder Strategien zu vergleichen.
   Anzeigeeinstellungen des Spiels, alles eingebaut; dazu die Knöpfe **Spiel starten** und **Zu Steam
   hinzufügen** (mit eigenen Steam-Bildern).
 - **Chris und Jill**: Chris in Sehr leicht und Leicht, Jill in Sehr leicht, im neuen Spiel und in *Noch einmal*;
-  Normal und Schwer sind für beide spielbar (vorläufig).
+  Normal und Schwer kommen nach ihrer Erfassung.
 - **Windows und Steam Deck**: eine Windows-App und eine native Linux-App für das Steam Deck. Die App lässt sich
   auch mit einem **Controller** bedienen (und auf dem Steam Deck mit den Trackpads).
 - **9 Sprachen**: Englisch, Französisch, Deutsch, Italienisch, Japanisch, Spanisch, Portugiesisch, Russisch
@@ -73,17 +73,17 @@ oder Strategien zu vergleichen.
 
 | Unterstützt | Demnächst |
 |---|---|
-| **Chris, Sehr leicht und Leicht** (ganzes Spiel erfasst, Labor inklusive; Sehr leicht von Arver); **Chris, Normal und Schwer: vorläufig** (unsere Erfassung in Leicht plus die Daten von Benn Powell, mit kurzen Erfassungen überprüft; Schlüssel und wichtige Gegenstände kommen nur an sichere Fundorte); **Jill, Sehr leicht** (ganzes Spiel von Nefer erfasst; Schlüssellogik angepasst: Dietrich, Feuerzeug, Granatwerfer; Option leere V-JOLT-Flaschen, zufällig oder immer vor Pflanze 42); **Jill, Normal und Schwer: vorläufig** (Nefers Erfassung in Sehr leicht plus die Daten von Benn Powell). Neues Spiel und *Noch einmal* | Jill in Leicht (muss erfasst werden) |
+| **Chris, Sehr leicht und Leicht** (ganzes Spiel erfasst, Labor inklusive; Sehr leicht von Arver); **Jill, Sehr leicht** (ganzes Spiel von Nefer erfasst; Schlüssellogik angepasst: Dietrich, Feuerzeug, Granatwerfer; Option leere V-JOLT-Flaschen, zufällig oder immer vor Pflanze 42). Neues Spiel und *Noch einmal* | Normal und Schwer für beide (müssen im Spiel erfasst werden); Jill in Leicht (muss erfasst werden) |
 | 164 Fundorte: Munition (Pistole, Gewehr, Magnum), grüne, rote und blaue Kräuter, Farbbänder, Dolche, Blendgranaten, Selbstverteidigungspistole, Erste-Hilfe-Sprays und -Kästen | — |
 | Optionen **Zufällige Schlüssel** und **Zufällige Rätselgegenstände**, **mit Logik**: Das Spiel bleibt immer schaffbar (ein Schlüssel landet nie hinter der Tür, die er öffnet). Jeder Gegenstand lässt sich an- oder abwählen, die 3 MO-Disks einzeln. Villa, Hof, Wohnheim und Labor, Rätsel inklusive | Bienenpräparat und Köder ohne Haken (das Aquariumrätsel blockiert, wenn sie verschoben werden) |
 | **Gegenstände am Boden sichtbar**: Der neue Gegenstand erscheint im Raum und in der Vorschau, auch fallengelassene oder enthüllte Gegenstände (Hundehalsband, Grabsymbole), untersuchte Gegenstände (Emblem am Kamin, Angelhaken) und in kurzen Szenen erhaltene; Option **Zufällige Kiste am Start** (auch in *Noch einmal*); Option **Schrankschlüssel von Anfang an** | — |
 | Option **Zufällige Waffen**, mit Auswahl der Waffen (Pistole, Gewehr, Kampfgewehr, Magnum; Granatwerfer mit Jill) und Option **Garantierte Startwaffe** (zu Spielbeginn ins Inventar, mit Munition; mit Jill ersetzt sie die Startpistole); Option **Zufälliges Startmesser** (du kannst ohne Waffe beginnen!); echte Bodenmodelle für das Messer (mit Jill ihr eigenes), Samurai Edge und Raketenwerfer mit unendlicher Munition | Der Flammenwerfer als normale Waffe, zufällige Gegner, zufällige Türen |
 | **Feldflasche**: zufällige Feldflasche (immer auffindbar) und schon gefüllte Feldflasche (2 Ladungen) | — |
-| Bereich **Spaß**: **Bonuswaffen** (Samurai Edge und Raketenwerfer mit unendlicher Munition, jeweils anstelle eines zufälligen Gegenstands) und **schon volle Treibstoffkapsel** (sie explodiert, wenn du rennst, getroffen wirst oder schießt!). **Für Verrückte**: wichtige Gegenstände im Gewächshaus, **Signalraketen überall**, **goldenes Emblem gemischt**, **Flammenwerfer gemischt** (Chris: vor dem Aufheben des Gegenstands im Felsgang mitnehmen, die Tür schließt sich hinter dir), **Selbstverteidigungspistole zu Beginn möglich** (mit der garantierten Startwaffe kann die Selbstverteidigungspistole mit nur einer Kugel wie jede Waffe gezogen werden), **nur das Ende garantiert** und **ohne Logik** (reines Chaos, das Spiel ist fast immer blockiert) | — |
+| Bereich **Spaß**: **Bonuswaffen** (Samurai Edge und Raketenwerfer mit unendlicher Munition, jeweils anstelle eines zufälligen Gegenstands) und **schon volle Treibstoffkapsel** (sie explodiert, wenn du rennst, getroffen wirst oder schießt!). **Für Verrückte**: wichtige Gegenstände im Gewächshaus, **Signalraketen überall**, **goldenes Emblem gemischt**, **Flammenwerfer gemischt** (Chris: vor dem Aufheben des Gegenstands im Felsgang mitnehmen, die Tür schließt sich hinter dir), **Selbstverteidigungspistole zu Beginn möglich** (mit der garantierten Startwaffe zählt die Selbstverteidigungspistole mit nur einer Kugel als Startwaffe: Sie kann wie jede Waffe gezogen werden, landet aber nie an der Stelle des Messers; wird sie nicht gezogen, kann sie überall sonst sein, auch in der Startkiste), **nur das Ende garantiert** und **ohne Logik** (reines Chaos, das Spiel ist fast immer blockiert) | — |
 | Tab **Hinweise**: wo jeder wichtige Gegenstand ist (Bereich, dann genauer Raum) und ob ein Raum etwas verbirgt, jeder Hinweis bis zum Klick verborgen, mit Suchleiste. **Spoiler** mit Farbcode nach Art des Gegenstands (Schlüssel, Rätselgegenstände, Waffen, Heilung, Munition, Farbbänder, Verteidigungsgegenstände), Munition der Waffen ausgeschrieben und Startinventar | — |
 | Tab **Komfort**: **Türen überspringen** (keine Türanimationen mehr), **randloses Fenster**, **120 FPS** (randlos oder im Fenster), **ausgeblendeter Mauszeiger** und die Anzeigeeinstellungen des Spiels (Auflösung, Bildwiederholrate, vertikale Synchronisation); Knöpfe **Spiel starten** und **Zu Steam hinzufügen** (Nicht-Steam-Verknüpfung mit eigenen Bildern und, auf dem Steam Deck, eigener Steuerung: rechtes Trackpad = Maus, linkes Trackpad = Scrollen) | — |
 | Windows und **Steam Deck** (im Spiel unter Proton getestet, auch SD-Karte); Linux. **Controller-Unterstützung** in der App: Steuerkreuz zum Bewegen, A zum Bestätigen, B zum Abbrechen, LT / RT für die Tabs, LB / RB für die Untertabs, rechter Stick zum Scrollen | — |
-| **[Archipelago](#archipelago-beta)** (Beta): Chris (alle Schwierigkeitsgrade) und Jill (Sehr leicht, Normal, Schwer); die Welt wird aus der App installiert, die `.yaml` übernimmt die Solo-Optionen, der Client startet mit dem Spiel; Gegenstände anderer Spieler zeigen das Archipelago-Logo und ihren echten Namen, erhaltene Gegenstände landen in einer Kiste aus der Ferne; **DeathLink** | Durch Szenen erhaltene Gegenstände (wie Barrys Granatwerfer) |
+| **[Archipelago](#archipelago-beta)** (Beta): Chris (Sehr leicht, Leicht) und Jill (Sehr leicht); die Welt wird aus der App installiert, die `.yaml` übernimmt die Solo-Optionen, der Client startet mit dem Spiel; Gegenstände anderer Spieler zeigen das Archipelago-Logo und ihren echten Namen, erhaltene Gegenstände landen in einer Kiste aus der Ferne; **DeathLink** | Durch Szenen erhaltene Gegenstände (wie Barrys Granatwerfer) |
 
 **Benötigte Spielversion**: die aktuelle Steam-`bhd.exe` (9.640.360 Bytes). Die App prüft das; bei jeder
 anderen Version bleibt der Randomizer inaktiv und das Spiel unverändert.
@@ -92,8 +92,8 @@ anderen Version bleibt der Randomizer inaktiv und das Spiel unverändert.
 
 Der Randomizer ist schon spielbar, aber vieles ist noch geplant, ungefähr in dieser Reihenfolge:
 
-1. **Weitere Schwierigkeitsgrade**: Jill in Leicht muss noch erfasst werden (neues Spiel, *II. Gamer*); kurze
-   Erfassungen in Normal und Schwer würden die vorläufigen Daten bestätigen, für Chris und Jill.
+1. **Weitere Schwierigkeitsgrade**: Jill in Leicht muss noch erfasst werden (neues Spiel, *II. Gamer*); Normal
+   und Schwer brauchen eine vollständige Erfassung im Spiel, für Chris und Jill (bis dahin entfernt: ihre vorläufigen Daten übersahen Fundorte).
 2. **[Archipelago](#archipelago-beta)** (Beta): ein echtes Spiel mit mehreren Spielern und die durch
    Szenen erhaltenen Gegenstände.
 3. **Der Flammenwerfer** (nur Chris): die Option *Für Verrückte* im Spiel testen.
@@ -146,8 +146,8 @@ Randomizer-App.
 
 ### Grenzen der Beta
 
-- **Chris**: alle Schwierigkeitsgrade (Normal und Schwer mit vorläufigen Daten); **Jill**: Sehr leicht, Normal und
-  Schwer (vorläufig); ihr Leicht ist noch nicht erfasst.
+- **Chris**: Sehr leicht und Leicht; **Jill**: Sehr leicht (ihr Leicht ist noch nicht erfasst). Normal und Schwer
+  kommen nach ihrer Erfassung.
 - Die Bonuswaffen gehören nicht zu Archipelago.
 
 ## Fortschritt der Erfassung
@@ -208,7 +208,7 @@ Die App hat acht Tabs und oben rechts eine Sprachauswahl („Automatisch“ = Sy
 - **Installation** — Spielordner, Status von Randomizer und installiertem Seed, DLL installieren /
   aktualisieren / deinstallieren (und die Startoption auf dem Steam Deck).
 - **Seed erstellen** — mit acht Untertabs:
-  - *Charakter und Schwierigkeit*: Chris (Sehr leicht, Leicht; Normal und Schwer vorläufig) oder Jill (Sehr leicht; Normal und Schwer vorläufig); was es
+  - *Charakter und Schwierigkeit*: Chris (Sehr leicht, Leicht) oder Jill (Sehr leicht); Normal und Schwer werden als „demnächst“ angezeigt; was es
     nur für eine Figur gibt, wird nur mit ihr angezeigt;
   - *Optionen*: Gegenstände am Boden sichtbar, Zufällige Kiste am Start;
   - *Waffen*: Zufällige Waffen (mit Waffenliste), Garantierte Startwaffe, Zufälliges Startmesser; darunter die
@@ -290,7 +290,7 @@ Siehe die [englische Fassung](README.en.md#for-developers) (Funktionsweise, Inha
 - **Tests und Erfassung der Gegenstände**: **Arver** (Arnaud L.)
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): Raumnamen und -verbindungen, das Türen-Überspringen im Tab *Komfort*, große Hilfe bei der Erfassung. Die Korrektur des Aufzuggeräuschs im Labor stammt aus FluffyQuacks Door-Skip-Mod.
 - **[Archipelago](https://archipelago.gg)**: der Multi-Game-Randomizer, der das Spielen in einer Multiworld ermöglicht. **ARCtool** (FluffyQuack) half beim Erkunden der Spielarchive.
-- Inspiriert von Community-Randomizern (BioRand, der frühere Randomizer von Benn Powell). Die vorläufigen Schwierigkeitsgrade verwenden die Gegenstandsdaten aus dem Randomizer von Benn Powell.
+- Inspiriert von Community-Randomizern (BioRand, der frühere Randomizer von Benn Powell). Die Gegenstandsdaten von Benn Powell wurden mit unseren Erfassungen verglichen.
 
 ## Lizenz
 

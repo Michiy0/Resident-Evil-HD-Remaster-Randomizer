@@ -26,7 +26,7 @@ or strategies.
 - **Quality of Life**: door skip, borderless window, 120 FPS, hidden mouse cursor and the game's display
   settings, built in; plus **Launch the game** and **Add to Steam** buttons (with its own Steam artwork).
 - **Chris and Jill**: Chris in Very Easy and Easy, Jill in Very Easy, in a new game and in *Once Again*; Normal
-  and Hard are playable for both (provisional).
+  and Hard will come after they are surveyed.
 - **Windows and Steam Deck**: a Windows app, and a native Linux app for the Steam Deck. The app can be
   used with a **controller** (and with the trackpads on Steam Deck).
 - **9 languages**: English, French, German, Italian, Japanese, Spanish, Portuguese, Russian and Chinese (system language
@@ -62,21 +62,21 @@ or strategies.
 </tr>
 </table>
 
-## Status: version 0.9.9.3.8
+## Status: version 0.9.9.3.9
 
 | Supported | Coming |
 |---|---|
-| **Chris, Very Easy and Easy** (whole game surveyed, laboratory included; Very Easy by Arver); **Chris, Normal and Hard: provisional** (our Easy survey plus Benn Powell's data, checked with short surveys; keys and important items only go to safe locations); **Jill, Very Easy** (whole game surveyed by Nefer; keys logic adapted: lock pick, lighter, grenade launcher; empty V-JOLT bottles option, random or always before Plant 42); **Jill, Normal and Hard: provisional** (Nefer's Very Easy survey plus Benn Powell's data). New game and *Once Again* | Jill in Easy (needs a survey) |
+| **Chris, Very Easy and Easy** (whole game surveyed, laboratory included; Very Easy by Arver); **Jill, Very Easy** (whole game surveyed by Nefer; keys logic adapted: lock pick, lighter, grenade launcher; empty V-JOLT bottles option, random or always before Plant 42). New game and *Once Again* | Normal and Hard for both (need a survey in game); Jill in Easy (needs a survey) |
 | 164 placed-item locations: ammo (handgun, shotgun and magnum), green, red and blue herbs, ink ribbons, daggers, flash grenades, self-defense gun, first aid sprays and boxes | — |
 | **Random keys** and **random puzzle items** options, **with logic**: the game always stays completable (a key never ends up behind the door it opens). Each key and puzzle item can be ticked or unticked; the 3 MO disks can be chosen one by one. Mansion, courtyard, residence and laboratory, including puzzles (tiger statue, dog collar, grave crests, fish tank, insecticide, slide filter, MO terminals, fuse, fuel capsule…) | The bee specimen and the hookless lure of the fish tank puzzle (the puzzle locks up if they are moved, so they stay in place) |
 | **Items visible on the ground**: the new item appears in the room and in the preview before pickup, including items dropped or revealed during the game (dog collar, grave crests), items obtained by examining something (fireplace emblem, fish hook) and items taken during a short scene (fuel capsule machine, Enrico's room); **random starting item box** option (also in *Once Again*); **Closet Key from the start** option | — |
 | **Random weapons** option, with a choice of which weapons to shuffle (handgun, shotgun, assault shotgun, magnum; grenade launcher with Jill) and a **guaranteed starting weapon** option (given in the inventory at the start, with its ammo; with Jill, it replaces the starting handgun); **random starting knife** option (you may start with no weapon!); real ground models for the knife (Jill's own knife with Jill), the unlimited Samurai Edge and the unlimited rocket launcher (with Chris and Jill) | The flamethrower as an ordinary weapon, random enemies, random doors |
 | **Fuel canteen**: random canteen (always findable) and canteen already filled (2 charges) | — |
-| **Fun** section: **bonus weapons** (unlimited Samurai Edge and rocket launcher, each replacing a random item) and **fuel capsule already full** (it explodes if you run, get hit or shoot!). **For the crazy ones**: important items in the greenhouse, **signal rockets anywhere**, **golden emblem shuffled**, **flamethrower shuffled** (Chris: have it on you before picking up the item in the boulder passage, the door closes behind you), **self-defense gun possible at the start** (with the guaranteed starting weapon, the one-bullet self-defense gun can come out like any weapon), **ending guaranteed only** (only the ending is checked: some keys or items may never be found) and **no logic** (pure chaos, the game is almost always blocked) | — |
+| **Fun** section: **bonus weapons** (unlimited Samurai Edge and rocket launcher, each replacing a random item) and **fuel capsule already full** (it explodes if you run, get hit or shoot!). **For the crazy ones**: important items in the greenhouse, **signal rockets anywhere**, **golden emblem shuffled**, **flamethrower shuffled** (Chris: have it on you before picking up the item in the boulder passage, the door closes behind you), **self-defense gun possible at the start** (with the guaranteed starting weapon, the one-bullet self-defense gun counts as a starting weapon: it can be drawn like any weapon, but never lands in place of the knife; if it is not drawn, it can be anywhere else, starting item box included), **ending guaranteed only** (only the ending is checked: some keys or items may never be found) and **no logic** (pure chaos, the game is almost always blocked) | — |
 | **Hints** tab: where is each important item (area, then exact room) and does each room hide something, every hint hidden until you click it, with a search bar. **Spoiler** with a colour code by kind of item (keys, puzzle items, weapons, healing, ammo, ink ribbons), weapon ammo spelled out and the starting inventory | — |
 | **Quality of Life** tab: **door skip** (no door-opening animations), **borderless window**, **120 FPS** (borderless or windowed), **hidden mouse cursor**, and the game's display settings (resolution, refresh rate, vertical sync); **Launch the game** and **Add to Steam** buttons (non-Steam shortcut with its own artwork and, on Steam Deck, its own controls: right trackpad = mouse, left trackpad = scroll) | — |
 | Windows and **Steam Deck** (tested in game under Proton, SD card included); Linux. **Controller support** in the app: D-pad to move, A to confirm, B to cancel, LT / RT to change tabs, LB / RB for sub-tabs, right stick to scroll | — |
-| **[Archipelago](#archipelago-beta)** (beta): Chris (all difficulties) and Jill (Very Easy, Normal, Hard); the world installs from the app, the `.yaml` uses the solo options, the client starts with the game; other players' items show the Archipelago logo and their real name, received items go to a remote item box; **DeathLink** | Items given by scenes (such as Barry's grenade launcher) |
+| **[Archipelago](#archipelago-beta)** (beta): Chris (Very Easy, Easy) and Jill (Very Easy); the world installs from the app, the `.yaml` uses the solo options, the client starts with the game; other players' items show the Archipelago logo and their real name, received items go to a remote item box; **DeathLink** | Items given by scenes (such as Barry's grenade launcher) |
 
 **Required game version**: the current Steam `bhd.exe` (9,640,360 bytes, SHA-256
 `39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A`). The app checks it; on any other
@@ -86,8 +86,8 @@ version the randomizer stays inactive and the game is untouched.
 
 The randomizer is already playable, but a lot is still planned. Roughly in order:
 
-1. **Other difficulties**: Jill in Easy needs a survey (new game, *II. Gamer*); short surveys in Normal and Hard
-   would confirm the provisional data, for Chris and Jill.
+1. **Other difficulties**: Jill in Easy needs a survey (new game, *II. Gamer*); Normal and Hard
+   need a full survey in game, for Chris and Jill (removed until then: their provisional data missed some locations).
 2. **[Archipelago](#archipelago-beta)** (beta): a real game with several players, and the items given by
    scenes.
 3. **The flamethrower** (Chris only): test the *For the crazy ones* option in game.
@@ -144,8 +144,8 @@ randomizer app.
 
 ### Limits of the beta
 
-- **Chris**: all difficulties (Normal and Hard use provisional item data); **Jill**: Very Easy, plus Normal and Hard
-  (provisional); her Easy difficulty is not surveyed yet.
+- **Chris**: Very Easy and Easy; **Jill**: Very Easy (her Easy is not surveyed yet). Normal and Hard will come after
+  their survey.
 - The bonus weapons are not part of Archipelago.
 
 ## Survey progress
@@ -170,7 +170,7 @@ Percentage of rooms surveyed in a **new game**, for each character and difficult
 | Jill | Normal | 0/118 (0%) | 0 | 0 |
 | Jill | Hard | 0/118 (0%) | 0 | 0 |
 
-Bonus weapons: 2/2 identified. Updated 2026-12-11.
+Bonus weapons: 2/2 identified. Updated 2026-12-12.
 
 </details>
 
@@ -231,7 +231,7 @@ otherwise).
 - **Installation** — game folder, randomizer and installed seed status, install / update / uninstall the
   DLL (and the launch option on Steam Deck). The app opens here until the DLL is installed and up to date.
 - **Generate a seed** — unlocked once the DLL is in place, with eight sub-tabs:
-  - *Character and difficulty*: Chris (Very Easy, Easy; Normal and Hard provisional) or Jill (Very Easy; Normal and Hard provisional); what only exists for one character is only
+  - *Character and difficulty*: Chris (Very Easy, Easy) or Jill (Very Easy); Normal and Hard show as coming soon; what only exists for one character is only
     shown with that character. The difficulty in two columns, *New game* (answer to the first question:
     I. Old school, II. Gamer, III. Casual) and *Once Again* (game already finished, difficulty picked by name;
     unlocked infinite weapons are not given, use *Bonus weapons* instead), and the *Closet Key from the start*
@@ -246,7 +246,7 @@ otherwise).
     in place; *MO Disk* unfolds the 3 disks, *Old Key* the 5 old keys), in two cards; with Jill, a third card,
     *Empty bottles (V-JOLT)*: random, or random but always found before Plant 42. The logic keeps the game
     completable;
-  - *For the crazy ones*: ending guaranteed only (only the ending is checked) and no logic (pure chaos; both need random keys or puzzle items), important items in the greenhouse (opening the wrong pipe there kills the plants and can destroy the items placed instead of them; unticked, only ordinary items replace the plants), signal rockets anywhere (to call the helicopter at the end, you must first pick up the item lying in their place on the heliport), golden emblem shuffled (in the bar's hidden room you get another item; have the emblem on you when you take it, or you stay locked in), flamethrower shuffled (Chris: picking up the item in the boulder passage closes the door behind you, have the flamethrower on you first) and self-defense gun possible at the start (with the guaranteed starting weapon, the one-bullet self-defense gun can be drawn like any weapon);
+  - *For the crazy ones*: ending guaranteed only (only the ending is checked) and no logic (pure chaos; both need random keys or puzzle items), important items in the greenhouse (opening the wrong pipe there kills the plants and can destroy the items placed instead of them; unticked, only ordinary items replace the plants), signal rockets anywhere (to call the helicopter at the end, you must first pick up the item lying in their place on the heliport), golden emblem shuffled (in the bar's hidden room you get another item; have the emblem on you when you take it, or you stay locked in), flamethrower shuffled (Chris: picking up the item in the boulder passage closes the door behind you, have the flamethrower on you first) and self-defense gun possible at the start (with the guaranteed starting weapon, the one-bullet self-defense gun counts as a starting weapon: it can be drawn like any weapon, but never lands in place of the knife; if it is not drawn, it can be anywhere else, starting item box included);
   - *Enemies*: random enemies (coming soon);
   - *Doors*: random doors, each door leads to a different room (coming soon);
   - *Fun*: bonus weapons (choose the Samurai Edge, the rocket launcher or both) and fuel capsule already full;
@@ -399,7 +399,7 @@ The code, file names and command-line options are in French (the project's worki
   [Help the project](#help-the-project)). The lab elevator sound fix of the door skip comes from FluffyQuack's
   Door Skip mod.
 - **[Archipelago](https://archipelago.gg)**: the multi-game randomizer that makes multiworld play possible. **ARCtool** (FluffyQuack) helped explore the game's archives.
-- Inspired by community randomizers (BioRand, Benn Powell's former randomizer). The provisional difficulties use the item data from Benn Powell's randomizer.
+- Inspired by community randomizers (BioRand, Benn Powell's former randomizer). Benn Powell's item data was compared with our surveys.
 
 ## License
 

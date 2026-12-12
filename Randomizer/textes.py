@@ -538,20 +538,26 @@ T = {
                            "Pistola de autodefesa possível no início", "Пистолет самообороны в начале игры",
                            "开局可能获得自卫手枪"),
     "note_autodefense_depart": (
-        "Avec « Arme garantie au départ » : le pistolet d'autodéfense (une seule balle) peut sortir à la place d'une "
-        "arme, avec la même chance que chacune. Avec Jill, il remplace le pistolet de départ. À tester en jeu.",
-        "With “Guaranteed starting weapon”: the self-defense gun (a single bullet) can come out instead of a weapon, "
-        "with the same chance as each one. With Jill, it replaces the starting handgun. To be tested in game.",
-        "「開始時に武器を保証」と併用：護身用ピストル（弾は1発のみ）が、各武器と同じ確率で武器の代わりに出ることがあります。"
-        "ジルの場合は初期のハンドガンと置き換わります。ゲーム内で要テスト。",
-        "Con «Arma garantizada al inicio»: la pistola de autodefensa (una sola bala) puede salir en lugar de un arma, "
-        "con la misma probabilidad que cada una. Con Jill, sustituye a la pistola inicial. Por probar en el juego.",
-        "Com “Arma garantida no início”: a pistola de autodefesa (uma única bala) pode sair no lugar de uma arma, "
-        "com a mesma chance de cada uma. Com Jill, ela substitui a pistola inicial. A testar no jogo.",
-        "С «Гарантированным оружием в начале»: пистолет самообороны (всего один патрон) может выпасть вместо "
-        "оружия, с тем же шансом, что и любое из них. У Джилл он заменяет стартовый пистолет. Нужно проверить в игре.",
-        "配合“开局保证武器”：自卫手枪（只有一发子弹）可能代替武器出现，概率与每种武器相同。使用吉尔时，它会替换初始手枪。"
-        "有待游戏内测试。"),
+        "Avec « Arme garantie au départ » : le pistolet d'autodéfense (une seule balle) compte comme une arme de départ. "
+        "Il peut être tiré au sort, avec la même chance que chaque arme (Chris : en plus du couteau ; Jill : à la place "
+        "du pistolet). Il ne tombe jamais à la place du couteau ; s'il n'est pas tiré, il peut être n'importe où ailleurs, malle de départ comprise.",
+        "With “Guaranteed starting weapon”: the self-defense gun (a single bullet) counts as a starting weapon. It can "
+        "be drawn, with the same chance as each weapon (Chris: on top of the knife; Jill: instead of the handgun). It "
+        "never lands in place of the knife; if it is not drawn, it can be anywhere else, starting item box included.",
+        "「開始時に武器を保証」と併用：護身用ピストル（弾は1発のみ）が開始時の武器として扱われます。各武器と同じ確率で"
+        "選ばれることがあります（クリス：ナイフに加えて、ジル：ハンドガンの代わりに）。ナイフの代わりに"
+        "入ることはありません。選ばれなかった場合は、開始時のアイテムボックスを含むどこにでも出ます。",
+        "Con «Arma garantizada al inicio»: la pistola de autodefensa (una sola bala) cuenta como un arma inicial. "
+        "Puede salir en el sorteo, con la misma probabilidad que cada arma (Chris: además del cuchillo; Jill: en lugar "
+        "de la pistola). Nunca cae en lugar del cuchillo; si no sale, puede estar en cualquier otro sitio, baúl inicial incluido.",
+        "Com “Arma garantida no início”: a pistola de autodefesa (uma única bala) conta como uma arma inicial. Pode sair "
+        "no sorteio, com a mesma chance de cada arma (Chris: além da faca; Jill: no lugar da pistola). Nunca cai no "
+        "lugar da faca; se não sair, pode estar em qualquer outro lugar, baú inicial incluído.",
+        "С «Гарантированным оружием в начале»: пистолет самообороны (всего один патрон) считается стартовым оружием. "
+        "Он может выпасть при жеребьёвке с тем же шансом, что и любое оружие (Крис: в дополнение к ножу; Джилл: вместо "
+        "пистолета). Он никогда не оказывается на месте ножа; если он не выпал, он может быть где угодно, включая стартовый сундук.",
+        "配合“开局保证武器”：自卫手枪（只有一发子弹）算作开局武器。它可能被抽中，概率与每种武器相同（克里斯：在小刀之外"
+        "额外获得；吉尔：代替手枪）。它绝不会出现在小刀的位置；若未被抽中，可能出现在其他任何地方，包括开局物品箱。"),
     "lance_flammes_aleatoire": ("Lance-flammes mélangé (Chris)", "Flamethrower shuffled (Chris)",
                                 "火炎放射器をシャッフル（クリス）", "Lanzallamas mezclado (Chris)",
                                 "Lança-chamas embaralhado (Chris)", "Огнемёт перемешан (Крис)", "火焰喷射器随机放置（克里斯）"),
@@ -1594,10 +1600,12 @@ ALLEMAND_ITALIEN = {
                             "generatore del laboratorio."),
     "autodefense_depart": ("Selbstverteidigungspistole zu Beginn möglich", "Pistola di autodifesa possibile all'inizio"),
     "note_autodefense_depart": (
-        "Mit „Garantierte Startwaffe“: Die Selbstverteidigungspistole (nur eine Kugel) kann statt einer Waffe "
-        "herauskommen, mit derselben Chance wie jede. Mit Jill ersetzt sie die Startpistole. Im Spiel zu testen.",
-        "Con «Arma garantita all'inizio»: la pistola di autodifesa (un solo colpo) può uscire al posto di un'arma, "
-        "con la stessa probabilità di ciascuna. Con Jill, sostituisce la pistola iniziale. Da testare in gioco."),
+        "Mit „Garantierte Startwaffe“: Die Selbstverteidigungspistole (nur eine Kugel) zählt als Startwaffe. Sie kann "
+        "ausgelost werden, mit derselben Chance wie jede Waffe (Chris: zusätzlich zum Messer; Jill: statt der Pistole). "
+        "Sie landet nie an der Stelle des Messers; wird sie nicht gezogen, kann sie überall sonst sein, auch in der Startkiste.",
+        "Con «Arma garantita all'inizio»: la pistola di autodifesa (un solo colpo) conta come arma iniziale. Può uscire "
+        "al sorteggio, con la stessa probabilità di ciascuna arma (Chris: oltre al coltello; Jill: al posto della "
+        "pistola). Non finisce mai al posto del coltello; se non esce, può trovarsi ovunque, baule iniziale compreso."),
     'lance_flammes_aleatoire': ('Flammenwerfer gemischt (Chris)', 'Lanciafiamme mescolato (Chris)'),
     'note_lance_flammes_aleatoire': (
         'Der Flammenwerfer wird an die Halterung im geraden Gang der Höhle gehängt, um die Tür zu öffnen. Aktiviert: '
@@ -3732,7 +3740,7 @@ ALLEMAND_ITALIEN.update({
     "ap_jeu_mort_recue": ("DeathLink: {qui} ist gestorben… und du auch!", "DeathLink: {qui} è morto… e anche tu!"),
 })
 T.update({
-    "ap_limites": ("Version de test : Chris (toutes difficultés, Normal et Difficile provisoires) et Jill (Très facile ; Normal et Difficile provisoires). Les armes bonus ne font pas partie d'Archipelago.", 'Test version: Chris (all difficulties, Normal and Hard provisional) and Jill (Very Easy; Normal and Hard provisional). The bonus weapons are not part of Archipelago.', 'テスト版：クリス（全難易度、ノーマルとハードは暫定）とジル（ベリーイージー、ノーマルとハードは暫定）。ボーナス武器は Archipelago に含まれません。', 'Versión de prueba: Chris (todas las dificultades, Normal y Difícil provisionales) y Jill (Muy fácil; Normal y Difícil provisionales). Las armas extra no forman parte de Archipelago.', 'Versão de teste: Chris (todas as dificuldades, Normal e Difícil provisórias) e Jill (Muito fácil; Normal e Difícil provisórias). As armas bônus não fazem parte do Archipelago.', 'Тестовая версия: Крис (все уровни сложности, Нормальный и Сложный — временные) и Джилл (очень лёгкий; Нормальный и Сложный — временные). Бонусное оружие не входит в Archipelago.', '测试版：克里斯（所有难度，普通和困难为暂定）和吉尔（非常简单；普通和困难为暂定）。奖励武器不在 Archipelago 中。'),
+    "ap_limites": ("Version de test : Chris (Très facile et Facile) et Jill (Très facile). Normal et Expert arriveront après leur relevé. Les armes bonus ne font pas partie d'Archipelago.", 'Test version: Chris (Very Easy and Easy) and Jill (Very Easy). Normal and Hard will come after they are surveyed. The bonus weapons are not part of Archipelago.', 'テスト版：クリス（ベリーイージーとイージー）とジル（ベリーイージー）。ノーマルとハードは調査後に追加予定です。ボーナス武器は Archipelago に含まれません。', 'Versión de prueba: Chris (Muy fácil y Fácil) y Jill (Muy fácil). Normal y Difícil llegarán tras su relevamiento. Las armas extra no forman parte de Archipelago.', 'Versão de teste: Chris (Muito fácil e Fácil) e Jill (Muito fácil). Normal e Difícil virão após o levantamento. As armas bônus não fazem parte do Archipelago.', 'Тестовая версия: Крис (очень лёгкий и лёгкий) и Джилл (очень лёгкий). Нормальный и Сложный появятся после их обследования. Бонусное оружие не входит в Archipelago.', '测试版：克里斯（非常简单和简单）和吉尔（非常简单）。普通和困难将在完成调查后加入。奖励武器不在 Archipelago 中。'),
     "ap_point_deathlink": (
         "DeathLink (si la case est cochée) : quand tu meurs, les autres joueurs meurent ; quand l'un d'eux meurt, ton personnage meurt dès qu'il a la main (jamais pendant une porte ou une scène).",
         "DeathLink (if the box is ticked): when you die, the other players die; when one of them dies, your character dies as soon as you have control (never during a door or a scene).",
@@ -3743,7 +3751,7 @@ T.update({
         "DeathLink（勾选时）：你死亡时，其他玩家也会死亡；其他玩家死亡时，你的角色会在你能操作时立即死亡（不会在开门或过场中）。"),
 })
 ALLEMAND_ITALIEN.update({
-    "ap_limites": ('Testversion: Chris (alle Schwierigkeitsgrade, Normal und Schwer vorläufig) und Jill (Sehr leicht; Normal und Schwer vorläufig). Die Bonuswaffen sind nicht Teil von Archipelago.', 'Versione di prova: Chris (tutte le difficoltà, Normale e Difficile provvisorie) e Jill (Molto facile; Normale e Difficile provvisorie). Le armi bonus non fanno parte di Archipelago.'),
+    "ap_limites": ('Testversion: Chris (Sehr leicht und Leicht) und Jill (Sehr leicht). Normal und Schwer kommen nach ihrer Erfassung. Die Bonuswaffen sind nicht Teil von Archipelago.', 'Versione di prova: Chris (Molto facile e Facile) e Jill (Molto facile). Normale e Difficile arriveranno dopo il rilevamento. Le armi bonus non fanno parte di Archipelago.'),
     "ap_point_deathlink": (
         "DeathLink (wenn angehakt): Stirbst du, sterben die anderen Spieler; stirbt einer von ihnen, stirbt deine Figur, sobald du die Kontrolle hast (nie während einer Tür oder Szene).",
         "DeathLink (se la casella è spuntata): quando muori, muoiono gli altri giocatori; quando muore uno di loro, il tuo personaggio muore appena hai il controllo (mai durante una porta o una scena)."),

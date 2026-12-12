@@ -31,7 +31,7 @@ estratégias.
   de tela do jogo, integrados; além dos botões **Iniciar o jogo** e **Adicionar à Steam** (com imagens próprias
   da Steam).
 - **Chris e Jill**: Chris no Muito fácil e no Fácil, Jill no Muito fácil, em novo jogo e em *Mais uma vez*; Normal e
-  Difícil podem ser jogados com os dois (provisórias).
+  Difícil virão após o levantamento.
 - **Windows e Steam Deck**: um app para Windows e um app Linux nativo para o Steam Deck. O app também pode ser
   usado com **controle** (e com os trackpads no Steam Deck).
 - **9 idiomas**: inglês, francês, alemão, italiano, japonês, espanhol, português, russo e chinês (por padrão,
@@ -72,17 +72,17 @@ estratégias.
 
 | Disponível | Em breve |
 |---|---|
-| **Chris, Muito fácil e Fácil** (jogo inteiro levantado, laboratório incluído; Muito fácil por Arver); **Chris, Normal e Difícil: provisórias** (nosso levantamento no Fácil mais os dados de Benn Powell, conferidos com levantamentos curtos; chaves e itens importantes só vão para locais seguros); **Jill, Muito fácil** (jogo inteiro levantado por Nefer; lógica das chaves adaptada: gazua, isqueiro, lança-granadas; opção garrafas vazias do V-JOLT, aleatórias ou sempre antes da Planta 42); **Jill, Normal e Difícil: provisórias** (levantamento no Muito fácil de Nefer mais os dados de Benn Powell). Novo jogo e *Mais uma vez* | Jill no Fácil (falta levantar) |
+| **Chris, Muito fácil e Fácil** (jogo inteiro levantado, laboratório incluído; Muito fácil por Arver); **Jill, Muito fácil** (jogo inteiro levantado por Nefer; lógica das chaves adaptada: gazua, isqueiro, lança-granadas; opção garrafas vazias do V-JOLT, aleatórias ou sempre antes da Planta 42). Novo jogo e *Mais uma vez* | Normal e Difícil para os dois (falta levantar no jogo); Jill no Fácil (falta levantar) |
 | 164 locais: munição (pistola, espingarda e magnum), ervas verdes, vermelhas e azuis, fitas, adagas, granadas de luz, pistola de autodefesa, sprays e kits de primeiros socorros | — |
 | Opções **Chaves aleatórias** e **Itens de enigma aleatórios**, **com lógica**: o jogo sempre pode ser terminado (uma chave nunca fica atrás da porta que abre). Cada item pode ser marcado ou desmarcado; os 3 discos MO um por um. Mansão, pátio, residência e laboratório, enigmas incluídos | O espécime de abelha e a isca sem anzol (o enigma do aquário trava se forem movidos) |
 | **Itens visíveis no chão**: o novo item aparece na sala e na prévia, inclusive itens largados ou revelados durante o jogo (coleira do cão, emblemas do túmulo), itens obtidos ao examinar algo (emblema da lareira, anzol) e itens pegos durante uma cena curta; opção **Baú inicial aleatório** (também em *Mais uma vez*); opção **Chave do armário desde o início** | — |
 | Opção **Armas aleatórias**, escolhendo quais armas misturar (pistola, espingarda, espingarda de assalto, magnum; lança-granadas com Jill) e **Arma garantida no início** (no inventário ao começar, com munição; com Jill, substitui a pistola inicial); opção **Faca inicial aleatória** (você pode começar sem arma!); modelos reais no chão para a faca (a própria faca com Jill), a Samurai Edge e o lança-foguetes ilimitados | O lança-chamas como arma comum, inimigos aleatórios, portas aleatórias |
 | **Cantil**: cantil aleatório (sempre encontrável) e cantil já cheio (2 cargas) | — |
-| Seção **Diversão**: **armas bônus** (Samurai Edge e lança-foguetes com munição ilimitada, cada uma no lugar de um item aleatório) e **cápsula de combustível já cheia** (explode se você correr, for atingido ou atirar!). **Para os loucos**: itens importantes na estufa, **sinalizadores em qualquer lugar**, **emblema dourado embaralhado**, **lança-chamas embaralhado** (Chris: tenha-o consigo antes de pegar o item do corredor da rocha, a porta se fecha atrás de você), **pistola de autodefesa possível no início** (com a arma garantida, a pistola de autodefesa, de uma só bala, pode sair como qualquer arma), **só o final garantido** e **sem lógica** (caos puro, o jogo quase sempre trava) | — |
+| Seção **Diversão**: **armas bônus** (Samurai Edge e lança-foguetes com munição ilimitada, cada uma no lugar de um item aleatório) e **cápsula de combustível já cheia** (explode se você correr, for atingido ou atirar!). **Para os loucos**: itens importantes na estufa, **sinalizadores em qualquer lugar**, **emblema dourado embaralhado**, **lança-chamas embaralhado** (Chris: tenha-o consigo antes de pegar o item do corredor da rocha, a porta se fecha atrás de você), **pistola de autodefesa possível no início** (com a arma garantida, a pistola de autodefesa, de uma só bala, conta como arma inicial: pode sair como qualquer arma, mas nunca no lugar da faca; se não sair, pode estar em qualquer outro lugar, baú inicial incluído), **só o final garantido** e **sem lógica** (caos puro, o jogo quase sempre trava) | — |
 | Aba **Dicas**: onde está cada item importante (área, depois sala exata) e se cada sala esconde algo, cada dica oculta até o clique, com barra de busca. **Spoiler** com um código de cores por tipo de item (chaves, itens de enigma, armas, cura, munição, fitas, itens de defesa), munição das armas escrita por extenso e inventário inicial | — |
 | Aba **Qualidade de vida**: **pular portas** (sem animação de abertura), **janela sem bordas**, **120 FPS** (sem bordas ou em janela), **cursor do mouse escondido** e as configurações de tela do jogo (resolução, taxa de atualização, sincronização vertical); botões **Iniciar o jogo** e **Adicionar à Steam** (atalho não Steam com imagens próprias e, no Steam Deck, controles próprios: trackpad direito = mouse, trackpad esquerdo = rolagem) | — |
 | Windows e **Steam Deck** (testado no jogo com Proton, inclusive no cartão SD); Linux. **Suporte a controle** no app: direcional para se mover, A para confirmar, B para cancelar, LT / RT para trocar de aba, LB / RB para as subabas, analógico direito para rolar | — |
-| **[Archipelago](#archipelago-beta)** (beta): Chris (todas as dificuldades) e Jill (Muito fácil, Normal, Difícil); o mundo é instalado pelo app, o `.yaml` usa as opções do modo solo, o cliente inicia com o jogo; os itens de outros jogadores mostram o logo do Archipelago e o nome real, os itens recebidos vão para um baú à distância; **DeathLink** | Itens dados por uma cena (como o lança-granadas de Barry) |
+| **[Archipelago](#archipelago-beta)** (beta): Chris (Muito fácil, Fácil) e Jill (Muito fácil); o mundo é instalado pelo app, o `.yaml` usa as opções do modo solo, o cliente inicia com o jogo; os itens de outros jogadores mostram o logo do Archipelago e o nome real, os itens recebidos vão para um baú à distância; **DeathLink** | Itens dados por uma cena (como o lança-granadas de Barry) |
 
 **Versão do jogo necessária**: o `bhd.exe` atual da Steam (9.640.360 bytes). O app verifica isso; com qualquer
 outra versão, o randomizer fica inativo e o jogo não é alterado.
@@ -91,8 +91,8 @@ outra versão, o randomizer fica inativo e o jogo não é alterado.
 
 O randomizer já pode ser jogado, mas ainda há muito previsto, mais ou menos nesta ordem:
 
-1. **Outras dificuldades**: falta levantar a Jill no Fácil (novo jogo, *II. Gamer*); levantamentos curtos no Normal
-   e no Difícil confirmariam os dados provisórios, para Chris e Jill.
+1. **Outras dificuldades**: falta levantar a Jill no Fácil (novo jogo, *II. Gamer*); Normal e Difícil
+   precisam de um levantamento completo no jogo, para Chris e Jill (removidos até lá: os dados provisórios esqueciam locais).
 2. **[Archipelago](#archipelago-beta)** (beta): uma partida real com vários jogadores e os itens dados
    por uma cena.
 3. **O lança-chamas** (só Chris): testar no jogo a opção *Para os loucos*.
@@ -143,8 +143,8 @@ o app do randomizer.
 
 ### Limites da beta
 
-- **Chris**: todas as dificuldades (Normal e Difícil com dados provisórios); **Jill**: Muito fácil, Normal e
-  Difícil (provisórias); o Fácil dela ainda não foi levantado.
+- **Chris**: Muito fácil e Fácil; **Jill**: Muito fácil (o Fácil dela ainda não foi levantado). Normal e Difícil
+  virão após o levantamento.
 - As armas bônus não fazem parte do Archipelago.
 
 ## Progresso do levantamento
@@ -205,7 +205,7 @@ O app tem oito abas e um seletor de idioma no canto superior direito (“Automá
 - **Instalação** — pasta do jogo, estado do randomizer e da seed instalada, instalar / atualizar /
   desinstalar a DLL (e a opção de inicialização no Steam Deck).
 - **Gerar uma semente** — com oito subabas:
-  - *Personagem e dificuldade*: Chris (Muito fácil, Fácil; Normal e Difícil provisórias) ou Jill (Muito fácil; Normal e Difícil provisórias); o que só
+  - *Personagem e dificuldade*: Chris (Muito fácil, Fácil) ou Jill (Muito fácil); Normal e Difícil aparecem como «em breve»; o que só
     existe para um personagem só aparece com ele;
   - *Opções*: itens visíveis no chão, baú inicial aleatório;
   - *Armas*: armas aleatórias (com a lista de armas), arma garantida no início, faca inicial aleatória; abaixo, o
@@ -286,7 +286,7 @@ Veja a [versão em inglês](README.en.md#for-developers) (funcionamento, conteú
 - **Testes e levantamento dos itens**: **Arver** (Arnaud L.)
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nomes e conexões das salas, o pular portas da aba *Qualidade de vida*, uma grande ajuda nos levantamentos. A correção do som do elevador do laboratório vem do mod Door Skip de FluffyQuack.
 - **[Archipelago](https://archipelago.gg)**: o randomizer multijogos que permite jogar em multimundo. O **ARCtool** (FluffyQuack) serviu para explorar os arquivos do jogo.
-- Inspirado em randomizers da comunidade (BioRand, o antigo randomizer de Benn Powell). As dificuldades provisórias usam os dados de itens do randomizer de Benn Powell.
+- Inspirado em randomizers da comunidade (BioRand, o antigo randomizer de Benn Powell). Os dados de itens de Benn Powell foram comparados com nossos levantamentos.
 
 ## Licença
 
