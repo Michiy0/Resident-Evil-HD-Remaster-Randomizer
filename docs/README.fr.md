@@ -66,7 +66,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 </tr>
 </table>
 
-## État : version 0.9.9.3.9
+## État : version 0.9.9.4
 
 | Pris en charge | À venir |
 |---|---|
@@ -168,8 +168,8 @@ Pourcentage de pièces relevées en **nouvelle partie** pour chaque personnage e
 | Chris | Difficile | 0/118 (0 %) | 11 | 24 |
 | Jill | Très facile | 118/118 (100 %) | 0 | 258 |
 | Jill | Facile | 0/118 (0 %) | 0 | 0 |
-| Jill | Normal | 0/118 (0 %) | 0 | 0 |
-| Jill | Difficile | 0/118 (0 %) | 0 | 0 |
+| Jill | Normal | 0/118 (0 %) | 0 | 3 |
+| Jill | Difficile | 0/118 (0 %) | 0 | 3 |
 
 Armes bonus : 2/2 identifiées. Mis à jour le 12/12/2026.
 

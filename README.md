@@ -62,7 +62,7 @@ or strategies.
 </tr>
 </table>
 
-## Status: version 0.9.9.3.9
+## Status: version 0.9.9.4
 
 | Supported | Coming |
 |---|---|
@@ -167,8 +167,8 @@ Percentage of rooms surveyed in a **new game**, for each character and difficult
 | Chris | Hard | 0/118 (0%) | 11 | 24 |
 | Jill | Very Easy | 118/118 (100%) | 0 | 258 |
 | Jill | Easy | 0/118 (0%) | 0 | 0 |
-| Jill | Normal | 0/118 (0%) | 0 | 0 |
-| Jill | Hard | 0/118 (0%) | 0 | 0 |
+| Jill | Normal | 0/118 (0%) | 0 | 3 |
+| Jill | Hard | 0/118 (0%) | 0 | 3 |
 
 Bonus weapons: 2/2 identified. Updated 2026-12-12.
 

@@ -48,12 +48,12 @@
 <text x="80" y="272" font-size="14" fill="#e7e9ee">Normal</text>
 <rect x="200" y="261" width="300" height="12" rx="6" fill="#262a33"/>
 <text x="520" y="272" font-size="14" font-weight="700" fill="#e7e9ee">0 %</text>
-<text x="566" y="272" font-size="12" fill="#8a909c">0/118</text>
+<text x="566" y="272" font-size="12" fill="#8a909c">0/118 · 3 objets</text>
 <text x="28" y="302" font-size="14" font-weight="700" fill="#e7e9ee"></text>
 <text x="80" y="302" font-size="14" fill="#e7e9ee">Difficile</text>
 <rect x="200" y="291" width="300" height="12" rx="6" fill="#262a33"/>
 <text x="520" y="302" font-size="14" font-weight="700" fill="#e7e9ee">0 %</text>
-<text x="566" y="302" font-size="12" fill="#8a909c">0/118</text>
+<text x="566" y="302" font-size="12" fill="#8a909c">0/118 · 3 objets</text>
 <line x1="28" y1="324" x2="772" y2="324" stroke="#2c313b"/>
 <text x="28" y="354" font-size="14" font-weight="700" fill="#e7e9ee">Armes bonus</text>
 <rect x="200" y="343" width="300" height="12" rx="6" fill="#262a33"/>
