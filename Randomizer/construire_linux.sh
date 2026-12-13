@@ -1,14 +1,17 @@
 #!/bin/sh
-# Construit Resident Evil HD Remaster Randomizer (un seul fichier, à lancer sur Linux ou Steam Deck en mode Bureau).
+# Construit Resident Evil HD Remaster Randomizer (un seul fichier, à lancer sur Linux ou Steam Deck en mode Bureau),
+# pour la NOUVELLE appli (point d'entrée : lancer.pyw, paquet appli/). Équivalent de Randomizer/construire_linux.sh.
 # Prérequis une seule fois (Ubuntu / WSL) :
 #   sudo apt install python3 python3-venv python3-tk gcc-mingw-w64-i686
 # Le script crée son propre environnement Python (openpyxl, pyinstaller) dans ~/.randomizer-venv.
+# Fonctionne là où il est posé : dans prototype_appli/ (fichiers de Randomizer/ à côté) ou dans Randomizer/.
 set -e
 cd "$(dirname "$0")"
 ICI="$(pwd)"
+if [ -f ../Randomizer/generateur_seed.py ]; then RES="$(cd ../Randomizer && pwd)"; else RES="$ICI"; fi
 
-[ -f ../DLL/xinput1_4.dll ] || sh ../DLL/compiler.sh
-[ -f icone.png ] || python3 creer_icone.py
+[ -f "$RES/../DLL/xinput1_4.dll" ] || sh "$RES/../DLL/compiler.sh"
+[ -f "$RES/icone.png" ] || python3 "$RES/creer_icone.py"
 
 VENV="$HOME/.randomizer-venv"
 if [ ! -x "$VENV/bin/python" ]; then
@@ -17,15 +20,15 @@ if [ ! -x "$VENV/bin/python" ]; then
 fi
 
 "$VENV/bin/python" -m PyInstaller --noconfirm --clean --onefile --windowed --name "Resident Evil HD Remaster Randomizer" \
-    --add-data "$ICI/logo_entete.png:." \
-    --distpath "$ICI/dist" --workpath /tmp/rehdr_randomizer_build --specpath /tmp/rehdr_randomizer_build \
-    --add-data "$ICI/../donnees_randomizer_RE1.xlsx:." \
-    --add-data "$ICI/../DLL/xinput1_4.dll:." \
-    --add-data "$ICI/icone.png:." \
-    --add-data "$ICI/steam_jaquette.png:." --add-data "$ICI/steam_banniere.png:." \
-    --add-data "$ICI/steam_fond.png:." --add-data "$ICI/steam_logo.png:." --add-data "$ICI/manette_steam_deck.vdf:." \
-    --add-data "$ICI/archipelago_donnees.json:." \
-    --add-data "$ICI/re_hd_remaster.apworld:." \
-    --add-data "$ICI/touche_LT.png:." --add-data "$ICI/touche_RT.png:." --add-data "$ICI/touche_LB.png:." --add-data "$ICI/touche_RB.png:." \
-    application.py
+    --paths "$RES" --collect-submodules appli \
+    --add-data "$RES/logo_entete.png:." \
+    --distpath "$ICI/dist" --workpath /tmp/rehdr_appli_build --specpath /tmp/rehdr_appli_build \
+    --add-data "$RES/../donnees_randomizer_RE1.xlsx:." \
+    --add-data "$RES/../DLL/xinput1_4.dll:." \
+    --add-data "$RES/icone.png:." \
+    --add-data "$RES/steam_jaquette.png:." --add-data "$RES/steam_banniere.png:." \
+    --add-data "$RES/steam_fond.png:." --add-data "$RES/steam_logo.png:." --add-data "$RES/manette_steam_deck.vdf:." \
+    --add-data "$RES/archipelago_donnees.json:." \
+    --add-data "$RES/re_hd_remaster.apworld:." \
+    "$ICI/lancer.pyw"
 echo "OK : $ICI/dist/Resident Evil HD Remaster Randomizer"

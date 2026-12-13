@@ -33,8 +33,7 @@ tempi o strategie.
   (con le sue immagini Steam).
 - **Chris e Jill**: Chris in Molto facile e Facile, Jill in Molto facile, in nuova partita e in *Ancora una volta*;
   Normale e Difficile arriveranno dopo il rilevamento.
-- **Windows e Steam Deck**: un'app per Windows e un'app Linux nativa per Steam Deck. L'app si usa anche con il
-  **controller** (e con i trackpad su Steam Deck).
+- **Windows e Steam Deck**: un'app per Windows e un'app Linux nativa per Steam Deck.
 - **9 lingue**: inglese, francese, tedesco, italiano, giapponese, spagnolo, portoghese, russo e cinese (per
   impostazione predefinita, la lingua del sistema).
 - **Progetto della community**: ogni giocatore può aiutare a rilevare gli oggetti del gioco con la modalità
@@ -48,24 +47,23 @@ tempi o strategie.
 
 <table>
 <tr>
-<td align="center"><img src="../images/appli_generer_en.png" alt="Genera un seed" width="420"><br><sub>Genera un seed: chiavi e oggetti degli enigmi</sub></td>
-<td align="center"><img src="../images/appli_installation_en.png" alt="Installazione" width="420"><br><sub>Installazione: la DLL in un clic</sub></td>
+<td align="center"><img src="../images/appli_generer_en.png" alt="Genera un seed: personaggio, difficoltà e il riquadro «Il tuo seed»" width="420"><br><sub>Genera un seed: personaggio, difficoltà e il riquadro «Il tuo seed»</sub></td>
+<td align="center"><img src="../images/appli_accueil_en.png" alt="Home: il gioco, la DLL, poi un seed" width="420"><br><sub>Home: il gioco, la DLL, poi un seed</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="../images/appli_difficulte_en.png" alt="Personaggio e difficoltà: quale risposta scegliere nel gioco" width="420"><br><sub>Personaggio e difficoltà: quale risposta scegliere nel gioco</sub></td>
-<td align="center"><img src="../images/appli_spoiler_en.png" alt="Spoiler" width="420"><br><sub>Spoiler: l'elenco completo delle modifiche, colorato per tipo di oggetto</sub></td>
+<td align="center"><img src="../images/appli_cles_en.png" alt="Chiavi e oggetti degli enigmi, elenchi aperti" width="420"><br><sub>Chiavi e oggetti degli enigmi, elenchi aperti</sub></td>
+<td align="center"><img src="../images/appli_spoiler_en.png" alt="Spoiler: l'elenco completo delle modifiche, colorato per tipo di oggetto" width="420"><br><sub>Spoiler: l'elenco completo delle modifiche, colorato per tipo di oggetto</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="../images/appli_options_en.png" alt="Per i pazzi: solo il finale garantito, senza logica, serra, razzi di segnalazione, emblema dorato" width="420"><br><sub>Per i pazzi: solo il finale garantito, senza logica, serra, razzi di segnalazione, emblema dorato</sub></td>
-<td align="center"><img src="../images/appli_armes_en.png" alt="Armi: armi casuali, arma e coltello iniziali, borraccia" width="420"><br><sub>Armi: armi casuali, arma e coltello iniziali, borraccia</sub></td>
-</tr>
-<tr>
+<td align="center"><img src="../images/appli_fous_en.png" alt="Per i folli: ogni opzione con il suo livello di rischio" width="420"><br><sub>Per i folli: ogni opzione con il suo livello di rischio</sub></td>
 <td align="center"><img src="../images/appli_indices_en.png" alt="Indizi: uno alla volta" width="420"><br><sub>Indizi: uno alla volta</sub></td>
-<td align="center"><img src="../images/appli_qualite_en.png" alt="Qualità della vita: impostazioni dello schermo, salto delle porte, cursore nascosto" width="420"><br><sub>Qualità della vita: impostazioni dello schermo, salto delle porte, cursore nascosto</sub></td>
 </tr>
 <tr>
+<td align="center"><img src="../images/appli_qualite_en.png" alt="Qualità della vita: impostazioni dello schermo, salto delle porte, cursore nascosto" width="420"><br><sub>Qualità della vita: impostazioni dello schermo, salto delle porte, cursore nascosto</sub></td>
 <td align="center"><img src="../images/appli_archipelago_en.png" alt="Archipelago: barra di stato, connessione e promemoria del baule a distanza" width="420"><br><sub>Archipelago: barra di stato, connessione e promemoria del baule a distanza</sub></td>
-<td align="center"><img src="../images/appli_archipelago_jeu_en.png" alt="Archipelago, In gioco: come funziona il baule a distanza e i suoi tasti" width="420"><br><sub>Archipelago, In gioco: come funziona il baule a distanza e i suoi tasti</sub></td>
+</tr>
+<tr>
+<td align="center" colspan="2"><img src="../images/appli_archipelago_jeu_en.png" alt="Archipelago, In gioco: come funziona il baule a distanza e i suoi tasti" width="420"><br><sub>Archipelago, In gioco: come funziona il baule a distanza e i suoi tasti</sub></td>
 </tr>
 </table>
 
@@ -82,7 +80,7 @@ tempi o strategie.
 | Sezione **Divertimento**: **armi bonus** (Samurai Edge e lanciarazzi con munizioni illimitate, ognuna al posto di un oggetto a caso) e **capsula di carburante già piena** (esplode se corri, vieni colpito o spari!). **Per i pazzi**: oggetti importanti nella serra, **razzi di segnalazione ovunque**, **emblema dorato mescolato**, **lanciafiamme mescolato** (Chris: tienilo con te prima di raccogliere l'oggetto del corridoio del masso, la porta si chiude dietro di te), **pistola di autodifesa possibile all'inizio** (con l'arma garantita, la pistola di autodifesa, con un solo colpo, conta come arma iniziale: può uscire come qualsiasi arma, ma mai al posto del coltello; se non esce, può trovarsi ovunque, baule iniziale compreso), **solo il finale garantito** e **senza logica** (caos puro, la partita è quasi sempre bloccata) | — |
 | Scheda **Indizi**: dove si trova ogni oggetto importante (zona, poi stanza esatta) e se ogni stanza nasconde qualcosa, ogni indizio nascosto fino al clic, con barra di ricerca. **Spoiler** con un codice colore per tipo di oggetto (chiavi, oggetti degli enigmi, armi, cure, munizioni, nastri, oggetti di difesa), munizioni delle armi scritte per esteso e inventario iniziale | — |
 | Scheda **Qualità della vita**: **salto delle porte** (niente animazione di apertura), **finestra senza bordi**, **120 FPS** (senza bordi o in finestra), **cursore del mouse nascosto** e le impostazioni dello schermo del gioco (risoluzione, frequenza dello schermo, sincronizzazione verticale); pulsanti **Avvia il gioco** e **Aggiungi a Steam** (collegamento non Steam con le sue immagini e, su Steam Deck, i suoi comandi: trackpad destro = mouse, trackpad sinistro = scorrimento) | — |
-| Windows e **Steam Deck** (testato in gioco con Proton, anche su scheda SD); Linux. **Supporto del controller** nell'app: croce direzionale per muoversi, A per confermare, B per annullare, LT / RT per cambiare scheda, LB / RB per le sottoschede, stick destro per scorrere | — |
+| Windows e **Steam Deck** (testato in gioco con Proton, anche su scheda SD); Linux. **App ridisegnata** (0.9.10): barra laterale, tutto in una pagina, preimpostazioni, avvio rapido | — |
 | **[Archipelago](#archipelago-beta)** (beta): Chris (Molto facile, Facile) e Jill (Molto facile); il mondo si installa dall'app, il `.yaml` riprende le opzioni della modalità singola, il client si avvia con il gioco; gli oggetti degli altri giocatori mostrano il logo Archipelago e il loro vero nome, gli oggetti ricevuti vanno in un baule a distanza; **DeathLink** | Oggetti dati da una scena (come il lanciagranate di Barry) |
 
 **Versione del gioco richiesta**: il `bhd.exe` attuale di Steam (9.640.360 byte). L'app lo controlla; con
@@ -163,7 +161,7 @@ Percentuale di stanze rilevate in una **nuova partita**, per personaggio e diffi
 1. Scarica `ResidentEvilHDRemasterRandomizer-v…-windows.zip` dalle
    **[Releases](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest)** ed estrailo dove vuoi.
 2. Avvia `Resident Evil HD Remaster Randomizer.exe`. La cartella del gioco viene trovata da sola (altrimenti: **Sfoglia…**).
-3. Scheda **Installazione**: clicca su **Installa la DLL** (una volta). Si sblocca la scheda **Genera un seed**.
+3. Pagina **Home**: clicca su **Installa la DLL** (una volta). Si sblocca la pagina **Genera un seed**.
 4. Scegli le opzioni e clicca su **Genera il seed** (lascia spuntata «Installa il seed nel gioco»).
 5. Avvia il gioco da Steam con il **personaggio e la difficoltà scelti nell'app** (Chris, Facile per
    impostazione predefinita). Per Facile, alla domanda sul tuo stile di gioco scegli la 2ª risposta,
@@ -184,7 +182,7 @@ L'app ha una **versione Linux nativa** (senza Proton); il gioco continua a girar
 1. In **modalità desktop**, scarica `ResidentEvilHDRemasterRandomizer-v…-linux.tar.gz` ed estrailo.
 2. Fai doppio clic su `Resident Evil HD Remaster Randomizer` (se serve: clic destro → *Proprietà* →
    *Permessi* → «È eseguibile»). Il gioco viene trovato nella tua libreria Steam, anche su scheda SD.
-3. Scheda **Installazione**: **Installa la DLL**, poi **Copia** l'opzione di avvio e incollala una volta in
+3. Pagina **Home**: **Installa la DLL**, poi **Copia** l'opzione di avvio e incollala una volta in
    Steam (*Proprietà del gioco → Opzioni di avvio*):
    ```
    WINEDLLOVERRIDES="xinput1_4=n,b" %command%
@@ -200,45 +198,40 @@ destro = mouse, trackpad sinistro = scorrimento). Il pulsante **Esci**, in alto 
 
 ## Utilizzo
 
-L'app ha otto schede e un selettore della lingua in alto a destra («Automatica» = lingua del sistema).
+L'app ha una **barra laterale** a sinistra con sette pagine. In fondo alla barra: **Aggiungi a Steam**, gli
+aggiornamenti (canale **Stabile** o **Test**) e la lingua («Automatico» = lingua del sistema, altrimenti inglese).
+Il pulsante ☰ riduce la barra alle sue icone. In alto in ogni pagina: lo stato del gioco (randomizer installato,
+seed installato) e il pulsante **Avvia il gioco**.
 
-- **Installazione** — cartella del gioco, stato del randomizer e del seed installato, installare / aggiornare
-  / disinstallare la DLL (e l'opzione di avvio su Steam Deck).
-- **Genera un seed** — con otto sottoschede:
-  - *Personaggio e difficoltà*: Chris (Molto facile, Facile) o Jill (Molto facile); Normale e Difficile appaiono come «in arrivo»; ciò che
-    esiste solo per un personaggio si vede solo con lui;
-  - *Opzioni*: oggetti visibili a terra, baule iniziale casuale;
-  - *Armi*: armi casuali (con l'elenco delle armi), arma garantita all'inizio, coltello iniziale casuale; sotto, la
-    *Borraccia* (casuale, già piena);
-  - *Chiavi e oggetti degli enigmi*: chiavi e oggetti degli enigmi casuali, ognuno con il suo elenco (*Disco MO*
-    apre i 3 dischi, *Vecchia chiave* le 5 vecchie chiavi); con Jill, una terza scheda: *Bottiglie vuote
-    (V-JOLT)*;
-  - *Per i pazzi*: solo il finale garantito; senza logica; oggetti importanti nella serra; razzi di segnalazione
-    ovunque; emblema dorato mescolato; lanciafiamme mescolato (Chris: raccogli l'oggetto del corridoio del masso
-    solo con il lanciafiamme, la porta si chiude dietro di te); pistola di autodifesa possibile all'inizio;
-  - *Nemici*: nemici casuali (in arrivo);
-  - *Porte*: porte casuali, ogni porta porta a un'altra stanza (in arrivo);
-  - *Divertimento*: armi bonus (Samurai Edge, lanciarazzi o entrambi) e capsula di carburante già piena;
-  - **Genera il seed**, con il seed (o «Casuale») accanto — stesso seed + stesse opzioni = stesso risultato.
-- **Spoiler** — l'inventario iniziale e l'elenco completo delle modifiche in una tabella, colorata per tipo di
-  oggetto, con ricerca e ordinamento, nascosto finché non spunti *Mostra lo spoiler*.
-- **Indizi** — dove si trova ogni oggetto importante e se ogni stanza nasconde qualcosa; ogni casella resta
-  nascosta fino al clic, con barra di ricerca. Gli oggetti hanno gli stessi colori dello spoiler.
-- **Qualità della vita** — le impostazioni dello schermo del gioco (risoluzione, frequenza dello schermo,
-  schermo intero / finestra / finestra senza bordi, 30 / 60 / 120 FPS, sincronizzazione verticale; ciò che non vale
-  per la modalità scelta è in grigio), poi salto delle porte e cursore nascosto. Applicate al prossimo avvio.
-- **Archipelago** (beta) — installare il mondo, creare il tuo `.yaml`, connettersi (il client si avvia con il
-  gioco) e come funziona il baule a distanza (vedi [Archipelago](#archipelago-beta)).
-- **Aiuta il progetto** — modalità rilevamento e barre di avanzamento.
-- **Info** — i ringraziamenti e un link a questa pagina.
+- **Home** — tre passaggi, ognuno con una ✓ quando è fatto: la **cartella del gioco**, la **DLL del randomizer**
+  (installare, aggiornare, disinstallare; su Linux / Steam Deck, l'opzione di avvio da copiare in Steam) e il
+  **seed installato**.
+- **Genera un seed** — si sblocca con la DLL installata. Una fila di schede in alto: *Personaggio e difficoltà*,
+  *Armi e baule*, *Chiavi e oggetti degli enigmi*, *Per i folli*, *Divertimento*, *Nemici* e *Porte* (queste due in
+  arrivo). Ogni opzione è una riga con il suo interruttore e una spiegazione, colorata secondo il rischio (grigio:
+  info, ambra: attenzione, rosso: può rendere la partita impossibile); gli elenchi (armi, chiavi, oggetti degli
+  enigmi…) si aprono sotto la loro opzione. Chris e Jill sono due grandi schede; le difficoltà non ancora rilevate
+  sono in grigio. In basso resta visibile il riquadro **Il tuo seed**: personaggio e difficoltà, numero di opzioni
+  attive, **preimpostazioni** (Scoperta, Classico, Caos, o le tue, salvate con un nome), il seed (il dado ne
+  sceglie uno a caso) e **Genera il seed** — stesso seed + stesse opzioni = stesso risultato. Lascia spuntata
+  *Installa il seed nel gioco* per installarlo subito (gioco chiuso).
+- **Il mio seed** — **Indizi** (dov'è ogni oggetto importante, zona e poi stanza esatta, e cosa nasconde ogni
+  stanza; ogni indizio resta nascosto fino al clic) e **Spoiler** (inventario iniziale e tutte le modifiche, a
+  colori per tipo di oggetto, con ricerca e ordinamento; nascosto dietro un velo finché non clicchi *Mostra lo
+  spoiler*).
+- **Qualità della vita** — le impostazioni video del gioco (risoluzione, frequenza, schermo intero / finestra /
+  senza bordi, 30 / 60 / 120 FPS, sincronizzazione verticale), salto delle porte e cursore nascosto. Applicate al
+  prossimo avvio del gioco.
+- **Archipelago** (beta) — quattro sottopagine: *Gioca* (connessione, DeathLink), *Prepara apworld / yaml*, *In
+  gioco* (il baule a distanza e i suoi tasti) e *Registro* (vedi [Archipelago](#archipelago-beta)).
+- **Aiuta il progetto** — la modalità rilevamento e le barre di avanzamento (vedi sotto).
+- **Crediti** — autore, tester, ringraziamenti.
 
-In basso nella finestra, **Avvia il gioco** lo avvia tramite Steam, e **Aggiungi a Steam** aggiunge l'app alla
-tua libreria Steam con le sue immagini (chiudi prima Steam).
+I messaggi (seed generato, DLL installata…) compaiono in una fascia in fondo alla finestra che sparisce da sola.
+L'app non scrive nella cartella del gioco mentre il gioco è aperto.
 
-**Controller**: appena tocchi un controller, una cornice rossa mostra l'elemento scelto. Croce direzionale o
-stick sinistro per muoverti, **A** per confermare (aprire un menu a tendina, poi A per scegliere), **B** per
-annullare, **LT / RT** per cambiare scheda, **LB / RB** per le sottoschede, stick destro per scorrere; LT / RT e
-LB / RB appaiono ai lati delle schede. Muovere il mouse torna alla modalità mouse.
+**Controller**: l'app non si usa più con il controller (mouse e tastiera). È prevista un'app a parte, fatta per
+Steam Deck.
 
 ### Compatibilità
 

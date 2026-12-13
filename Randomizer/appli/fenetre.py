@@ -1,0 +1,661 @@
+"""Fenêtre principale : barre latérale, en-tête, pages construites à la demande, tâches de fond.
+
+Démarrage : la fenêtre s'affiche tout de suite (rien de lourd n'est importé) ; generateur_seed (openpyxl),
+la recherche du jeu, le SHA-256 de bhd.exe et la vérification des mises à jour partent dans des fils. Chaque page
+n'est construite qu'à sa première visite ; changer de langue détruit les pages, la page visible est refaite seule."""
+import os
+from pathlib import Path
+import queue
+import sys
+import threading
+import tkinter as tk
+import webbrowser
+from tkinter import ttk
+
+from . import i18n, systeme, theme
+from .theme import C, icone
+from .widgets import Bouton, Defilable, Infobulle, Pastille, case_icone, logo_steam, logo_steam_officiel
+
+PAGES = ("accueil", "generer", "seed", "qualite", "archipelago", "projet", "credits")
+TITRES = {"accueil": "nav_accueil", "generer": "onglet_generer", "seed": "nav_seed", "qualite": "onglet_qualite",
+          "archipelago": "onglet_archipelago", "projet": "onglet_aide", "credits": "credits"}
+VERROUILLEES = {"generer", "seed"}                 # seulement avec la DLL installée et à jour
+VERIF_MAJ_MS = 10 * 60 * 1000
+
+
+class Application(tk.Tk):
+    def __init__(self):
+        if systeme.SOUS_WINDOWS:
+            try:
+                import ctypes
+                ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Michiy0.ResidentEvilHDRandomizer")
+            except (OSError, AttributeError):
+                pass
+        super().__init__()
+        self.withdraw()
+        from .version import PROTOTYPE
+        self.title(f"{systeme.NOM_APPLI} v{systeme.VERSION}" + (" — prototype" if PROTOTYPE else ""))
+        l, h = self.winfo_screenwidth(), self.winfo_screenheight()
+        self.minsize(960, 600)
+        # plus large que haute (Jojo, 12/12/2026 : tuiles trop serrées en 1240) ; centrée, sans dépasser l'écran
+        # (Steam Deck 1280×800 : elle prend toute la largeur disponible)
+        largeur, hauteur = min(1480, l - 40), min(820, h - 80)
+        self.geometry(f"{largeur}x{hauteur}+{max(0, (l - largeur) // 2)}+{max(0, (h - hauteur) // 3)}")
+        icone_ico = systeme.ressource("icone.ico" if systeme.SOUS_WINDOWS else "icone.png")
+        try:
+            if icone_ico and systeme.SOUS_WINDOWS:
+                self.iconbitmap(default=str(icone_ico))
+            elif icone_ico:
+                self.iconphoto(True, tk.PhotoImage(file=str(icone_ico)))
+        except tk.TclError:
+            pass
+        self.prefs = systeme.Preferences()
+        self.preference_langue = self.prefs.get("langue", "auto")
+        import textes
+        self.langue = textes.langue_systeme() if self.preference_langue == "auto" else self.preference_langue
+        self.P = theme.Polices(self.langue)
+        theme.appliquer(self, self.P)
+
+        self.file = queue.Queue()                    # (fonction, résultat) des fils, traités par la boucle Tk
+        self.gen = self.modele = None
+        self.en_attente_gen = []
+        self.etat = systeme.EtatJeu()
+        self.dossier_jeu = tk.StringVar(self, self.prefs.get("dossier_jeu", ""))
+        self.dernier_resultat = None                 # (messages, seed, ok) de la dernière génération
+        self.resultat_maj = None
+        self.versions_test = tk.BooleanVar(self, self.prefs.get("versions_test") == "1")
+        self.pages, self.page = {}, None
+        self.construire()
+        self.after(30, self._lire_file)
+
+        # tout ce qui est lent part dans des fils
+        self.executer(self._charger_metier, self._metier_pret)
+        self.executer(self._chercher_maj, self._maj_recue)
+        self.after(VERIF_MAJ_MS, self._verif_reguliere)
+        self.bind_all("<MouseWheel>", lambda e: self._molette(e, -1 if e.delta > 0 else 1))
+        self.bind_all("<Button-4>", lambda e: self._molette(e, -1))
+        self.bind_all("<Button-5>", lambda e: self._molette(e, 1))
+        self.afficher("accueil")
+        self.update_idletasks()
+        theme.barre_titre_sombre(self)
+        self.deiconify()
+
+    # ------------------------------------------------------------------ outils
+    def t(self, cle, **valeurs):
+        return i18n.tr(cle, self.langue, **valeurs)
+
+    def executer(self, travail, fin=None, *args):
+        """Lance travail(*args) dans un fil ; fin(résultat ou exception) est appelée ensuite dans le fil Tk."""
+        def fil():
+            try:
+                r = travail(*args)
+            except Exception as e:                  # l'erreur est rendue à fin, jamais perdue
+                r = e
+            if fin:
+                self.file.put((fin, r))
+        threading.Thread(target=fil, daemon=True).start()
+
+    def _lire_file(self):
+        try:
+            while True:
+                fin, r = self.file.get_nowait()
+                try:
+                    fin(r)
+                except tk.TclError:              # page détruite entre-temps (changement de langue) : sans objet
+                    pass
+        except queue.Empty:
+            pass
+        self.after(30, self._lire_file)
+
+    def quand_metier_pret(self, fonction):
+        """Appelle fonction() dès que generateur_seed est chargé (tout de suite s'il l'est déjà)."""
+        if self.gen:
+            fonction()
+        else:
+            self.en_attente_gen.append(fonction)
+
+    def toast(self, texte, ton="ok"):
+        """Petit message en bas de la fenêtre, effacé après quelques secondes (remplace les boîtes d'info)."""
+        couleur = theme.TONS.get(ton, C["texte"])
+        self.bandeau.configure(text=f"  {texte}  ", fg=couleur, bg=C["carte"])
+        self.bandeau.place(relx=.5, rely=1, y=-18, anchor="s")
+        self.bandeau.lift()
+        if getattr(self, "_toast", None):
+            self.after_cancel(self._toast)
+        bandeau = self.bandeau
+        self._toast = self.after(4500, lambda: bandeau.winfo_exists() and bandeau.place_forget())
+
+    def _molette(self, e, sens):
+        w = self.winfo_containing(e.x_root, e.y_root)
+        while w is not None:
+            if isinstance(w, (tk.Text, ttk.Treeview, ttk.Combobox)):
+                return
+            if isinstance(w, Defilable):
+                w.defiler(3 * sens)
+                return
+            w = w.master
+
+    # ------------------------------------------------------------------ chargement en arrière-plan
+    def _charger_metier(self):
+        import generateur_seed
+        dossier = self.dossier_jeu.get() or systeme.trouver_jeu()
+        return generateur_seed, dossier, systeme.etat_jeu(dossier)
+
+    def _metier_pret(self, r):
+        if isinstance(r, Exception):
+            self.toast(str(r), "danger")
+            return
+        self.gen, dossier, etat = r
+        from .modele import Modele
+        self.modele = Modele(self, self.gen)
+        if not self.dossier_jeu.get():
+            self.dossier_jeu.set(dossier)
+        self.dossier_jeu.trace_add("write", lambda *_: self.actualiser_etat())
+        self._etat_recu(etat)
+        for f in self.en_attente_gen:
+            f()
+        self.en_attente_gen.clear()
+
+    def actualiser_etat(self):
+        """Relit l'état du jeu (dans un fil : le SHA-256 de bhd.exe ne bloque jamais l'interface)."""
+        self.prefs.set("dossier_jeu", self.dossier_jeu.get())
+        self.executer(systeme.etat_jeu, self._etat_recu, self.dossier_jeu.get())
+
+    def _etat_recu(self, etat):
+        if isinstance(etat, Exception):
+            return
+        self.etat = etat
+        self._peindre_rail()
+        self._peindre_entete()
+        for page in self.pages.values():
+            page.etat_change(etat)
+        if self.page in VERROUILLEES and not etat.pret:
+            self.afficher("accueil")
+
+    # ------------------------------------------------------------------ construction
+    def construire(self):
+        self.racine = tk.Frame(self, bg=C["fond"])
+        self.racine.pack(fill="both", expand=True)
+        self.construire_rail()
+        principal = tk.Frame(self.racine, bg=C["fond"])
+        principal.pack(side="left", fill="both", expand=True)
+        self.construire_entete(principal)
+        self.zone = tk.Frame(principal, bg=C["fond"])
+        self.zone.pack(fill="both", expand=True, padx=32, pady=(0, 24))
+        self.bandeau = tk.Label(self.racine, font=self.P(10, "bold"), pady=8)
+
+    def construire_rail(self):
+        P = self.P
+        rail = self.rail = tk.Frame(self.racine, bg=C["rail"], width=232)
+        rail.pack(side="left", fill="y")
+        rail.pack_propagate(False)
+        haut = self.rail_haut = tk.Frame(rail, bg=C["rail"])
+        haut.pack(fill="x", padx=12, pady=(18, 22))
+        # bouton « ☰ » (comme sur mobile) : réduit la barre à ses icônes, ou la redéplie
+        self.bouton_rail = tk.Label(haut, text="\uE700" if P.icones else "☰", font=P.icone(13), fg=C["doux"],
+                                    bg=C["rail"], cursor="hand2", width=2, pady=6)
+        self.bouton_rail.pack(side="left")
+        self.bouton_rail.bind("<ButtonRelease-1>", lambda _: self.basculer_rail())
+        self.bouton_rail.bind("<Enter>", lambda _: self.bouton_rail.configure(bg=C["panneau"], fg=C["texte"]))
+        self.bouton_rail.bind("<Leave>", lambda _: self.bouton_rail.configure(bg=C["rail"], fg=C["doux"]))
+        self.rail_marque = tk.Frame(haut, bg=C["rail"])
+        self.rail_marque.pack(side="left", padx=(8, 0))
+        logo = systeme.ressource("logo_entete.png")
+        try:
+            self._logo = tk.PhotoImage(file=str(logo)) if logo else None
+        except tk.TclError:
+            self._logo = None
+        if self._logo:
+            tk.Label(self.rail_marque, image=self._logo, bg=C["rail"]).pack(side="left", padx=(0, 10))
+        noms = tk.Frame(self.rail_marque, bg=C["rail"])
+        noms.pack(side="left")
+        tk.Label(noms, text="RE HD REMASTER", font=P(9, "bold"), fg=C["discret"], bg=C["rail"]).pack(anchor="w")
+        tk.Label(noms, text="Randomizer", font=P(15, "bold", titre=True), fg=C["texte"], bg=C["rail"]).pack(anchor="w")
+
+        self.entrees, self.bulles_rail = {}, []
+        for nom in PAGES:
+            ligne = tk.Frame(rail, bg=C["rail"], cursor="hand2")
+            ligne.pack(fill="x", padx=12, pady=1)
+            barre = tk.Frame(ligne, bg=C["rail"], width=3)
+            barre.pack(side="left", fill="y")
+            case, ic = case_icone(ligne, P, nom, 13, 34, 24, bg=C["rail"])
+            case.pack(side="left", padx=(12, 8), pady=6)
+            ic.case = case
+            lib = tk.Label(ligne, text=self.t(TITRES[nom]), font=P(10, "bold"), bg=C["rail"], anchor="w")
+            lib.pack(side="left", fill="x", expand=True)
+            cadenas = tk.Label(ligne, text="", font=P.icone(9), bg=C["rail"], fg=C["grise"])
+            cadenas.pack(side="right", padx=10)
+            for w in (ligne, ic, case, lib, cadenas):
+                w.bind("<ButtonRelease-1>", lambda _, n=nom: self.afficher(n))
+                w.bind("<Enter>", lambda _, n=nom: self._peindre_entree(n, True))
+                w.bind("<Leave>", lambda _, n=nom: self._peindre_entree(n, False))
+            self.entrees[nom] = (ligne, barre, ic, lib, cadenas)
+            self.bulles_rail.append((Infobulle(ic, P, "", cote="droite"), self.t(TITRES[nom])))
+
+        # pied de la barre : « Ajouter à Steam » (une action, présentée comme une entrée), puis les réglages
+        pied_rail = tk.Frame(rail, bg=C["rail"])
+        pied_rail.pack(side="bottom", fill="x")
+        ligne = tk.Frame(pied_rail, bg=C["rail"], cursor="hand2")
+        # trait de séparation au-dessus d'« Ajouter à Steam » (Jojo, 12/12/2026) : il sépare les pages des actions
+        tk.Frame(pied_rail, bg=C["bord"], height=1).pack(side="top", fill="x", padx=16, pady=(0, 10))
+        ligne.pack(side="top", fill="x", padx=12, pady=(0, 4))
+        tk.Frame(ligne, bg=C["rail"], width=3).pack(side="left", fill="y")
+        # logo dessiné dans l'esprit de celui de Steam (deux images : fond de la barre et fond au survol)
+        taille_logo = round(20 * self.tk.call("tk", "scaling") / 1.333)
+        # le vrai logo, pris dans l'installation de Steam ; notre dessin seulement si on ne le trouve pas
+        images = {fond: logo_steam_officiel(taille_logo, C[fond], C["doux"]) or logo_steam(taille_logo, C[fond],
+                                                                                          C["doux"])
+                  for fond in ("rail", "panneau")}
+        ic = tk.Label(ligne, image=images["rail"], bg=C["rail"], borderwidth=0, width=taille_logo + 8)
+        ic.pack(side="left", padx=(12, 8), pady=9)
+        lib = tk.Label(ligne, text=self.t("ajouter_steam"), font=P(10, "bold"), bg=C["rail"], fg=C["doux"],
+                       anchor="w")
+        lib.pack(side="left", fill="x", expand=True)
+        for w in (ligne, ic, lib):
+            w.bind("<ButtonRelease-1>", lambda _: self.ajouter_steam())
+            w.bind("<Enter>", lambda _, l=(ligne, ic, lib): ([x.configure(bg=C["panneau"]) for x in l],
+                                                              ic.configure(image=images["panneau"])))
+            w.bind("<Leave>", lambda _, l=(ligne, ic, lib): ([x.configure(bg=C["rail"]) for x in l],
+                                                              ic.configure(image=images["rail"])))
+        self.entree_steam = (ic, lib)
+        self.bulles_rail.append((Infobulle(ic, P, "", cote="droite"), self.t("ajouter_steam")))
+        bas = self.rail_bas = tk.Frame(pied_rail, bg=C["rail"])
+        bas.pack(side="bottom", fill="x", padx=20, pady=18)
+        # barre réduite : à la place des réglages du bas, une icône de langue (redéplie la barre) et la version
+        reduit = self.rail_bas_reduit = tk.Frame(pied_rail, bg=C["rail"])
+        # mises à jour (Jojo, 12/12/2026) : l'icône d'état reste visible en barre réduite ; un clic redéplie la barre
+        # sur la zone des mises à jour (avec le bouton « Mettre à jour » s'il y en a une)
+        self.maj_icone_reduit = tk.Label(reduit, font=P.icone(13), bg=C["rail"], cursor="hand2", padx=6, pady=4,
+                                         highlightthickness=1, highlightbackground=C["bord"],
+                                         highlightcolor=C["bord"])
+        self.maj_icone_reduit.pack(pady=(0, 4))
+        self.maj_icone_reduit.bind("<ButtonRelease-1>", lambda _: self.basculer_rail())
+        self.bulle_maj_reduit = Infobulle(self.maj_icone_reduit, P, "", cote="droite")
+        self.maj_point = tk.Label(reduit, text="", font=P(8, "bold"), fg=C["accent"], bg=C["rail"])
+        self.maj_point.pack(pady=(0, 12))
+        lang = tk.Label(reduit, text=icone(P, "langue"), font=P.icone(13), fg=C["doux"], bg=C["rail"], cursor="hand2")
+        lang.pack(pady=(0, 10))
+        lang.bind("<ButtonRelease-1>", lambda _: self.basculer_rail())
+        Infobulle(lang, P, self.t("langue"), cote="droite")
+        # mises à jour (refaites, Jojo 12/12/2026) : plus de boîte, alignées sur les entrées de la barre.
+        #   [icône d'état]  À jour / v… disponible                ⟳
+        #                   v0.9.9.3.9        [Stable | Test]
+        #   [ Mise à jour v… ]   (seulement s'il y en a une)
+        maj = tk.Frame(bas, bg=C["rail"])
+        maj.pack(fill="x", pady=(0, 18))
+        haut_maj = tk.Frame(maj, bg=C["rail"])
+        haut_maj.pack(fill="x")
+        self.maj_icone = tk.Label(haut_maj, font=P.icone(13), bg=C["rail"], fg=C["doux"], width=2)
+        self.maj_icone.pack(side="left", anchor="n", pady=(4, 0))
+        textes_maj = tk.Frame(haut_maj, bg=C["rail"])
+        textes_maj.pack(side="left", fill="x", expand=True, padx=(8, 0))
+        ligne = tk.Frame(textes_maj, bg=C["rail"])
+        ligne.pack(fill="x")
+        self.maj_etat = tk.Label(ligne, text="…", font=P(10, "bold"), fg=C["doux"], bg=C["rail"], anchor="w")
+        self.maj_etat.pack(side="left", fill="x", expand=True)
+        rafraichir = tk.Label(ligne, text=icone(P, "rafraichir"), font=P.icone(10), fg=C["doux"], bg=C["rail"],
+                              cursor="hand2", padx=7, pady=4, highlightthickness=1,
+                              highlightbackground=C["bord"], highlightcolor=C["bord"])
+        rafraichir.pack(side="right")
+        rafraichir.bind("<ButtonRelease-1>", lambda _: self.executer(self._chercher_maj, lambda r: self._maj_recue(
+            r, manuelle=True)))
+        rafraichir.bind("<Enter>", lambda _: rafraichir.configure(fg=C["texte"]))
+        rafraichir.bind("<Leave>", lambda _: rafraichir.configure(fg=C["doux"]))
+        Infobulle(rafraichir, P, self.t("maj_verifier"))
+        # canal : deux petits boutons dans un contour, le choisi éclairé (Stable en blanc, Test en ambre)
+        self.choix_canal = tk.StringVar(self, "test" if self.versions_test.get() else "stable")
+        self.mots_canal = {}
+        # toute la largeur de la barre et la hauteur de la liste des langues (Jojo, 12/12/2026 : trop petits)
+        canal = tk.Frame(maj, bg=C["rail"], highlightthickness=1, highlightbackground=C["bord"],
+                         highlightcolor=C["bord"], padx=2, pady=2)
+        canal.pack(fill="x", pady=(12, 0))
+        canal.columnconfigure((0, 1), weight=1, uniform="canal")
+        for i, valeur in enumerate(("stable", "test")):
+            mot = tk.Label(canal, text=self.t(f"seg_{valeur}"), font=P(10, "bold"), bg=C["rail"], cursor="hand2",
+                           pady=5)
+            mot.grid(row=0, column=i, sticky="ew", padx=(0, 2) if i == 0 else 0)
+            mot.bind("<ButtonRelease-1>", lambda _, v=valeur: (self.choix_canal.set(v), self._changer_canal()))
+            Infobulle(mot, P, self.t("info_versions_test"))
+            self.mots_canal[valeur] = mot
+        self.bouton_maj = Bouton(maj, P, "", self._mettre_a_jour, genre="primaire", icone_="maj")
+
+        auto = f"{self.t('langue_auto')} ({i18n.LANGUES[self._langue_systeme()]})"
+        self.noms_langues = [auto] + list(i18n.LANGUES.values())
+        choix = ttk.Combobox(bas, values=self.noms_langues, state="readonly", font=P(10))
+        choix.set(auto if self.preference_langue == "auto" else i18n.LANGUES[self.langue])
+        choix.pack(fill="x")
+        choix.bind("<<ComboboxSelected>>", lambda _: self.changer_langue(choix.current()))
+        pied = tk.Frame(bas, bg=C["rail"])
+        pied.pack(fill="x", pady=(12, 0))
+        # numéro de version en tout petit, dans le coin en bas à gauche (Jojo, 12/12/2026)
+        tk.Label(pied, text=f"v{systeme.VERSION}", font=P(8), fg=C["discret"], bg=C["rail"]).pack(side="left")
+        from .version import PROTOTYPE
+        if PROTOTYPE:
+            tk.Label(pied, text="PROTOTYPE", font=P(8, "bold"), fg=C["ambre"], bg=C["ambre_fond"], padx=6).pack(
+                side="right")
+        if systeme.SOUS_LINUX:
+            Bouton(bas, P, self.t("quitter"), self.destroy, genre="danger").pack(fill="x", pady=(10, 0))
+        self._afficher_maj()
+        self._appliquer_rail()
+
+    def basculer_rail(self):
+        self.prefs.set("rail_reduit", "0" if self.prefs.get("rail_reduit") == "1" else "1")
+        self._appliquer_rail()
+
+    def _appliquer_rail(self):
+        """Barre latérale dépliée (icônes + noms + réglages) ou réduite à ses icônes (choix mémorisé)."""
+        reduit = self.prefs.get("rail_reduit") == "1"
+        self.rail.configure(width=68 if reduit else 232)
+        self.bouton_rail.pack_configure(side="top" if reduit else "left")    # centré au-dessus des icônes
+        if reduit:
+            self.rail_marque.pack_forget()
+            self.rail_bas.pack_forget()
+            self.rail_bas_reduit.pack(side="bottom", fill="x", pady=18)
+        else:
+            self.rail_marque.pack(side="left", padx=(8, 0))
+            self.rail_bas_reduit.pack_forget()
+            self.rail_bas.pack(side="bottom", fill="x", padx=20, pady=18)
+        for ligne, barre, ic, lib, cadenas in self.entrees.values():
+            if reduit:
+                lib.pack_forget()
+                cadenas.pack_forget()
+                ic.case.pack_configure(padx=0, expand=True)                   # icône centrée dans la barre
+            else:
+                ic.case.pack_configure(padx=(12, 8), expand=False)
+                lib.pack(side="left", fill="x", expand=True)
+                cadenas.pack(side="right", padx=10)
+        ic, lib = self.entree_steam
+        if reduit:
+            lib.pack_forget()
+            ic.pack_configure(padx=0, expand=True)
+        else:
+            ic.pack_configure(padx=(12, 8), expand=False)
+            lib.pack(side="left", fill="x", expand=True)
+        for bulle, texte in self.bulles_rail:          # nom de la page en bulle quand il n'est plus écrit
+            bulle.cacher()
+            bulle.texte = texte if reduit else ""
+
+    def construire_entete(self, parent):
+        P = self.P
+        e = tk.Frame(parent, bg=C["fond"])
+        e.pack(fill="x", padx=32, pady=(26, 18))
+        droite = tk.Frame(e, bg=C["fond"])
+        droite.pack(side="right", anchor="n")             # placé d'abord : le sous-titre ne le pousse jamais
+        gauche = tk.Frame(e, bg=C["fond"])
+        gauche.pack(side="left", fill="x", expand=True, padx=(0, 20))
+        ligne_titre = tk.Frame(gauche, bg=C["fond"])
+        ligne_titre.pack(anchor="w")
+        # icône de la page (la même que dans la barre latérale), à gauche du titre
+        case, self.icone_titre = case_icone(ligne_titre, P, "accueil", 20, 40, 36, fg=C["accent"], bg=C["fond"])
+        case.pack(side="left", padx=(0, 12), pady=(4, 0))
+        self.titre = tk.Label(ligne_titre, font=P(22, "bold", titre=True), fg=C["texte"], bg=C["fond"], anchor="w")
+        self.titre.pack(side="left")
+        self.sous_titre = tk.Label(gauche, font=P(10), fg=C["discret"], bg=C["fond"], anchor="w", justify="left")
+        self.sous_titre.pack(fill="x", pady=(2, 0))
+        self.sous_titre.bind("<Configure>", lambda ev: self.sous_titre.configure(wraplength=max(ev.width, 100)))
+        # contour visible : sans lui, la tuile sombre paraît plus petite que le bouton rouge (même hauteur pourtant)
+        etat = tk.Frame(droite, bg=C["panneau"], padx=14, pady=7, highlightthickness=1,
+                        highlightbackground=C["bord"], highlightcolor=C["bord"])
+        etat.pack(side="left", fill="y", padx=(0, 12))
+        self.puce_dll = Pastille(etat, P, self.t("recherche_jeu"), "chargement")
+        self.puce_dll.pack(side="left")
+        self.puce_seed = Pastille(etat, P)
+        self.puce_seed.pack(side="left", padx=(16, 0))
+        self.bouton_jouer = Bouton(droite, P, self.t("lancer_jeu"), self.lancer_jeu, genre="primaire",
+                                   icone_="jouer")
+        self.bouton_jouer.pack(side="left", fill="y")      # même hauteur que la carte d'état
+
+    # ------------------------------------------------------------------ navigation
+    def afficher(self, nom):
+        if nom in VERROUILLEES and not self.etat.pret:
+            self.toast(i18n.sans_pastille(self.t("badge_origine" if self.etat.trouve else "badge_jeu_introuvable")),
+                       "alerte")
+            nom = "accueil"
+        if self.page in self.pages:
+            self.pages[self.page].pack_forget()
+        self.page = nom
+        if nom not in self.pages:
+            from . import pages
+            self.pages[nom] = pages.creer(nom, self.zone, self)
+            self.pages[nom].etat_change(self.etat)
+        self.pages[nom].pack(fill="both", expand=True)
+        self.pages[nom].a_l_affichage()
+        self.titre.configure(text=self.t(TITRES[nom]))
+        self.icone_titre.icone(nom)
+        sous = self.pages[nom].sous_titre()
+        self.sous_titre.configure(text=sous)
+        if sous and not self.sous_titre.winfo_manager():
+            self.sous_titre.pack(fill="x", pady=(2, 0))
+        elif not sous:
+            self.sous_titre.pack_forget()           # pas de ligne vide sous le titre
+        for n in PAGES:
+            self._peindre_entree(n, False)
+
+    def _peindre_entree(self, nom, survol):
+        ligne, barre, ic, lib, cadenas = self.entrees[nom]
+        choisi = nom == self.page
+        bloque = nom in VERROUILLEES and not self.etat.pret
+        fond = C["panneau"] if choisi else (C["panneau"] if survol else C["rail"])
+        for w in (ligne, ic, ic.case, lib, cadenas):
+            w.configure(bg=fond)
+        barre.configure(bg=C["accent"] if choisi else fond)
+        ic.configure(fg=C["accent"] if choisi else (C["grise"] if bloque else C["doux"]))
+        lib.configure(fg=C["texte"] if choisi else (C["grise"] if bloque else C["doux"]))
+        cadenas.configure(text="" if bloque and self.P.icones else ("•" if bloque else ""))
+
+    def _peindre_rail(self):
+        for n in PAGES:
+            self._peindre_entree(n, False)
+
+    def _peindre_entete(self):
+        e, t = self.etat, self.t
+        if not e.trouve:
+            self.puce_dll.regler(i18n.sans_pastille(t("badge_jeu_introuvable")).split(":")[0], "danger")
+        elif e.dll == "ok":
+            self.puce_dll.regler(i18n.sans_pastille(t("badge_installe")), "ok")
+        elif e.dll in ("ancienne", "etrangere"):
+            self.puce_dll.regler(i18n.sans_pastille(t("badge_dll_ancienne" if e.dll == "ancienne"
+                                                      else "badge_autre_dll")).split("(")[0], "alerte")
+        else:
+            self.puce_dll.regler(i18n.sans_pastille(t("badge_origine")).split("(")[0].strip(), "alerte")
+        if e.seed:
+            self.puce_seed.regler(i18n.sans_pastille(t("badge_seed", graine=e.seed[0], armes="")), "ok")
+        else:
+            self.puce_seed.regler(i18n.sans_pastille(t("badge_aucune_seed")), "neutre")
+        if e.tourne:
+            self.bouton_jouer.texte(self.t("jeu_tourne"))
+            self.bouton_jouer.actif(False)
+        else:
+            self.bouton_jouer.texte(self.t("lancer_jeu"))
+            self.bouton_jouer.actif(e.trouve)
+
+    # ------------------------------------------------------------------ langue
+    def _langue_systeme(self):
+        import textes
+        return textes.langue_systeme()
+
+    def changer_langue(self, index):
+        preference = "auto" if index <= 0 else i18n.ORDRE[index - 1]
+        code = self._langue_systeme() if preference == "auto" else preference
+        self.prefs.set("langue", preference)
+        if code == self.langue:
+            self.preference_langue = preference
+            return
+        self.preference_langue, self.langue = preference, code
+        self.P = theme.Polices(code)
+        theme.appliquer(self, self.P)
+        page = self.page
+        self.racine.destroy()                    # les choix vivent dans le modèle : rien n'est perdu
+        self.pages, self.page = {}, None
+        self.construire()
+        self._peindre_entete()
+        self._afficher_maj()
+        self.afficher(page)
+
+    # ------------------------------------------------------------------ jeu
+    def lancer_jeu(self):
+        if systeme.jeu_lance():
+            self.toast(self.t("jeu_deja_lance"), "alerte")
+            return
+        import qualite_vie
+        systeme.ouvrir("steam://rungameid/" + qualite_vie.ID_STEAM)
+        self.toast(self.t("lancer_jeu") + "…", "ok")
+        self.after(8000, self.actualiser_etat)
+
+    def ajouter_steam(self):
+        """Ajoute l'appli à Steam comme jeu hors Steam, avec ses images (steam_raccourci.py de l'appli)."""
+        if systeme.SOUS_WINE:
+            self.toast(self.t("steam_version_linux"), "alerte")
+            return
+        import steam_raccourci
+        try:
+            steam_raccourci.ajouter(str(systeme.POINT_ENTREE), lambda nom: systeme.ressource(nom))   # cette appli
+        except RuntimeError as e:
+            self.toast(self.t(str(e)), "alerte")
+            return
+        except (OSError, ValueError) as e:
+            self.toast(self.t("steam_erreur", e=e), "danger")
+            return
+        self.toast(self.t("steam_ajoute"), "ok")
+
+    # ------------------------------------------------------------------ mises à jour
+    def _chercher_maj(self):
+        """(fil) Demande à GitHub les dernières versions (stable et de test) ; supprime d'abord les restes d'une
+        mise à jour précédente (programme .ancien / .nouveau)."""
+        import mise_a_jour
+        mise_a_jour.nettoyer()
+        return mise_a_jour.chercher_tout(systeme.VERSION)
+
+    def _maj_recue(self, r, manuelle=False):
+        if getattr(self, "telechargement", False):
+            return                                   # téléchargement en cours : on ne touche pas au bouton
+        if isinstance(r, Exception) or r is None:
+            self.maj_hors_ligne = True
+            self._afficher_maj()
+            if manuelle:
+                self.toast(self.t("maj_hors_ligne"), "alerte")
+            return
+        self.maj_hors_ligne = False
+        self.resultat_maj = r
+        if self.prefs.get("versions_test") is None and r.get("locale_test"):
+            self.choix_canal.set("test")
+            self.versions_test.set(True)
+        self._afficher_maj()
+        if manuelle and not self._maj_courante():
+            self.toast(self.t("maj_a_jour"), "ok")
+
+    def _verif_reguliere(self):
+        if not getattr(self, "telechargement", False):
+            self.executer(self._chercher_maj, self._maj_recue)
+        self.after(VERIF_MAJ_MS, self._verif_reguliere)
+
+    def _changer_canal(self):
+        self.versions_test.set(self.choix_canal.get() == "test")
+        self.prefs.set("versions_test", "1" if self.versions_test.get() else "0")
+        self._afficher_maj()
+
+    def _maj_courante(self):
+        r = self.resultat_maj
+        return r and (r["test"] if self.versions_test.get() else r["stable"])
+
+    def _afficher_maj(self):
+        """Icône, texte et bouton de la zone des mises à jour, selon la dernière réponse de GitHub et le canal."""
+        maj = self._maj_courante()
+        for valeur, mot in self.mots_canal.items():
+            choisi = valeur == self.choix_canal.get()
+            mot.configure(fg=(C["ambre"] if valeur == "test" else C["texte"]) if choisi else C["grise"],
+                          bg=C["panneau"] if choisi else C["rail"])
+        if maj:
+            couleur = C["ambre"] if maj.get("test") else C["accent"]
+            self.maj_icone.configure(text=icone(self.P, "maj"), fg=couleur)
+            self.maj_icone_reduit.configure(text=icone(self.P, "maj"), fg=couleur)
+            self.bulle_maj_reduit.texte = self.t("maj_test_disponible" if maj.get("test") else "maj_disponible",
+                                                 version=maj["version"])
+            self.maj_etat.configure(text=f"v{maj['version']}", fg=couleur)
+            self.bouton_maj.texte(self.t("maj_installer"))       # la version est déjà écrite juste au-dessus
+            self.bouton_maj.genre_("ambre" if maj.get("test") else "primaire")
+            self.bouton_maj.pack(fill="x", pady=(14, 0))
+            self.maj_point.configure(text=f"● v{maj['version']}", fg=couleur)
+        else:
+            if getattr(self, "maj_hors_ligne", False) and not self.resultat_maj:
+                icone_, texte, couleur = "alerte", self.t("maj_hors_ligne"), C["ambre"]
+            elif self.resultat_maj:
+                icone_, texte, couleur = "ok", self.t("maj_a_jour"), C["ok"]
+            else:
+                icone_, texte, couleur = "rafraichir", "…", C["discret"]
+            self.maj_icone.configure(text=icone(self.P, icone_), fg=couleur)
+            self.maj_icone_reduit.configure(text=icone(self.P, icone_), fg=couleur)
+            self.bulle_maj_reduit.texte = texte if texte != "…" else self.t("maj_verifier")
+            self.maj_etat.configure(text=texte, fg=C["texte"] if self.resultat_maj else C["doux"])
+            self.bouton_maj.pack_forget()
+            self.maj_point.configure(text="")
+
+    def _mettre_a_jour(self):
+        """Comme l'appli actuelle (mise_a_jour.py) : l'exe compilé se télécharge, se remplace et se relance ;
+        lancée depuis Python, l'appli propose d'ouvrir la page de la version."""
+        import mise_a_jour
+        from .widgets import dialogue
+        info, cible = self._maj_courante(), mise_a_jour.programme_actuel()
+        if not info:
+            return
+        page = info.get("page") or systeme.URL_DEPOT + "/releases/latest"
+        if not cible:
+            if dialogue(self, self.t("maj_installer"), self.t("maj_page", version=info["version"],
+                                                               actuelle=systeme.VERSION),
+                        self.t("maj_installer"), self.t("annuler"), "ok"):
+                webbrowser.open(page)
+            return
+        if not dialogue(self, self.t("maj_installer"), self.t("maj_confirmer", version=info["version"],
+                                                               actuelle=systeme.VERSION),
+                        self.t("maj_installer"), self.t("annuler"), "ok"):
+            return
+        self.telechargement = True
+        self.bouton_maj.actif(False)
+        self.bouton_maj.texte(self.t("maj_telechargement", pct=0))
+
+        def progres(fraction):                       # (fil) : passe par la file, jamais d'appel Tk direct
+            self.file.put((lambda pct: self.bouton_maj.texte(self.t("maj_telechargement", pct=pct)),
+                           int(fraction * 100)))
+
+        def fin(r):
+            if isinstance(r, Exception):
+                return self._echec_maj(r, page)
+            try:
+                mise_a_jour.remplacer_et_relancer(r, cible)
+            except Exception as e:
+                return self._echec_maj(e, page)
+            self.destroy()                            # le nouveau programme vient d'être lancé
+        self.executer(mise_a_jour.telecharger, fin, info, cible, progres)
+
+    def _echec_maj(self, erreur, page):
+        from .widgets import dialogue
+        self.telechargement = False
+        self.bouton_maj.actif(True)
+        self._afficher_maj()
+        if dialogue(self, self.t("maj_installer"), self.t("maj_erreur", e=erreur), "GitHub", self.t("annuler")):
+            webbrowser.open(page)
+
+
+def client_invisible():
+    """Mode --archipelago (lancé par la DLL, ligne ClientArchipelago= de randomizer.ini, ou par l'option de lancement
+    Steam sous Linux) : client Archipelago sans fenêtre, comme client_invisible() de l'appli actuelle, avec les mêmes
+    préférences (ap_auto, ap_serveur, ap_joueur, ap_mdp, ap_dossier, ap_deathlink, langue)."""
+    import json
+    import client_archipelago
+    import textes
+    chemin = systeme.ressource(client_archipelago.FICHIER_DONNEES)
+    try:
+        donnees = json.loads(Path(chemin).read_text(encoding="utf-8"))
+    except (OSError, TypeError, ValueError):
+        return 1
+    prefs = systeme.Preferences().tout()
+    langue = prefs.get("langue", "auto")
+    if langue == "auto" or langue not in textes.LANGUES:
+        langue = textes.langue_systeme()
+    return client_archipelago.mode_automatique(prefs, donnees, langue)
+
+
+def lancer():
+    if "--archipelago" in sys.argv:
+        sys.exit(client_invisible())
+    Application().mainloop()

@@ -1,0 +1,617 @@
+"""Générer : toutes les options sur une seule page qui défile (plus de 8 sous-onglets), des ancres pour sauter
+d'une section à l'autre, des préréglages, et à droite un panneau fixe « Votre seed » (résumé, graine, Générer,
+journal) qui reste visible pendant qu'on règle les options."""
+import tkinter as tk
+from tkinter import ttk
+
+import textes
+
+from .. import systeme
+from .. import modele
+from ..modele import DIFFICULTES, DIFFICULTES_DISPO, PRESETS, SECTIONS, TOUTES, VIEILLES_CLES
+from ..theme import C, DIFFICULTE_COULEURS, TONS, melange
+from ..widgets import (Bouton, Carte, Case, Defilable, Flux, Infobulle, Interrupteur, Texte, demander_texte, dialogue,
+                       ecrire, journal)
+from . import Page
+
+
+# titre affiché d'une section quand il diffère de sa clé (Jojo, 12/12/2026)
+TITRES_SECTIONS = {"carte_armes": "carte_armes_malle"}
+
+
+# sections sans liste dépliante, présentées sur deux colonnes pour tenir sans défiler (Jojo, 12/12/2026)
+DEUX_COLONNES = set()                   # « Pour les fous » remis sur une colonne (Jojo : pavés trop compacts)
+COLONNES_LISTES = 5                     # listes d'armes, de clés, d'objets d'énigme : 5 colonnes au lieu de 2
+
+
+class Generer(Page):
+    sous = None                         # « Prêt… » est déjà sur la ligne d'état de la tuile : une ligne gagnée
+
+    def construire(self):
+        self.lignes, self.listes, self.perso_listes = {}, {}, None
+        self.attente = tk.Label(self, text=self.t("recherche_jeu"), font=self.P(11), fg=C["discret"], bg=C["fond"])
+        self.attente.pack(pady=40)
+        self.app.quand_metier_pret(self._construire)
+
+    def _construire(self):
+        self.attente.destroy()
+        P, t, m = self.P, self.t, self.app.modele
+        self.m, self.gen = m, self.app.gen
+        self.columnconfigure(0, weight=1)
+        self.rowconfigure(1, weight=1)
+
+        # onglets des sections (Jojo, 12/12/2026) : seule la section choisie est affichée, pour ne pas tout tasser
+        ancres = Flux(self, ecart=6)
+        ancres.grid(row=0, column=0, sticky="ew", pady=(0, 10))
+        self.zone = Defilable(self)
+        self.zone.grid(row=1, column=0, sticky="nsew")
+        c = self.zone.interieur
+        self.sections, self.grilles = {}, {}
+        self.section_partie(c)
+        for cle, options in SECTIONS.items():
+            if cle == "carte_partie":                       # dans la carte Personnage et difficulté (section_partie)
+                continue
+            # « Pour les fous » : titre rouge, mais plus de contour rouge (Jojo, 12/12/2026)
+            carte = Carte(c, P, t(TITRES_SECTIONS.get(cle, cle)), ton="danger" if cle == "carte_fous" else None,
+                          padding=0, contour_ton=False)
+            self.sections[cle] = carte
+            if cle in DEUX_COLONNES:
+                carte.corps.columnconfigure((0, 1), weight=1, uniform=cle)
+                self.grilles[cle] = [self.ligne_option(carte.corps, o, grille=True) for o in options]
+                self._regrouper(cle)
+                continue
+            for i, o in enumerate(options):
+                self.ligne_option(carte.corps, o, premiere=i == 0)
+        self.onglets_sections = {}
+        for cle in ["carte_partie"] + [k for k in self.sections if k != "carte_partie"]:
+            onglet = tk.Label(ancres, text=t(TITRES_SECTIONS.get(cle, cle)), font=P(10, "bold"), fg=C["texte"],
+                              bg=C["carte"], cursor="hand2", padx=14, pady=6, highlightthickness=1,
+                              highlightbackground=C["bord"], highlightcolor=C["bord"])
+            onglet.bind("<ButtonRelease-1>", lambda _, k=cle: self.montrer_section(k))
+            onglet.bind("<Enter>", lambda _, k=cle: k != self.m.section_active and
+                        self.onglets_sections[k].configure(bg=C["survol"]))
+            onglet.bind("<Leave>", lambda _, k=cle: k != self.m.section_active and
+                        self.onglets_sections[k].configure(bg=C["carte"]))
+            self.onglets_sections[cle] = onglet
+        ancres.placer()
+        self.montrer_section(getattr(m, "section_active", "carte_partie"))   # gardée au changement de langue
+        self.panneau()
+        m.ecouteurs.append(self.rafraichir)
+        self.bind("<Destroy>", lambda e: e.widget is self and self.rafraichir in m.ecouteurs and
+                  m.ecouteurs.remove(self.rafraichir))
+        self.rafraichir()
+        if self.app.dernier_resultat:
+            self.montrer_resultat()
+        else:
+            ecrire(self.journal, t("pret"), effacer=True)
+            self._statut(t("pret"))
+
+    # ------------------------------------------------------------------ personnage et difficulté
+    def section_partie(self, parent):
+        P, t, m = self.P, self.t, self.m
+        carte = Carte(parent, P, t("carte_partie"))
+        self.sections["carte_partie"] = carte
+        persos = tk.Frame(carte.corps, bg=C["panneau"])
+        persos.pack(fill="x")
+        persos.columnconfigure((0, 1), weight=1, uniform="perso")
+        self.cartes_perso = {}
+        for i, nom in enumerate(("Chris", "Jill")):
+            f = tk.Frame(persos, bg=C["carte"], cursor="hand2", highlightthickness=2, padx=14, pady=10)
+            f.grid(row=0, column=i, sticky="ew", padx=(0, 6) if i == 0 else (6, 0))
+            # portrait (tête de l'écran de sélection du jeu), posé quand il est prêt (fabriqué dans un fil)
+            portrait = tk.Label(f, bg=C["carte"], borderwidth=0)
+            portrait.pack(side="left", padx=(0, 14))
+            textes_ = tk.Frame(f, bg=C["carte"])
+            textes_.pack(side="left", fill="y")
+            n = tk.Label(textes_, text=nom.upper(), font=P(16, "bold", titre=True), bg=C["carte"], anchor="w")
+            n.pack(anchor="w", pady=(6, 0))
+            s = tk.Label(textes_, text="S.T.A.R.S. · Alpha Team", font=P(9), fg=C["discret"], bg=C["carte"],
+                         anchor="w")
+            s.pack(anchor="w")
+            for w in (f, portrait, textes_, n, s):
+                w.bind("<ButtonRelease-1>", lambda _, x=nom: m.personnage.set(x))
+            self.cartes_perso[nom] = (f, n, portrait, (textes_, s))
+        self.images_portraits = {}
+        self._charger_portraits()
+        cols = tk.Frame(carte.corps, bg=C["panneau"])
+        cols.pack(fill="x", pady=(16, 0))
+        cols.columnconfigure((0, 1), weight=1, uniform="diff")
+        self.radios = {}
+        for j, (type_, titre, note) in enumerate((("nouvelle", "partie_nouvelle", "note_partie_nouvelle"),
+                                                  ("ufp", "partie_ufp", "note_partie_ufp"))):
+            col = tk.Frame(cols, bg=C["panneau"])
+            col.grid(row=0, column=j, sticky="nwe", padx=(0, 12) if j == 0 else (12, 0))
+            tk.Label(col, text=t(titre), font=P(10, "bold"), fg=C["texte"], bg=C["panneau"]).pack(anchor="w")
+            Texte(col, P, t(note), fg=C["discret"], taille=9).pack(fill="x", pady=(0, 6))
+            for nom, reponse in DIFFICULTES[type_]:
+                valeur = f"{type_}:{nom}"
+                texte = t(f"diff_{nom}") if reponse is None else f"{reponse}  ({t(f'diff_{nom}')})"
+                r = tk.Label(col, font=P(10), bg=C["panneau"], anchor="w", cursor="hand2", pady=3)
+                r.pack(fill="x")
+                r.bind("<ButtonRelease-1>", lambda _, v=valeur: valeur_dispo(v) and m.choix_partie.set(v))
+                self.radios[valeur] = (r, texte)
+
+        def valeur_dispo(v):
+            return v in DIFFICULTES_DISPO[m.personnage.get()]
+        Texte(carte.corps, P, t("note_difficulte"), fg=C["ambre"], taille=9).pack(fill="x", pady=(10, 0))
+        for o in SECTIONS["carte_partie"]:                  # objets visibles par terre, puis la clé du placard
+            self.ligne_option(carte.corps, o, premiere=False, marge=0)
+        self.ligne_option(carte.corps, None, var=m.cle_placard, texte="cle_placard", note="note_cle_placard",
+                          premiere=False, cle="cle_placard")
+
+    def _charger_portraits(self):
+        """Fabrique les portraits dans un fil (décodage de l'archive du jeu), puis les pose sur les cartes."""
+        from .. import portraits
+        taille = round(72 * self.app.tk.call("tk", "scaling") / 1.333)
+        fonds = {"choisi": (C["accent_fond"], C["fond"], True), "autre": (C["carte"], C["fond"], False)}
+
+        def poser(resultat, taille):
+            if isinstance(resultat, Exception) or not resultat:
+                return
+            for perso, images in resultat.items():
+                for fond, donnees in images.items():
+                    image = tk.PhotoImage(master=self, width=taille, height=taille)
+                    image.put(donnees)                        # pixels déjà calculés (sans Pillow)
+                    self.images_portraits[(perso, fond)] = image
+            self.rafraichir()
+        self.app.executer(portraits.fabriquer, lambda r: poser(r, taille), self.app.dossier_jeu.get(), taille, fonds)
+        # petit portrait du personnage choisi, dans la tuile « Votre seed » (Jojo, 12/12/2026)
+        petite = round(40 * self.app.tk.call("tk", "scaling") / 1.333)
+        self.app.executer(portraits.fabriquer, lambda r: poser(r, petite), self.app.dossier_jeu.get(), petite,
+                          {"tuile": (C["panneau"], C["fond"], True)})
+
+    # ------------------------------------------------------------------ une option = une ligne
+    def ligne_option(self, parent, o, var=None, texte=None, note=None, premiere=False, cle=None, marge=None,
+                     grille=False):
+        P, t = self.P, self.t
+        cle = cle or o.var
+        marge = (0 if o is None else 18) if marge is None else marge     # cartes sans marge : 18 px dans la ligne
+        var = var or self.m.vars[o.var]
+        avant = parent.pack_slaves()[-1] if parent.pack_slaves() else None
+        ligne = tk.Frame(parent, bg=C["panneau"])
+        if not grille:                           # en grille : placée par _regrouper
+            ligne.pack(fill="x")
+        ligne.avant = avant                      # pour la remettre à sa place quand elle réapparaît
+        ligne.separateur = tk.Frame(ligne, bg=C["bord"], height=1)
+        if not premiere and not grille and not (o and o.colle):
+            ligne.separateur.pack(fill="x", padx=marge)
+        dedans = tk.Frame(ligne, bg=C["panneau"])
+        dedans.pack(fill="x", padx=marge, pady=9)
+        inter = Interrupteur(dedans, var)
+        inter.pack(side="right", padx=(16, 0), anchor="n")      # d'abord : la sous-liste ne le pousse jamais
+        textes_ = tk.Frame(dedans, bg=C["panneau"])
+        textes_.pack(side="left", fill="x", expand=True)
+        libelle = t(texte or o.texte) + (f"  · {t('a_venir')}" if o and o.a_venir else "")
+        titre = tk.Label(textes_, text=libelle, font=P(10, "bold"), bg=C["panneau"], anchor="w", cursor="hand2")
+        titre.pack(fill="x")
+        n = note or (o.note if o else None)
+        etiquette = Texte(textes_, P, t(n), fg=TONS[o.ton if o else "note"], taille=9) if n else None
+        if etiquette:
+            etiquette.pack(fill="x", pady=(2, 0))
+        titre.bind("<ButtonRelease-1>", lambda _: inter.basculer())
+        sous = tk.Frame(textes_, bg=C["panneau"]) if o and o.liste else None
+        self.lignes[cle] = (ligne, titre, etiquette, inter, sous)
+        return ligne
+
+    def _regrouper(self, section):
+        """Section sur deux colonnes : place les lignes visibles à la suite (une option d'un seul personnage ne
+        laisse pas de trou), avec un trait au-dessus de chaque rangée sauf la première."""
+        visibles = [l for l in self.grilles[section] if getattr(l, "visible", True)]
+        for l in self.grilles[section]:
+            l.grid_forget()
+            l.separateur.pack_forget()
+        for i, l in enumerate(visibles):
+            l.grid(row=i // 2, column=i % 2, sticky="nsew")
+            if i >= 2:
+                l.separateur.pack(fill="x", padx=18, before=l.winfo_children()[1])
+
+    def remplir_liste(self, nom, cadre):
+        """Sous-liste d'une option (armes, clés, objets d'énigme, armes bonus), selon le personnage."""
+        P, t, m, gen = self.P, self.t, self.m, self.gen
+        langue = self.app.langue
+        for w in cadre.winfo_children():
+            w.destroy()
+        grille = tk.Frame(cadre, bg=C["panneau"])
+        grille.pack(fill="x", pady=(8, 0))
+        grille.columnconfigure(tuple(range(COLONNES_LISTES)), weight=1, uniform="liste")
+        cases = []
+        perso = m.personnage.get()
+        if nom == "armes":
+            for cle, ident, p in gen.ARMES:
+                if p in (None, perso):
+                    cases.append((t(cle) + ("" if ident else f" · {t('a_venir')}"), m.armes_cochees[cle], ident,
+                                  None))
+        elif nom == "bonus":
+            cases = [(t(cle), m.bonus_coches[ident], 1, None) for cle, ident, _ in gen.ARMES_BONUS]
+        else:
+            import logique_cles
+            choix = logique_cles.CLES_CHOIX if nom == "cles" else logique_cles.ENIGMES_CHOIX
+            cochees = m.cles_cochees if nom == "cles" else m.enigmes_cochees
+            mo = False
+            for ident, suffixe in choix:
+                if logique_cles.OBJETS_PERSONNAGE.get(ident, perso) != perso:
+                    continue
+                if suffixe == "vieilles":
+                    cases.append((gen.nom_objet(44, langue) + " ×5", cochees[ident], 1,
+                                  [(t(f"vieille_{p}"), m.vieilles_cochees[p]) for p in VIEILLES_CLES]))
+                elif suffixe == "mo":
+                    if not mo:
+                        mo = True
+                        cases.append((gen.nom_objet(93, langue), m.disques_mo, 1,
+                                      [(t(f"disque_mo_{i}"), cochees[i]) for i in (93, 94, 95)]))
+                else:
+                    texte = gen.nom_objet(ident, langue)
+                    if suffixe == "epee":
+                        texte = f"{gen.nom_objet(45, langue)} ({texte})"
+                    elif suffixe:
+                        texte += f" {suffixe}"
+                    cases.append((texte, cochees[ident], 1, None))
+        simples = [c for c in cases if not c[3]]
+        colonnes = COLONNES_LISTES
+        par_colonne = -(-len(simples) // colonnes)
+        for i, (texte, var, actif, _) in enumerate(simples):       # colonnes équilibrées, remplies de haut en bas
+            Case(grille, P, texte, var, actif=bool(actif)).grid(row=i % par_colonne, column=i // par_colonne,
+                                                               sticky="w", padx=(0, 12))
+        for j, (texte, var, _, enfants) in enumerate(c for c in cases if c[3]):
+            # case qui déplie ses propres cases (vieilles clés, disques MO). Jojo, 12/12/2026 : on doit voir que les
+            # cases qui apparaissent dépendent d'elle -> une flèche ▸ / ▾ à côté, et les cases dans un encadré
+            # (fond plus clair, trait rouge à gauche) accroché juste sous elle, séparé du reste de la liste
+            bloc = tk.Frame(grille, bg=C["panneau"])
+            bloc.grid(row=par_colonne + j, column=0, columnspan=colonnes, sticky="ew", pady=(8, 0))
+            entete = tk.Frame(bloc, bg=C["panneau"])
+            entete.pack(anchor="w")
+            sous = tk.Frame(bloc, bg=C["carte"])
+            tk.Frame(sous, bg=C["accent"], width=3).pack(side="left", fill="y")
+            contenu = tk.Frame(sous, bg=C["carte"], padx=14, pady=8)
+            contenu.pack(side="left", fill="both", expand=True)
+            contenu.columnconfigure((0, 1, 2), weight=1, uniform="sous")
+            Case(entete, P, texte, var).pack(side="left")
+            sous.fleche = tk.Label(entete, font=P(12), fg=C["doux"], bg=C["panneau"], cursor="hand2")
+            sous.fleche.pack(side="left", padx=(8, 0))
+            sous.fleche.bind("<ButtonRelease-1>", lambda _, v=var: v.set(not v.get()))
+            # l'encadré suit la case même quand elle change sans clic (préréglage, préréglage personnel)
+            suivi = var.trace_add("write", lambda *_, s=sous, v=var: s.winfo_exists() and self._deplier(s, v))
+            sous.bind("<Destroy>", lambda _, v=var, n=suivi: v.trace_remove("write", n), add="+")
+            par_col = -(-len(enfants) // 3)
+            for k, (tt, vv) in enumerate(enfants):
+                Case(contenu, P, tt, vv).grid(row=k % par_col, column=k // par_col, sticky="w", padx=(0, 16), pady=1)
+            self._deplier(sous, var)
+        if nom == "bonus":
+            Texte(cadre, P, t("note_armes_bonus"), fg=C["discret"], taille=9).pack(fill="x", pady=(4, 0))
+
+    @staticmethod
+    def _deplier(sous, var):
+        if var.get():
+            sous.pack(fill="x", padx=(8, 0), pady=(4, 4))    # accroché sous sa case
+        else:
+            sous.pack_forget()
+        if hasattr(sous, "fleche"):
+            sous.fleche.configure(text="▾" if var.get() else "▸")
+
+    # ------------------------------------------------------------------ panneau « Votre seed »
+    def panneau(self):
+        """Tuile « Votre seed », réduite à une ligne (Jojo, 12/12/2026 : elle prenait trop de place) :
+          Chris · Facile · Nouvelle partie | Préréglage [▾] | Graine [____][🎲] ................ 📁 [ Générer ]
+          dernier message ....................................... ◯ Installer la seed dans le jeu   Journal ▾
+        Le journal complet ne s'ouvre que sur demande."""
+        P, t, m = self.P, self.t, self.m
+        p = tk.Frame(self, bg=C["panneau"], highlightthickness=1, highlightbackground=C["bord"])
+        p.grid(row=2, column=0, sticky="ew", pady=(12, 0))
+        c = tk.Frame(p, bg=C["panneau"])
+        c.pack(fill="x", padx=18, pady=(12, 0))
+
+        def separateur():
+            tk.Frame(c, bg=C["bord"], width=1).pack(side="left", fill="y", padx=16, pady=2)
+
+        def petit(parent, cle):
+            tk.Label(parent, text=t(cle).upper(), font=P(8, "bold"), fg=C["discret"], bg=C["panneau"]).pack(
+                side="left", padx=(0, 8))
+
+        # à droite d'abord (Générer, dossier) : le reste se partage la place
+        self.b_generer = Bouton(c, P, t("generer"), self.generer, genre="primaire", grand=True, icone_="generer")
+        self.b_generer.pack(side="right")
+        dossier = Bouton(c, P, "", self.ouvrir_seeds, genre="fantome", icone_="dossier")
+        dossier.pack(side="right", padx=(0, 6))
+        Infobulle(dossier, P, t("dossier_seeds"))
+
+        self.res_portrait = tk.Label(c, bg=C["panneau"], borderwidth=0)
+        self.res_portrait.pack(side="left", padx=(0, 12))           # posé quand le portrait est prêt
+        resume = tk.Frame(c, bg=C["panneau"])
+        resume.pack(side="left")
+        ligne = tk.Frame(resume, bg=C["panneau"])
+        ligne.pack(anchor="w")
+        self.res_titre = tk.Label(ligne, font=P(12, "bold", titre=True), fg=C["texte"], bg=C["panneau"])
+        self.res_titre.pack(side="left")
+        self.res_partie = tk.Label(ligne, font=P(10), fg=C["doux"], bg=C["panneau"])
+        self.res_partie.pack(side="left", padx=(10, 0))
+        self.res_options = tk.Label(resume, font=P(9), fg=C["discret"], bg=C["panneau"], anchor="w")
+        self.res_options.pack(anchor="w")
+        self.bulle_options = Infobulle(self.res_options, P, "")      # la liste des options au survol
+
+        separateur()
+        prereglage = tk.Frame(c, bg=C["panneau"])
+        prereglage.pack(side="left")
+        petit(prereglage, "prereglages")
+        # menu déroulant, sur « Aucun préréglage » au départ : rien ne change tant qu'on n'en choisit pas un
+        self.choix_preset = ttk.Combobox(prereglage, state="readonly", width=22, font=P(10))
+        self.choix_preset.pack(side="left")
+        self.choix_preset.bind("<<ComboboxSelected>>", lambda _: self._choisir_preset())
+        # préréglage personnel choisi : une corbeille pour le supprimer
+        self.b_suppr_preset = Bouton(prereglage, P, "", self._supprimer_preset, genre="fantome", icone_="supprimer")
+        Infobulle(self.b_suppr_preset, P, t("prereglage_supprimer"))
+        self._liste_presets()
+
+        separateur()
+        graine = tk.Frame(c, bg=C["panneau"])
+        graine.pack(side="left")
+        petit(graine, "graine")
+        ttk.Entry(graine, textvariable=m.graine, font=(P.mono, 11), width=8).pack(side="left", fill="y")
+        de = Bouton(graine, P, "", lambda: m.graine.set(str(self.gen.tirer_graine())), icone_="de")
+        de.pack(side="left", fill="y", padx=(4, 0))
+        Infobulle(de, P, t("au_hasard"))
+
+
+        # ligne d'état : dernier message, et le journal complet à la demande
+        bas = tk.Frame(p, bg=C["panneau"])
+        bas.pack(fill="x", padx=18, pady=(8, 10))
+        self.lien_journal = tk.Label(bas, font=P(9, "bold"), fg=C["lien"], bg=C["panneau"], cursor="hand2")
+        self.lien_journal.pack(side="right")
+        self.lien_journal.bind("<ButtonRelease-1>", lambda _: self._basculer_journal())
+        # « Installer la seed dans le jeu » sur la ligne d'état, à gauche de Journal (il n'avait plus la place en haut)
+        installer = tk.Frame(bas, bg=C["panneau"])
+        installer.pack(side="right", padx=(0, 24))
+        Interrupteur(installer, m.installer).pack(side="left")
+        tk.Label(installer, text=t("installer_seed_case"), font=P(9), fg=C["texte"], bg=C["panneau"]).pack(
+            side="left", padx=(8, 0))
+        self.statut = tk.Label(bas, font=P(9), fg=C["discret"], bg=C["panneau"], anchor="w")
+        self.statut.pack(side="left", fill="x", expand=True)
+        self.cadre_journal = journal(p, P, hauteur=6)
+        self.journal = self.cadre_journal.texte
+        self.journal_ouvert = False
+        self._basculer_journal(False)
+
+    def _basculer_journal(self, ouvrir=None):
+        self.journal_ouvert = (not self.journal_ouvert) if ouvrir is None else ouvrir
+        if self.journal_ouvert:
+            self.cadre_journal.pack(fill="x", padx=18, pady=(0, 12))
+        else:
+            self.cadre_journal.pack_forget()
+        self.lien_journal.configure(text=f"{self.t('journal')}  {'▴' if self.journal_ouvert else '▾'}")
+
+    def _statut(self, texte, ton=None):
+        """Dernier message, sur une ligne, sous la tuile (le détail reste dans le journal)."""
+        self.statut.configure(text=texte.split("\n")[0], fg=TONS.get(ton, C["discret"]) if ton else C["discret"])
+
+    def montrer_section(self, cle):
+        """N'affiche que la section choisie ; son onglet s'allume en rouge."""
+        self.m.section_active = cle
+        for k, carte in self.sections.items():
+            if k == cle:
+                carte.pack(fill="x")
+            else:
+                carte.pack_forget()
+        for k, onglet in self.onglets_sections.items():
+            choisi = k == cle
+            onglet.configure(bg=C["accent_fond"] if choisi else C["carte"],
+                             highlightbackground=C["accent"] if choisi else C["bord"],
+                             highlightcolor=C["accent"] if choisi else C["bord"])
+        self.zone.toile.yview_moveto(0)
+
+    def _liste_presets(self):
+        """Entrées du menu : aucun, les préréglages de l'appli, ceux du joueur (★), puis « + Enregistrer… »."""
+        t = self.t
+        self.entrees_presets = ([("aucun", None, t("aucun_prereglage"))]
+                                + [("integre", cle, t(cle)) for cle in PRESETS]
+                                + [("perso", nom, f"★  {nom}") for nom in sorted(modele.presets_perso(), key=str.lower)]
+                                + [("nouveau", None, t("prereglage_enregistrer"))])
+        self.choix_preset.configure(values=[e[2] for e in self.entrees_presets])
+
+    def _choisir_preset(self):
+        genre, cle, _ = self.entrees_presets[self.choix_preset.current()]
+        m = self.m
+        # le choix est retenu APRÈS avoir tout appliqué : pendant l'application, chaque option qui change relance
+        # la vérification, qui verrait un état à moitié appliqué et repasserait sur « Aucun préréglage »
+        if genre == "integre":
+            m.appliquer_preset(cle)
+            m.preset_choisi = (genre, cle)
+        elif genre == "perso":
+            m.appliquer_instantane(modele.presets_perso().get(cle, {}))
+            m.preset_choisi = (genre, cle)
+        elif genre == "nouveau":
+            nom = demander_texte(self.app, self.t("prereglage_nouveau"), self.t("prereglage_nom"),
+                                 self.t("enregistrer"), self.t("annuler"))
+            if nom:
+                presets = modele.presets_perso()
+                presets[nom] = m.instantane()
+                modele.enregistrer_presets_perso(presets)
+                m.preset_choisi = ("perso", nom)
+                self._liste_presets()
+                self.app.toast(self.t("prereglage_enregistre", nom=nom), "ok")
+        else:
+            m.preset_choisi = None
+        self.rafraichir()
+
+    def _supprimer_preset(self):
+        choisi = self.m.preset_choisi
+        if not choisi or choisi[0] != "perso":
+            return
+        if dialogue(self.app, self.t("prereglage_supprimer"), self.t("prereglage_supprimer_texte", nom=choisi[1]),
+                    self.t("supprimer"), self.t("annuler"), "danger"):
+            presets = modele.presets_perso()
+            presets.pop(choisi[1], None)
+            modele.enregistrer_presets_perso(presets)
+            self.m.preset_choisi = None
+            self._liste_presets()
+            self.rafraichir()
+
+    def rafraichir(self):
+        if not hasattr(self, "b_generer"):
+            return
+        P, t, m = self.P, self.t, self.m
+        perso = m.personnage.get()
+        for nom, (f, n, portrait, autres) in self.cartes_perso.items():
+            choisi = nom == perso
+            fond = C["accent_fond"] if choisi else C["carte"]
+            f.configure(highlightbackground=C["accent"] if choisi else C["carte"],
+                        highlightcolor=C["accent"] if choisi else C["carte"], bg=fond)
+            for w in (n, portrait) + autres:
+                w.configure(bg=fond)
+            n.configure(fg=C["texte"] if choisi else C["doux"])
+            image = self.images_portraits.get((nom, "choisi" if choisi else "autre"))
+            if image:
+                portrait.configure(image=image)
+        for valeur, (r, texte) in self.radios.items():
+            dispo = valeur in DIFFICULTES_DISPO[perso]
+            choisi = valeur == m.choix_partie.get()
+            couleur = DIFFICULTE_COULEURS.get(valeur.split(":", 1)[1], C["texte"])
+            r.configure(text=("◉  " if choisi else "○  ") + texte + ("" if dispo else f"  · {t('a_venir')}"),
+                        # pas encore dispo : sa couleur, grisée (Jojo, 13/12/2026)
+                        fg=couleur if dispo else melange(couleur, C["panneau"], 0.6),
+                        font=self.P(10, "bold" if choisi else "normal"),
+                        cursor="hand2" if dispo else "arrow")
+        for nom, (ligne, titre, note, inter, sous) in self.lignes.items():
+            o = TOUTES.get(nom)
+            if o is None:                                        # clé du placard
+                dispo = not m.ufp
+                if note:
+                    note.configure(text=t("note_cle_placard_ufp" if m.ufp else "note_cle_placard"))
+            else:
+                dispo = m.disponible(nom)
+                visible = not o.perso or o.perso == perso
+                section = next((k for k, ls in self.grilles.items() if ligne in ls), None)
+                if section:
+                    if getattr(ligne, "visible", True) != visible:
+                        ligne.visible = visible
+                        self._regrouper(section)
+                elif not visible:
+                    ligne.pack_forget()
+                elif not ligne.winfo_manager():
+                    ligne.pack(fill="x", after=ligne.avant) if ligne.avant else ligne.pack(fill="x")
+                if nom == "arme_depart" and note:
+                    note.configure(text=t("note_arme_depart_jill" if perso == "Jill" else "note_arme_depart"))
+            inter.actif(dispo)
+            titre.configure(fg=C["texte"] if dispo else C["grise"])
+            if sous is not None:
+                if m.vars[nom].get() and dispo:
+                    if self.listes.get(nom) != perso:
+                        self.remplir_liste(o.liste, sous)
+                        self.listes[nom] = perso
+                    if not sous.winfo_manager():
+                        sous.pack(fill="x")
+                else:
+                    sous.pack_forget()
+        # résumé
+        type_, diff = m.choix_partie.get().split(":", 1)
+        self.res_titre.configure(text=perso)
+        image = self.images_portraits.get((perso, "tuile"))
+        if image:
+            self.res_portrait.configure(image=image)
+        self.res_partie.configure(text=f"{t('diff_' + diff)}  ·  {t('partie_ufp' if type_ == 'ufp' else 'partie_nouvelle')}",
+                                  fg=DIFFICULTE_COULEURS.get(diff, C["doux"]))
+        actives = m.actives()
+        noms = [t(TOUTES[n].texte) for n in actives]
+        n = len(actives)                       # accord : « 1 option active » (et « 0 option active » en français)
+        singulier = n == 1 or (n == 0 and self.app.langue == "fr")
+        self.res_options.configure(text=t("option_active" if singulier else "options_actives", n=n))
+        self.bulle_options.texte = "\n".join(f"•  {x}" for x in noms)
+        # le menu montre le préréglage CHOISI tant que les options n'ont pas bougé ; « Aucun préréglage » au départ
+        # (même si les options par défaut ressemblent à Découverte, Jojo 12/12/2026) et dès qu'on modifie une option
+        cochees = {n for n in TOUTES if m.vars[n].get()}
+        choisi = m.preset_choisi
+        if choisi and choisi[0] == "integre" and PRESETS[choisi[1]] != cochees:
+            choisi = None
+        elif choisi and choisi[0] == "perso" and modele.presets_perso().get(choisi[1]) != m.instantane():
+            choisi = None
+        m.preset_choisi = choisi
+        entree = next((e for e in self.entrees_presets if choisi and (e[0], e[1]) == choisi), self.entrees_presets[0])
+        self.choix_preset.set(entree[2])
+        if choisi and choisi[0] == "perso":
+            if not self.b_suppr_preset.winfo_manager():
+                self.b_suppr_preset.pack(side="left", padx=(4, 0))
+        else:
+            self.b_suppr_preset.pack_forget()
+        self.b_generer.actif(self.app.etat.pret or not m.installer.get())
+
+    def etat_change(self, etat):
+        if hasattr(self, "b_generer"):
+            self.rafraichir()
+
+    # ------------------------------------------------------------------ génération
+    def ouvrir_seeds(self):
+        systeme.DOSSIER_SEEDS.mkdir(parents=True, exist_ok=True)
+        systeme.ouvrir(systeme.DOSSIER_SEEDS)
+
+    def generer(self):
+        t, m, app = self.t, self.m, self.app
+        try:
+            graine = int(m.graine.get().strip())
+            assert graine >= 0
+        except (ValueError, AssertionError):
+            app.toast(t("graine_invalide"), "alerte")
+            return
+        installer = m.installer.get()
+        if installer:
+            if not app.etat.trouve:
+                app.toast(t("dossier_introuvable"), "alerte")
+                return
+            if systeme.jeu_lance():                       # garde-fou ajouté : jamais pendant que le jeu tourne
+                app.toast(t("install_jeu_lance"), "danger")
+                return
+            if m.vars["visibles"].get() and app.etat.releve and dialogue(
+                    app, t("alerte_releve_titre"), t("alerte_releve"), t("alerte_releve_desactiver"),
+                    t("alerte_releve_garder")):
+                systeme.ecrire_ini(app.etat.dossier, "Releve", None)
+        donnees = systeme.ressource(self.gen.FICHIER_PAR_DEFAUT)
+        if not donnees:
+            ecrire(self.journal, t("donnees_absentes", fichier=self.gen.FICHIER_PAR_DEFAUT), "danger", effacer=True)
+            self._statut(t("donnees_absentes", fichier=self.gen.FICHIER_PAR_DEFAUT), "danger")
+            return
+        self.b_generer.actif(False)
+        self.b_generer.texte(t("generation"))
+        ecrire(self.journal, t("generation"), effacer=True)
+        self._statut(t("generation"))
+        messages, spoiler = [], []
+        if m.vars["armes"].get() and not m.armes_choisies():
+            messages.append(textes.Msg("aucune_arme"))
+        systeme.DOSSIER_SEEDS.mkdir(parents=True, exist_ok=True)
+        arguments = m.arguments()
+
+        def travail():
+            return self.gen.produire(graine, m.vars["armes"].get(), donnees, systeme.DOSSIER_SEEDS, installer,
+                                     app.etat.dossier or None, messages.append, langue=app.langue,
+                                     dire_spoiler=spoiler.append, messages_differes=True, **arguments)
+
+        def fin(ok):
+            if isinstance(ok, Exception):
+                messages.append(textes.Msg("erreur", e=ok))
+                ok = False
+            app.dernier_resultat = (messages, spoiler[0] if spoiler else None, ok)
+            self.b_generer.texte(t("generer"))
+            self.b_generer.actif(True)
+            self.montrer_resultat()
+            app.toast(t("generer") + " ✓" if ok else t("echec_generation"), "ok" if ok else "danger")
+            app.actualiser_etat()
+            if "seed" in app.pages:
+                app.pages["seed"].nouvelle_seed()
+        app.executer(travail, fin)
+
+    def montrer_resultat(self):
+        messages, seed, ok = self.app.dernier_resultat
+        langue = self.app.langue
+        self.journal.configure(state="normal")
+        self.journal.delete("1.0", "end")
+        if seed:
+            ecrire(self.journal, "\n".join(self.gen.resume_spoiler(seed, langue)), "ok")
+            ecrire(self.journal, self.t("renvoi_spoiler"))
+        for msg in messages:
+            ecrire(self.journal, textes.rendre(msg, langue))
+        if not ok:
+            ecrire(self.journal, self.t("echec_generation"), "danger")
+        self.journal.see("1.0")                      # le résumé d'abord, les fichiers écrits ensuite
+        if seed and ok:
+            self._statut("  ·  ".join(self.gen.resume_spoiler(seed, langue)[:2]), "ok")
+        elif not ok:
+            self._statut(self.t("echec_generation"), "danger")
+
+
+PAGE = Generer

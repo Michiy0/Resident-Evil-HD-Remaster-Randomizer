@@ -1,0 +1,300 @@
+"""Tout ce qui touche au disque et au système, sans interface : chemins, préférences, randomizer.ini, état du jeu.
+
+Les modules métier de l'appli (Randomizer/*.py) sont importés tels quels, en lecture seule. Les plus lourds
+(generateur_seed tire openpyxl : ~0,5 s) ne sont chargés qu'à la demande, dans un fil, jamais au démarrage."""
+import hashlib
+import os
+import shutil
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+from .version import NOM_APPLI, VERSION  # noqa: F401  (réexportés : systeme.VERSION, systeme.NOM_APPLI)
+
+FIGE = getattr(sys, "frozen", False)                         # exe (PyInstaller) ou script Python
+ICI = Path(__file__).resolve().parent.parent                 # dossier du point d'entrée (lancer.pyw)
+PROJET = ICI.parent
+RANDOMIZER = PROJET / "Randomizer"                            # modules métier (en développement)
+if RANDOMIZER.is_dir() and str(RANDOMIZER) not in sys.path:
+    sys.path.insert(0, str(RANDOMIZER))
+# dossier du programme : celui de l'exe, sinon celui du script. Les seeds et les .yaml y sont rangés, comme dans
+# l'appli actuelle (application.py) : une fois le point d'entrée posé dans Randomizer/, ce sont les mêmes dossiers
+BASE = Path(sys.executable).resolve().parent if FIGE else ICI
+POINT_ENTREE = ICI / "lancer.pyw"                             # pour le client invisible et le raccourci Steam
+URL_DEPOT = "https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer"
+TAILLE_BHD_EXE = 9640360
+SHA256_BHD_EXE = "39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A"
+SOUS_WINDOWS = sys.platform == "win32"
+SOUS_WINE = SOUS_WINDOWS and bool(os.environ.get("STEAM_COMPAT_DATA_PATH") or os.environ.get("WINEPREFIX"))
+SOUS_LINUX = not SOUS_WINDOWS or SOUS_WINE or bool(os.environ.get("RANDOMIZER_LINUX"))
+OPTION_PROTON = 'WINEDLLOVERRIDES="xinput1_4=n,b" %command%'
+OPTION_PROTON_DINPUT8 = 'WINEDLLOVERRIDES="xinput1_4=n,b;dinput8=n,b" %command%'
+DOSSIER_SEEDS = BASE / "seeds"
+DOSSIER_YAML = BASE / "yaml_archipelago"
+
+
+def ressource(nom):
+    """Fichier livré avec l'appli (tableur, DLL, données Archipelago, images…), comme trouver_ressource de l'appli :
+    d'abord à côté du programme (mise à jour des données sans reconstruire), puis la copie embarquée dans l'exe."""
+    dossiers = [BASE, BASE.parent, BASE.parent / "DLL", BASE / "DLL"]
+    if not FIGE:
+        dossiers.append(RANDOMIZER)                           # en développement : les fichiers de Randomizer/
+    if getattr(sys, "_MEIPASS", None):
+        dossiers.append(Path(sys._MEIPASS))
+    for dossier in dossiers:
+        if (dossier / nom).exists():
+            return (dossier / nom).resolve()
+    return None
+
+
+# ---------------------------------------------------------------- préférences
+def _fichier_prefs_appli():
+    """Comme fichier_preferences de l'appli actuelle (ancien dossier RandomizerREHD recopié une fois)."""
+    base = Path(os.environ["APPDATA"]) if os.environ.get("APPDATA") else \
+        Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    fichier = base / "ResidentEvilHDRemasterRandomizer" / "preferences.ini"
+    ancien = base / "RandomizerREHD" / "preferences.ini"
+    if not fichier.exists() and ancien.exists():
+        try:
+            fichier.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ancien, fichier)
+        except OSError:
+            return ancien
+    return fichier
+
+
+def dossier_preferences():
+    return _fichier_prefs_appli().parent
+
+
+class Preferences:
+    """Préférences « clé=valeur » : le MÊME fichier que l'appli actuelle (langue, versions de test, Archipelago…),
+    pour que les joueurs retrouvent leurs réglages. Le client invisible (--archipelago) les lit aussi.
+    Les réglages propres à la nouvelle appli (rail_reduit, dossier_jeu) s'y ajoutent ; l'appli actuelle les ignore.
+    Reprise unique de l'ancien preferences_prototype.ini (essais du prototype) pour ces seules clés."""
+    PROPRES_AU_PROTOTYPE = ("rail_reduit", "dossier_jeu")
+
+    def __init__(self):
+        self.fichier = _fichier_prefs_appli()
+        ancien = ICI / "preferences_prototype.ini"
+        if ancien.exists():
+            prefs, avant = self._lire(self.fichier), self._lire(ancien)
+            manquantes = {k: v for k, v in avant.items() if k in self.PROPRES_AU_PROTOTYPE and k not in prefs}
+            if manquantes:
+                prefs.update(manquantes)
+                self._ecrire(prefs)
+
+    def _ecrire(self, prefs):
+        try:
+            self.fichier.parent.mkdir(parents=True, exist_ok=True)
+            self.fichier.write_text("".join(f"{k}={v}\n" for k, v in prefs.items()), encoding="utf-8")
+        except OSError:
+            pass                                              # préférence perdue, sans gravité
+
+    def tout(self):
+        return self._lire(self.fichier)
+
+    @staticmethod
+    def _lire(fichier):
+        try:
+            return {k.strip(): v.strip() for k, v in (l.split("=", 1) for l in
+                                                         fichier.read_text(encoding="utf-8").splitlines() if "=" in l)}
+        except OSError:
+            return {}
+
+    def get(self, cle, defaut=None):
+        return self._lire(self.fichier).get(cle, defaut)
+
+    def set(self, cle, valeur):
+        prefs = self._lire(self.fichier)
+        prefs[cle] = str(valeur)
+        self._ecrire(prefs)
+
+
+# ---------------------------------------------------------------- randomizer.ini (lu par la DLL au lancement)
+def lire_ini(dossier, cle):
+    ini = Path(dossier) / "randomizer.ini"
+    section = False
+    try:
+        lignes = ini.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return None
+    for ligne in lignes:
+        l = ligne.strip()
+        if l.startswith("["):
+            section = l.lower() == "[randomizer]"
+        elif section and not l.startswith(";") and "=" in l and l.split("=", 1)[0].strip().lower() == cle.lower():
+            return l.split("=", 1)[1].strip()
+    return None
+
+
+def ecrire_ini(dossier, cle, valeur):
+    """Règle (ou retire si None) une option de [Randomizer], le reste du fichier intact (fins de ligne CRLF)."""
+    if jeu_lance():
+        raise JeuLance()
+    ini = Path(dossier) / "randomizer.ini"
+    lignes = ini.read_text(encoding="utf-8", errors="replace").splitlines() if ini.exists() else []
+    if not any(l.strip().lower() == "[randomizer]" for l in lignes):
+        lignes = ["[Randomizer]"] + lignes
+    sortie, section, fait = [], False, False
+    for ligne in lignes:
+        l = ligne.strip()
+        if l.startswith("["):
+            if section and not fait and valeur is not None:
+                sortie.append(f"{cle}={valeur}")
+                fait = True
+            section = l.lower() == "[randomizer]"
+        elif section and not l.startswith(";") and "=" in l and l.split("=", 1)[0].strip().lower() == cle.lower():
+            if valeur is not None and not fait:
+                sortie.append(f"{cle}={valeur}")
+                fait = True
+            continue
+        sortie.append(ligne)
+    if section and not fait and valeur is not None:
+        sortie.append(f"{cle}={valeur}")
+    ini.write_text("\r\n".join(sortie) + "\r\n", encoding="utf-8", newline="")
+
+
+class JeuLance(Exception):
+    """Le jeu tourne : on ne touche pas à son dossier (il réécrit ses fichiers et garde la DLL ouverte)."""
+
+
+def jeu_lance():
+    import qualite_vie
+    return qualite_vie.jeu_lance()
+
+
+# ---------------------------------------------------------------- état du jeu (calculé dans un fil)
+_hash_cache = {}
+
+
+def version_ok(dossier):
+    exe = Path(dossier) / "bhd.exe"
+    try:
+        st = exe.stat()
+    except OSError:
+        return False
+    cle = (str(exe), st.st_size, st.st_mtime)
+    if cle not in _hash_cache:
+        ok = st.st_size == TAILLE_BHD_EXE
+        if ok:
+            h = hashlib.sha256()
+            with open(exe, "rb") as f:
+                for bloc in iter(lambda: f.read(1 << 20), b""):
+                    h.update(bloc)
+            ok = h.hexdigest().upper() == SHA256_BHD_EXE
+        _hash_cache[cle] = ok
+    return _hash_cache[cle]
+
+
+def est_notre_dll(chemin):
+    try:
+        contenu = Path(chemin).read_bytes()
+    except OSError:
+        return False
+    return b"Resident Evil HD Remaster Randomizer" in contenu or b"Randomizer RE HD" in contenu
+
+
+@dataclass
+class EtatJeu:
+    dossier: str = ""
+    trouve: bool = False
+    dll: str = "absente"          # absente | ok | ancienne | etrangere
+    version_ok: bool = True
+    seed: tuple = None            # (graine, armes) ou None
+    releve: bool = False
+    dinput8: bool = False
+    tourne: bool = False
+
+    @property
+    def pret(self):
+        return self.trouve and self.dll == "ok"
+
+
+def etat_jeu(dossier):
+    """Photographie de l'état du jeu (lecture seule ; ~0,1 s la première fois pour le SHA-256 de bhd.exe)."""
+    import generateur_seed as gen
+    d = Path(dossier) if dossier else None
+    if not d or not (d / "bhd.exe").exists():
+        return EtatJeu(dossier=dossier or "")
+    dll, fournie = d / "xinput1_4.dll", ressource("xinput1_4.dll")
+    if not dll.exists():
+        etat_dll = "absente"
+    elif not est_notre_dll(dll):
+        etat_dll = "etrangere"
+    else:
+        try:
+            a_jour = fournie is None or dll.read_bytes() == fournie.read_bytes()
+        except OSError:
+            a_jour = True
+        etat_dll = "ok" if a_jour else "ancienne"
+    return EtatJeu(dossier=str(d), trouve=True, dll=etat_dll, version_ok=version_ok(d),
+                   seed=gen.seed_installee(d), releve=lire_ini(d, "Releve") == "1",
+                   dinput8=(d / "dinput8.dll").exists(), tourne=jeu_lance())
+
+
+def trouver_jeu():
+    import generateur_seed as gen
+    jeu = gen.trouver_dossier_jeu()
+    return str(jeu) if jeu else ""
+
+
+# ---------------------------------------------------------------- actions sur le dossier du jeu
+def installer_dll(dossier):
+    """Copie la DLL et fabrique les modèles faits maison (comme l'appli). Refuse si le jeu tourne."""
+    if jeu_lance():
+        raise JeuLance()
+    import icones_jeu
+    import modele_archipelago
+    import modeles_sol
+    cible = Path(dossier) / "xinput1_4.dll"
+    shutil.copyfile(ressource("xinput1_4.dll"), cible)
+    for fabrique in (modeles_sol.fabriquer, modele_archipelago.fabriquer, icones_jeu.fabriquer):
+        try:
+            fabrique(dossier)
+        except Exception:
+            pass                  # sans eux, le jeu marche : la DLL garde les modèles du jeu
+    return cible
+
+
+def retirer_dll(dossier):
+    if jeu_lance():
+        raise JeuLance()
+    import modele_archipelago
+    import modeles_sol
+    dll = Path(dossier) / "xinput1_4.dll"
+    if not est_notre_dll(dll):
+        raise PermissionError("pas_notre_dll")
+    dll.unlink()
+    for retire in (modeles_sol.retirer, modele_archipelago.retirer):
+        try:
+            retire(dossier)
+        except OSError:
+            pass
+
+
+def retirer_seed(dossier):
+    if jeu_lance():
+        raise JeuLance()
+    import generateur_seed as gen
+    (Path(dossier) / gen.NOM_SEED_JEU).unlink(missing_ok=True)
+
+
+def ouvrir(chemin):
+    if SOUS_WINDOWS:
+        os.startfile(chemin)
+    else:
+        subprocess.Popen(["xdg-open", str(chemin)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def montrer_fichier(chemin):
+    """Ouvre le dossier avec le fichier sélectionné (Explorateur), sinon juste le dossier."""
+    chemin = Path(chemin)
+    try:
+        if SOUS_WINDOWS and not SOUS_WINE:
+            subprocess.Popen(["explorer", "/select,", str(chemin)])
+            return
+    except OSError:
+        pass
+    ouvrir(chemin.parent)

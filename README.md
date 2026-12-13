@@ -27,8 +27,7 @@ or strategies.
   settings, built in; plus **Launch the game** and **Add to Steam** buttons (with its own Steam artwork).
 - **Chris and Jill**: Chris in Very Easy and Easy, Jill in Very Easy, in a new game and in *Once Again*; Normal
   and Hard will come after they are surveyed.
-- **Windows and Steam Deck**: a Windows app, and a native Linux app for the Steam Deck. The app can be
-  used with a **controller** (and with the trackpads on Steam Deck).
+- **Windows and Steam Deck**: a Windows app, and a native Linux app for the Steam Deck.
 - **9 languages**: English, French, German, Italian, Japanese, Spanish, Portuguese, Russian and Chinese (system language
   by default).
 - **Community project**: every player can help survey the game's items with the built-in survey mode.
@@ -41,28 +40,27 @@ or strategies.
 
 <table>
 <tr>
-<td align="center"><img src="images/appli_generer_en.png" alt="Generate a seed: keys and puzzle items" width="420"><br><sub>Generate a seed: keys and puzzle items</sub></td>
-<td align="center"><img src="images/appli_installation_en.png" alt="Installation: the DLL in one click" width="420"><br><sub>Installation: the DLL in one click</sub></td>
+<td align="center"><img src="images/appli_generer_en.png" alt="Generate a seed: character, difficulty and the “Your seed” tile" width="420"><br><sub>Generate a seed: character, difficulty and the “Your seed” tile</sub></td>
+<td align="center"><img src="images/appli_accueil_en.png" alt="Home: the game, the DLL, then a seed" width="420"><br><sub>Home: the game, the DLL, then a seed</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="images/appli_difficulte_en.png" alt="Character and difficulty: which answer to pick in the game" width="420"><br><sub>Character and difficulty: which answer to pick in the game</sub></td>
+<td align="center"><img src="images/appli_cles_en.png" alt="Keys and puzzle items, lists unfolded" width="420"><br><sub>Keys and puzzle items, lists unfolded</sub></td>
 <td align="center"><img src="images/appli_spoiler_en.png" alt="Spoiler: the full list of changes" width="420"><br><sub>Spoiler: the full list of changes</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="images/appli_options_en.png" alt="For the crazy ones: ending guaranteed only, no logic, greenhouse, signal rockets anywhere, golden emblem" width="420"><br><sub>For the crazy ones: ending guaranteed only, no logic, greenhouse, signal rockets anywhere, golden emblem</sub></td>
-<td align="center"><img src="images/appli_armes_en.png" alt="Weapons: random weapons, starting weapon and knife, fuel canteen" width="420"><br><sub>Weapons: random weapons, starting weapon and knife, fuel canteen</sub></td>
-</tr>
-<tr>
+<td align="center"><img src="images/appli_fous_en.png" alt="For the crazy ones: each option with its risk level" width="420"><br><sub>For the crazy ones: each option with its risk level</sub></td>
 <td align="center"><img src="images/appli_indices_en.png" alt="Hints: reveal one clue at a time" width="420"><br><sub>Hints: reveal one clue at a time</sub></td>
-<td align="center"><img src="images/appli_qualite_en.png" alt="Quality of Life: display settings, door skip, hidden cursor" width="420"><br><sub>Quality of Life: display settings, door skip, hidden cursor</sub></td>
 </tr>
 <tr>
+<td align="center"><img src="images/appli_qualite_en.png" alt="Quality of Life: display settings, door skip, hidden cursor" width="420"><br><sub>Quality of Life: display settings, door skip, hidden cursor</sub></td>
 <td align="center"><img src="images/appli_archipelago_en.png" alt="Archipelago: status bar, connection and a reminder of the remote item box" width="420"><br><sub>Archipelago: status bar, connection and a reminder of the remote item box</sub></td>
-<td align="center"><img src="images/appli_archipelago_jeu_en.png" alt="Archipelago, In game: how the remote item box works and its keys" width="420"><br><sub>Archipelago, In game: how the remote item box works and its keys</sub></td>
+</tr>
+<tr>
+<td align="center" colspan="2"><img src="images/appli_archipelago_jeu_en.png" alt="Archipelago, In game: how the remote item box works and its keys" width="420"><br><sub>Archipelago, In game: how the remote item box works and its keys</sub></td>
 </tr>
 </table>
 
-## Status: version 0.9.9.4
+## Status: version 0.9.10
 
 | Supported | Coming |
 |---|---|
@@ -75,7 +73,7 @@ or strategies.
 | **Fun** section: **bonus weapons** (unlimited Samurai Edge and rocket launcher, each replacing a random item) and **fuel capsule already full** (it explodes if you run, get hit or shoot!). **For the crazy ones**: important items in the greenhouse, **signal rockets anywhere**, **golden emblem shuffled**, **flamethrower shuffled** (Chris: have it on you before picking up the item in the boulder passage, the door closes behind you), **self-defense gun possible at the start** (with the guaranteed starting weapon, the one-bullet self-defense gun counts as a starting weapon: it can be drawn like any weapon, but never lands in place of the knife; if it is not drawn, it can be anywhere else, starting item box included), **ending guaranteed only** (only the ending is checked: some keys or items may never be found) and **no logic** (pure chaos, the game is almost always blocked) | — |
 | **Hints** tab: where is each important item (area, then exact room) and does each room hide something, every hint hidden until you click it, with a search bar. **Spoiler** with a colour code by kind of item (keys, puzzle items, weapons, healing, ammo, ink ribbons), weapon ammo spelled out and the starting inventory | — |
 | **Quality of Life** tab: **door skip** (no door-opening animations), **borderless window**, **120 FPS** (borderless or windowed), **hidden mouse cursor**, and the game's display settings (resolution, refresh rate, vertical sync); **Launch the game** and **Add to Steam** buttons (non-Steam shortcut with its own artwork and, on Steam Deck, its own controls: right trackpad = mouse, left trackpad = scroll) | — |
-| Windows and **Steam Deck** (tested in game under Proton, SD card included); Linux. **Controller support** in the app: D-pad to move, A to confirm, B to cancel, LT / RT to change tabs, LB / RB for sub-tabs, right stick to scroll | — |
+| Windows and **Steam Deck** (tested in game under Proton, SD card included); Linux. A **redesigned app** (0.9.10): sidebar, everything on one page, presets, fast start | — |
 | **[Archipelago](#archipelago-beta)** (beta): Chris (Very Easy, Easy) and Jill (Very Easy); the world installs from the app, the `.yaml` uses the solo options, the client starts with the game; other players' items show the Archipelago logo and their real name, received items go to a remote item box; **DeathLink** | Items given by scenes (such as Barry's grenade launcher) |
 
 **Required game version**: the current Steam `bhd.exe` (9,640,360 bytes, SHA-256
@@ -170,7 +168,7 @@ Percentage of rooms surveyed in a **new game**, for each character and difficult
 | Jill | Normal | 0/118 (0%) | 0 | 3 |
 | Jill | Hard | 0/118 (0%) | 0 | 3 |
 
-Bonus weapons: 2/2 identified. Updated 2026-12-12.
+Bonus weapons: 2/2 identified. Updated 2026-12-13.
 
 </details>
 
@@ -183,7 +181,7 @@ Bonus weapons: 2/2 identified. Updated 2026-12-12.
 1. Download `ResidentEvilHDRemasterRandomizer-v…-windows.zip` from the
    **[Releases](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases)** and extract it anywhere.
 2. Run `Resident Evil HD Remaster Randomizer.exe`. The game folder is found automatically (otherwise: **Browse…**).
-3. **Installation** tab: click **Install the DLL** (once). The **Generate a seed** tab unlocks.
+3. **Home** page: click **Install the DLL** (once). The **Generate a seed** page unlocks.
 4. Choose your options, then **Generate seed** (keep “Install the seed in the game” ticked).
 5. Start the game from Steam with the **character and difficulty chosen in the app** (Chris, Easy by default). For Easy, at the question “What is your play style?”, pick the 2nd answer, **“II. Gamer”**. From a cleared save (“Once Again”), pick the difficulty by name. On any other character or difficulty the seed is not applied.
 
@@ -204,7 +202,7 @@ The app has a **native Linux** version (no Proton needed for it); the game itsel
 1. In **Desktop Mode**, download `ResidentEvilHDRemasterRandomizer-v…-linux.tar.gz` and extract it.
 2. Double-click `Resident Evil HD Remaster Randomizer` (if needed: right-click → *Properties* → *Permissions* → “Is
    executable”). The game is found in your Steam library, SD card included.
-3. **Installation** tab: click **Install the DLL**, then **Copy** the launch option, and paste it once
+3. **Home** page: click **Install the DLL**, then **Copy** the launch option, and paste it once
    in Steam (*game Properties → Launch Options*):
    ```
    WINEDLLOVERRIDES="xinput1_4=n,b" %command%
@@ -225,57 +223,36 @@ option). “Remove the installed seed” only removes the seed: without a seed, 
 
 ## Usage
 
-The app has eight tabs, and a language selector at the top right (“Automatic” = system language, English
-otherwise).
+The app has a **sidebar** on the left with seven pages. At the bottom of the sidebar: **Add to Steam**, updates
+(**Stable** or **Test** channel) and the language (“Automatic” = system language, English otherwise). The ☰ button
+shrinks the sidebar to its icons. At the top of every page: the game status (randomizer installed, seed installed)
+and the **Launch the game** button.
 
-- **Installation** — game folder, randomizer and installed seed status, install / update / uninstall the
-  DLL (and the launch option on Steam Deck). The app opens here until the DLL is installed and up to date.
-- **Generate a seed** — unlocked once the DLL is in place, with eight sub-tabs:
-  - *Character and difficulty*: Chris (Very Easy, Easy) or Jill (Very Easy); Normal and Hard show as coming soon; what only exists for one character is only
-    shown with that character. The difficulty in two columns, *New game* (answer to the first question:
-    I. Old school, II. Gamer, III. Casual) and *Once Again* (game already finished, difficulty picked by name;
-    unlocked infinite weapons are not given, use *Bonus weapons* instead), and the *Closet Key from the start*
-    option (the key to the costume room is in the item box from the start, and its door works);
-  - *Options*: items visible on the ground (ticked by default; unticked, you see the original item until pickup) and random starting item box (ticked by default);
-  - *Weapons*: random weapons (ticking it shows the weapon list, including the knife of the spider room; untick those that should stay in place),
-    guaranteed starting weapon (given in the inventory, with its ammo; its location gets a random item instead;
-    with Jill, it replaces her starting handgun, which goes in its place) and
-    random starting knife (the knife ends up elsewhere: without a guaranteed weapon, you may start with no weapon);
-    below, the *Fuel canteen* card: random canteen and canteen already filled;
-  - *Keys and puzzle items*: random keys and random puzzle items, each with its list (untick an item to leave it
-    in place; *MO Disk* unfolds the 3 disks, *Old Key* the 5 old keys), in two cards; with Jill, a third card,
-    *Empty bottles (V-JOLT)*: random, or random but always found before Plant 42. The logic keeps the game
-    completable;
-  - *For the crazy ones*: ending guaranteed only (only the ending is checked) and no logic (pure chaos; both need random keys or puzzle items), important items in the greenhouse (opening the wrong pipe there kills the plants and can destroy the items placed instead of them; unticked, only ordinary items replace the plants), signal rockets anywhere (to call the helicopter at the end, you must first pick up the item lying in their place on the heliport), golden emblem shuffled (in the bar's hidden room you get another item; have the emblem on you when you take it, or you stay locked in), flamethrower shuffled (Chris: picking up the item in the boulder passage closes the door behind you, have the flamethrower on you first) and self-defense gun possible at the start (with the guaranteed starting weapon, the one-bullet self-defense gun counts as a starting weapon: it can be drawn like any weapon, but never lands in place of the knife; if it is not drawn, it can be anywhere else, starting item box included);
-  - *Enemies*: random enemies (coming soon);
-  - *Doors*: random doors, each door leads to a different room (coming soon);
-  - *Fun*: bonus weapons (choose the Samurai Edge, the rocket launcher or both) and fuel capsule already full;
-  - **Generate seed**, with the seed (or “Random”) next to it — same seed + same options = same result: writes
-    the seed to the `seeds` folder and installs it in the game.
-- **Spoiler** — unlocked as soon as there is a seed: the starting inventory, then the full list of changes as a
-  table (location, original item, replacement), coloured by kind of item (keys, puzzle items, weapons,
-  healing, ammo, ink ribbons, defense items, left in place), with search and sorting, hidden until you tick
-  *Show spoiler*.
-- **Hints** — unlocked with the spoiler: where each important item is (area, then exact room) and whether each
-  room hides something; each cell stays hidden until you click it, with a search bar. Items use the same
-  colours as the spoiler.
-- **Quality of Life** — the game's display settings (resolution, refresh rate, full screen / windowed /
-  borderless window, 30 / 60 / 120 FPS, vertical sync; what does not apply to the chosen mode is greyed out),
-  then door skip and hidden mouse cursor. Applied the next time the game starts.
-- **Archipelago** (beta) — install the world, create your `.yaml`, connect (the client starts with the game), and
-  how the remote item box works (see [Archipelago](#archipelago-beta)).
-- **Help the project** — survey mode and the progress bars (see below).
-- **Info** — the credits (author, top beta testers in a golden card, testers, thanks) and a link to this page.
+- **Home** — three steps, each with a ✓ once it is done: the **game folder**, the **randomizer DLL** (install,
+  update, uninstall; on Linux / Steam Deck, the launch option to copy into Steam) and the **installed seed**.
+- **Generate a seed** — unlocked once the DLL is in place. A row of tabs at the top: *Character and difficulty*,
+  *Weapons & item box*, *Keys and puzzle items*, *For the crazy ones*, *Fun*, *Enemies* and *Doors* (the last two coming
+  soon). Every option is a line with its switch and an explanation, coloured by risk (grey: info, amber: careful,
+  red: can make the game impossible); lists (weapons, keys, puzzle items…) unfold under their option. Chris and
+  Jill are two big cards; difficulties not surveyed yet are greyed out. At the bottom, the **Your seed** tile stays
+  visible: character and difficulty, number of active options, **presets** (Discovery, Classic, Chaos, or your own,
+  saved under a name), the seed number (the die draws one at random) and **Generate seed** — same seed + same
+  options = same result. Keep *Install the seed in the game* ticked to install it right away (game closed).
+- **My seed** — **Hints** (where each important item is, area then exact room, and what each room hides, each hint
+  hidden until you click it) and **Spoiler** (starting inventory, then every change, coloured by item type, with
+  search and sorting; hidden behind a veil until you click *Show the spoiler*).
+- **Quality of Life** — the game's display settings (resolution, refresh rate, fullscreen / windowed / borderless,
+  30 / 60 / 120 FPS, vertical sync), door skip and hidden cursor. Applied at the next game launch.
+- **Archipelago** (beta) — four sub-pages: *Play* (connect, DeathLink), *Prepare apworld / yaml*, *In game* (the
+  remote item box and its keys) and *Log* (see [Archipelago](#archipelago-beta)).
+- **Help the project** — survey mode and progress bars (see below).
+- **Credits** — author, testers, thanks.
 
-At the bottom of the window, **Launch the game** starts it through Steam, and **Add to Steam** adds the app to
-your Steam library with its artwork (close Steam first).
+Messages (seed generated, DLL installed…) appear in a banner at the bottom of the window that fades on its own. The
+app refuses to write to the game folder while the game is running.
 
-Options marked “coming soon” (enemies, doors…) are visible but greyed out.
-
-**Controller**: as soon as you touch a controller, a red frame shows the selected element. D-pad or left
-stick to move, **A** to confirm (open a drop-down list, then A to choose), **B** to cancel, **LT / RT** to
-change tabs, **LB / RB** for sub-tabs, right stick to scroll; LT / RT and LB / RB are shown on each side of
-the tabs. Moving the mouse goes back to mouse mode.
+**Controller**: the app is no longer driven with a controller (mouse and keyboard). A separate app made for the
+Steam Deck is planned.
 
 ### Compatibility
 
@@ -328,7 +305,7 @@ Open an [issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/
 
 ### How it works
 
-- **The app** (`Randomizer/application.py`, Python + Tk) builds a seed from the spreadsheet
+- **The app** (`Randomizer/lancer.pyw` + `Randomizer/appli/`, Python + Tk) builds a seed from the spreadsheet
   `donnees_randomizer_RE1.xlsx` (locations surveyed in game) and writes it to the game folder as
   `randomizer_seed.lua`. All the logic is in `generateur_seed.py`, also usable from the command line.
 - **The DLL** (`DLL/randomizer.c`) poses as `xinput1_4.dll` and forwards every controller function to the
@@ -346,7 +323,9 @@ Open an [issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/
 donnees_randomizer_RE1.xlsx   data: rooms, items, locations, surveyed rooms, bonus
 DLL/                          the DLL (randomizer.c, xinput1_4.def) and its build scripts
 Randomizer/
-  application.py              the app (8 tabs, 9 languages)
+  lancer.pyw                  the app's entry point (also the hidden Archipelago client: --archipelago)
+  appli/                      the app (sidebar, 7 pages, 9 languages): fenetre.py, modele.py (every option once),
+                              systeme.py (disk, preferences), widgets.py, theme.py, pages/
   mise_a_jour.py              automatic update from the GitHub Releases
   noms_jeu.py                 official item names, read from the installed game's texts
   generateur_seed.py          seed generation (also command line)
@@ -355,7 +334,6 @@ Randomizer/
   qualite_vie.py              Quality of Life tab: the game's display settings (config.ini)
   steam_raccourci.py          “Add to Steam” button (non-Steam shortcut, artwork, Steam Deck controls); creer_art_steam.py draws the artwork
   manette.py                  reads the controller (XInput on Windows, evdev on Linux)
-  navigation_manette.py       controller mode of the app; creer_touches_manette.py draws the LT / RT / LB / RB buttons
   manette_steam_deck.vdf      Steam Input configuration installed for the Steam Deck
   icones_jeu.py               item icons for the in-game messages (Archipelago), from the installed game
   importer_journal.py         imports survey logs into the spreadsheet
@@ -380,7 +358,7 @@ preparer_publication.py       prepares the repository, the Windows zip and the L
   sh DLL/compiler.sh
   sh Randomizer/construire_linux.sh
   ```
-- **Without building**: `python Randomizer/application.py`, or from the command line
+- **Without building**: `python Randomizer/lancer.pyw`, or from the command line
   `python Randomizer/generateur_seed.py 12345 --armes-aleatoires --installer`.
 - **Importing surveys**:
   `python Randomizer/importer_journal.py journal.txt --personnage Chris --difficulte Facile --nouvelle-partie --ecrire`

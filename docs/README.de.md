@@ -33,8 +33,7 @@ oder Strategien zu vergleichen.
   hinzufügen** (mit eigenen Steam-Bildern).
 - **Chris und Jill**: Chris in Sehr leicht und Leicht, Jill in Sehr leicht, im neuen Spiel und in *Noch einmal*;
   Normal und Schwer kommen nach ihrer Erfassung.
-- **Windows und Steam Deck**: eine Windows-App und eine native Linux-App für das Steam Deck. Die App lässt sich
-  auch mit einem **Controller** bedienen (und auf dem Steam Deck mit den Trackpads).
+- **Windows und Steam Deck**: eine Windows-App und eine native Linux-App für das Steam Deck.
 - **9 Sprachen**: Englisch, Französisch, Deutsch, Italienisch, Japanisch, Spanisch, Portugiesisch, Russisch
   und Chinesisch (standardmäßig die Systemsprache).
 - **Gemeinschaftsprojekt**: Jeder Spieler kann mit dem eingebauten Erfassungsmodus helfen, die Gegenstände
@@ -48,24 +47,23 @@ oder Strategien zu vergleichen.
 
 <table>
 <tr>
-<td align="center"><img src="../images/appli_generer_en.png" alt="Seed erstellen" width="420"><br><sub>Seed erstellen: Schlüssel und Rätselgegenstände</sub></td>
-<td align="center"><img src="../images/appli_installation_en.png" alt="Installation" width="420"><br><sub>Installation: die DLL mit einem Klick</sub></td>
+<td align="center"><img src="../images/appli_generer_en.png" alt="Seed erstellen: Charakter, Schwierigkeit und die Kachel „Dein Seed“" width="420"><br><sub>Seed erstellen: Charakter, Schwierigkeit und die Kachel „Dein Seed“</sub></td>
+<td align="center"><img src="../images/appli_accueil_en.png" alt="Start: das Spiel, die DLL, dann ein Seed" width="420"><br><sub>Start: das Spiel, die DLL, dann ein Seed</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="../images/appli_difficulte_en.png" alt="Charakter und Schwierigkeit: welche Antwort im Spiel zu wählen ist" width="420"><br><sub>Charakter und Schwierigkeit: welche Antwort im Spiel zu wählen ist</sub></td>
-<td align="center"><img src="../images/appli_spoiler_en.png" alt="Spoiler" width="420"><br><sub>Spoiler: die vollständige Liste der Änderungen, farbig nach Art des Gegenstands</sub></td>
+<td align="center"><img src="../images/appli_cles_en.png" alt="Schlüssel und Rätselgegenstände, Listen aufgeklappt" width="420"><br><sub>Schlüssel und Rätselgegenstände, Listen aufgeklappt</sub></td>
+<td align="center"><img src="../images/appli_spoiler_en.png" alt="Spoiler: die vollständige Liste der Änderungen, farbig nach Art des Gegenstands" width="420"><br><sub>Spoiler: die vollständige Liste der Änderungen, farbig nach Art des Gegenstands</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="../images/appli_options_en.png" alt="Für Verrückte: nur das Ende garantiert, ohne Logik, Gewächshaus, Signalraketen, goldenes Emblem" width="420"><br><sub>Für Verrückte: nur das Ende garantiert, ohne Logik, Gewächshaus, Signalraketen, goldenes Emblem</sub></td>
-<td align="center"><img src="../images/appli_armes_en.png" alt="Waffen: zufällige Waffen, Startwaffe und Messer, Feldflasche" width="420"><br><sub>Waffen: zufällige Waffen, Startwaffe und Messer, Feldflasche</sub></td>
-</tr>
-<tr>
+<td align="center"><img src="../images/appli_fous_en.png" alt="Für die Verrückten: jede Option mit ihrem Risiko" width="420"><br><sub>Für die Verrückten: jede Option mit ihrem Risiko</sub></td>
 <td align="center"><img src="../images/appli_indices_en.png" alt="Hinweise: einer nach dem anderen" width="420"><br><sub>Hinweise: einer nach dem anderen</sub></td>
-<td align="center"><img src="../images/appli_qualite_en.png" alt="Komfort: Anzeigeeinstellungen, Türen überspringen, ausgeblendeter Mauszeiger" width="420"><br><sub>Komfort: Anzeigeeinstellungen, Türen überspringen, ausgeblendeter Mauszeiger</sub></td>
 </tr>
 <tr>
+<td align="center"><img src="../images/appli_qualite_en.png" alt="Komfort: Anzeigeeinstellungen, Türen überspringen, ausgeblendeter Mauszeiger" width="420"><br><sub>Komfort: Anzeigeeinstellungen, Türen überspringen, ausgeblendeter Mauszeiger</sub></td>
 <td align="center"><img src="../images/appli_archipelago_en.png" alt="Archipelago: Statusleiste, Verbindung und Hinweis auf die Kiste aus der Ferne" width="420"><br><sub>Archipelago: Statusleiste, Verbindung und Hinweis auf die Kiste aus der Ferne</sub></td>
-<td align="center"><img src="../images/appli_archipelago_jeu_en.png" alt="Archipelago, Im Spiel: wie die Kiste aus der Ferne funktioniert, und ihre Tasten" width="420"><br><sub>Archipelago, Im Spiel: wie die Kiste aus der Ferne funktioniert, und ihre Tasten</sub></td>
+</tr>
+<tr>
+<td align="center" colspan="2"><img src="../images/appli_archipelago_jeu_en.png" alt="Archipelago, Im Spiel: wie die Kiste aus der Ferne funktioniert, und ihre Tasten" width="420"><br><sub>Archipelago, Im Spiel: wie die Kiste aus der Ferne funktioniert, und ihre Tasten</sub></td>
 </tr>
 </table>
 
@@ -82,7 +80,7 @@ oder Strategien zu vergleichen.
 | Bereich **Spaß**: **Bonuswaffen** (Samurai Edge und Raketenwerfer mit unendlicher Munition, jeweils anstelle eines zufälligen Gegenstands) und **schon volle Treibstoffkapsel** (sie explodiert, wenn du rennst, getroffen wirst oder schießt!). **Für Verrückte**: wichtige Gegenstände im Gewächshaus, **Signalraketen überall**, **goldenes Emblem gemischt**, **Flammenwerfer gemischt** (Chris: vor dem Aufheben des Gegenstands im Felsgang mitnehmen, die Tür schließt sich hinter dir), **Selbstverteidigungspistole zu Beginn möglich** (mit der garantierten Startwaffe zählt die Selbstverteidigungspistole mit nur einer Kugel als Startwaffe: Sie kann wie jede Waffe gezogen werden, landet aber nie an der Stelle des Messers; wird sie nicht gezogen, kann sie überall sonst sein, auch in der Startkiste), **nur das Ende garantiert** und **ohne Logik** (reines Chaos, das Spiel ist fast immer blockiert) | — |
 | Tab **Hinweise**: wo jeder wichtige Gegenstand ist (Bereich, dann genauer Raum) und ob ein Raum etwas verbirgt, jeder Hinweis bis zum Klick verborgen, mit Suchleiste. **Spoiler** mit Farbcode nach Art des Gegenstands (Schlüssel, Rätselgegenstände, Waffen, Heilung, Munition, Farbbänder, Verteidigungsgegenstände), Munition der Waffen ausgeschrieben und Startinventar | — |
 | Tab **Komfort**: **Türen überspringen** (keine Türanimationen mehr), **randloses Fenster**, **120 FPS** (randlos oder im Fenster), **ausgeblendeter Mauszeiger** und die Anzeigeeinstellungen des Spiels (Auflösung, Bildwiederholrate, vertikale Synchronisation); Knöpfe **Spiel starten** und **Zu Steam hinzufügen** (Nicht-Steam-Verknüpfung mit eigenen Bildern und, auf dem Steam Deck, eigener Steuerung: rechtes Trackpad = Maus, linkes Trackpad = Scrollen) | — |
-| Windows und **Steam Deck** (im Spiel unter Proton getestet, auch SD-Karte); Linux. **Controller-Unterstützung** in der App: Steuerkreuz zum Bewegen, A zum Bestätigen, B zum Abbrechen, LT / RT für die Tabs, LB / RB für die Untertabs, rechter Stick zum Scrollen | — |
+| Windows und **Steam Deck** (im Spiel unter Proton getestet, auch SD-Karte); Linux. **Neu gestaltete App** (0.9.10): Seitenleiste, alles auf einer Seite, Voreinstellungen, schneller Start | — |
 | **[Archipelago](#archipelago-beta)** (Beta): Chris (Sehr leicht, Leicht) und Jill (Sehr leicht); die Welt wird aus der App installiert, die `.yaml` übernimmt die Solo-Optionen, der Client startet mit dem Spiel; Gegenstände anderer Spieler zeigen das Archipelago-Logo und ihren echten Namen, erhaltene Gegenstände landen in einer Kiste aus der Ferne; **DeathLink** | Durch Szenen erhaltene Gegenstände (wie Barrys Granatwerfer) |
 
 **Benötigte Spielversion**: die aktuelle Steam-`bhd.exe` (9.640.360 Bytes). Die App prüft das; bei jeder
@@ -164,7 +162,7 @@ Anteil der in einem **neuen Spiel** erfassten Räume, je Charakter und Schwierig
 1. Lade `ResidentEvilHDRemasterRandomizer-v…-windows.zip` von den
    **[Releases](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest)** herunter und entpacke es irgendwo.
 2. Starte `Resident Evil HD Remaster Randomizer.exe`. Der Spielordner wird automatisch gefunden (sonst: **Durchsuchen…**).
-3. Tab **Installation**: Klicke einmal auf **DLL installieren**. Der Tab **Seed erstellen** wird freigeschaltet.
+3. Seite **Start**: Klicke einmal auf **DLL installieren**. Die Seite **Seed erstellen** wird freigeschaltet.
 4. Wähle deine Optionen und klicke auf **Seed erstellen** (lass „Seed im Spiel installieren“ angehakt).
 5. Starte das Spiel über Steam mit dem **in der App gewählten Charakter und Schwierigkeitsgrad** (standardmäßig
    Chris, Leicht). Für Leicht wähle bei der Frage nach deinem Spielstil die 2. Antwort, **„II. Gamer“**. Aus einem
@@ -186,7 +184,7 @@ Die App gibt es als **native Linux-Version** (ohne Proton); das Spiel selbst lä
 1. Lade im **Desktop-Modus** `ResidentEvilHDRemasterRandomizer-v…-linux.tar.gz` herunter und entpacke es.
 2. Doppelklicke auf `Resident Evil HD Remaster Randomizer` (falls nötig: Rechtsklick → *Eigenschaften* →
    *Berechtigungen* → „Ausführbar“). Das Spiel wird in deiner Steam-Bibliothek gefunden, auch auf der SD-Karte.
-3. Tab **Installation**: **DLL installieren**, dann die Startoption **Kopieren** und einmal in Steam einfügen
+3. Seite **Start**: **DLL installieren**, dann die Startoption **Kopieren** und einmal in Steam einfügen
    (*Eigenschaften des Spiels → Startoptionen*):
    ```
    WINEDLLOVERRIDES="xinput1_4=n,b" %command%
@@ -203,46 +201,41 @@ entfernen).
 
 ## Benutzung
 
-Die App hat acht Tabs und oben rechts eine Sprachauswahl („Automatisch“ = Systemsprache).
+Die App hat links eine **Seitenleiste** mit sieben Seiten. Unten in der Leiste: **Zu Steam hinzufügen**, die
+Updates (Kanal **Stabil** oder **Test**) und die Sprache („Automatisch“ = Systemsprache, sonst Englisch). Der Knopf ☰
+verkleinert die Leiste auf ihre Symbole. Oben auf jeder Seite: der Zustand des Spiels (Randomizer installiert, Seed
+installiert) und der Knopf **Spiel starten**.
 
-- **Installation** — Spielordner, Status von Randomizer und installiertem Seed, DLL installieren /
-  aktualisieren / deinstallieren (und die Startoption auf dem Steam Deck).
-- **Seed erstellen** — mit acht Untertabs:
-  - *Charakter und Schwierigkeit*: Chris (Sehr leicht, Leicht) oder Jill (Sehr leicht); Normal und Schwer werden als „demnächst“ angezeigt; was es
-    nur für eine Figur gibt, wird nur mit ihr angezeigt;
-  - *Optionen*: Gegenstände am Boden sichtbar, Zufällige Kiste am Start;
-  - *Waffen*: Zufällige Waffen (mit Waffenliste), Garantierte Startwaffe, Zufälliges Startmesser; darunter die
-    *Feldflasche* (zufällig, schon gefüllt);
-  - *Schlüssel und Rätselgegenstände*: zufällige Schlüssel und Rätselgegenstände, jeweils mit Liste (*MO-Disk*
-    klappt die 3 Disks auf, *Alter Schlüssel* die 5 alten Schlüssel); mit Jill eine dritte Kachel: *Leere
-    Flaschen (V-JOLT)*;
-  - *Für Verrückte*: nur das Ende garantiert; ohne Logik; wichtige Gegenstände im Gewächshaus; Signalraketen
-    überall; goldenes Emblem gemischt; Flammenwerfer gemischt (Chris: den Gegenstand im Felsgang erst mit dem
-    Flammenwerfer aufheben, die Tür schließt sich hinter dir); Selbstverteidigungspistole zu Beginn möglich;
-  - *Gegner*: Zufällige Gegner (demnächst);
-  - *Türen*: Zufällige Türen, jede Tür führt in einen anderen Raum (demnächst);
-  - *Spaß*: Bonuswaffen (Samurai Edge, Raketenwerfer oder beide) und schon volle Treibstoffkapsel;
-  - **Seed erstellen** mit dem Seed (oder „Zufällig“) daneben — gleicher Seed + gleiche Optionen = gleiches
-    Ergebnis.
-- **Spoiler** — das Startinventar, dann die vollständige Liste der Änderungen als Tabelle, farbig nach Art des
-  Gegenstands, mit Suche und Sortierung, verborgen, bis du *Spoiler anzeigen* anhakst.
-- **Hinweise** — wo jeder wichtige Gegenstand ist und ob ein Raum etwas verbirgt; jedes Feld bleibt bis zum
-  Klick verborgen, mit Suchleiste. Die Gegenstände haben dieselben Farben wie im Spoiler.
-- **Komfort** — die Anzeigeeinstellungen des Spiels (Auflösung, Bildwiederholrate, Vollbild / Fenster /
-  randloses Fenster, 30 / 60 / 120 FPS, vertikale Synchronisation; was im gewählten Modus nicht gilt, ist
-  ausgegraut), dann Türen überspringen und ausgeblendeter Mauszeiger. Gilt ab dem nächsten Spielstart.
-- **Archipelago** (Beta) — die Welt installieren, deine `.yaml` erstellen, verbinden (der Client startet mit
-  dem Spiel) und wie die Kiste aus der Ferne funktioniert (siehe [Archipelago](#archipelago-beta)).
-- **Projekt unterstützen** — Erfassungsmodus und Fortschrittsbalken.
-- **Info** — Mitwirkende und ein Link zu dieser Seite.
+- **Start** — drei Schritte, jeder mit einem ✓, sobald er erledigt ist: der **Spielordner**, die **Randomizer-DLL**
+  (installieren, aktualisieren, deinstallieren; unter Linux / Steam Deck die Startoption zum Kopieren in Steam) und
+  der **installierte Seed**.
+- **Seed erstellen** — freigeschaltet, sobald die DLL installiert ist. Oben eine Reihe von Tabs: *Charakter und
+  Schwierigkeit*, *Waffen & Kiste*, *Schlüssel und Rätselgegenstände*, *Für die Verrückten*, *Spaß*, *Gegner* und *Türen*
+  (die letzten beiden folgen noch). Jede Option ist eine Zeile mit Schalter und Erklärung, gefärbt nach Risiko
+  (grau: Info, bernstein: Vorsicht, rot: kann das Spiel unschaffbar machen); Listen (Waffen, Schlüssel,
+  Rätselgegenstände…) klappen unter ihrer Option auf. Chris und Jill sind zwei große Karten; noch nicht erfasste
+  Schwierigkeitsgrade sind ausgegraut. Unten bleibt die Kachel **Dein Seed** sichtbar: Charakter und Schwierigkeit,
+  Zahl der aktiven Optionen, **Voreinstellungen** (Entdeckung, Klassisch, Chaos oder deine eigenen, unter einem
+  Namen gespeichert), die Seed-Nummer (der Würfel wählt eine zufällig) und **Seed erstellen** — gleiche Nummer +
+  gleiche Optionen = gleiches Ergebnis. Lass *Seed im Spiel installieren* angehakt, um ihn direkt zu installieren
+  (Spiel geschlossen).
+- **Mein Seed** — **Hinweise** (wo jeder wichtige Gegenstand ist, Bereich und dann genauer Raum, und was jeder
+  Raum versteckt; jeder Hinweis bleibt bis zum Klick verborgen) und **Spoiler** (Startinventar, dann alle
+  Änderungen, nach Gegenstandsart gefärbt, mit Suche und Sortierung; hinter einem Schleier, bis du auf *Spoiler
+  anzeigen* klickst).
+- **Komfort** — die Anzeigeeinstellungen des Spiels (Auflösung, Bildwiederholrate, Vollbild / Fenster / randlos,
+  30 / 60 / 120 FPS, vertikale Synchronisation), Türen überspringen und versteckter Mauszeiger. Gilt ab dem
+  nächsten Spielstart.
+- **Archipelago** (Beta) — vier Unterseiten: *Spielen* (Verbindung, DeathLink), *apworld / yaml vorbereiten*,
+  *Im Spiel* (die Kiste aus der Ferne und ihre Tasten) und *Protokoll* (siehe [Archipelago](#archipelago-beta)).
+- **Projekt unterstützen** — Erfassungsmodus und Fortschrittsbalken (siehe unten).
+- **Mitwirkende** — Autor, Tester, Danksagungen.
 
-Unten im Fenster startet **Spiel starten** das Spiel über Steam, und **Zu Steam hinzufügen** fügt die App mit
-ihren Bildern deiner Steam-Bibliothek hinzu (Steam vorher beenden).
+Meldungen (Seed erstellt, DLL installiert…) erscheinen in einem Band unten im Fenster, das von selbst verschwindet.
+Die App schreibt nichts in den Spielordner, solange das Spiel läuft.
 
-**Controller**: Sobald du einen Controller berührst, zeigt ein roter Rahmen das gewählte Element. Steuerkreuz
-oder linker Stick zum Bewegen, **A** zum Bestätigen (Auswahlliste öffnen, dann A zum Wählen), **B** zum
-Abbrechen, **LT / RT** für die Tabs, **LB / RB** für die Untertabs, rechter Stick zum Scrollen; LT / RT und
-LB / RB werden neben den Tabs angezeigt. Eine Mausbewegung schaltet zurück in den Mausmodus.
+**Controller**: Die App wird nicht mehr mit dem Controller bedient (Maus und Tastatur). Eine eigene App für das
+Steam Deck ist geplant.
 
 ### Kompatibilität
 

@@ -13,13 +13,13 @@ INSTALLING (only once)
 3. Click "Install the DLL".
 
 PLAYING
-1. "Generate a seed" tab: pick your options, then "Generate seed"
+1. "Generate a seed" page: pick your options, then "Generate seed"
    (leave "Install the seed in the game" ticked).
 2. Start the game from Steam: NEW GAME with CHRIS, on EASY difficulty.
    At the question "What is your play style?", pick the 2nd answer: "II. Gamer".
    From a cleared save ("Once Again"): pick "Easy".
    On any other difficulty, the seed is not applied.
-3. The "Spoiler" tab shows the full list of changes.
+3. The "My seed" page, "Spoiler" view, shows the full list of changes.
 
 UPDATES
 The app updates itself: it offers the new version when it starts.
@@ -29,7 +29,7 @@ Open an "issue" on the project's GitHub page, with the file from the "Game log" 
 (randomizer_journal.txt), the seed number and the options you ticked.
 
 HELPING THE PROJECT (OPTIONAL)
-"Help the project" tab: tick "Survey mode", start a new game and visit rooms without picking
+"Help the project" page: tick "Survey mode", start a new game and visit rooms without picking
 anything up. The items found there are written to the game log.
 
 GETTING THE ORIGINAL GAME BACK

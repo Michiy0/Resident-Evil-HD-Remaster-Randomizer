@@ -2,7 +2,7 @@
 
     python creer_version_exe.py <fichier de sortie>
 
-La version est lue dans application.py (VERSION). Un exe sans aucune information (éditeur, produit, version) est jugé
+La version est lue dans appli/version.py (VERSION) : version de la nouvelle appli (lancer.pyw). Un exe sans aucune information (éditeur, produit, version) est jugé
 plus suspect par les antivirus à apprentissage automatique (VirusTotal, 08/12/2026 : Microsoft « Wacapew.C!ml »).
 """
 import re
@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
-version = re.search(r'^VERSION = "([^"]+)"', (ICI / "application.py").read_text(encoding="utf-8"), re.M).group(1)
+version = re.search(r'^VERSION = "([^"]+)"', (ICI / "appli" / "version.py").read_text(encoding="utf-8"), re.M).group(1)
 nombres = [int(n) for n in version.split(".")][:4]
 nombres += [0] * (4 - len(nombres))
 quatre = tuple(nombres)

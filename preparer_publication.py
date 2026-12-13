@@ -22,7 +22,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "Randomizer"))
-from application import VERSION  # noqa: E402
+from appli.version import VERSION  # noqa: E402  (nouvelle appli, 0.9.10 : lancer.pyw + paquet appli/)
 import progression  # noqa: E402
 
 ICI = Path(__file__).resolve().parent
@@ -57,7 +57,28 @@ FICHIERS = {
     "DLL/compiler.bat": "DLL/compiler.bat",
     "DLL/compiler.sh": "DLL/compiler.sh",
     "DLL/LISEZMOI.md": "DLL/LISEZMOI.md",
-    "Randomizer/application.py": "Randomizer/application.py",
+    # nouvelle appli (0.9.10, 13/12/2026) : point d'entrée lancer.pyw + paquet appli/ ; application.py (ancienne
+    # appli) n'est plus publiée
+    "Randomizer/lancer.pyw": "Randomizer/lancer.pyw",
+    "Randomizer/appli/__init__.py": "Randomizer/appli/__init__.py",
+    "Randomizer/appli/credits_donnees.py": "Randomizer/appli/credits_donnees.py",
+    "Randomizer/appli/fenetre.py": "Randomizer/appli/fenetre.py",
+    "Randomizer/appli/i18n.py": "Randomizer/appli/i18n.py",
+    "Randomizer/appli/manette_nav.py": "Randomizer/appli/manette_nav.py",
+    "Randomizer/appli/modele.py": "Randomizer/appli/modele.py",
+    "Randomizer/appli/portraits.py": "Randomizer/appli/portraits.py",
+    "Randomizer/appli/systeme.py": "Randomizer/appli/systeme.py",
+    "Randomizer/appli/theme.py": "Randomizer/appli/theme.py",
+    "Randomizer/appli/version.py": "Randomizer/appli/version.py",
+    "Randomizer/appli/widgets.py": "Randomizer/appli/widgets.py",
+    "Randomizer/appli/pages/__init__.py": "Randomizer/appli/pages/__init__.py",
+    "Randomizer/appli/pages/accueil.py": "Randomizer/appli/pages/accueil.py",
+    "Randomizer/appli/pages/archipelago.py": "Randomizer/appli/pages/archipelago.py",
+    "Randomizer/appli/pages/credits.py": "Randomizer/appli/pages/credits.py",
+    "Randomizer/appli/pages/generer.py": "Randomizer/appli/pages/generer.py",
+    "Randomizer/appli/pages/projet.py": "Randomizer/appli/pages/projet.py",
+    "Randomizer/appli/pages/qualite.py": "Randomizer/appli/pages/qualite.py",
+    "Randomizer/appli/pages/seed.py": "Randomizer/appli/pages/seed.py",
     "Randomizer/generateur_seed.py": "Randomizer/generateur_seed.py",
     "Randomizer/importer_journal.py": "Randomizer/importer_journal.py",
     "Randomizer/progression.py": "Randomizer/progression.py",
@@ -76,12 +97,6 @@ FICHIERS = {
     "Randomizer/steam_logo.png": "Randomizer/steam_logo.png",
     "Randomizer/manette_steam_deck.vdf": "Randomizer/manette_steam_deck.vdf",
     "Randomizer/manette.py": "Randomizer/manette.py",
-    "Randomizer/navigation_manette.py": "Randomizer/navigation_manette.py",
-    "Randomizer/touche_LT.png": "Randomizer/touche_LT.png",
-    "Randomizer/touche_RT.png": "Randomizer/touche_RT.png",
-    "Randomizer/touche_LB.png": "Randomizer/touche_LB.png",
-    "Randomizer/touche_RB.png": "Randomizer/touche_RB.png",
-    "Randomizer/creer_touches_manette.py": "Randomizer/creer_touches_manette.py",
     "Randomizer/mise_a_jour.py": "Randomizer/mise_a_jour.py",
     "Randomizer/ws_mini.py": "Randomizer/ws_mini.py",                    # WebSocket minimal (Archipelago)
     "Randomizer/client_archipelago.py": "Randomizer/client_archipelago.py",  # client Archipelago (onglet)
@@ -92,17 +107,15 @@ FICHIERS = {
     "images/progression.svg": "images/progression.svg",
     "images/progression_en.svg": "images/progression_en.svg",
     "images/appli_generer_fr.png": "images/appli_generer_fr.png",
-    "images/appli_installation_fr.png": "images/appli_installation_fr.png",
+    "images/appli_accueil_fr.png": "images/appli_accueil_fr.png",
+    "images/appli_accueil_en.png": "images/appli_accueil_en.png",
+    "images/appli_cles_fr.png": "images/appli_cles_fr.png",
+    "images/appli_cles_en.png": "images/appli_cles_en.png",
+    "images/appli_fous_fr.png": "images/appli_fous_fr.png",
+    "images/appli_fous_en.png": "images/appli_fous_en.png",
     "images/appli_spoiler_fr.png": "images/appli_spoiler_fr.png",
     "images/appli_generer_en.png": "images/appli_generer_en.png",
-    "images/appli_installation_en.png": "images/appli_installation_en.png",
     "images/appli_spoiler_en.png": "images/appli_spoiler_en.png",
-    "images/appli_difficulte_fr.png": "images/appli_difficulte_fr.png",
-    "images/appli_difficulte_en.png": "images/appli_difficulte_en.png",
-    "images/appli_options_fr.png": "images/appli_options_fr.png",
-    "images/appli_options_en.png": "images/appli_options_en.png",
-    "images/appli_armes_fr.png": "images/appli_armes_fr.png",
-    "images/appli_armes_en.png": "images/appli_armes_en.png",
     "images/appli_indices_fr.png": "images/appli_indices_fr.png",
     "images/appli_indices_en.png": "images/appli_indices_en.png",
     "images/appli_qualite_fr.png": "images/appli_qualite_fr.png",

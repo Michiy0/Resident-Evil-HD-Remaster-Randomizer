@@ -1,0 +1,275 @@
+"""Les choix du joueur, décrits UNE fois : variables, dépendances, préréglages et passage au générateur.
+
+Dans l'appli actuelle, chaque option est écrite à quatre endroits (variable, case + note, règles de grisage,
+appel à generateur_seed.produire). Ici, une ligne de OPTIONS suffit : la page Générer, le résumé, les préréglages,
+le .yaml Archipelago et l'appel au générateur la lisent toutes."""
+import tkinter as tk
+from dataclasses import dataclass, field
+
+import logique_cles
+
+# Difficultés relevées (comme DIFFICULTES_DISPO de l'appli, 12/12/2026)
+DIFFICULTES_DISPO = {"Chris": ("nouvelle:Très facile", "ufp:Très facile", "nouvelle:Facile", "ufp:Facile"),
+                     "Jill": ("nouvelle:Très facile", "ufp:Très facile")}
+DIFFICULTES = {"nouvelle": (("Très facile", "III. Casual"), ("Facile", "II. Gamer"), ("Normal", "I. Old school")),
+               "ufp": (("Très facile", None), ("Facile", None), ("Normal", None), ("Difficile", None))}
+VIEILLES_CLES = ("109", "10e", "118", "209", "21c")
+DISQUES_MO = (93, 94, 95)
+
+
+@dataclass
+class Option:
+    var: str                       # nom de la variable (et de l'argument du générateur, via ARGUMENTS)
+    texte: str                     # clé de textes.py
+    note: str = None
+    ton: str = "note"              # note | alerte | danger : couleur de la note
+    perso: str = None              # option d'un seul personnage
+    requiert: tuple = ()           # variables qui doivent être cochées
+    exclut: str = None             # cocher l'une décoche l'autre
+    liste: str = None              # sous-liste dépliée quand l'option est cochée
+    a_venir: bool = False
+    defaut: bool = False
+    yaml: str = None               # nom dans le .yaml Archipelago
+    colle: bool = False            # pas de trait au-dessus : suite de l'option précédente (même objet)
+
+
+# Jojo, 12/12/2026 : plus de section « Options » ; « Objets visibles par terre » rejoint Personnage et difficulté,
+# « Malle de départ aléatoire » rejoint les armes (section « Armes & malle »)
+SECTIONS = {
+    "carte_partie": [
+        Option("visibles", "objets_visibles", "note_objets_visibles", defaut=True)],
+    "carte_armes": [                                # la malle en premier (Jojo, 12/12/2026)
+        Option("malle", "malle_aleatoire", "note_malle_aleatoire", yaml="random_item_box"),   # décochée (Jojo)
+        Option("armes", "armes_aleatoires", "note_armes", liste="armes", yaml="random_weapons"),
+        Option("arme_depart", "arme_depart", "note_arme_depart", requiert=("armes",), defaut=True,
+               yaml="starting_weapon"),
+        Option("couteau", "couteau_aleatoire", "note_couteau_aleatoire", "alerte", yaml="random_knife"),
+        Option("gourde", "gourde_aleatoire", "note_gourde_aleatoire"),
+        # même objet que la gourde aléatoire : sans trait entre les deux (Jojo, 13/12/2026)
+        Option("gourde_remplie", "gourde_remplie", "note_gourde_remplie", colle=True)],
+    "carte_cles": [
+        Option("cles", "cles_aleatoires", "note_cles_aleatoires", liste="cles", yaml="shuffle_keys"),
+        Option("enigmes", "enigmes_aleatoires", "note_enigmes_aleatoires", liste="enigmes",
+               yaml="shuffle_puzzle_items"),
+        Option("bouteilles", "bouteilles_aleatoires", "note_bouteilles_aleatoires", perso="Jill",
+               exclut="bouteilles_avant"),
+        Option("bouteilles_avant", "bouteilles_avant_plante", "note_bouteilles_avant_plante", perso="Jill",
+               exclut="bouteilles")],
+    "carte_fous": [                                # toutes les notes en rouge : options dangereuses (Jojo, 13/12/2026)
+        Option("fin_garantie", "fin_garantie", "note_fin_garantie", "danger", requiert=("cles|enigmes",),
+               exclut="sans_logique"),
+        Option("sans_logique", "sans_logique", "note_sans_logique", "danger", requiert=("cles|enigmes",),
+               exclut="fin_garantie"),
+        Option("serre_dangereuse", "serre_dangereuse", "note_serre_dangereuse", "danger", yaml="dangerous_greenhouse"),
+        Option("fusees", "fusees_aleatoires", "note_fusees_aleatoires", "danger", yaml="random_flares"),
+        Option("embleme_dore", "embleme_dore", "note_embleme_dore", "danger"),
+        Option("lance_flammes", "lance_flammes_aleatoire", "note_lance_flammes_aleatoire", "danger", perso="Chris",
+               yaml="random_flamethrower"),
+        Option("autodefense", "autodefense_depart", "note_autodefense_depart", "danger",
+               requiert=("armes", "arme_depart"), yaml="self_defense_start")],
+    "carte_fun": [
+        Option("armes_bonus", "armes_bonus", "note_armes_bonus_fun", liste="bonus"),
+        Option("capsule", "capsule_pleine", "note_capsule_pleine", "danger")],    # explose : en rouge (Jojo)
+    "carte_ennemis": [Option("ennemis", "ennemis_aleatoires", a_venir=True)],
+    "carte_portes": [Option("portes", "portes_aleatoires", "note_portes", a_venir=True)],
+}
+TOUTES = {o.var: o for options in SECTIONS.values() for o in options}
+
+# Nom de l'argument de generateur_seed.produire pour chaque option (None : pas un simple booléen)
+ARGUMENTS = {"visibles": "objets_visibles", "malle": "malle_aleatoire", "arme_depart": "arme_depart",
+             "couteau": "couteau_aleatoire", "gourde": "gourde_aleatoire", "gourde_remplie": "gourde_remplie",
+             "cles": "cles_aleatoires", "enigmes": "enigmes_aleatoires", "bouteilles": "bouteilles_aleatoires",
+             "bouteilles_avant": "bouteilles_avant_plante", "fin_garantie": "fin_garantie",
+             "sans_logique": "sans_logique", "serre_dangereuse": "serre_dangereuse", "fusees": "fusees_aleatoires",
+             "embleme_dore": "embleme_dore", "lance_flammes": "lance_flammes_aleatoire",
+             "autodefense": "autodefense_depart", "capsule": "capsule_pleine"}
+
+# Préréglages (nouveau) : un clic règle toutes les options d'un coup ; le joueur ajuste ensuite
+PRESETS = {
+    "preset_decouverte": {"visibles", "malle", "arme_depart"},
+    "preset_classique": {"visibles", "malle", "armes", "arme_depart", "cles", "enigmes", "gourde"},
+    "preset_chaos": {"visibles", "malle", "armes", "arme_depart", "couteau", "cles", "enigmes", "gourde",
+                     "bouteilles", "serre_dangereuse", "fusees", "embleme_dore", "lance_flammes", "armes_bonus"},
+}
+
+
+_SCENARIOS_AP = None
+
+
+def scenarios_archipelago():
+    """{(personnage, difficulté)} que le monde Archipelago livré (re_hd_remaster.apworld) accepte vraiment : une
+    difficulté proposée par son option « difficulty » ET un scénario de données pour ce personnage. Lu dans
+    l'apworld lui-même, pour ne jamais diverger de lui. Repli (apworld illisible) : les valeurs du 12/12/2026."""
+    global _SCENARIOS_AP
+    if _SCENARIOS_AP is None:
+        try:
+            import json
+            import re
+            import zipfile
+            from . import systeme
+            with zipfile.ZipFile(systeme.ressource("re_hd_remaster.apworld")) as z:
+                code = z.read("re_hd_remaster/__init__.py").decode("utf-8")
+                scenarios = json.loads(z.read("re_hd_remaster/data/scenarios.json").decode("utf-8"))
+            bloc = code.split("class Difficulty", 1)[1].split("\nclass ", 1)[0]
+            options = set(re.findall(r"option_(\w+)\s*=", bloc))
+            _SCENARIOS_AP = {(s["personnage"], s["difficulte"]) for s in scenarios if s["option"] in options}
+        except Exception:
+            _SCENARIOS_AP = {("Chris", "Très facile"), ("Chris", "Facile"), ("Jill", "Très facile")}
+    return _SCENARIOS_AP
+
+
+class Modele:
+    """Toutes les variables Tk des choix (gardées quand on change de langue : seules les pages sont refaites)."""
+
+    def __init__(self, racine, gen):
+        self.gen = gen
+        v = lambda valeur=False: tk.BooleanVar(racine, valeur)          # noqa: E731
+        self.vars = {nom: v(o.defaut) for nom, o in TOUTES.items()}
+        self.personnage = tk.StringVar(racine, "Chris")
+        self.choix_partie = tk.StringVar(racine, "nouvelle:Facile")
+        self.cle_placard = v()
+        self.graine = tk.StringVar(racine, str(gen.tirer_graine()))
+        self.installer = v(True)
+        # sous-listes : une case par objet, cochées par défaut (armes pas encore relevées : décochées)
+        self.armes_cochees = {cle: v(ident is not None) for cle, ident, _ in gen.ARMES}
+        self.cles_cochees = {i: v(True) for i, _ in logique_cles.CLES_CHOIX}
+        self.enigmes_cochees = {i: v(True) for i, _ in logique_cles.ENIGMES_CHOIX}
+        self.vieilles_cochees = {p: v(True) for p in VIEILLES_CLES}
+        self.disques_mo = v(True)
+        self.bonus_coches = {ident: v(True) for _, ident, _ in gen.ARMES_BONUS}
+        for variable in (self.personnage, self.choix_partie, self.cle_placard):
+            variable.trace_add("write", lambda *_: self._regles())
+        for nom in TOUTES:
+            self.vars[nom].trace_add("write", lambda *_, n=nom: self._regles(n))
+        self.ecouteurs = []                          # fonctions appelées après chaque changement
+        for liste in list(self._listes().values()) + [{0: self.disques_mo}]:
+            for v in liste.values():                 # les listes aussi (un préréglage personnel les retient)
+                v.trace_add("write", lambda *_: [f() for f in list(self.ecouteurs)])
+        self.preset_choisi = None                    # (« integre » | « perso », clé ou nom) choisi dans le menu
+
+    # --- règles entre options (exclusions, dépendances, personnage)
+    def _regles(self, change=None):
+        o = TOUTES.get(change)
+        if o and o.exclut and self.vars[change].get():
+            self.vars[o.exclut].set(False)
+        if self.choix_partie.get() not in DIFFICULTES_DISPO[self.personnage.get()]:
+            self.choix_partie.set(DIFFICULTES_DISPO[self.personnage.get()][0])
+        for f in list(self.ecouteurs):
+            f()
+
+    def disponible(self, nom):
+        """Option utilisable maintenant (personnage, options requises, pas « à venir »)."""
+        o = TOUTES[nom]
+        if o.a_venir or (o.perso and o.perso != self.personnage.get()):
+            return False
+        return all(any(self.vars[x].get() for x in r.split("|")) for r in o.requiert)
+
+    def actives(self):
+        return [n for n in TOUTES if self.vars[n].get() and self.disponible(n)]
+
+    # --- préréglages personnels (Jojo, 12/12/2026) : tout ce qui est coché, listes comprises (pas le personnage
+    # ni la difficulté), enregistré sous un nom dans prereglages_perso.json (dossier du prototype)
+    def _listes(self):
+        return {"armes": self.armes_cochees, "cles": self.cles_cochees, "enigmes": self.enigmes_cochees,
+                "vieilles": self.vieilles_cochees, "bonus": self.bonus_coches}
+
+    def instantane(self):
+        d = {"options": sorted(n for n in TOUTES if self.vars[n].get()), "disques_mo": self.disques_mo.get(),
+             "cle_placard": self.cle_placard.get()}
+        d.update({nom: {str(k): v.get() for k, v in liste.items()} for nom, liste in self._listes().items()})
+        return d
+
+    def appliquer_instantane(self, d):
+        for nom in TOUTES:
+            self.vars[nom].set(nom in d.get("options", ()))
+        self.disques_mo.set(d.get("disques_mo", True))
+        self.cle_placard.set(d.get("cle_placard", False))
+        for nom, liste in self._listes().items():
+            for k, v in liste.items():
+                v.set(d.get(nom, {}).get(str(k), v.get()))
+
+    def appliquer_preset(self, cle):
+        for nom in TOUTES:
+            self.vars[nom].set(nom in PRESETS[cle])
+
+    @property
+    def ufp(self):
+        return self.choix_partie.get().startswith("ufp:")
+
+    @property
+    def difficulte(self):
+        return self.choix_partie.get().split(":", 1)[1]
+
+    # --- passage au générateur
+    def armes_choisies(self):
+        return {ident for cle, ident, perso in self.gen.ARMES
+                if ident is not None and perso in (None, self.personnage.get()) and self.armes_cochees[cle].get()}
+
+    def cles_choisies(self):
+        ids = {i for i, b in self.cles_cochees.items() if b.get()}
+        if not any(b.get() for b in self.vieilles_cochees.values()):
+            ids.discard(44)
+        return ids
+
+    def enigmes_choisies(self):
+        return {i for i, b in self.enigmes_cochees.items()
+                if b.get() and (i not in DISQUES_MO or self.disques_mo.get())}
+
+    def arguments(self):
+        """Arguments nommés de generateur_seed.produire (mêmes valeurs que l'appli actuelle)."""
+        a = {arg: self.vars[nom].get() and self.disponible(nom) for nom, arg in ARGUMENTS.items()}
+        a["arme_depart"] = self.vars["arme_depart"].get()        # l'appli l'envoie tel quel
+        a.update(personnage=self.personnage.get(), difficulte=self.difficulte, une_fois_de_plus=self.ufp,
+                 cle_placard=self.cle_placard.get() and not self.ufp,
+                 armes_choisies=self.armes_choisies(), cles_choisies=self.cles_choisies(),
+                 vieilles_choisies={p for p, b in self.vieilles_cochees.items() if b.get()},
+                 enigmes_choisies=self.enigmes_choisies(),
+                 armes_bonus={i for i, b in self.bonus_coches.items() if b.get()}
+                 if self.vars["armes_bonus"].get() else set())
+        return a
+
+    def probleme_archipelago(self):
+        """None si Archipelago accepte le personnage et la difficulté choisis ; sinon (personnage, difficulté,
+        combinaisons acceptées par personnage) pour l'expliquer au joueur."""
+        acceptes = scenarios_archipelago()
+        perso, diff = self.personnage.get(), self.difficulte
+        if (perso, diff) in acceptes:
+            return None
+        par_perso = {}
+        for p, d in sorted(acceptes, key=lambda x: (x[0], ("Très facile", "Facile", "Normal", "Difficile").index(x[1])
+                                                   if x[1] in ("Très facile", "Facile", "Normal", "Difficile") else 9)):
+            par_perso.setdefault(p, []).append(d)
+        return perso, diff, par_perso
+
+    def yaml(self, joueur, deathlink, version):
+        """Fichier .yaml Archipelago du joueur (mêmes options que l'appli)."""
+        import client_archipelago
+        diff = {"Très facile": "very_easy", "Facile": "easy", "Normal": "normal", "Difficile": "hard"}
+        nom = joueur.replace("\\", "\\\\").replace('"', '\\"')
+        lignes = [f'name: "{nom}"', f'description: "Resident Evil HD Remaster Randomizer v{version}"',
+                  f"game: {client_archipelago.JEU}", f"{client_archipelago.JEU}:",
+                  f"  character: {self.personnage.get().lower()}",
+                  f"  difficulty: {diff.get(self.difficulte, 'easy')}",
+                  f"  once_again: {str(self.ufp).lower()}", f"  death_link: {str(bool(deathlink)).lower()}"]
+        lignes += [f"  {o.yaml}: {str(self.vars[o.var].get()).lower()}" for o in TOUTES.values() if o.yaml]
+        return "\n".join(lignes) + "\n"
+
+
+def fichier_presets_perso():
+    from . import systeme
+    return systeme.dossier_preferences() / "prereglages_perso.json"
+
+
+def presets_perso():
+    """{nom: instantané} des préréglages personnels."""
+    import json
+    try:
+        return json.loads(fichier_presets_perso().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def enregistrer_presets_perso(presets):
+    import json
+    fichier_presets_perso().parent.mkdir(parents=True, exist_ok=True)
+    fichier_presets_perso().write_text(json.dumps(presets, ensure_ascii=False, indent=1), encoding="utf-8")

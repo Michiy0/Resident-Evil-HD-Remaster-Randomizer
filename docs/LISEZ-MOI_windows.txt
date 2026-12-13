@@ -13,13 +13,13 @@ INSTALLER (une seule fois)
 3. Clique « Installer la DLL ».
 
 JOUER
-1. Onglet « Générer une seed » : choisis tes options, puis « Générer la seed »
+1. Page « Générer une seed » : choisis tes options, puis « Générer la seed »
    (laisse cochée « Installer la seed dans le jeu »).
 2. Lance le jeu depuis Steam : NOUVELLE PARTIE avec CHRIS, en difficulté FACILE.
    À la question « Quel est votre style de jeu ? », choisis la 2e réponse : « II. Gamer ».
    Depuis une sauvegarde de jeu terminé (« Une fois de plus ») : choisis « Facile ».
    Dans une autre difficulté, la seed ne s'applique pas.
-3. L'onglet « Spoiler » montre la liste complète des changements.
+3. La page « Ma seed », vue « Spoiler », montre la liste complète des changements.
 
 MISES À JOUR
 L'application se met à jour toute seule : elle propose la nouvelle version au démarrage.
@@ -29,7 +29,7 @@ Ouvre une « issue » sur la page GitHub du projet, avec le fichier du bouton «
 (randomizer_journal.txt), le numéro de graine et les options cochées.
 
 AIDER LE PROJET (FACULTATIF)
-Onglet « Aider le projet » : coche « Mode relevé », lance une nouvelle partie et visite les pièces
+Page « Aider le projet » : coche « Mode relevé », lance une nouvelle partie et visite les pièces
 sans rien ramasser. Les objets présents sont notés dans le journal du jeu.
 
 REVENIR AU JEU D'ORIGINE

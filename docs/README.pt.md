@@ -32,8 +32,7 @@ estratégias.
   da Steam).
 - **Chris e Jill**: Chris no Muito fácil e no Fácil, Jill no Muito fácil, em novo jogo e em *Mais uma vez*; Normal e
   Difícil virão após o levantamento.
-- **Windows e Steam Deck**: um app para Windows e um app Linux nativo para o Steam Deck. O app também pode ser
-  usado com **controle** (e com os trackpads no Steam Deck).
+- **Windows e Steam Deck**: um app para Windows e um app Linux nativo para o Steam Deck.
 - **9 idiomas**: inglês, francês, alemão, italiano, japonês, espanhol, português, russo e chinês (por padrão,
   o idioma do sistema).
 - **Projeto comunitário**: qualquer jogador pode ajudar a levantar os itens do jogo com o modo levantamento
@@ -47,24 +46,23 @@ estratégias.
 
 <table>
 <tr>
-<td align="center"><img src="../images/appli_generer_en.png" alt="Gerar uma semente" width="420"><br><sub>Gerar uma semente: chaves e itens de enigma</sub></td>
-<td align="center"><img src="../images/appli_installation_en.png" alt="Instalação" width="420"><br><sub>Instalação: a DLL em um clique</sub></td>
+<td align="center"><img src="../images/appli_generer_en.png" alt="Gerar uma semente: personagem, dificuldade e o quadro «Sua seed»" width="420"><br><sub>Gerar uma semente: personagem, dificuldade e o quadro «Sua seed»</sub></td>
+<td align="center"><img src="../images/appli_accueil_en.png" alt="Início: o jogo, a DLL e depois uma seed" width="420"><br><sub>Início: o jogo, a DLL e depois uma seed</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="../images/appli_difficulte_en.png" alt="Personagem e dificuldade: qual resposta escolher no jogo" width="420"><br><sub>Personagem e dificuldade: qual resposta escolher no jogo</sub></td>
-<td align="center"><img src="../images/appli_spoiler_en.png" alt="Spoiler" width="420"><br><sub>Spoiler: a lista completa de mudanças, colorida por tipo de item</sub></td>
+<td align="center"><img src="../images/appli_cles_en.png" alt="Chaves e itens de enigma, listas abertas" width="420"><br><sub>Chaves e itens de enigma, listas abertas</sub></td>
+<td align="center"><img src="../images/appli_spoiler_en.png" alt="Spoiler: a lista completa de mudanças, colorida por tipo de item" width="420"><br><sub>Spoiler: a lista completa de mudanças, colorida por tipo de item</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="../images/appli_options_en.png" alt="Para os loucos: só o final garantido, sem lógica, estufa, sinalizadores, emblema dourado" width="420"><br><sub>Para os loucos: só o final garantido, sem lógica, estufa, sinalizadores, emblema dourado</sub></td>
-<td align="center"><img src="../images/appli_armes_en.png" alt="Armas: armas aleatórias, arma e faca iniciais, cantil" width="420"><br><sub>Armas: armas aleatórias, arma e faca iniciais, cantil</sub></td>
-</tr>
-<tr>
+<td align="center"><img src="../images/appli_fous_en.png" alt="Para os loucos: cada opção com seu nível de risco" width="420"><br><sub>Para os loucos: cada opção com seu nível de risco</sub></td>
 <td align="center"><img src="../images/appli_indices_en.png" alt="Dicas: uma de cada vez" width="420"><br><sub>Dicas: uma de cada vez</sub></td>
-<td align="center"><img src="../images/appli_qualite_en.png" alt="Qualidade de vida: configurações de tela, pular portas, cursor escondido" width="420"><br><sub>Qualidade de vida: configurações de tela, pular portas, cursor escondido</sub></td>
 </tr>
 <tr>
+<td align="center"><img src="../images/appli_qualite_en.png" alt="Qualidade de vida: configurações de tela, pular portas, cursor escondido" width="420"><br><sub>Qualidade de vida: configurações de tela, pular portas, cursor escondido</sub></td>
 <td align="center"><img src="../images/appli_archipelago_en.png" alt="Archipelago: barra de status, conexão e lembrete do baú à distância" width="420"><br><sub>Archipelago: barra de status, conexão e lembrete do baú à distância</sub></td>
-<td align="center"><img src="../images/appli_archipelago_jeu_en.png" alt="Archipelago, No jogo: como o baú à distância funciona e suas teclas" width="420"><br><sub>Archipelago, No jogo: como o baú à distância funciona e suas teclas</sub></td>
+</tr>
+<tr>
+<td align="center" colspan="2"><img src="../images/appli_archipelago_jeu_en.png" alt="Archipelago, No jogo: como o baú à distância funciona e suas teclas" width="420"><br><sub>Archipelago, No jogo: como o baú à distância funciona e suas teclas</sub></td>
 </tr>
 </table>
 
@@ -81,7 +79,7 @@ estratégias.
 | Seção **Diversão**: **armas bônus** (Samurai Edge e lança-foguetes com munição ilimitada, cada uma no lugar de um item aleatório) e **cápsula de combustível já cheia** (explode se você correr, for atingido ou atirar!). **Para os loucos**: itens importantes na estufa, **sinalizadores em qualquer lugar**, **emblema dourado embaralhado**, **lança-chamas embaralhado** (Chris: tenha-o consigo antes de pegar o item do corredor da rocha, a porta se fecha atrás de você), **pistola de autodefesa possível no início** (com a arma garantida, a pistola de autodefesa, de uma só bala, conta como arma inicial: pode sair como qualquer arma, mas nunca no lugar da faca; se não sair, pode estar em qualquer outro lugar, baú inicial incluído), **só o final garantido** e **sem lógica** (caos puro, o jogo quase sempre trava) | — |
 | Aba **Dicas**: onde está cada item importante (área, depois sala exata) e se cada sala esconde algo, cada dica oculta até o clique, com barra de busca. **Spoiler** com um código de cores por tipo de item (chaves, itens de enigma, armas, cura, munição, fitas, itens de defesa), munição das armas escrita por extenso e inventário inicial | — |
 | Aba **Qualidade de vida**: **pular portas** (sem animação de abertura), **janela sem bordas**, **120 FPS** (sem bordas ou em janela), **cursor do mouse escondido** e as configurações de tela do jogo (resolução, taxa de atualização, sincronização vertical); botões **Iniciar o jogo** e **Adicionar à Steam** (atalho não Steam com imagens próprias e, no Steam Deck, controles próprios: trackpad direito = mouse, trackpad esquerdo = rolagem) | — |
-| Windows e **Steam Deck** (testado no jogo com Proton, inclusive no cartão SD); Linux. **Suporte a controle** no app: direcional para se mover, A para confirmar, B para cancelar, LT / RT para trocar de aba, LB / RB para as subabas, analógico direito para rolar | — |
+| Windows e **Steam Deck** (testado no jogo com Proton, inclusive no cartão SD); Linux. **App redesenhado** (0.9.10): barra lateral, tudo numa página, predefinições, início rápido | — |
 | **[Archipelago](#archipelago-beta)** (beta): Chris (Muito fácil, Fácil) e Jill (Muito fácil); o mundo é instalado pelo app, o `.yaml` usa as opções do modo solo, o cliente inicia com o jogo; os itens de outros jogadores mostram o logo do Archipelago e o nome real, os itens recebidos vão para um baú à distância; **DeathLink** | Itens dados por uma cena (como o lança-granadas de Barry) |
 
 **Versão do jogo necessária**: o `bhd.exe` atual da Steam (9.640.360 bytes). O app verifica isso; com qualquer
@@ -161,7 +159,7 @@ Porcentagem de salas levantadas em um **novo jogo**, por personagem e dificuldad
 1. Baixe `ResidentEvilHDRemasterRandomizer-v…-windows.zip` nas
    **[Releases](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest)** e extraia onde quiser.
 2. Abra `Resident Evil HD Remaster Randomizer.exe`. A pasta do jogo é encontrada sozinha (senão: **Procurar…**).
-3. Aba **Instalação**: clique em **Instalar a DLL** (uma vez). A aba **Gerar uma semente** é liberada.
+3. Página **Início**: clique em **Instalar a DLL** (uma vez). A página **Gerar uma semente** é liberada.
 4. Escolha as opções e clique em **Gerar a seed** (deixe marcada “Instalar a seed no jogo”).
 5. Inicie o jogo pela Steam com o **personagem e a dificuldade escolhidos no app** (Chris, Fácil por padrão).
    Para o Fácil, na pergunta sobre o seu estilo de jogo, escolha a 2ª resposta, **“II. Gamer”**. A partir de um
@@ -183,7 +181,7 @@ O app tem uma **versão Linux nativa** (sem Proton); o jogo continua rodando com
 1. No **modo área de trabalho**, baixe `ResidentEvilHDRemasterRandomizer-v…-linux.tar.gz` e extraia.
 2. Clique duas vezes em `Resident Evil HD Remaster Randomizer` (se precisar: botão direito → *Propriedades* →
    *Permissões* → “É executável”). O jogo é encontrado na sua biblioteca Steam, inclusive no cartão SD.
-3. Aba **Instalação**: **Instalar a DLL**, depois **Copiar** a opção de inicialização e colar uma vez na Steam
+3. Página **Início**: **Instalar a DLL**, depois **Copiar** a opção de inicialização e colar uma vez na Steam
    (*Propriedades do jogo → Opções de inicialização*):
    ```
    WINEDLLOVERRIDES="xinput1_4=n,b" %command%
@@ -200,44 +198,39 @@ corretamente.
 
 ## Uso
 
-O app tem oito abas e um seletor de idioma no canto superior direito (“Automático” = idioma do sistema).
+O app tem uma **barra lateral** à esquerda com sete páginas. Embaixo da barra: **Adicionar à Steam**, as
+atualizações (canal **Estável** ou **Teste**) e o idioma («Automático» = idioma do sistema, senão inglês). O botão
+☰ reduz a barra aos ícones. No topo de cada página: o estado do jogo (randomizer instalado, seed instalada) e o
+botão **Iniciar o jogo**.
 
-- **Instalação** — pasta do jogo, estado do randomizer e da seed instalada, instalar / atualizar /
-  desinstalar a DLL (e a opção de inicialização no Steam Deck).
-- **Gerar uma semente** — com oito subabas:
-  - *Personagem e dificuldade*: Chris (Muito fácil, Fácil) ou Jill (Muito fácil); Normal e Difícil aparecem como «em breve»; o que só
-    existe para um personagem só aparece com ele;
-  - *Opções*: itens visíveis no chão, baú inicial aleatório;
-  - *Armas*: armas aleatórias (com a lista de armas), arma garantida no início, faca inicial aleatória; abaixo, o
-    *Cantil* (aleatório, já cheio);
-  - *Chaves e itens de enigma*: chaves e itens de enigma aleatórios, cada um com sua lista (*Disco MO* abre os
-    3 discos, *Chave velha* as 5 chaves velhas); com Jill, um terceiro cartão: *Garrafas vazias (V-JOLT)*;
-  - *Para os loucos*: só o final garantido; sem lógica; itens importantes na estufa; sinalizadores em qualquer
-    lugar; emblema dourado embaralhado; lança-chamas embaralhado (Chris: pegue o item do corredor da rocha só com
-    o lança-chamas, a porta se fecha atrás de você); pistola de autodefesa possível no início;
-  - *Inimigos*: inimigos aleatórios (em breve);
-  - *Portas*: portas aleatórias, cada porta leva a outra sala (em breve);
-  - *Diversão*: armas bônus (Samurai Edge, lança-foguetes ou os dois) e cápsula de combustível já cheia;
-  - **Gerar a seed**, com a seed (ou “Aleatória”) ao lado — mesma seed + mesmas opções = mesmo resultado.
-- **Spoiler** — o inventário inicial e a lista completa de mudanças em uma tabela, colorida por tipo de item,
-  com busca e ordenação, escondida até você marcar *Mostrar o spoiler*.
-- **Dicas** — onde está cada item importante e se cada sala esconde algo; cada célula fica oculta até o clique,
-  com barra de busca. Os itens têm as mesmas cores do spoiler.
-- **Qualidade de vida** — as configurações de tela do jogo (resolução, taxa de atualização, tela cheia / janela /
-  janela sem bordas, 30 / 60 / 120 FPS, sincronização vertical; o que não vale para o modo escolhido fica cinza),
-  depois pular portas e cursor escondido. Aplicado na próxima vez que o jogo for iniciado.
-- **Archipelago** (beta) — instalar o mundo, criar seu `.yaml`, conectar (o cliente inicia com o jogo) e como
-  funciona o baú à distância (veja [Archipelago](#archipelago-beta)).
-- **Ajudar o projeto** — modo levantamento e barras de progresso.
-- **Info** — os créditos e um link para esta página.
+- **Início** — três etapas, cada uma com um ✓ quando concluída: a **pasta do jogo**, a **DLL do randomizer**
+  (instalar, atualizar, desinstalar; no Linux / Steam Deck, a opção de inicialização para copiar na Steam) e a
+  **seed instalada**.
+- **Gerar uma semente** — liberada com a DLL instalada. Uma fileira de abas no topo: *Personagem e dificuldade*,
+  *Armas e baú*, *Chaves e itens de enigma*, *Para os loucos*, *Diversão*, *Inimigos* e *Portas* (estas duas em breve).
+  Cada opção é uma linha com seu interruptor e uma explicação, colorida conforme o risco (cinza: info, âmbar:
+  cuidado, vermelho: pode tornar o jogo impossível); as listas (armas, chaves, itens de enigma…) se abrem sob sua
+  opção. Chris e Jill são dois grandes cartões; as dificuldades ainda não levantadas ficam em cinza. Embaixo, o
+  quadro **Sua seed** fica visível: personagem e dificuldade, número de opções ativas, **predefinições**
+  (Descoberta, Clássico, Caos, ou as suas, salvas com um nome), a semente (o dado sorteia uma) e **Gerar a seed** —
+  mesma semente + mesmas opções = mesmo resultado. Deixe marcada *Instalar a seed no jogo* para instalá-la direto
+  (jogo fechado).
+- **Minha seed** — **Dicas** (onde está cada item importante, zona e depois sala exata, e o que cada sala esconde;
+  cada dica fica escondida até o clique) e **Spoiler** (inventário inicial e todas as mudanças, em cores por tipo
+  de item, com busca e ordenação; escondido atrás de um véu até clicar em *Mostrar o spoiler*).
+- **Qualidade de vida** — as configurações de imagem do jogo (resolução, frequência, tela cheia / janela / sem
+  bordas, 30 / 60 / 120 FPS, sincronização vertical), pular portas e cursor oculto. Valem no próximo início do
+  jogo.
+- **Archipelago** (beta) — quatro subpáginas: *Jogar* (conexão, DeathLink), *Preparar apworld / yaml*, *No jogo* (o
+  baú à distância e suas teclas) e *Registro* (veja [Archipelago](#archipelago-beta)).
+- **Ajudar o projeto** — o modo de levantamento e as barras de progresso (veja abaixo).
+- **Créditos** — autor, testadores, agradecimentos.
 
-Na parte de baixo da janela, **Iniciar o jogo** abre o jogo pela Steam, e **Adicionar à Steam** adiciona o app à
-sua biblioteca da Steam com as imagens (feche a Steam antes).
+As mensagens (seed gerada, DLL instalada…) aparecem numa faixa embaixo da janela que some sozinha. O app não escreve
+na pasta do jogo enquanto o jogo está aberto.
 
-**Controle**: assim que você toca em um controle, uma moldura vermelha mostra o elemento escolhido. Direcional ou
-analógico esquerdo para se mover, **A** para confirmar (abrir uma lista suspensa e depois A para escolher), **B**
-para cancelar, **LT / RT** para trocar de aba, **LB / RB** para as subabas, analógico direito para rolar; LT / RT
-e LB / RB aparecem dos dois lados das abas. Mexer o mouse volta ao modo mouse.
+**Controle**: o app não é mais usado com controle (mouse e teclado). Um app à parte, feito para o Steam Deck, está
+previsto.
 
 ### Compatibilidade
 

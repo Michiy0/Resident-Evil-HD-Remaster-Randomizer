@@ -31,7 +31,6 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 - **Chris et Jill** : Chris en Très facile et Facile, Jill en Très facile, en nouvelle partie et en *Une fois de
   plus* ; Normal et Expert arriveront après leur relevé.
 - **Windows et Steam Deck** : application Windows, et application Linux native pour le Steam Deck.
-  L'application se pilote aussi à la **manette** (et avec les pads tactiles sur Steam Deck).
 - **9 langues** : français, anglais, allemand, italien, japonais, espagnol, portugais, russe et chinois (langue du système
   par défaut).
 - **Projet communautaire** : chaque joueur peut aider à relever les objets du jeu, grâce à un mode relevé
@@ -45,28 +44,27 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 
 <table>
 <tr>
-<td align="center"><img src="../images/appli_generer_fr.png" alt="Générer une seed : clés et objets d'énigme" width="420"><br><sub>Générer une seed : clés et objets d'énigme</sub></td>
-<td align="center"><img src="../images/appli_installation_fr.png" alt="Installation : la DLL en un clic" width="420"><br><sub>Installation : la DLL en un clic</sub></td>
+<td align="center"><img src="../images/appli_generer_fr.png" alt="Générer une seed : personnage, difficulté et la tuile « Votre seed »" width="420"><br><sub>Générer une seed : personnage, difficulté et la tuile « Votre seed »</sub></td>
+<td align="center"><img src="../images/appli_accueil_fr.png" alt="Accueil : le jeu, la DLL, puis une seed" width="420"><br><sub>Accueil : le jeu, la DLL, puis une seed</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="../images/appli_difficulte_fr.png" alt="Personnage et difficulté : quelle réponse choisir dans le jeu" width="420"><br><sub>Personnage et difficulté : quelle réponse choisir dans le jeu</sub></td>
+<td align="center"><img src="../images/appli_cles_fr.png" alt="Clés et objets d'énigme, listes dépliées" width="420"><br><sub>Clés et objets d'énigme, listes dépliées</sub></td>
 <td align="center"><img src="../images/appli_spoiler_fr.png" alt="Spoiler : la liste complète des changements" width="420"><br><sub>Spoiler : la liste complète des changements</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="../images/appli_options_fr.png" alt="Pour les fous : fin garantie seulement, sans logique, serre, fusées n'importe où, emblème doré" width="420"><br><sub>Pour les fous : fin garantie seulement, sans logique, serre, fusées n'importe où, emblème doré</sub></td>
-<td align="center"><img src="../images/appli_armes_fr.png" alt="Armes : armes aléatoires, arme et couteau de départ, gourde" width="420"><br><sub>Armes : armes aléatoires, arme et couteau de départ, gourde</sub></td>
-</tr>
-<tr>
+<td align="center"><img src="../images/appli_fous_fr.png" alt="Pour les fous : chaque option avec son niveau de risque" width="420"><br><sub>Pour les fous : chaque option avec son niveau de risque</sub></td>
 <td align="center"><img src="../images/appli_indices_fr.png" alt="Indices : un indice à la fois" width="420"><br><sub>Indices : un indice à la fois</sub></td>
-<td align="center"><img src="../images/appli_qualite_fr.png" alt="Qualité de vie : réglages d'affichage, saut des portes, curseur caché" width="420"><br><sub>Qualité de vie : réglages d'affichage, saut des portes, curseur caché</sub></td>
 </tr>
 <tr>
+<td align="center"><img src="../images/appli_qualite_fr.png" alt="Qualité de vie : réglages d'affichage, saut des portes, curseur caché" width="420"><br><sub>Qualité de vie : réglages d'affichage, saut des portes, curseur caché</sub></td>
 <td align="center"><img src="../images/appli_archipelago_fr.png" alt="Archipelago : bandeau d'état, connexion et rappel de la malle à distance" width="420"><br><sub>Archipelago : bandeau d'état, connexion et rappel de la malle à distance</sub></td>
-<td align="center"><img src="../images/appli_archipelago_jeu_fr.png" alt="Archipelago, En jeu : fonctionnement de la malle à distance et ses touches" width="420"><br><sub>Archipelago, En jeu : fonctionnement de la malle à distance et ses touches</sub></td>
+</tr>
+<tr>
+<td align="center" colspan="2"><img src="../images/appli_archipelago_jeu_fr.png" alt="Archipelago, En jeu : fonctionnement de la malle à distance et ses touches" width="420"><br><sub>Archipelago, En jeu : fonctionnement de la malle à distance et ses touches</sub></td>
 </tr>
 </table>
 
-## État : version 0.9.9.4
+## État : version 0.9.10
 
 | Pris en charge | À venir |
 |---|---|
@@ -79,7 +77,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 | Section **Fun** : **armes bonus** (Samurai Edge et lance-roquettes illimités, chacun à la place d'un objet au hasard) et **capsule de carburant pleine au ramassage** (elle explose si on court, si on se fait attaquer ou si on tire !). **Pour les fous** : objets importants dans la serre, **fusées de signalisation n'importe où**, **emblème doré mélangé**, **lance-flammes mélangé** (Chris : l'avoir sur soi avant de ramasser l'objet du passage du rocher, la porte se referme derrière soi), **pistolet d'autodéfense au départ possible** (avec l'arme garantie, le pistolet d'autodéfense, une seule balle, compte comme une arme de départ : il peut sortir comme une arme, mais jamais à la place du couteau ; s'il n'est pas tiré, il peut être n'importe où ailleurs, malle de départ comprise), **fin garantie seulement** (seule la fin est vérifiée : des clés ou objets peuvent rester introuvables) et **sans logique** (hasard pur, la partie est presque toujours bloquée) | — |
 | Onglet **Indices** : où est chaque objet important (zone, puis pièce exacte) et si chaque pièce cache quelque chose, chaque indice caché jusqu'au clic, avec une barre de recherche. **Spoiler** avec un code couleur par type d'objet (clés, objets d'énigme, armes, soins, munitions, rubans), munitions des armes écrites en toutes lettres et inventaire de départ | — |
 | Onglet **Qualité de vie** : **saut des portes** (plus d'animation d'ouverture), **fenêtre sans bordure**, **120 images/s** (sans bordure ou fenêtré), **curseur de la souris caché**, et réglages d'affichage du jeu (résolution, fréquence de l'écran, synchronisation verticale) ; boutons **Lancer le jeu** et **Ajouter à Steam** (raccourci hors Steam avec ses propres images et, sur Steam Deck, ses propres contrôles : pad droit = souris, pad gauche = défilement) | — |
-| Windows et **Steam Deck** (testé en jeu sous Proton, carte SD comprise) ; Linux. **Support de la manette** dans l'appli : croix pour se déplacer, A pour valider, B pour annuler, LT / RT pour changer d'onglet, LB / RB pour les sous-onglets, stick droit pour défiler | — |
+| Windows et **Steam Deck** (testé en jeu sous Proton, carte SD comprise) ; Linux. **Application redessinée** (0.9.10) : barre latérale, tout sur une page, préréglages, démarrage rapide | — |
 | **[Archipelago](#archipelago-bêta)** (bêta) : Chris (Très facile, Facile) et Jill (Très facile) ; le monde s'installe depuis l'appli, le `.yaml` reprend les options solo, le client démarre avec le jeu ; les objets des autres joueurs ont le logo Archipelago et leur vrai nom, les objets reçus vont dans une malle à distance ; **DeathLink** | Objets donnés par des scènes (comme le lance-grenades de Barry) |
 
 **Version du jeu requise** : la version Steam actuelle de `bhd.exe` (9 640 360 octets, SHA-256
@@ -171,7 +169,7 @@ Pourcentage de pièces relevées en **nouvelle partie** pour chaque personnage e
 | Jill | Normal | 0/118 (0 %) | 0 | 3 |
 | Jill | Difficile | 0/118 (0 %) | 0 | 3 |
 
-Armes bonus : 2/2 identifiées. Mis à jour le 12/12/2026.
+Armes bonus : 2/2 identifiées. Mis à jour le 13/12/2026.
 
 </details>
 
@@ -184,7 +182,7 @@ Armes bonus : 2/2 identifiées. Mis à jour le 12/12/2026.
 1. Télécharge `ResidentEvilHDRemasterRandomizer-v…-windows.zip` dans les **[Releases](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases)**
    et extrais-le où tu veux.
 2. Lance `Resident Evil HD Remaster Randomizer.exe`. Le dossier du jeu est trouvé automatiquement (sinon : **Parcourir…**).
-3. Onglet **Installation** : clique **Installer la DLL** (une seule fois). L'onglet **Générer une seed**
+3. Page **Accueil** : clique **Installer la DLL** (une seule fois). La page **Générer une seed**
    se débloque.
 4. Choisis tes options, puis **Générer la seed** (laisse cochée « Installer la seed dans le jeu »).
 5. Lance le jeu depuis Steam avec le **personnage et la difficulté choisis dans l'application** (Chris, Facile par défaut). Pour le Facile, à la question « Quel est votre style de jeu ? », choisis la 2e réponse, **« II. Gamer »**. Depuis une sauvegarde de jeu terminé (« Une fois de plus »), choisis la difficulté par son nom. Avec un autre personnage ou une autre difficulté, la seed ne s'applique pas.
@@ -209,7 +207,7 @@ toujours avec Proton.
 1. En **mode Bureau**, télécharge `ResidentEvilHDRemasterRandomizer-v…-linux.tar.gz` et extrais-le.
 2. Double-clique sur `Resident Evil HD Remaster Randomizer` (si besoin : clic droit → *Propriétés* → *Permissions* →
    « Est exécutable »). Le jeu est trouvé dans la bibliothèque Steam, carte SD comprise.
-3. Onglet **Installation** : clique **Installer la DLL**, puis **Copier** l'option de lancement, et
+3. Page **Accueil** : clique **Installer la DLL**, puis **Copier** l'option de lancement, et
    colle-la une fois dans Steam (*Propriétés du jeu → Options de lancement*) :
    ```
    WINEDLLOVERRIDES="xinput1_4=n,b" %command%
@@ -233,59 +231,39 @@ Dans l'application : **Désinstaller la DLL** (sur Steam Deck, retire aussi l'op
 
 ## Utilisation
 
-L'application a huit onglets, et un sélecteur de langue en haut à droite (« Automatique » = langue du
-système, anglais sinon).
+L'application a une **barre latérale** à gauche, avec sept pages. En bas de la barre : **Ajouter à Steam**, les
+mises à jour (canal **Stable** ou **Test**) et la langue (« Automatique » = langue du système, anglais sinon). Le
+bouton ☰ réduit la barre à ses icônes. En haut de chaque page : l'état du jeu (randomizer installé, seed installée)
+et le bouton **Lancer le jeu**.
 
-- **Installation** — dossier du jeu, état du randomizer et de la seed installée, installer / mettre à
-  jour / désinstaller la DLL (et l'option de lancement sur Steam Deck). L'application s'ouvre ici tant
-  que la DLL n'est pas installée et à jour.
-- **Générer une seed** — débloqué une fois la DLL en place, avec huit sous-onglets :
-  - *Personnage et difficulté* : Chris (Très facile, Facile) ou Jill (Très facile) ; Normal et Expert sont affichés « à venir » ; ce qui n'existe que pour un personnage
-    n'est montré qu'avec lui. La difficulté en deux colonnes, *Nouvelle partie* (réponse à la première
-    question : I. Old school, II. Gamer, III. Casual) et *Une fois de plus* (jeu déjà terminé, difficulté
-    choisie par son nom ; les armes infinies débloquées ne sont pas données, passer par *Armes bonus*), et l'option
-    *Clé du placard dès le départ* (la clé de la salle des costumes est dans la malle dès le début, et sa porte
-    fonctionne) ;
-  - *Options* : objets visibles par terre (cochée d'office ; décochée, on voit l'objet d'origine jusqu'au ramassage) et malle de départ aléatoire (cochée d'office) ;
-  - *Armes* : armes aléatoires (cocher la case affiche la liste des armes, dont le couteau de la salle de l'araignée ; décoche celles qui doivent rester à
-    leur place), arme garantie au départ (donnée dans l'inventaire, avec ses munitions ; son emplacement reçoit un
-    objet au hasard ; avec Jill, elle remplace son pistolet de départ, qui prend sa place) et couteau de départ aléatoire (le couteau se retrouve ailleurs : sans arme garantie, on peut
-    commencer sans arme) ; en dessous, la carte *Gourde* : gourde aléatoire et gourde remplie au ramassage ;
-  - *Clés et objets d'énigme* : clés aléatoires et objets d'énigme aléatoires, chacun avec sa liste (décoche un
-    objet pour le laisser à sa place ; *Disque MO* déplie les 3 disques, *Vieille clé* les 5 vieilles clés), en deux
-    tuiles ; avec Jill, une troisième tuile, *Bouteilles vides (V-JOLT)* : aléatoires, ou aléatoires mais toujours
-    trouvées avant la Plante 42. La logique garde la partie finissable ;
-  - *Pour les fous* : fin garantie seulement (seule la fin est vérifiée) et sans logique (hasard pur ; les deux demandent les clés ou objets d'énigme aléatoires), objets importants dans la serre (y ouvrir le mauvais tuyau tue les plantes et peut détruire les objets mis à leur place ; décochée, seuls des objets ordinaires remplacent les plantes), fusées de signalisation n'importe où (pour appeler l'hélicoptère à la fin, il faut d'abord ramasser l'objet posé à leur place sur l'héliport), emblème doré mélangé (dans la cachette du bar, on reçoit un autre objet ; il faut avoir l'emblème sur soi en le prenant, sinon on reste enfermé), lance-flammes mélangé (Chris : ramasser l'objet du passage du rocher referme la porte derrière soi, il faut avoir le lance-flammes sur soi avant) et pistolet d'autodéfense au départ possible (avec l'arme garantie, le pistolet d'autodéfense, une seule balle, compte comme une arme de départ : il peut sortir comme une arme, mais jamais à la place du couteau ; s'il n'est pas tiré, il peut être n'importe où ailleurs, malle de départ comprise) ;
-  - *Ennemis* : ennemis aléatoires (à venir) ;
-  - *Portes* : portes aléatoires, chaque porte mène vers une autre pièce (à venir) ;
-  - *Fun* : armes bonus (au choix le Samurai Edge, le lance-roquettes ou les deux) et capsule de carburant pleine
-    au ramassage ;
-  - **Générer la seed**, avec la graine (ou « Au hasard ») juste à côté — même graine + mêmes options = même
-    résultat : écrit la seed dans le dossier `seeds` et l'installe dans le jeu.
-- **Spoiler** — débloqué dès qu'il y a une seed : l'inventaire de départ, puis la liste complète des
-  changements en tableau (lieu, objet d'origine, objet qui le remplace), en couleur selon le type d'objet
-  (clés, objets d'énigme, armes, soins, munitions, rubans, objets de défense, resté à sa place), avec
-  recherche et tri, cachée tant qu'on ne coche pas *Afficher le spoiler*.
-- **Indices** — débloqué avec le spoiler : où est chaque objet important (zone, puis pièce exacte) et si chaque
-  pièce cache quelque chose ; chaque case reste cachée jusqu'au clic, avec une barre de recherche. Les objets
-  ont les mêmes couleurs que dans le spoiler.
-- **Qualité de vie** — les réglages d'affichage du jeu (résolution, fréquence de l'écran, plein écran / fenêtré /
-  fenêtre sans bordure, 30 / 60 / 120 images/s, synchronisation verticale ; ce qui ne s'applique pas au mode
-  choisi est grisé), puis le saut des portes et le curseur caché. Pris en compte au prochain lancement du jeu.
-- **Archipelago** (bêta) — installer le monde, créer son `.yaml`, se connecter (le client démarre avec le jeu),
-  et le fonctionnement de la malle à distance (voir [Archipelago](#archipelago-bêta)).
+- **Accueil** — trois étapes, chacune avec un ✓ une fois faite : le **dossier du jeu**, la **DLL du randomizer**
+  (installer, mettre à jour, désinstaller ; sous Linux / Steam Deck, l'option de lancement à copier dans Steam) et
+  la **seed installée**.
+- **Générer une seed** — débloquée une fois la DLL en place. Une rangée d'onglets en haut : *Personnage et
+  difficulté*, *Armes & Malle*, *Clés et objets d'énigme*, *Pour les fous*, *Fun*, *Ennemis* et *Portes* (ces deux
+  derniers à venir). Chaque option est une ligne avec son interrupteur et une explication, colorée selon le risque
+  (gris : info, ambre : attention, rouge : peut rendre la partie impossible) ; les listes (armes, clés, objets
+  d'énigme…) se déplient sous leur option. Chris et Jill sont deux grandes cartes ; les difficultés pas encore
+  relevées sont grisées. En bas, la tuile **Votre seed** reste visible : personnage et difficulté, nombre d'options
+  actives, **préréglages** (Découverte, Classique, Chaos, ou les tiens, enregistrés sous un nom), la graine (le dé
+  en tire une au hasard) et **Générer la seed** — même graine + mêmes options = même résultat. Laisse cochée
+  *Installer la seed dans le jeu* pour l'installer directement (jeu fermé).
+- **Ma seed** — **Indices** (où est chaque objet important, zone puis pièce exacte, et ce que cache chaque pièce,
+  chaque indice caché jusqu'au clic) et **Spoiler** (inventaire de départ, puis tous les changements, en couleur par
+  type d'objet, avec recherche et tri ; caché derrière un voile tant qu'on ne clique pas *Afficher le spoiler*).
+- **Qualité de vie** — les réglages d'affichage du jeu (résolution, fréquence, plein écran / fenêtré / sans
+  bordure, 30 / 60 / 120 images/s, synchronisation verticale), le saut des portes et le curseur caché. Pris en
+  compte au prochain lancement du jeu.
+- **Archipelago** (bêta) — quatre sous-pages : *Jouer* (connexion, DeathLink), *Préparer apworld / yaml*, *En jeu*
+  (la malle à distance et ses touches) et *Journal* (voir [Archipelago](#archipelago-bêta)).
 - **Aider le projet** — le mode relevé et les barres d'avancement (voir plus bas).
-- **Info** — les crédits (auteur, très gros bêta-testeurs dans une tuile dorée, testeurs, remerciements) et le lien vers cette page.
+- **Crédits** — auteur, testeurs, remerciements.
 
-En bas de la fenêtre, **Lancer le jeu** le démarre par Steam, et **Ajouter à Steam** ajoute l'application à ta
-bibliothèque Steam avec ses images (ferme Steam d'abord).
+Les messages (seed générée, DLL installée…) s'affichent dans un bandeau en bas de la fenêtre, qui disparaît tout
+seul. L'application refuse d'écrire dans le dossier du jeu tant que le jeu est ouvert.
 
-Les options marquées « à venir » (ennemis, portes…) sont visibles mais grisées.
-
-**Manette** : dès qu'on touche une manette, un cadre rouge montre l'élément choisi. Croix ou stick gauche
-pour se déplacer, **A** pour valider (ouvrir une liste déroulante, puis A pour choisir), **B** pour annuler,
-**LT / RT** pour changer d'onglet, **LB / RB** pour les sous-onglets, stick droit pour défiler ; LT / RT et
-LB / RB s'affichent de chaque côté des onglets. Bouger la souris revient au mode souris.
+**Manette** : l'application ne se pilote plus à la manette (souris et clavier). Une application à part, faite pour
+le Steam Deck, est prévue.
 
 ### Compatibilité
 
@@ -342,7 +320,7 @@ s'est passé.
 
 ### Comment ça marche
 
-- **L'application** (`Randomizer/application.py`, Python + Tk) tire une seed à partir du tableur
+- **L'application** (`Randomizer/lancer.pyw` + `Randomizer/appli/`, Python + Tk) tire une seed à partir du tableur
   `donnees_randomizer_RE1.xlsx` (emplacements relevés en jeu) et l'écrit dans le dossier du jeu sous le
   nom `randomizer_seed.lua`. Toute la logique est dans `generateur_seed.py`, utilisable aussi en ligne de
   commande.
@@ -363,7 +341,9 @@ s'est passé.
 donnees_randomizer_RE1.xlsx   données : pièces, objets, emplacements, pièces relevées, bonus
 DLL/                          la DLL (randomizer.c, xinput1_4.def) et ses scripts de compilation
 Randomizer/
-  application.py              l'application (8 onglets, 9 langues)
+  lancer.pyw                  point d'entrée de l'application (aussi le client Archipelago invisible : --archipelago)
+  appli/                      l'application (barre latérale, 7 pages, 9 langues) : fenetre.py, modele.py (chaque
+                              option une seule fois), systeme.py (disque, préférences), widgets.py, theme.py, pages/
   mise_a_jour.py              mise à jour automatique depuis les Releases GitHub
   noms_jeu.py                 noms officiels des objets, lus dans les textes du jeu installé
   generateur_seed.py          génération des seeds (aussi en ligne de commande)
@@ -372,7 +352,6 @@ Randomizer/
   qualite_vie.py              onglet Qualité de vie : réglages d'affichage du jeu (config.ini)
   steam_raccourci.py          bouton « Ajouter à Steam » (raccourci, images, contrôles du Steam Deck) ; creer_art_steam.py dessine les images
   manette.py                  lecture de la manette (XInput sous Windows, evdev sous Linux)
-  navigation_manette.py       mode manette de l'application ; creer_touches_manette.py dessine les touches LT / RT / LB / RB
   manette_steam_deck.vdf      configuration Steam Input installée pour le Steam Deck
   icones_jeu.py               icônes d'objets des messages en jeu (Archipelago), depuis le jeu installé
   importer_journal.py         importe les journaux de relevés dans le tableur
@@ -397,7 +376,7 @@ preparer_publication.py       prépare le dépôt, le zip Windows et l'archive L
   sh DLL/compiler.sh
   sh Randomizer/construire_linux.sh
   ```
-- **Sans compiler** : `python Randomizer/application.py`, ou en ligne de commande
+- **Sans compiler** : `python Randomizer/lancer.pyw`, ou en ligne de commande
   `python Randomizer/generateur_seed.py 12345 --armes-aleatoires --installer`.
 - **Importer des relevés** :
   `python Randomizer/importer_journal.py journal.txt --personnage Chris --difficulte Facile --nouvelle-partie --ecrire`
