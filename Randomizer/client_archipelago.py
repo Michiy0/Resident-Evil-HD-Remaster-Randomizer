@@ -63,6 +63,11 @@ def balise(flags):
     return "prog" if flags & 1 else "utile" if flags & 2 else "piege" if flags & 4 else "objet"
 
 
+# Modèles décoratifs qui montrent vraiment l'objet d'un emplacement (pièce, objet d'origine) : le fusil accroché au
+# mur du salon (116), qu'on prend sur le mur (0.9.9.3.4). Tout autre modèle du décor reste celui du jeu.
+DECORS_AP = {("116", 6)}
+
+
 def id_jeu(ap_id):
     return (ap_id - BASE_OBJET) >> 8, (ap_id - BASE_OBJET) & 0xFF
 
@@ -276,7 +281,7 @@ class Client(threading.Thread):
             else:                             # reçus pendant la session : déjà annoncés par le serveur
                 self.recus_en_direct.update(range(p["index"] + 1, p["index"] + 1 + len(p["items"])))
             for k, it in enumerate(p["items"]):
-                ident, qte = id_jeu(it["item"]) if it["item"] >= BASE_OBJET else (0, 0)
+                ident, qte = self.rempli(*id_jeu(it["item"])) if it["item"] >= BASE_OBJET else (0, 0)
                 if ident:
                     self.recus[p["index"] + k + 1] = (ident, qte, 1 if it["flags"] & 1 else 0)
             self.ecrire_objets()
@@ -437,6 +442,15 @@ class Client(threading.Thread):
             self.envoyer({"cmd": "LocationChecks", "locations": ids})
 
     # ------------------------------------------------------------------ seed
+    def rempli(self, ident, qte):
+        """Options full_canteen / full_capsule (0.6.2, 13/12/2026) : gourde donnée avec ses 2 charges, capsule de
+        carburant donnée pleine (comme en solo : generateur_seed.remplir_gourde / remplir_capsule)."""
+        if ident == gen.ID_GOURDE and self.options_partie.get("full_canteen"):
+            return gen.ID_GOURDE, gen.GOURDE_PLEINE
+        if ident == gen.CAPSULE_VIDE and self.options_partie.get("full_capsule"):
+            return gen.CAPSULE_PLEINE, 1
+        return ident, qte
+
     def texte_seed(self, infos):
         lignes = ["-- seed Archipelago (application du randomizer) : ne pas modifier à la main", "return {",
                   f"  graine = {self.graine},", "  archipelago = 1,",
@@ -453,19 +467,24 @@ class Client(threading.Thread):
                 continue
             ancien = self.objets[lieu["objet"]]["objet"]
             if lieu.get("propre"):
-                ident, qte = id_jeu(it["item"]) if it["player"] == self.moi and it["item"] >= BASE_OBJET else (34, 1)
+                ident, qte = self.rempli(*id_jeu(it["item"])) if it["player"] == self.moi and it["item"] >= BASE_OBJET \
+                    else (34, 1)
                 if lieu["piece"] == "inventaire":
                     inventaire.append((lieu["case"], ancien, ident, qte))
                 else:
                     coffre[lieu["case"]] = (ancien, ident, qte)
                 continue
-            ident, qte = id_jeu(it["item"]) if it["player"] == self.moi and it["item"] >= BASE_OBJET else (0, 0)
+            ident, qte = self.rempli(*id_jeu(it["item"])) if it["player"] == self.moi and it["item"] >= BASE_OBJET \
+                else (0, 0)
             emp = ", ".join("0x" + v.upper() for v in lieu["empreinte"])
             lignes.append(f"    {{ piece = 0x{lieu['piece'].upper()}, empreinte = {{ {emp} }}, id = {ident}, "
                           f"qte = {qte}, ancien = {ancien} }},")
             # modèles décoratifs (fusil accroché au mur du salon 116), comme en solo : sans eux le mur montrait
             # encore le fusil alors que le lieu contenait un autre objet (Nefer, 11/12/2026). id 0 = logo (DLL)
-            if ident != ancien and (lieu["piece"].lower(), ancien) not in gen.DECORS_EXCLUS:
+            # SEULEMENT les décors connus (DECORS_AP) : une ligne pour chaque lieu changeait aussi en logo des modèles
+            # du décor qui ne sont pas des objets (lune posée sur la tombe de gauche, livre blanc de l'étagère :
+            # Nefer, 13/12/2026)
+            if ident != ancien and (lieu["piece"].lower(), ancien) in DECORS_AP:
                 decors.setdefault((lieu["piece"].upper(), ancien), set()).add(ident)
             # objet posé mais donné par une scène (manivelle hexagonale d'Enrico 30A…, gen.EXAMENS_LIES) : ligne
             # « examen » avec le lieu, comme en solo ; la DLL envoie le lieu à la prise (Nefer, 12/12/2026 : il avait
@@ -474,6 +493,22 @@ class Client(threading.Thread):
             if (lieu["piece"].lower(), ancien) in gen.EXAMENS_LIES:
                 examens.append(f"    {{ examen = 0x{lieu['piece'].upper()}, ancien = {ancien}, id = {ident}, "
                                f"qte = {qte}, lieu = 0x{lieu['empreinte'][0].upper()} }},")
+        # gourde / capsule laissées à leur place (option de mélange décochée) mais à donner pleines : leur emplacement
+        # d'origine reçoit quand même une ligne (comme remplir_gourde / remplir_capsule du solo)
+        actifs = {it["location"] for it in infos}
+        for lieu in self.lieux.values():
+            if lieu["id"] in actifs or lieu.get("propre") or not lieu.get("empreinte"):
+                continue
+            ancien = lieu.get("objet_jeu")
+            ident, qte = self.rempli(ancien, 0)
+            if (ident, qte) == (ancien, 0):
+                continue
+            emp = ", ".join("0x" + v.upper() for v in lieu["empreinte"])
+            lignes.append(f"    {{ piece = 0x{lieu['piece'].upper()}, empreinte = {{ {emp} }}, id = {ident}, "
+                          f"qte = {qte}, ancien = {ancien} }},")
+            if (lieu["piece"].lower(), ancien) in gen.EXAMENS_LIES:      # capsule prise par une scène (50F)
+                examens.append(f"    {{ examen = 0x{lieu['piece'].upper()}, ancien = {ancien}, id = {ident}, "
+                               f"qte = {qte} }},")
         lignes += ["  },", "  decors = {"]
         lignes += [f"    {{ salle = 0x{piece}, ancien = {a}, nouveau = {next(iter(nv))} }},"
                    for (piece, a), nv in sorted(decors.items()) if len(nv) == 1]

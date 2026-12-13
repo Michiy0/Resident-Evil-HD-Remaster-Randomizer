@@ -214,7 +214,9 @@ EXAMENS_LIES = [("50f", 111),                # capsule de carburant dans la mach
                 ("212", 7)]
 # Modèles décoratifs à ne jamais remplacer : ils montrent l'objet une fois installé (test du 27/11/2026 : l'unité de
 # fusibles posée dans la machine du passage vers l'héliport avait le modèle des munitions de fusil de la seed).
-DECORS_EXCLUS = {("501", 97), ("50f", 111), ("50f", 31)}                # capsule de carburant dans la machine du labyrinthe électrique A
+# Symboles de la tombe de droite (312), reposés sur la tombe de gauche DANS LA MÊME PIÈCE : la tombe de gauche les
+# montre en modèles décoratifs ; en Archipelago, la lune posée devenait le logo (Nefer, 13/12/2026)
+DECORS_EXCLUS = {("501", 97), ("50f", 111), ("50f", 31), ("312", 59), ("312", 58), ("312", 56)}                # capsule de carburant dans la machine du labyrinthe électrique A
 
 
 # Lance-flammes de Chris (option « Pour les fous », 05/12/2026, à tester en jeu) : arme ET clé (accroché au panneau du

@@ -44,9 +44,9 @@ SECTIONS = {
         Option("arme_depart", "arme_depart", "note_arme_depart", requiert=("armes",), defaut=True,
                yaml="starting_weapon"),
         Option("couteau", "couteau_aleatoire", "note_couteau_aleatoire", "alerte", yaml="random_knife"),
-        Option("gourde", "gourde_aleatoire", "note_gourde_aleatoire"),
+        Option("gourde", "gourde_aleatoire", "note_gourde_aleatoire", yaml="random_canteen"),
         # même objet que la gourde aléatoire : sans trait entre les deux (Jojo, 13/12/2026)
-        Option("gourde_remplie", "gourde_remplie", "note_gourde_remplie", colle=True)],
+        Option("gourde_remplie", "gourde_remplie", "note_gourde_remplie", colle=True, yaml="full_canteen")],
     "carte_cles": [
         Option("cles", "cles_aleatoires", "note_cles_aleatoires", liste="cles", yaml="shuffle_keys"),
         Option("enigmes", "enigmes_aleatoires", "note_enigmes_aleatoires", liste="enigmes",
@@ -69,7 +69,7 @@ SECTIONS = {
                requiert=("armes", "arme_depart"), yaml="self_defense_start")],
     "carte_fun": [
         Option("armes_bonus", "armes_bonus", "note_armes_bonus_fun", liste="bonus"),
-        Option("capsule", "capsule_pleine", "note_capsule_pleine", "danger")],    # explose : en rouge (Jojo)
+        Option("capsule", "capsule_pleine", "note_capsule_pleine", "danger", yaml="full_capsule")],    # explose : en rouge (Jojo)
     "carte_ennemis": [Option("ennemis", "ennemis_aleatoires", a_venir=True)],
     "carte_portes": [Option("portes", "portes_aleatoires", "note_portes", a_venir=True)],
 }
