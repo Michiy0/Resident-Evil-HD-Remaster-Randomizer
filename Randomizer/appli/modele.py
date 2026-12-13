@@ -52,9 +52,9 @@ SECTIONS = {
         Option("enigmes", "enigmes_aleatoires", "note_enigmes_aleatoires", liste="enigmes",
                yaml="shuffle_puzzle_items"),
         Option("bouteilles", "bouteilles_aleatoires", "note_bouteilles_aleatoires", perso="Jill",
-               exclut="bouteilles_avant"),
+               exclut="bouteilles_avant", yaml="random_bottles"),
         Option("bouteilles_avant", "bouteilles_avant_plante", "note_bouteilles_avant_plante", perso="Jill",
-               exclut="bouteilles")],
+               exclut="bouteilles", yaml="bottles_before_plant")],
     "carte_fous": [                                # toutes les notes en rouge : options dangereuses (Jojo, 13/12/2026)
         Option("fin_garantie", "fin_garantie", "note_fin_garantie", "danger", requiert=("cles|enigmes",),
                exclut="sans_logique"),
