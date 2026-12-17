@@ -9,7 +9,9 @@ from dataclasses import dataclass, field
 import logique_cles
 
 # Difficultés relevées (comme DIFFICULTES_DISPO de l'appli, 12/12/2026)
-DIFFICULTES_DISPO = {"Chris": ("nouvelle:Très facile", "ufp:Très facile", "nouvelle:Facile", "ufp:Facile"),
+# Chris Expert (« Une fois de plus » seulement : pas d'Expert en nouvelle partie) : relevé complet de Nico (16/12/2026)
+DIFFICULTES_DISPO = {"Chris": ("nouvelle:Très facile", "ufp:Très facile", "nouvelle:Facile", "ufp:Facile",
+                               "ufp:Difficile"),
                      "Jill": ("nouvelle:Très facile", "ufp:Très facile")}
 DIFFICULTES = {"nouvelle": (("Très facile", "III. Casual"), ("Facile", "II. Gamer"), ("Normal", "I. Old school")),
                "ufp": (("Très facile", None), ("Facile", None), ("Normal", None), ("Difficile", None))}
@@ -62,7 +64,7 @@ SECTIONS = {
                exclut="fin_garantie"),
         Option("serre_dangereuse", "serre_dangereuse", "note_serre_dangereuse", "danger", yaml="dangerous_greenhouse"),
         Option("fusees", "fusees_aleatoires", "note_fusees_aleatoires", "danger", yaml="random_flares"),
-        Option("embleme_dore", "embleme_dore", "note_embleme_dore", "danger"),
+        Option("embleme_dore", "embleme_dore", "note_embleme_dore", "danger", yaml="golden_emblem"),
         Option("lance_flammes", "lance_flammes_aleatoire", "note_lance_flammes_aleatoire", "danger", perso="Chris",
                yaml="random_flamethrower"),
         Option("autodefense", "autodefense_depart", "note_autodefense_depart", "danger",
@@ -112,7 +114,9 @@ def scenarios_archipelago():
                 scenarios = json.loads(z.read("re_hd_remaster/data/scenarios.json").decode("utf-8"))
             bloc = code.split("class Difficulty", 1)[1].split("\nclass ", 1)[0]
             options = set(re.findall(r"option_(\w+)\s*=", bloc))
-            _SCENARIOS_AP = {(s["personnage"], s["difficulte"]) for s in scenarios if s["option"] in options}
+            # « disponible » (0.6.6) : scénarios relevés en entier ; absent dans les mondes plus anciens
+            _SCENARIOS_AP = {(s["personnage"], s["difficulte"]) for s in scenarios
+                             if s["option"] in options and s.get("disponible", True)}
         except Exception:
             _SCENARIOS_AP = {("Chris", "Très facile"), ("Chris", "Facile"), ("Jill", "Très facile")}
     return _SCENARIOS_AP
@@ -252,6 +256,11 @@ class Modele:
                   f"  difficulty: {diff.get(self.difficulte, 'easy')}",
                   f"  once_again: {str(self.ufp).lower()}", f"  death_link: {str(bool(deathlink)).lower()}"]
         lignes += [f"  {o.yaml}: {str(self.vars[o.var].get()).lower()}" for o in TOUTES.values() if o.yaml]
+        # armes bonus (Fun) : une ligne par arme cochée dans la sous-liste (monde 0.6.4)
+        bonus = self.vars["armes_bonus"].get()
+        for cle, ident in (("bonus_samurai_edge", 5), ("bonus_rocket_launcher", 14)):
+            coche = bonus and ident in self.bonus_coches and self.bonus_coches[ident].get()
+            lignes.append(f"  {cle}: {str(bool(coche)).lower()}")
         return "\n".join(lignes) + "\n"
 
 

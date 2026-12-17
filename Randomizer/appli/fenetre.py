@@ -54,6 +54,8 @@ class Application(tk.Tk):
         import textes
         self.langue = textes.langue_systeme() if self.preference_langue == "auto" else self.preference_langue
         self.P = theme.Polices(self.langue)
+        self.theme = self._theme_effectif()          # thème de saison détecté au lancement (ou choix gardé)
+        theme.appliquer_palette(self.theme)
         theme.appliquer(self, self.P)
 
         self.file = queue.Queue()                    # (fonction, résultat) des fils, traités par la boucle Tk
@@ -179,6 +181,15 @@ class Application(tk.Tk):
         self.construire_rail()
         principal = tk.Frame(self.racine, bg=C["fond"])
         principal.pack(side="left", fill="both", expand=True)
+        if self.theme != "aucun":                    # guirlande (Noël : ampoules ; Halloween : citrouilles)
+            from .decor import Guirlande
+            Guirlande(principal, self.theme).pack(fill="x")
+        # neige (Noël) ou gouttes de sang (Halloween) sur toute la fenêtre (Windows : fenêtre transparente posée dessus) ; refaite à chaque reconstruction
+        if getattr(self, "neige", None):
+            self.neige.fermer()
+            self.neige = None
+        if self._effet_possible() and self._effet_actif() and systeme.SOUS_WINDOWS and not systeme.SOUS_WINE:
+            self.after(400, self._lancer_neige)
         self.construire_entete(principal)
         self.zone = tk.Frame(principal, bg=C["fond"])
         self.zone.pack(fill="both", expand=True, padx=32, pady=(0, 24))
@@ -238,6 +249,7 @@ class Application(tk.Tk):
         ligne = tk.Frame(pied_rail, bg=C["rail"], cursor="hand2")
         # trait de séparation au-dessus d'« Ajouter à Steam » (Jojo, 12/12/2026) : il sépare les pages des actions
         tk.Frame(pied_rail, bg=C["bord"], height=1).pack(side="top", fill="x", padx=16, pady=(0, 10))
+        self.construire_themes(pied_rail)            # trois boutons de thème, au-dessus d'« Ajouter à Steam »
         ligne.pack(side="top", fill="x", padx=12, pady=(0, 4))
         tk.Frame(ligne, bg=C["rail"], width=3).pack(side="left", fill="y")
         # logo dessiné dans l'esprit de celui de Steam (deux images : fond de la barre et fond au survol)
@@ -247,10 +259,13 @@ class Application(tk.Tk):
                                                                                           C["doux"])
                   for fond in ("rail", "panneau")}
         ic = tk.Label(ligne, image=images["rail"], bg=C["rail"], borderwidth=0, width=taille_logo + 8)
-        ic.pack(side="left", padx=(12, 8), pady=9)
+        # logo + libellé centrés ensemble dans la barre (Jojo, 17/12/2026 : décalé à gauche sous les thèmes) :
+        # chacun prend la moitié de la place libre, le logo collé à droite de la sienne, le libellé à gauche
+        ic.pack(side="left", padx=(0, 8), pady=9, expand=True, anchor="e")
         lib = tk.Label(ligne, text=self.t("ajouter_steam"), font=P(10, "bold"), bg=C["rail"], fg=C["doux"],
                        anchor="w")
-        lib.pack(side="left", fill="x", expand=True)
+        lib.pack(side="left", expand=True, anchor="w")
+        tk.Frame(ligne, bg=C["rail"], width=3).pack(side="right", fill="y")   # pendant du liseré de gauche
         for w in (ligne, ic, lib):
             w.bind("<ButtonRelease-1>", lambda _: self.ajouter_steam())
             w.bind("<Enter>", lambda _, l=(ligne, ic, lib): ([x.configure(bg=C["panneau"]) for x in l],
@@ -258,6 +273,7 @@ class Application(tk.Tk):
             w.bind("<Leave>", lambda _, l=(ligne, ic, lib): ([x.configure(bg=C["rail"]) for x in l],
                                                               ic.configure(image=images["rail"])))
         self.entree_steam = (ic, lib)
+        self.entree_steam_ligne = ligne
         self.bulles_rail.append((Infobulle(ic, P, "", cote="droite"), self.t("ajouter_steam")))
         bas = self.rail_bas = tk.Frame(pied_rail, bg=C["rail"])
         bas.pack(side="bottom", fill="x", padx=20, pady=18)
@@ -265,17 +281,24 @@ class Application(tk.Tk):
         reduit = self.rail_bas_reduit = tk.Frame(pied_rail, bg=C["rail"])
         # mises à jour (Jojo, 12/12/2026) : l'icône d'état reste visible en barre réduite ; un clic redéplie la barre
         # sur la zone des mises à jour (avec le bouton « Mettre à jour » s'il y en a une)
-        self.maj_icone_reduit = tk.Label(reduit, font=P.icone(13), bg=C["rail"], cursor="hand2", padx=6, pady=4,
-                                         highlightthickness=1, highlightbackground=C["bord"],
-                                         highlightcolor=C["bord"])
-        self.maj_icone_reduit.pack(pady=(0, 4))
-        self.maj_icone_reduit.bind("<ButtonRelease-1>", lambda _: self.basculer_rail())
+        # thème, Steam, mise à jour, langue : même case (44 × 38, comme la ligne Steam), même survol, même écart
+        # (Jojo, 17/12/2026)
+        def case(texte, fg):
+            cadre = tk.Frame(reduit, bg=C["rail"], height=38, cursor="hand2")
+            cadre.pack(fill="x", padx=12, pady=(0, 4))
+            cadre.pack_propagate(False)
+            lib = tk.Label(cadre, text=texte, font=P.icone(13), fg=fg, bg=C["rail"])
+            lib.place(relx=.5, rely=.5, anchor="center")
+            for w in (cadre, lib):
+                w.bind("<ButtonRelease-1>", lambda _: self.basculer_rail())
+                w.bind("<Enter>", lambda _: [x.configure(bg=C["panneau"]) for x in (cadre, lib)])
+                w.bind("<Leave>", lambda _: [x.configure(bg=C["rail"]) for x in (cadre, lib)])
+            return cadre, lib
+        self.maj_case_reduit, self.maj_icone_reduit = case("", C["doux"])
         self.bulle_maj_reduit = Infobulle(self.maj_icone_reduit, P, "", cote="droite")
+        # version disponible sous l'icône : affichée seulement s'il y en a une (vide, elle laissait un grand trou)
         self.maj_point = tk.Label(reduit, text="", font=P(8, "bold"), fg=C["accent"], bg=C["rail"])
-        self.maj_point.pack(pady=(0, 12))
-        lang = tk.Label(reduit, text=icone(P, "langue"), font=P.icone(13), fg=C["doux"], bg=C["rail"], cursor="hand2")
-        lang.pack(pady=(0, 10))
-        lang.bind("<ButtonRelease-1>", lambda _: self.basculer_rail())
+        _, lang = case(icone(P, "langue"), C["doux"])
         Infobulle(lang, P, self.t("langue"), cote="droite")
         # mises à jour (refaites, Jojo 12/12/2026) : plus de boîte, alignées sur les entrées de la barre.
         #   [icône d'état]  À jour / v… disponible                ⟳
@@ -337,6 +360,144 @@ class Application(tk.Tk):
             Bouton(bas, P, self.t("quitter"), self.destroy, genre="danger").pack(fill="x", pady=(10, 0))
         self._afficher_maj()
         self._appliquer_rail()
+        if self.theme != "aucun":                    # araignée (Halloween) ou traîneau (Noël) dans la place libre
+            from .decor import Araignee, Neige, Traineau
+            if self.theme == "halloween":
+                Araignee(rail).pack(fill="both", expand=True, pady=(0, 8))
+            elif self._effet_actif() and (not systeme.SOUS_WINDOWS or systeme.SOUS_WINE):   # ailleurs : dans la barre
+                Neige(rail).pack(fill="both", expand=True, pady=(8, 8))
+            else:
+                Traineau(rail).pack(fill="both", expand=True, pady=(0, 8))
+        else:                                        # sans thème : le duel survivant / zombie (Jojo, 17/12/2026)
+            from .decor import Duel
+            Duel(rail).pack(fill="both", expand=True, pady=(0, 8))
+
+    # ------------------------------------------------------------------ thèmes de saison (Jojo, 16-17/12/2026)
+    def _theme_effectif(self):
+        """Thème au lancement. Un choix fait pendant la période en cours est gardé ; sinon la saison décide
+        (Halloween du 10/10 au 2/11, Noël du 1/12 au 6/01), sauf si le joueur a déjà refusé ce thème (« Aucun thème »
+        pendant sa saison) : il ne revient plus tout seul, seulement s'il le rechoisit."""
+        import datetime
+        jour = datetime.date.today()
+        if self.prefs.get("theme_choisi") and self.prefs.get("theme_choisi_saison") == theme.id_saison(jour):
+            return self.prefs.get("theme_choisi")
+        saison = theme.saison(jour)
+        refuses = set(filter(None, (self.prefs.get("themes_refuses") or "").split(",")))
+        return saison if saison and saison not in refuses else "aucun"
+
+    def _effet_possible(self):
+        """Le thème a-t-il un effet qui tombe ? Noël : neige (partout) ; Halloween : sang (Windows seulement)."""
+        if self.theme == "noel":
+            return True
+        return self.theme == "halloween" and systeme.SOUS_WINDOWS and not systeme.SOUS_WINE
+
+    def _effet_actif(self):
+        return self.prefs.get(f"effet_{self.theme}") != "0"   # activé tant que le joueur ne l'a pas coupé
+
+    def choisir_effet(self, oui):
+        """Boutons sous les thèmes : neige (Noël) ou sang (Halloween) oui / non, gardé pour chaque thème."""
+        if oui == self._effet_actif():
+            return
+        self.prefs.set(f"effet_{self.theme}", "1" if oui else "0")
+        self._reconstruire()
+
+    def _lancer_neige(self):
+        if not self._effet_possible() or not self._effet_actif() or getattr(self, "neige", None):
+            return
+        try:
+            from .decor import NeigeFenetre
+            self.neige = NeigeFenetre(self, sang=self.theme == "halloween")
+        except Exception:
+            self.neige = None                        # pas de neige plutôt qu'une erreur
+
+    def construire_themes(self, parent):
+        """Rangée « THÈME » (barre dépliée) et, barre repliée, un bouton qui déplie la barre pour la montrer."""
+        from .decor import icone_theme
+        P = self.P
+        cadre = self.rail_themes = tk.Frame(parent, bg=C["rail"])
+        cadre.pack(side="top", fill="x", padx=20, pady=(0, 12))
+        self._remplir_themes(cadre)
+        # barre repliée (Jojo, 17/12/2026) : icône du thème en cours (palette sans thème) ; un clic déplie la barre
+        taille = round(20 * self.tk.call("tk", "scaling") / 1.333)
+        icone_ = "palette" if self.theme == "aucun" else self.theme
+        images = {f: icone_theme(icone_, taille, C[f]) for f in ("rail", "panneau")}
+        # même construction que la ligne « Ajouter à Steam » : même case au survol (Jojo : la citrouille était plus
+        # petite que Steam)
+        r = self.rail_themes_reduit = tk.Frame(parent, bg=C["rail"], cursor="hand2")
+        ic = tk.Label(r, image=images["rail"], bg=C["rail"], borderwidth=0, width=taille + 8)
+        ic.pack(expand=True, pady=9)
+        for w in (r, ic):
+            w.bind("<ButtonRelease-1>", lambda _: self.basculer_rail())
+            w.bind("<Enter>", lambda _: (r.configure(bg=C["panneau"]), ic.configure(bg=C["panneau"],
+                                                                                     image=images["panneau"])))
+            w.bind("<Leave>", lambda _: (r.configure(bg=C["rail"]), ic.configure(bg=C["rail"], image=images["rail"])))
+        self.bulles_rail.append((Infobulle(ic, P, "", cote="droite"), self.t("theme")))
+
+    def _remplir_themes(self, cadre):
+        from .decor import icone_theme
+        P = self.P
+        tk.Label(cadre, text=self.t("theme").upper(), font=P(8, "bold"), fg=C["discret"], bg=C["rail"],
+                 anchor="w").pack(fill="x", pady=(0, 6))
+        boutons = tk.Frame(cadre, bg=C["rail"], highlightthickness=1, highlightbackground=C["bord"],
+                           highlightcolor=C["bord"], padx=2, pady=2)
+        boutons.pack(fill="x")
+        boutons.columnconfigure((0, 1, 2), weight=1, uniform="theme")
+        taille = round(18 * self.tk.call("tk", "scaling") / 1.333)
+        for i, nom in enumerate(("aucun", "halloween", "noel")):
+            choisi = nom == self.theme
+            fond = C["panneau"] if choisi else C["rail"]
+            b = tk.Label(boutons, image=icone_theme(nom, taille, fond), bg=fond, cursor="hand2", pady=5,
+                         highlightthickness=1 if choisi else 0, highlightbackground=C["accent"],
+                         highlightcolor=C["accent"])
+            b.grid(row=0, column=i, sticky="ew", padx=(0, 2) if i < 2 else 0)
+            b.bind("<ButtonRelease-1>", lambda _, n=nom: self.choisir_theme(n))
+            Infobulle(b, P, self.t(f"theme_{nom}"))
+        if self._effet_possible():                   # effet qui tombe : oui / non (Jojo, 17/12/2026)
+            mot = "neige" if self.theme == "noel" else "sang"
+            effets = tk.Frame(cadre, bg=C["rail"], highlightthickness=1, highlightbackground=C["bord"],
+                              highlightcolor=C["bord"], padx=2, pady=2)
+            effets.pack(fill="x", pady=(6, 0))
+            effets.columnconfigure((0, 1), weight=1, uniform="effet")
+            actif = self._effet_actif()
+            # icônes comme les thèmes (Jojo) : l'effet qui tombe, puis le même sous un panneau d'interdiction
+            for i, (oui, cle, icone_) in enumerate(((True, f"effet_{mot}", mot),
+                                                    (False, f"effet_sans_{mot}", f"{mot}_non"))):
+                choisi = oui == actif
+                fond = C["panneau"] if choisi else C["rail"]
+                b = tk.Label(effets, image=icone_theme(icone_, taille, fond), bg=fond, cursor="hand2", pady=5,
+                             highlightthickness=1 if choisi else 0, highlightbackground=C["accent"],
+                             highlightcolor=C["accent"])
+                b.grid(row=0, column=i, sticky="ew", padx=(0, 2) if i == 0 else 0)
+                b.bind("<ButtonRelease-1>", lambda _, o=oui: self.choisir_effet(o))
+                Infobulle(b, P, self.t(cle))
+
+    def choisir_theme(self, nom):
+        """Choix du joueur : gardé pour la période en cours ; « Aucun thème » pendant une saison = ce thème est
+        refusé (il ne s'activera plus tout seul) ; choisir un thème le retire des refus."""
+        import datetime
+        if nom == self.theme:
+            return
+        refuses = set(filter(None, (self.prefs.get("themes_refuses") or "").split(",")))
+        if nom == "aucun" and self.theme == theme.saison(datetime.date.today()):
+            refuses.add(self.theme)              # thème de la saison en cours retiré : refusé pour les prochaines
+        refuses.discard(nom)
+        self.prefs.set("themes_refuses", ",".join(sorted(refuses)))
+        self.prefs.set("theme_choisi", nom)
+        self.prefs.set("theme_choisi_saison", theme.id_saison(datetime.date.today()))
+        self.theme = nom
+        theme.appliquer_palette(nom)
+        theme.appliquer(self, self.P)
+        self._reconstruire()
+
+    def _reconstruire(self):
+        page = self.page
+        self.racine.destroy()                    # comme un changement de langue : les choix vivent dans le modèle
+        self.pages, self.page = {}, None
+        self.construire()
+        self._peindre_entete()
+        self._afficher_maj()
+        self.afficher(page)
+        theme.barre_titre_sombre(self)           # barre de titre à la couleur du nouveau thème
 
     def basculer_rail(self):
         self.prefs.set("rail_reduit", "0" if self.prefs.get("rail_reduit") == "1" else "1")
@@ -348,10 +509,16 @@ class Application(tk.Tk):
         self.rail.configure(width=68 if reduit else 232)
         self.bouton_rail.pack_configure(side="top" if reduit else "left")    # centré au-dessus des icônes
         if reduit:
+            self.rail_themes.pack_forget()           # barre repliée : un seul bouton, qui déplie la barre
+            if not self.rail_themes_reduit.winfo_manager():
+                self.rail_themes_reduit.pack(side="top", fill="x", padx=12, pady=(0, 4), before=self.entree_steam_ligne)
             self.rail_marque.pack_forget()
             self.rail_bas.pack_forget()
-            self.rail_bas_reduit.pack(side="bottom", fill="x", pady=18)
+            self.rail_bas_reduit.pack(side="bottom", fill="x", pady=(0, 12))
         else:
+            self.rail_themes_reduit.pack_forget()
+            if not self.rail_themes.winfo_manager():
+                self.rail_themes.pack(side="top", fill="x", padx=20, pady=(0, 12), before=self.entree_steam_ligne)
             self.rail_marque.pack(side="left", padx=(8, 0))
             self.rail_bas_reduit.pack_forget()
             self.rail_bas.pack(side="bottom", fill="x", padx=20, pady=18)
@@ -367,10 +534,10 @@ class Application(tk.Tk):
         ic, lib = self.entree_steam
         if reduit:
             lib.pack_forget()
-            ic.pack_configure(padx=0, expand=True)
+            ic.pack_configure(padx=0, expand=True, anchor="center")
         else:
-            ic.pack_configure(padx=(12, 8), expand=False)
-            lib.pack(side="left", fill="x", expand=True)
+            ic.pack_configure(padx=(0, 8), expand=True, anchor="e")
+            lib.pack(side="left", expand=True, anchor="w")
         for bulle, texte in self.bulles_rail:          # nom de la page en bulle quand il n'est plus écrit
             bulle.cacher()
             bulle.texte = texte if reduit else ""
@@ -576,6 +743,7 @@ class Application(tk.Tk):
             self.bouton_maj.genre_("ambre" if maj.get("test") else "primaire")
             self.bouton_maj.pack(fill="x", pady=(14, 0))
             self.maj_point.configure(text=f"● v{maj['version']}", fg=couleur)
+            self.maj_point.pack(after=self.maj_case_reduit, pady=(0, 6))
         else:
             if getattr(self, "maj_hors_ligne", False) and not self.resultat_maj:
                 icone_, texte, couleur = "alerte", self.t("maj_hors_ligne"), C["ambre"]
@@ -589,6 +757,7 @@ class Application(tk.Tk):
             self.maj_etat.configure(text=texte, fg=C["texte"] if self.resultat_maj else C["doux"])
             self.bouton_maj.pack_forget()
             self.maj_point.configure(text="")
+            self.maj_point.pack_forget()
 
     def _mettre_a_jour(self):
         """Comme l'appli actuelle (mise_a_jour.py) : l'exe compilé se télécharge, se remplace et se relance ;

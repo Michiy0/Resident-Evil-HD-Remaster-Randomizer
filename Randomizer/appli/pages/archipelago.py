@@ -52,7 +52,8 @@ class Archipelago(Page):
         P, t, prefs = self.P, self.t, self.app.prefs
         app = self.app
         if not hasattr(app, "ap"):                         # survit au changement de langue
-            app.ap = {"serveur": tk.StringVar(app, prefs.get("ap_serveur", "archipelago.gg:38281")),
+            # serveur vide par défaut : l'exemple grisé le montre (le vrai port change à chaque partie)
+            app.ap = {"serveur": tk.StringVar(app, prefs.get("ap_serveur", "")),
                       "joueur": tk.StringVar(app, prefs.get("ap_joueur", "")), "mdp": tk.StringVar(app),
                       "deathlink": tk.BooleanVar(app, prefs.get("ap_deathlink") == "1"),
                       "client": None, "messages": [], "vue": tk.StringVar(app, "jouer")}
@@ -99,12 +100,24 @@ class Archipelago(Page):
         self.afficher_etat()
 
     # ------------------------------------------------------------------ vues
-    def _champ(self, parent, ligne, cle, var, cache=False):
+    def _champ(self, parent, ligne, cle, var, cache=False, exemple=""):
         tk.Label(parent, text=self.t(cle), font=self.P(10, "bold"), fg=C["texte"], bg=C["panneau"]).grid(
             row=ligne, column=0, sticky="w", pady=5, padx=(0, 16))
         e = ttk.Entry(parent, textvariable=var, width=30, font=self.P(10), show="•" if cache else "")
         e.grid(row=ligne, column=1, sticky="w", pady=5)
         self.champs.append(e)
+        if exemple:
+            # exemple grisé dans la case vide, effacé dès qu'on tape (Jojo, 16/12/2026)
+            ex = tk.Label(e, text=exemple, font=self.P(10), fg=C["grise"], bg=C["carte"], cursor="xterm")
+            ex.bind("<Button-1>", lambda _: e.focus_set())
+
+            def montrer(*_):
+                if var.get():
+                    ex.place_forget()
+                else:
+                    ex.place(x=10, rely=0.5, anchor="w")
+            var.trace_add("write", montrer)
+            montrer()
 
     def vue_jouer(self, c):
         P, t = self.P, self.t
@@ -112,9 +125,11 @@ class Archipelago(Page):
         cx.pack(fill="x")
         grille = tk.Frame(cx.corps, bg=C["panneau"])
         grille.pack(side="left", anchor="n")
-        for i, (cle, nom, cache) in enumerate((("ap_serveur", "serveur", False), ("ap_joueur", "joueur", False),
-                                               ("ap_mot_de_passe", "mdp", True))):
-            self._champ(grille, i, cle, self.ap[nom], cache)
+        for i, (cle, nom, cache, exemple) in enumerate((
+                ("ap_serveur", "serveur", False, "archipelago.gg:38281"),
+                ("ap_joueur", "joueur", False, t("ap_ex_joueur")),
+                ("ap_mot_de_passe", "mdp", True, t("ap_ex_mdp")))):
+            self._champ(grille, i, cle, self.ap[nom], cache, exemple)
         dl = tk.Frame(grille, bg=C["panneau"])
         dl.grid(row=3, column=0, columnspan=2, sticky="w", pady=(10, 0))
         Interrupteur(dl, self.ap["deathlink"]).pack(side="left")
@@ -157,7 +172,12 @@ class Archipelago(Page):
         e1 = Carte(deux, P, t("ap_carte_monde"))
         e1.grid(row=0, column=0, sticky="nsew", padx=(0, 7))
         Texte(e1.corps, P, t("ap_prep_monde"), fg=C["doux"]).pack(fill="x")
-        Bouton(e1.corps, P, t("ap_apworld"), self.installer_apworld, genre="primaire").pack(anchor="w", pady=(14, 0))
+        self.b_apworld = Bouton(e1.corps, P, t("ap_apworld"), self.installer_apworld, genre="primaire")
+        self.b_apworld.pack(anchor="w", pady=(14, 0))
+        # version installée dans Archipelago comparée à celle de l'appli (16/12/2026, demande de Jojo)
+        self.etat_monde = Texte(e1.corps, P, "", fg=C["discret"], taille=9)
+        self.etat_monde.pack(fill="x", pady=(8, 0))
+        self.afficher_etat_apworld()
         e2 = Carte(deux, P, t("ap_carte_yaml"))
         e2.grid(row=0, column=1, sticky="nsew", padx=(7, 0))
         Texte(e2.corps, P, t("ap_prep_yaml"), fg=C["doux"]).pack(fill="x")
@@ -356,6 +376,7 @@ class Archipelago(Page):
         ecrits = client_archipelago.installer_apworld(source)
         for chemin in ecrits:
             self.message(textes.Msg("ap_apworld_installe", chemin=chemin), "ok")
+        self.afficher_etat_apworld()
         if ecrits:
             return
         chemin = filedialog.asksaveasfilename(title=self.t("ap_apworld"), initialfile=client_archipelago.FICHIER_APWORLD,
@@ -364,6 +385,31 @@ class Archipelago(Page):
             import shutil
             shutil.copyfile(source, chemin)
             self.message(textes.Msg("ap_apworld_enregistre", chemin=chemin), "ok")
+
+    def afficher_etat_apworld(self):
+        """Ligne sous le bouton : monde à jour, ancien, absent, ou Archipelago introuvable ; libellé du bouton."""
+        import client_archipelago as ca
+        if not hasattr(self, "etat_monde"):
+            return
+        livre, installes = ca.etat_apworld(systeme.ressource(ca.FICHIER_APWORLD))
+        v = livre or "?"
+        cle, couleur, bouton = "ap_monde_introuvable", C["discret"], "ap_apworld"
+        if installes:
+            versions = [i for _, i in installes]
+            plus_vieille = min(versions, key=lambda x: ca.cle_version(x) if x else ())
+            if plus_vieille is None:
+                cle = "ap_monde_absent"
+            elif ca.cle_version(plus_vieille) < ca.cle_version(livre):
+                cle, couleur, bouton = "ap_monde_ancien", C["ambre"], "ap_apworld_maj"
+            elif ca.cle_version(plus_vieille) > ca.cle_version(livre):
+                cle, couleur = "ap_monde_recent", C["ambre"]
+            else:
+                cle, couleur = "ap_monde_a_jour", C["ok"]
+            installe = plus_vieille or "?"
+        else:
+            installe = "?"
+        self.etat_monde.configure(text=self.t(cle, v=v, installe=installe), fg=couleur)
+        self.b_apworld.texte(self.t(bouton))
 
     def dossier_yaml(self):
         return systeme.DOSSIER_YAML
@@ -393,6 +439,7 @@ class Archipelago(Page):
 
     def a_l_affichage(self):
         self.afficher_choix_yaml()                       # le joueur a pu changer de difficulté entre-temps
+        self.afficher_etat_apworld()                     # monde peut-être installé / changé entre-temps
 
     def creer_yaml(self):
         joueur = self.ap["joueur"].get().strip()

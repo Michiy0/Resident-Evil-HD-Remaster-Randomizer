@@ -144,6 +144,10 @@ class Client(threading.Thread):
         if getattr(self, "but_envoye", False) and cle in ("ap_jeu_recu", "ap_jeu_envoye", "ap_jeu_trouve"):
             return
         texte = Msg(cle, **valeurs).en(self.langue())
+        if cle.startswith("ap_jeu_morts_"):  # liste de phrases (une par ligne) : une au hasard (16/12/2026)
+            lignes = [l for l in texte.split("\n") if l.strip()]
+            sep = {"fr": " : ", "ja": "：", "zh": "："}.get(self.langue(), ": ")
+            texte = "DeathLink" + sep + random.choice(lignes) if lignes else texte
         if rouge:                             # DeathLink : tout le message en rouge (balise {mort} de la DLL)
             texte = "{mort}" + texte + "{}"
         try:
@@ -287,6 +291,8 @@ class Client(threading.Thread):
             self.ecrire_objets()
         elif cmd == "PrintJSON" and p.get("type") == "ItemSend":
             self.item_send(p)
+        elif cmd == "PrintJSON" and p.get("type") in ("Join", "Part"):
+            self.arrivee_depart(p)
         elif cmd == "Bounced" and "DeathLink" in (p.get("tags") or []):
             self.mort_recue(p.get("data") or {})
 
@@ -318,6 +324,27 @@ class Client(threading.Thread):
         else:
             self.message_jeu("ap_jeu_trouve", objet="%s{%s}%s{}" % (icone, b, nom_jeu), lieu="{lieu}%s{}" % lieu)
             self.dire("ap_trouve", objet=objet, lieu=lieu)
+
+    def arrivee_depart(self, p):
+        """Un joueur rejoint / quitte la partie (16/12/2026, idée de Jojo) : message en jeu et dans le journal de
+        l'appli. Pas pour soi-même (déjà « connecté au serveur »), ni pour les traqueurs / clients texte."""
+        slot = p.get("slot")
+        if slot is None or slot == self.moi or self.moi is None:
+            return
+        # Part n'a pas de tags : on se souvient de ceux du dernier Join de ce joueur
+        if not hasattr(self, "tags_joueurs"):
+            self.tags_joueurs = {}
+        if p["type"] == "Join":
+            self.tags_joueurs[slot] = set(p.get("tags") or ())
+        if self.tags_joueurs.get(slot, set()) & {"Tracker", "TextOnly", "Spectator"}:
+            return
+        qui = self.joueurs.get(slot) or "?"
+        if p["type"] == "Join":
+            self.message_jeu("ap_jeu_rejoint", qui="{joueur}%s{}" % qui, jeu=self.jeux.get(slot, "?"))
+            self.dire("ap_jeu_rejoint", qui=qui, jeu=self.jeux.get(slot, "?"))
+        else:
+            self.message_jeu("ap_jeu_quitte", qui="{joueur}%s{}" % qui)
+            self.dire("ap_jeu_quitte", qui=qui)
 
     def lire_donnes(self):
         """Objets que la DLL vient de donner : message « Objet récupéré » s'il n'a pas été annoncé en direct (ou s'il
@@ -364,7 +391,10 @@ class Client(threading.Thread):
                 f.write(source.replace("\n", " ") + "\n")
         except OSError:
             return
-        self.message_jeu("ap_jeu_mort_recue", rouge=True, qui=source)
+        # joueur mort lui aussi sur Resident Evil : phrases avec des références au jeu ; sinon phrases neutres
+        slot = next((s for s, n in self.joueurs.items() if n == source), None)
+        cle = "ap_jeu_morts_autre_re" if slot is not None and self.jeux.get(slot) == JEU else "ap_jeu_morts_autre"
+        self.message_jeu(cle, rouge=True, qui=source)
         self.dire("ap_mort_recue", "alerte", qui=source)
 
     def lire_morts(self):
@@ -390,7 +420,7 @@ class Client(threading.Thread):
         self.envoyer({"cmd": "Bounce", "tags": ["DeathLink"],
                       "data": {"time": self.derniere_mort, "source": nom,
                                "cause": f"{nom} est mort dans Resident Evil HD Remaster."}})
-        self.message_jeu("ap_jeu_mort_envoyee", rouge=True)
+        self.message_jeu("ap_jeu_morts_toi", rouge=True)
         self.dire("ap_mort_envoyee", "alerte")
 
     def verifier_fin(self):
@@ -476,6 +506,12 @@ class Client(threading.Thread):
                 continue
             ident, qte = self.rempli(*id_jeu(it["item"])) if it["player"] == self.moi and it["item"] >= BASE_OBJET \
                 else (0, 0)
+            if lieu.get("examen"):
+                # objet EXAMINÉ (emblème doré de la cachette du bar, 0.6.5) : pas d'objet posé, seulement la ligne
+                # « examen » ; lieu = numéro choisi par le monde (E0000000 + id), renvoyé par la DLL à la prise
+                examens.append(f"    {{ examen = 0x{lieu['piece'].upper()}, ancien = {ancien}, id = {ident}, "
+                               f"qte = {qte}, lieu = 0x{lieu['empreinte'][0].upper()} }},")
+                continue
             emp = ", ".join("0x" + v.upper() for v in lieu["empreinte"])
             lignes.append(f"    {{ piece = 0x{lieu['piece'].upper()}, empreinte = {{ {emp} }}, id = {ident}, "
                           f"qte = {qte}, ancien = {ancien} }},")
@@ -497,7 +533,7 @@ class Client(threading.Thread):
         # d'origine reçoit quand même une ligne (comme remplir_gourde / remplir_capsule du solo)
         actifs = {it["location"] for it in infos}
         for lieu in self.lieux.values():
-            if lieu["id"] in actifs or lieu.get("propre") or not lieu.get("empreinte"):
+            if lieu["id"] in actifs or lieu.get("propre") or lieu.get("examen") or not lieu.get("empreinte"):
                 continue
             ancien = lieu.get("objet_jeu")
             ident, qte = self.rempli(ancien, 0)
@@ -720,6 +756,29 @@ def dossiers_archipelago():
         if (d / "custom_worlds").is_dir() and d / "custom_worlds" not in trouves:
             trouves.append(d / "custom_worlds")
     return trouves
+
+
+def version_apworld(chemin):
+    """world_version d'un fichier .apworld (archipelago.json dans l'archive), ou None s'il est illisible."""
+    import zipfile
+    try:
+        with zipfile.ZipFile(chemin) as z:
+            nom = next(n for n in z.namelist() if n.endswith("/archipelago.json"))
+            return str(json.loads(z.read(nom).decode("utf-8")).get("world_version") or "") or None
+    except (OSError, ValueError, StopIteration, zipfile.BadZipFile):
+        return None
+
+
+def cle_version(v):
+    """« 0.6.10 » -> (0, 6, 10) pour comparer (morceaux non numériques ignorés)."""
+    return tuple(int(x) for x in str(v or "").split(".") if x.isdigit())
+
+
+def etat_apworld(source):
+    """(version livrée avec l'appli, [(dossier custom_worlds, version installée ou None)]) (16/12/2026)."""
+    return version_apworld(source) if source else None, \
+        [(d, version_apworld(d / FICHIER_APWORLD) if (d / FICHIER_APWORLD).is_file() else None)
+         for d in dossiers_archipelago()]
 
 
 def installer_apworld(source):

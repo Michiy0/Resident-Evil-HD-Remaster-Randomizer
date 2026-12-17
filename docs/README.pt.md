@@ -32,7 +32,7 @@ estratégias.
   da Steam).
 - **Chris e Jill**: Chris no Muito fácil e no Fácil, Jill no Muito fácil, em novo jogo e em *Mais uma vez*; Normal e
   Difícil virão após o levantamento.
-- **Windows e Steam Deck**: um app para Windows e um app Linux nativo para o Steam Deck.
+- **Windows e Steam Deck**: um app para Windows e um app Linux nativo para o Steam Deck. Novo (0.9.11): um **app para Steam Deck** feito para o controle e o modo Jogo (**em teste**, ainda não estável; arquivo `…-steamdeck.tar.gz`).
 - **9 idiomas**: inglês, francês, alemão, italiano, japonês, espanhol, português, russo e chinês (por padrão,
   o idioma do sistema).
 - **Projeto comunitário**: qualquer jogador pode ajudar a levantar os itens do jogo com o modo levantamento
@@ -275,11 +275,11 @@ Veja a [versão em inglês](README.en.md#for-developers) (funcionamento, conteú
 
 - **Autor**: **Jojo / Michiyo** (Delage Jordan) — [perfil no GitHub](https://github.com/Michiy0).
 - 🏅 **Grande beta tester**: **Nefer** (Quentin B) — testes beta e boa parte do levantamento dos itens
-- **Testes e levantamento dos itens**: **Nico** (De Oliveira Gomes Nicolas) — “Number One Chris Fan” 👊
+- **Testes e levantamento dos itens**: **Nico** (De Oliveira Gomes Nicolas) — “Number One Chris Fan” 👊 · levantamento completo de Chris no Especialista
 - **Testes e levantamento dos itens**: **Arver** (Arnaud L.)
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nomes e conexões das salas, o pular portas da aba *Qualidade de vida*, uma grande ajuda nos levantamentos. A correção do som do elevador do laboratório vem do mod Door Skip de FluffyQuack.
 - **[Archipelago](https://archipelago.gg)**: o randomizer multijogos que permite jogar em multimundo. O **ARCtool** (FluffyQuack) serviu para explorar os arquivos do jogo.
-- Inspirado em randomizers da comunidade (BioRand, o antigo randomizer de Benn Powell). Os dados de itens de Benn Powell foram comparados com nossos levantamentos.
+- Inspirado em randomizers da comunidade (BioRand, o antigo randomizer de Benn Powell). Os dados de itens de Benn Powell foram comparados com nossos levantamentos. Obrigado a ele: conheça o jogo dele, [DeadOS](https://store.steampowered.com/app/1590850/DeadOS/), na Steam.
 
 ## Licença
 

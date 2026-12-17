@@ -29,6 +29,47 @@ C = {
     "lien": "#7cb4ff",
     "or": "#e2b93b",
 }
+BASE = dict(C)                 # palette sans thème, pour revenir en arrière
+
+# Thèmes de saison (Jojo, 16-17/12/2026) : surfaces franchement teintées (Halloween violet nuit, Noël vert sapin),
+# accent et textes secondaires accordés ; les couleurs de sens (ok, ambre, danger, familles d'objets, difficultés)
+# restent les mêmes pour garder leur lecture
+PALETTES = {
+    "halloween": {"fond": "#1a0e24", "rail": "#100718", "panneau": "#25132f", "carte": "#2f193b", "survol": "#3c2049",
+                  "bord": "#4b2a5e", "doux": "#c3abd3", "discret": "#8c779c", "grise": "#5c4a6b",
+                  "accent": "#ff7518", "accent_survol": "#ff9140", "accent_fond": "#3d1d0a"},
+    "noel": {"fond": "#0a1d13", "rail": "#05130c", "panneau": "#0f2a1b", "carte": "#153523", "survol": "#1d442d",
+             "bord": "#265a3c", "doux": "#a9c7b5", "discret": "#6f8f7c", "grise": "#4a6655",
+             "accent": "#e5383b", "accent_survol": "#f25356", "accent_fond": "#3b1416"},
+}
+
+
+def saison(jour):
+    """« halloween » du 10 octobre au 2 novembre, « noel » du 1er décembre au 6 janvier, sinon None."""
+    if (jour.month == 10 and jour.day >= 10) or (jour.month == 11 and jour.day <= 2):
+        return "halloween"
+    if jour.month == 12 or (jour.month == 1 and jour.day <= 6):
+        return "noel"
+    return None
+
+
+def id_saison(jour):
+    """Identifiant de la période en cours (le choix du joueur vaut pour cette période-là)."""
+    nom = saison(jour)
+    if nom == "noel":
+        return f"noel-{jour.year if jour.month == 12 else jour.year - 1}"
+    if nom == "halloween":
+        return f"halloween-{jour.year}"
+    return f"avant-noel-{jour.year}" if jour.month == 11 else f"avant-halloween-{jour.year}"
+
+
+def appliquer_palette(nom):
+    """Change les couleurs EN PLACE (tous les modules partagent le même dictionnaire C) ; « aucun » : palette de base."""
+    C.clear()
+    C.update(BASE)
+    C.update(PALETTES.get(nom, {}))
+
+
 # Couleurs des familles d'objets (spoiler / indices), comme l'appli
 FAMILLES = {"cle": C["or"], "enigme": "#c39bff", "arme": "#ff6b6b", "soin": C["ok"], "munitions": C["lien"],
             "ruban": "#36d6e7", "defense": "#ff8fc7", "meme": "#ffffff"}

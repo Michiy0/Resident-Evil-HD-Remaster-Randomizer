@@ -1,0 +1,34 @@
+RESIDENT EVIL HD REMASTER RANDOMIZER — appli Steam Deck (VERSION DE TEST)
+=========================================================================
+
+ATTENTION : cette appli Steam Deck est EN TEST. Elle n'a pas encore été essayée sur assez de
+Steam Deck pour être déclarée stable. Si quelque chose ne marche pas, utilise l'appli Linux
+(archive …-linux.tar.gz, en mode Bureau) et signale le problème sur la page GitHub du projet.
+(English: see README.txt)
+
+C'est une appli faite pour la manette et le mode Jeu : plein écran 1280 × 800, croix ou stick
+pour se déplacer, A pour valider, B pour revenir, LB / RB pour changer de page, Start pour le menu.
+Le jeu, lui, tourne avec Proton comme d'habitude.
+
+INSTALLER (une seule fois, en mode Bureau)
+1. Bouton Steam → Alimentation → Passer au Bureau.
+2. Extrais cette archive où tu veux, par exemple dans ton dossier personnel.
+3. Rends le fichier exécutable : clic droit sur « Resident Evil HD Remaster Randomizer Deck » →
+   Propriétés → Permissions → coche « Est exécutable ».
+4. Dans Steam (mode Bureau) : Jeux → Ajouter un jeu non-Steam à ma bibliothèque → Parcourir… →
+   choisis « Resident Evil HD Remaster Randomizer Deck ».
+5. Reviens en mode Jeu et lance l'appli depuis ta bibliothèque Steam.
+
+PREMIÈRE FOIS DANS L'APPLI
+1. Page Accueil : installe la DLL (le jeu est trouvé tout seul, sinon choisis son dossier).
+2. Toujours sur l'Accueil, « Option de lancement Steam » : écris cette ligne dans
+   Resident Evil HD > Propriétés > Options de lancement (une seule fois).
+3. Page Générer : choisis tes options, puis X pour générer et installer la seed.
+4. Lance le jeu : NOUVELLE PARTIE, avec le personnage et la difficulté de la seed.
+
+MISES À JOUR
+L'appli Steam Deck ne se met pas encore à jour toute seule : télécharge la nouvelle archive
+…-steamdeck.tar.gz sur la page des versions et remplace le fichier.
+
+REVENIR AU JEU D'ORIGINE
+« Désinstaller la DLL » sur l'Accueil, et retire l'option de lancement dans Steam.

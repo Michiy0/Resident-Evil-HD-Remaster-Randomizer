@@ -190,6 +190,34 @@ static void journal(const char *fmt, ...)
     DWORD ecrit;
 
     GetLocalTime(&t);
+    /* Date (16/12/2026, Jojo : journal de Nico sur plusieurs jours, impossible de savoir lesquels) : au premier
+     * message et à chaque changement de jour, une ligne « ---- date … » (date, heure UTC, fuseau) avant le message. */
+    {
+        static WORD jour_note, mois_note, annee_note;
+        if (t.wDay != jour_note || t.wMonth != mois_note || t.wYear != annee_note) {
+            SYSTEMTIME u;
+            TIME_ZONE_INFORMATION fz;
+            DWORD r = GetTimeZoneInformation(&fz);
+            long biais = -(long)fz.Bias - (r == TIME_ZONE_ID_DAYLIGHT ? (long)fz.DaylightBias : 0);
+            char date[160];
+            int m;
+            GetSystemTime(&u);
+            jour_note = t.wDay; mois_note = t.wMonth; annee_note = t.wYear;
+            m = _snprintf(date, sizeof date - 2, "%02d:%02d:%02d\t---- date : %02d/%02d/%04d (heure UTC %02d:%02d, "
+                          "fuseau UTC%+ld:%02ld)\r\n", t.wHour, t.wMinute, t.wSecond, t.wDay, t.wMonth, t.wYear,
+                          u.wHour, u.wMinute, biais / 60, (biais < 0 ? -biais : biais) % 60);
+            if (m > 0) {
+                EnterCriticalSection(&g_verrou_journal);
+                f = CreateFileA(g_journal, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
+                                OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+                if (f != INVALID_HANDLE_VALUE) {
+                    WriteFile(f, date, (DWORD)m, &ecrit, NULL);
+                    CloseHandle(f);
+                }
+                LeaveCriticalSection(&g_verrou_journal);
+            }
+        }
+    }
     n = _snprintf(ligne, sizeof ligne - 2, "%02d:%02d:%02d\t", t.wHour, t.wMinute, t.wSecond);
     va_start(ap, fmt);
     n += _vsnprintf(ligne + n, sizeof ligne - 2 - n, fmt, ap);
@@ -633,6 +661,7 @@ static void ap_attendre_prise(DWORD evt, int i, int logo)
         if (!g_prise_evt[k] && libre < 0) libre = k;
     }
     if (libre < 0) libre = 0;
+    if (logo) InterlockedExchange(&g_prise_ap_vue, 0);   /* pas de reste d'une prise d'avant (scène…) */
     g_prise_emp[libre] = i;
     g_prise_logo[libre] = logo;
     g_prise_evt[libre] = evt;
@@ -923,9 +952,13 @@ static void ecrire_chemin_modele(ModelePerso *m, int nouveau)
  * lance-flammes avec Jill (Barry, cinématique du souterrain sinueux 317) : avec le chemin échangé, il cherchait
  * i005p.mod, absent de la pièce -> « Failed open file … i005p.mod » (crash de Nefer, 10/12/2026). Le chemin n'est
  * donc échangé que le temps de créer NOTRE objet (placement remplacé par la classe 12), jamais ailleurs. */
+/* Classe 89 (16/12/2026) : PAS un reste inutilisé du jeu. C'est le modèle du document posé entre deux livres rouges
+ * dans la salle 003 de la résidence (40A, seule pièce qui charge i089p ; Jojo). Échangée pour toute la partie, le
+ * document prenait le chemin du logo (i200p, absent de la pièce) -> « Failed open file …i200p.mod » (crash de Jojo,
+ * Archipelago, 13/12/2026). Logo Archipelago (Chris) et lance-roquettes infini (Jill) : échange au placement seulement. */
 static int classe_par_placement(int k)
 {
-    return g_perso == 1 && k == 1;
+    return (g_perso == 1 && (k == 1 || k == 2)) || k == 3;
 }
 static volatile DWORD g_echange_depuis;      /* chemin échangé pour un placement : remis par le fil de surveillance */
 
@@ -951,7 +984,6 @@ static void basculer_modeles_perso(int voulu)
         const char *texte = voulu ? m->nouveau : m->ancien;
         DWORD ancienne, inutile;
         if (!m->actif || !lisible(s, 24, 0)) continue;
-        if (classe_par_placement(k)) continue;       /* réglé à chaque placement (remplacer_au_placement) */
         if (k == 3) {
             /* objet Archipelago : nom de la table des objets (aperçu arc\itemv\<nom>v) : i089 -> i200 (classe empruntée) */
             char *nom = (char *)(ADR_TABLE_OBJETS + m->classe * 0x90u + 0x0C), origine[8];
@@ -964,6 +996,7 @@ static void basculer_modeles_perso(int voulu)
                 VirtualProtect(nom, 5, ancienne, &inutile);
             }
         }
+        if (classe_par_placement(k)) continue;       /* chemin réglé à chaque placement (remplacer_au_placement) */
         if (lstrcmpA(s, texte) == 0) continue;
         if (!VirtualProtect(s, 24, PAGE_READWRITE, &ancienne)) continue;
         lstrcpyA(s, texte);                   /* même longueur */
@@ -1184,6 +1217,48 @@ static int ajouter_arc_partout(const char *nom)
     return ajouts;
 }
 
+/* Ajoute « nom » à la liste de chaque pièce qui charge déjà « si » (renvoie le nombre de pièces). */
+static int ajouter_arc_si(const char *si, const char *nom)
+{
+    int z, s, ajouts = 0;
+    for (z = 0; z < 5; z++)
+        for (s = 0; s <= (int)g_tables_pieces[z].dernier; s++) {
+            DWORD *case_table = (DWORD *)(g_tables_pieces[z].table + s * 4), *ancienne, *neuve;
+            int n = 0;
+            if (!lisible(case_table, 4, 1) || !(ancienne = (DWORD *)*case_table)) continue;
+            while (n < 256 && lisible(&ancienne[n], 4, 0) && ancienne[n]) n++;
+            if (!liste_contient(ancienne, n, si) || liste_contient(ancienne, n, nom)) continue;
+            neuve = (DWORD *)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, (n + 2) * sizeof(DWORD));
+            if (!neuve) continue;
+            memcpy(neuve, ancienne, n * sizeof(DWORD));
+            neuve[n] = (DWORD)nom;
+            *case_table = (DWORD)neuve;
+            ajouts++;
+        }
+    return ajouts;
+}
+
+/* Crash de Jojo (Archipelago, Chris, 13/12/2026) : « Failed open file …model\item\i200\i200p.mod » en entrant dans
+ * la salle 003 de la résidence (40A). La 40A est la SEULE pièce dont la liste d'origine charge « i089p » : le jeu y crée
+ * un vrai objet de la classe 89 (pas toujours). Classe empruntée par le logo Archipelago (Chris) et par le
+ * lance-roquettes infini (Jill) : chemin réécrit pour toute la partie -> le jeu cherchait i200p, absent de la pièce.
+ * Corrigé par l'échange au placement (classe_par_placement). Sécurité en plus pour les classes encore échangées pour
+ * toute la partie (19/20/7 avec Chris, 113 avec Jill) : leur archive est ajoutée aux pièces qui chargent le modèle
+ * d'origine (un vrai objet de la classe aurait le modèle emprunté au lieu de faire planter le jeu). */
+static void ajouter_modeles_classes_empruntees(void)
+{
+    static char origines[NB_MODELES_PERSO][8];
+    int k, n;
+    for (k = 0; k < NB_MODELES_PERSO; k++) {
+        ModelePerso *m = &g_modeles_perso[k];
+        if (!m->actif || classe_par_placement(k)) continue;
+        _snprintf(origines[k], sizeof origines[k], "i%03lup", (unsigned long)m->classe);
+        if ((n = ajouter_arc_si(origines[k], m->arc)) > 0)
+            journal("Modele au sol %s : ajoute aux %d piece(s) qui chargent %s (objet d'origine de la classe).",
+                    m->arc, n, origines[k]);
+    }
+}
+
 static void ajouter_modeles(void)
 {
     int i, j, k, pieces = 0, ajouts = 0, sans_modele = 0, n;
@@ -1233,6 +1308,14 @@ static void remplacer_decor(CONTEXT *c)
     for (i = 0; i < g_nb_decors; i++)
         if (g_decors[i].piece == piece && g_decors[i].ancien == id && g_decors[i].ok) {
             *(DWORD *)(esp + 4) = g_decors[i].modele;
+            {                                   /* classe échangée au placement seulement (logo du fusil 116) */
+                int k;
+                for (k = 0; k < NB_MODELES_PERSO; k++)
+                    if (classe_par_placement(k) && g_modeles_perso[k].classe == g_decors[i].modele) {
+                        ecrire_chemin_modele(&g_modeles_perso[k], 1);
+                        g_echange_depuis = GetTickCount() | 1;
+                    }
+            }
             if (g_messages < 500) {
                 g_messages++;
                 journal("Piece %X : modele decoratif remplace : id %lu -> id %lu", piece,
@@ -1252,6 +1335,13 @@ static int g_test_placement;
 #define ADR_SPAWN_OBJ   (BASE_JEU + 0x81A89u)
 static const BYTE g_spawn_obj_attendu[2] = { 0x8B, 0xF0 };
 static volatile LONG g_spawn_obj_pose;
+/* Grimoire de l'autel de la crypte (10B, Nefer, partie AP du 13/12/2026 : logo couché dans la cavité, immobile) :
+ * posé par SpawnItem2 (bhd.exe+81830, objets « spéciaux »), qui crée son modèle par son propre appel à bhd.exe+4E77F0
+ * (type 0x13) : bhd.exe+8191B (mov [esp+0xC],eax) juste après, ESI = id de l'objet créé. Ce modèle n'était jamais vu
+ * par le fil des logos. Un logo créé là est retenu directement (16/12/2026). */
+#define ADR_SPAWN2_OBJ  (BASE_JEU + 0x8191Bu)
+static const BYTE g_spawn2_obj_attendu[4] = { 0x89, 0x44, 0x24, 0x0C };
+static volatile LONG g_spawn2_obj_pose;
 #define MAX_MODELES_NOTES 32
 static volatile DWORD g_modele_adr[MAX_MODELES_NOTES], g_modele_piece[MAX_MODELES_NOTES], g_modele_evt[MAX_MODELES_NOTES],
                       g_modele_quand[MAX_MODELES_NOTES];
@@ -1308,7 +1398,7 @@ static float g_tourne_angle[MAX_TOURNE], g_tourne_q0[MAX_TOURNE][4], g_tourne_q[
 static BYTE g_tourne_vu[MAX_TOURNE];
 static volatile LONG g_placement_ap;            /* GetTickCount() | 1 : le placement en cours est un logo Archipelago */
 static int g_logo_tourne = 1, g_logo_axe = 1, g_logo_vitesse = 90;
-static volatile LONG g_logos_places, g_logos_crees;   /* compteurs pour le journal (diagnostic) */
+static volatile LONG g_logos_places, g_logos_crees, g_logo_special;   /* compteurs pour le journal (diagnostic) */
 /* 3e test (Jojo, 11/12/2026) : placement du logo reconnu mais pas son modèle (le jeu ne crée pas toujours le modèle
  * juste après le placement : un autre placement passait entre les deux). Le modèle est donc retrouvé par sa position
  * : on retient où chaque logo est posé, et tout modèle créé dans les 5 s qui suit est un candidat ; le fil garde
@@ -2411,6 +2501,11 @@ static void ap_renommer(void)
  * pas d'événement à surveiller. On compte l'objet donné dans l'inventaire au moment de l'examen ; s'il augmente dans
  * la minute, l'objet est pris : lieu envoyé (et logo retiré de l'inventaire). */
 static volatile LONG g_exa_attente;
+/* Logo donné par une scène (corps d'Enrico 30A, Nefer et Jojo, partie AP du 13/12/2026) : le « Prendre ? » de la
+ * scène montre la classe du logo, donc ADR_PRISE_AP l'empêche d'entrer dans l'inventaire (comme un logo ramassé) ;
+ * le compte de l'inventaire n'augmentait jamais -> lieu jamais envoyé (seul l'objet resté au sol l'envoyait). La
+ * prise interceptée est notée ici (gestionnaire d'exceptions) et compte comme prise (16/12/2026). */
+static volatile LONG g_exa_pris;
 static DWORD g_exa_piece, g_exa_lieu, g_exa_ancien, g_exa_id, g_exa_avant, g_exa_quand, g_exa_logo;
 static DWORD compte_inventaire(DWORD id)        /* somme (quantité + 1) des cases de cet objet ; -1 si illisible */
 {
@@ -2440,7 +2535,8 @@ static void ap_suivre_prises(void)
     }
     if (g_exa_attente) {
         DWORD n = compte_inventaire(g_exa_id);
-        if (n != (DWORD)-1 && n > g_exa_avant) {
+        int intercepte = InterlockedExchange(&g_exa_pris, 0) != 0;
+        if (intercepte || (n != (DWORD)-1 && n > g_exa_avant)) {
             InterlockedExchange(&g_exa_attente, 0);
             if (g_ap_ecrit - g_ap_lu < AP_FILE) {
                 LONG q = g_ap_ecrit % AP_FILE;
@@ -2450,13 +2546,13 @@ static void ap_suivre_prises(void)
                 InterlockedIncrement(&g_ap_ecrit);
             }
             journal("Archipelago : objet donne par une scene pris (piece %X) : lieu envoye%s.", g_exa_piece,
-                    g_exa_logo ? " (logo retire de l'inventaire)" : "");
-            if (g_exa_logo) {
+                    intercepte ? " (logo pas ajoute a l'inventaire)" : g_exa_logo ? " (logo retire de l'inventaire)" : "");
+            if (g_exa_logo && !intercepte) {
                 a_retirer = g_exa_id;
                 depuis = GetTickCount();
                 if (retirer_inventaire(a_retirer) >= 0) a_retirer = 0;
             }
-        } else if (GetTickCount() - g_exa_quand > 60000) {
+        } else if (GetTickCount() - g_exa_quand > 180000) {    /* 3 min : scènes longues (Enrico) */
             InterlockedExchange(&g_exa_attente, 0);
             journal("Archipelago : objet donne par une scene non pris (piece %X) : rien n'est envoye.", g_exa_piece);
         }
@@ -2467,7 +2563,18 @@ static void ap_suivre_prises(void)
         if (!o) continue;
         e = &g_seed[g_prise_emp[k]];
         if (!lisible((void *)(o + 0x0C), 4, 0)) { g_prise_evt[k] = 0; continue; }
-        if (!(*(volatile BYTE *)(o + 0x0C) & 1)) {
+        /* Plaque de la fausse clé ('Death' Passage 217, Nefer, partie AP du 13/12/2026) : « Prendre ? » ANNULÉ, mais
+         * l'événement a été désactivé un moment par le jeu (piège du plafond) -> pris pour une prise, lieu envoyé ;
+         * l'objet était encore là. Un logo n'est pris que si la prise a vraiment eu lieu (ADR_PRISE_AP vue) ;
+         * sinon : annulé (16/12/2026). */
+        if (!(*(volatile BYTE *)(o + 0x0C) & 1) && g_prise_logo[k] && !g_prise_ap_vue) {
+            g_prise_evt[k] = 0;
+            if (lisible((void *)(o + 0x34), 4, 1) && *(volatile DWORD *)(o + 0x34) == 0)
+                *(volatile DWORD *)(o + 0x34) = (g_id_modele[g_prise_emp[k]] << 16) | 1;   /* redevient ramassable */
+            journal("Archipelago : ramassage annule (piece %X, evenement desactive sans prise) : rien n'est envoye.",
+                    e->piece);
+            ap_finir_nom();
+        } else if (!(*(volatile BYTE *)(o + 0x0C) & 1)) {
             g_prise_evt[k] = 0;
             if (g_ap_ecrit - g_ap_lu < AP_FILE) {
                 LONG n = g_ap_ecrit % AP_FILE;
@@ -2495,15 +2602,27 @@ static void ap_suivre_prises(void)
     }
 }
 
+static void maj_evenements_piece(void);
 static void mettre_a_jour_evenements(void)
+{
+    if (g_ap) ap_suivre_prises();
+    maj_evenements_piece();
+}
+
+/* Aussi appelée juste avant l'aperçu du « Prendre ? » d'un objet posé (16/12/2026) : le fusil du mur du salon (116)
+ * est remis à « fusil x6 » par le jeu quand on s'en approche (mécanisme du piège) ; mis à jour 4 fois par seconde
+ * seulement, l'aperçu montrait le fusil à pompe au lieu du logo (Jojo, partie AP du 13/12/2026). Un seul passage à la
+ * fois (fil de surveillance / gestionnaire d'exceptions). */
+static volatile LONG g_maj_evts_occupe;
+static void maj_evenements_piece(void)
 {
     static DWORD evts[512];
     DWORD piece, valeurs[8], voulu;
     int n, k, i, m, premier;
-    if (g_ap) ap_suivre_prises();
-    if (!piece_actuelle(&piece) || piece == 0) return;
+    if (InterlockedExchange(&g_maj_evts_occupe, 1)) return;
+    if (!piece_actuelle(&piece) || piece == 0) { InterlockedExchange(&g_maj_evts_occupe, 0); return; }
     for (i = 0; i < g_nb && g_seed[i].piece != piece; i++) {}
-    if (i == g_nb) return;                              /* aucun emplacement de la seed dans cette pièce */
+    if (i == g_nb) { InterlockedExchange(&g_maj_evts_occupe, 0); return; }   /* aucun emplacement de la seed ici */
     n = evenements_piece(evts);
     for (k = 0; k < n; k++) {
         DWORD o = evts[k];
@@ -2543,6 +2662,7 @@ static void mettre_a_jour_evenements(void)
             break;
         }
     }
+    InterlockedExchange(&g_maj_evts_occupe, 0);
 }
 
 /* --------------------------------------------- mode relevé (Releve=1) */
@@ -3862,6 +3982,7 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
             return EXCEPTION_CONTINUE_EXECUTION;
         }
         if (!g_coupe && *(DWORD *)(esi + 0x6864) == 0xFFFFFFFFu && bonne_difficulte()) remplacer_avant_apercu(esi);
+        else if (!g_coupe && g_visible && bonne_difficulte()) maj_evenements_piece();   /* objet posé : à jour */
         c->Eax = *(DWORD *)(esi + 0x6864);     /* l'instruction remplacée : mov eax,[esi+0x6864] */
         c->Eip = ADR_APERCU + 6;
         return EXCEPTION_CONTINUE_EXECUTION;
@@ -3975,10 +4096,28 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
         return EXCEPTION_CONTINUE_EXECUTION;
     }
     if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
+        (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_SPAWN2_OBJ) {
+        if (g_spawn2_obj_pose && c->Eax && g_ap && g_logo_tourne && g_modeles_perso[3].actif &&
+            c->Esi == g_modeles_perso[3].classe) {
+            LONG n = g_logo_pos_n;
+            noter_logo(c->Eax);                /* logo d'un objet spécial (Grimoire de l'autel…) */
+            if (n > 0 && n <= MAX_LOGO_POS) g_logo_zone_prise[n - 1] = 1;
+            InterlockedExchange(&g_logo_special, (LONG)c->Eax);
+        }
+        *(DWORD *)(c->Esp + 0x0C) = c->Eax;    /* l'instruction remplacée : mov [esp+0xC],eax */
+        c->Eip = ADR_SPAWN2_OBJ + 4;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
         (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_SPAWN_OBJ) {
         if (g_spawn_obj_pose && c->Eax && InterlockedExchange(&g_placement_remplace, 0)) noter_modele_remplace(c->Eax);
         {
-            if (g_spawn_obj_pose && c->Eax) noter_candidat(c->Eax);  /* logo Archipelago ? (le fil vérifie) */
+            /* Objets qui tournaient comme les logos (plante verte, gourde : Jojo, partie AP du 13/12/2026) : tout modèle
+             * créé dans les 5 s près d'un logo était candidat. Ici (bhd.exe+81A89, dans SpawnItem), EDI = id de
+             * l'objet créé ([ebp+8], déjà remplacé par la classe empruntée pour un logo) : seuls les modèles de la
+             * classe du logo sont candidats (16/12/2026). */
+            if (g_spawn_obj_pose && c->Eax && g_modeles_perso[3].actif && c->Edi == g_modeles_perso[3].classe)
+                noter_candidat(c->Eax);         /* logo Archipelago ? (le fil vérifie la position) */
         }
         if (g_test_placement && g_spawn_obj_pose && c->Eax && g_nb_modeles_notes < MAX_MODELES_NOTES &&
             lisible((void *)(c->Ebp + 0x1C), 4, 0)) {
@@ -4018,6 +4157,7 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
         (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_PRISE_AP) {
         if (g_prise_ap_pose && ecran_objet_ap(c->Esi)) {
             InterlockedExchange(&g_prise_ap_vue, 1);
+            if (g_exa_attente && g_exa_logo) InterlockedExchange(&g_exa_pris, 1);   /* logo donné par une scène */
             c->Eip = ADR_PRISE_FIN;            /* pas d'ajout à l'inventaire : fin normale de la prise */
         } else {                               /* l'instruction remplacée : call bhd.exe+149290 */
             c->Esp -= 4;
@@ -4314,6 +4454,7 @@ static DWORD WINAPI surveillance(LPVOID inutile)
     if (g_visible) preparer_modeles_perso();          /* avant les listes de modèles des pièces */
     preparer_eclats();                                 /* avant les listes : les noms iNNNp restent ceux du jeu */
     if (g_visible || g_nb_examens) ajouter_modeles();   /* écran titre : aucune pièce n'est encore chargée */
+    if (g_visible) ajouter_modeles_classes_empruntees();
     ajouter_eclats_pieces();
     if (g_perso == 1) {                                /* seed Jill : pistolet de départ remplacé -> mains nues */
         int k, pistolet = 0;
@@ -4491,6 +4632,11 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         }
         if (g_visible) basculer_modeles_perso(!g_coupe && bonne_difficulte());
         if (g_visible) remettre_modeles_placement();
+        if (g_visible && g_ap && !g_spawn2_obj_pose && g_actif && g_modeles_perso[3].actif)   /* logos « spéciaux » */
+            poser_int3(ADR_SPAWN2_OBJ, g_spawn2_obj_attendu, sizeof g_spawn2_obj_attendu, &g_spawn2_obj_pose, 1,
+                       "bhd.exe+8191B");
+        if (InterlockedExchange(&g_logo_special, 0))
+            journal("Logo Archipelago : modele d'un objet special (SpawnItem2) retenu.");
         if (g_visible && !g_spawn_obj_pose && g_actif)       /* création des modèles posés (taille, relevé) */
             poser_int3(ADR_SPAWN_OBJ, g_spawn_obj_attendu, sizeof g_spawn_obj_attendu, &g_spawn_obj_pose, 1,
                        "bhd.exe+81A89");
@@ -4746,7 +4892,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.10.2 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.11 : demarrage");
     AddVectoredExceptionHandler(0, noter_plantage);  /* en dernier : nos points d'arrêt passent avant */
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,

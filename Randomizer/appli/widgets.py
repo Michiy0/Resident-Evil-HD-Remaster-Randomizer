@@ -406,11 +406,13 @@ class Defilable(tk.Frame):
 class Bouton(tk.Frame):
     """Bouton plat (icône facultative) : primaire (rouge), secondaire, fantome (sans fond), danger ou ambre.
     .actif(False) le grise, .texte() change son libellé."""
-    GENRES = {"primaire": (C["accent"], C["accent_survol"], "#ffffff"),
-              "secondaire": (C["carte"], C["survol"], C["texte"]),
-              "fantome": (None, C["carte"], C["doux"]),
-              "danger": (C["carte"], C["danger_fond"], C["danger"]),
-              "ambre": (C["ambre"], "#ffc75e", "#1a1206")}
+    @staticmethod
+    def genres():                                   # lues à chaque fois : suivent le thème de saison choisi
+        return {"primaire": (C["accent"], C["accent_survol"], "#ffffff"),
+                "secondaire": (C["carte"], C["survol"], C["texte"]),
+                "fantome": (None, C["carte"], C["doux"]),
+                "danger": (C["carte"], C["danger_fond"], C["danger"]),
+                "ambre": (C["ambre"], "#ffc75e", "#1a1206")}
 
     def __init__(self, parent, P, texte, commande, genre="secondaire", icone_=None, grand=False):
         self.P, self.commande, self.genre, self._actif = P, commande, genre, True
@@ -448,7 +450,7 @@ class Bouton(tk.Frame):
                 self.case_ic.pack_configure(padx=0)
 
     def _peindre(self, survol):
-        fond, survol_c, fg = self.GENRES[self.genre]
+        fond, survol_c, fg = self.genres()[self.genre]
         if not self._actif:
             fond, fg = (C["carte"] if fond else None), C["grise"]
         elif survol:

@@ -38,8 +38,8 @@ class Projet(Page):
         b.pack(fill="x", pady=(12, 0))
         Bouton(b, P, t("journal_du_jeu"), lambda: self.journal(False))
         Bouton(b, P, t("journal_emplacement"), lambda: self.journal(True), icone_="dossier")
-        Bouton(b, P, t("signaler_github"), lambda: webbrowser.open(systeme.URL_DEPOT + "/issues"),
-               genre="fantome", icone_="lien")
+        # bouton normal (Nico, 16/12/2026 : en « fantome », sans fond à côté des deux autres, il paraissait grisé)
+        Bouton(b, P, t("signaler_github"), lambda: webbrowser.open(systeme.URL_DEPOT + "/issues"), icone_="lien")
         b.placer()
 
         droite = tk.Frame(c, bg=C["fond"])

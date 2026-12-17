@@ -33,7 +33,7 @@ tiempos o estrategias.
   imágenes de Steam).
 - **Chris y Jill**: Chris en Muy fácil y Fácil, Jill en Muy fácil, en partida nueva y en *Una vez más*; Normal y
   Difícil llegarán tras su registro.
-- **Windows y Steam Deck**: una aplicación para Windows y una aplicación Linux nativa para la Steam Deck.
+- **Windows y Steam Deck**: una aplicación para Windows y una aplicación Linux nativa para la Steam Deck. Nuevo (0.9.11): una **app para Steam Deck** hecha para el mando y el modo Juego (**en pruebas**, aún no estable; archivo `…-steamdeck.tar.gz`).
 - **9 idiomas**: inglés, francés, alemán, italiano, japonés, español, portugués, ruso y chino (por defecto,
   el idioma del sistema).
 - **Proyecto comunitario**: cualquier jugador puede ayudar a registrar los objetos del juego con el modo
@@ -277,11 +277,11 @@ Ver la [versión en inglés](README.en.md#for-developers) (funcionamiento, conte
 
 - **Autor**: **Jojo / Michiyo** (Delage Jordan) — [perfil de GitHub](https://github.com/Michiy0).
 - 🏅 **Gran beta tester**: **Nefer** (Quentin B) — pruebas beta y gran parte del registro de objetos
-- **Pruebas y registro de objetos**: **Nico** (De Oliveira Gomes Nicolas) — «Number One Chris Fan» 👊
+- **Pruebas y registro de objetos**: **Nico** (De Oliveira Gomes Nicolas) — «Number One Chris Fan» 👊 · registro completo de Chris en Experto
 - **Pruebas y registro de objetos**: **Arver** (Arnaud L.)
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nombres y conexiones de las salas, el salto de puertas de la pestaña *Calidad de vida*, gran ayuda para los registros. La corrección del sonido del ascensor del laboratorio viene del mod Door Skip de FluffyQuack.
 - **[Archipelago](https://archipelago.gg)**: el randomizer multijuego que permite jugar en multimundo. **ARCtool** (FluffyQuack) sirvió para explorar los archivos del juego.
-- Inspirado en randomizers de la comunidad (BioRand, el antiguo randomizer de Benn Powell). Los datos de objetos de Benn Powell se compararon con nuestros registros.
+- Inspirado en randomizers de la comunidad (BioRand, el antiguo randomizer de Benn Powell). Los datos de objetos de Benn Powell se compararon con nuestros registros. Gracias a él: descubre su juego [DeadOS](https://store.steampowered.com/app/1590850/DeadOS/) en Steam.
 
 ## Licencia
 

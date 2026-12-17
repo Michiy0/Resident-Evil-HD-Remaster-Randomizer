@@ -33,7 +33,7 @@ oder Strategien zu vergleichen.
   hinzufügen** (mit eigenen Steam-Bildern).
 - **Chris und Jill**: Chris in Sehr leicht und Leicht, Jill in Sehr leicht, im neuen Spiel und in *Noch einmal*;
   Normal und Schwer kommen nach ihrer Erfassung.
-- **Windows und Steam Deck**: eine Windows-App und eine native Linux-App für das Steam Deck.
+- **Windows und Steam Deck**: eine Windows-App und eine native Linux-App für das Steam Deck. Neu (0.9.11): eine **Steam-Deck-App** für Controller und Spielmodus (**im Test**, noch nicht stabil; Archiv `…-steamdeck.tar.gz`).
 - **9 Sprachen**: Englisch, Französisch, Deutsch, Italienisch, Japanisch, Spanisch, Portugiesisch, Russisch
   und Chinesisch (standardmäßig die Systemsprache).
 - **Gemeinschaftsprojekt**: Jeder Spieler kann mit dem eingebauten Erfassungsmodus helfen, die Gegenstände
@@ -279,11 +279,11 @@ Siehe die [englische Fassung](README.en.md#for-developers) (Funktionsweise, Inha
 
 - **Autor**: **Jojo / Michiyo** (Delage Jordan) — [GitHub-Profil](https://github.com/Michiy0).
 - 🏅 **Top-Betatester**: **Nefer** (Quentin B) — Betatest und ein großer Teil der Erfassung der Gegenstände
-- **Tests und Erfassung der Gegenstände**: **Nico** (De Oliveira Gomes Nicolas) — „Number One Chris Fan“ 👊
+- **Tests und Erfassung der Gegenstände**: **Nico** (De Oliveira Gomes Nicolas) — „Number One Chris Fan“ 👊 · vollständige Erfassung von Chris auf Experte
 - **Tests und Erfassung der Gegenstände**: **Arver** (Arnaud L.)
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): Raumnamen und -verbindungen, das Türen-Überspringen im Tab *Komfort*, große Hilfe bei der Erfassung. Die Korrektur des Aufzuggeräuschs im Labor stammt aus FluffyQuacks Door-Skip-Mod.
 - **[Archipelago](https://archipelago.gg)**: der Multi-Game-Randomizer, der das Spielen in einer Multiworld ermöglicht. **ARCtool** (FluffyQuack) half beim Erkunden der Spielarchive.
-- Inspiriert von Community-Randomizern (BioRand, der frühere Randomizer von Benn Powell). Die Gegenstandsdaten von Benn Powell wurden mit unseren Erfassungen verglichen.
+- Inspiriert von Community-Randomizern (BioRand, der frühere Randomizer von Benn Powell). Die Gegenstandsdaten von Benn Powell wurden mit unseren Erfassungen verglichen. Danke an ihn: Schau dir sein Spiel [DeadOS](https://store.steampowered.com/app/1590850/DeadOS/) auf Steam an.
 
 ## Lizenz
 

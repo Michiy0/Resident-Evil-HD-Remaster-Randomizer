@@ -49,6 +49,8 @@ FICHIERS = {
     "docs/LISEZ-MOI_linux.txt": "docs/LISEZ-MOI_linux.txt",
     "docs/README_windows.txt": "docs/README_windows.txt",
     "docs/README_linux.txt": "docs/README_linux.txt",
+    "docs/LISEZ-MOI_deck.txt": "docs/LISEZ-MOI_deck.txt",
+    "docs/README_deck.txt": "docs/README_deck.txt",
     "preparer_publication.py": "preparer_publication.py",
     "donnees_randomizer_RE1.xlsx": "donnees_randomizer_RE1.xlsx",
     "DLL/randomizer.c": "DLL/randomizer.c",
@@ -130,6 +132,25 @@ FICHIERS = {
     "Randomizer/creer_icone.py": "Randomizer/creer_icone.py",
     "Randomizer/construire_exe.bat": "Randomizer/construire_exe.bat",
     "Randomizer/construire_linux.sh": "Randomizer/construire_linux.sh",
+    # appli Steam Deck (0.9.11, 17/12/2026) : pygame, manette, plein écran ; même cœur que l'appli ordinateur
+    "Randomizer/lancer_deck.py": "Randomizer/lancer_deck.py",
+    "Randomizer/construire_deck_linux.sh": "Randomizer/construire_deck_linux.sh",
+    "Randomizer/deck/__init__.py": "Randomizer/deck/__init__.py",
+    "Randomizer/deck/app.py": "Randomizer/deck/app.py",
+    "Randomizer/deck/choix.py": "Randomizer/deck/choix.py",
+    "Randomizer/deck/elements.py": "Randomizer/deck/elements.py",
+    "Randomizer/deck/moteur.py": "Randomizer/deck/moteur.py",
+    "Randomizer/deck/style.py": "Randomizer/deck/style.py",
+    "Randomizer/deck/textes.py": "Randomizer/deck/textes.py",
+    "Randomizer/deck/ecrans/__init__.py": "Randomizer/deck/ecrans/__init__.py",
+    "Randomizer/deck/ecrans/accueil.py": "Randomizer/deck/ecrans/accueil.py",
+    "Randomizer/deck/ecrans/archipelago.py": "Randomizer/deck/ecrans/archipelago.py",
+    "Randomizer/deck/ecrans/clavier.py": "Randomizer/deck/ecrans/clavier.py",
+    "Randomizer/deck/ecrans/dossier.py": "Randomizer/deck/ecrans/dossier.py",
+    "Randomizer/deck/ecrans/generer.py": "Randomizer/deck/ecrans/generer.py",
+    "Randomizer/deck/ecrans/liste.py": "Randomizer/deck/ecrans/liste.py",
+    "Randomizer/deck/ecrans/qualite.py": "Randomizer/deck/ecrans/qualite.py",
+    "Randomizer/deck/ecrans/seed.py": "Randomizer/deck/ecrans/seed.py",
     "Randomizer/icone.ico": "Randomizer/icone.ico",
     "Randomizer/icone.png": "Randomizer/icone.png",
     "Randomizer/creer_logo.py": "Randomizer/creer_logo.py",
@@ -202,6 +223,8 @@ def construire_linux(depot):
             "sh /root/build/DLL/compiler.sh\n"
             "sh /root/build/Randomizer/construire_linux.sh\n"
             "cp \"/root/build/Randomizer/dist/Resident Evil HD Remaster Randomizer\" \"$SRC/../programme-linux\"\n"
+            "sh /root/build/Randomizer/construire_deck_linux.sh\n"
+            "cp \"/root/build/Randomizer/dist/Resident Evil HD Remaster Randomizer Deck\" \"$SRC/../programme-deck\"\n"
         ).encode("utf-8"))
         r = subprocess.run(["wsl", "-d", DISTRIBUTION_LINUX, "-u", "root", "--", "sh", chemin_wsl(script)],
                            capture_output=True)
@@ -210,6 +233,7 @@ def construire_linux(depot):
             sys.exit(f"Échec de la construction Linux :\n{sortie[-3000:]}")
         binaire = SORTIE / "Resident Evil HD Remaster Randomizer"
         shutil.copyfile(Path(tmp) / "programme-linux", binaire)
+        shutil.copyfile(Path(tmp) / "programme-deck", SORTIE / "Resident Evil HD Remaster Randomizer Deck")
         return binaire
 
 
@@ -269,6 +293,19 @@ def main():
             ajouter_tar(tar, "ResidentEvilHDRemasterRandomizer/README.txt", (ICI / "docs" / "README_linux.txt").read_bytes(), 0o644)
         binaire.unlink()
         print(f"Archive Linux prête : {archive_linux} ({archive_linux.stat().st_size // 1024} Ko)")
+        # appli Steam Deck (0.9.11) : archive à part (nom sans « -linux.tar.gz » : la mise à jour automatique de
+        # l'appli Linux ne la prend pas pour elle)
+        deck = SORTIE / "Resident Evil HD Remaster Randomizer Deck"
+        archive_deck = SORTIE / f"ResidentEvilHDRemasterRandomizer-v{VERSION}-steamdeck.tar.gz"
+        with tarfile.open(archive_deck, "w:gz") as tar:
+            ajouter_tar(tar, "ResidentEvilHDRemasterRandomizerDeck/Resident Evil HD Remaster Randomizer Deck",
+                        deck.read_bytes(), 0o755)
+            ajouter_tar(tar, "ResidentEvilHDRemasterRandomizerDeck/LISEZ-MOI.txt",
+                        (ICI / "docs" / "LISEZ-MOI_deck.txt").read_bytes(), 0o644)
+            ajouter_tar(tar, "ResidentEvilHDRemasterRandomizerDeck/README.txt",
+                        (ICI / "docs" / "README_deck.txt").read_bytes(), 0o644)
+        deck.unlink()
+        print(f"Archive Steam Deck prête : {archive_deck} ({archive_deck.stat().st_size // 1024} Ko)")
 
 
 if __name__ == "__main__":

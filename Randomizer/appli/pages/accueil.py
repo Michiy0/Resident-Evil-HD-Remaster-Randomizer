@@ -56,7 +56,7 @@ class Accueil(Page):
         self.b_retirer = Bouton(actions, P, "", self.retirer_dll, genre="fantome", icone_="supprimer")
         self.b_retirer.pack(side="left", padx=(8, 0))
         Infobulle(self.b_retirer, P, t("desinstaller_dll"))
-        Bouton(actions, P, t("journal_du_jeu"), self.ouvrir_journal_jeu, genre="fantome").pack(side="left", padx=(8, 0))
+        Bouton(actions, P, t("journal_du_jeu"), self.ouvrir_journal_jeu).pack(side="left", padx=(8, 0))
         # 3. Seed
         _, _, _, corps, actions = self.cartes["seed"]
         self.texte_seed = Texte(corps, P, "", fg=C["discret"], taille=9)

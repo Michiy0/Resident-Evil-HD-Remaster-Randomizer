@@ -87,7 +87,9 @@ class Credits(Page):
                 Texte(f, P, titre, fg=C["texte"], bg=C["carte"], gras=True).pack(fill="x")     # passe à la ligne
             Texte(f, P, texte[:1].upper() + texte[1:], fg=C["doux"], taille=9).pack(fill="x", pady=(4, 0))
             if liens[cle]:
-                self.lien(f, liens[cle].split("//")[1], liens[cle], pady=(8, 0), fond=C["carte"])
+                # lien Steam : juste « Steam » (l'adresse entière débordait de la tuile ; Jojo, 16/12/2026)
+                texte_lien = "Steam" if "steampowered.com" in liens[cle] else liens[cle].split("//")[1]
+                self.lien(f, texte_lien, liens[cle], pady=(8, 0), fond=C["carte"])
 
         pied = tk.Frame(c, bg=C["fond"])
         pied.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(12, 0))

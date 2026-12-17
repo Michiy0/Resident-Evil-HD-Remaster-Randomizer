@@ -26,7 +26,7 @@ Steam Deck 上玩同一局游戏，比较用时或打法。
   **添加到 Steam** 按钮（带专属的 Steam 图片）。
 - **克里斯和吉尔**：克里斯为非常简单和简单难度，吉尔为非常简单难度，支持新游戏和“二周目”；普通和困难将在完成记录后
   加入。
-- **Windows 和 Steam Deck**：Windows 应用，以及为 Steam Deck 准备的原生 Linux 应用。
+- **Windows 和 Steam Deck**：Windows 应用，以及为 Steam Deck 准备的原生 Linux 应用。 新增（0.9.11）：为手柄和游戏模式设计的 **Steam Deck 应用**（**测试中**，尚不稳定；压缩包 `…-steamdeck.tar.gz`）。
 - **9 种语言**：英语、法语、德语、意大利语、日语、西班牙语、葡萄牙语、俄语和中文（默认使用系统语言）。
 - **社区项目**：每位玩家都可以用内置的记录模式帮助记录游戏中的物品。
 - **Archipelago（测试版）**：在 [Archipelago](https://archipelago.gg) 多世界中与其他玩家、其他游戏一起玩
@@ -237,11 +237,11 @@ Steam Deck 上玩同一局游戏，比较用时或打法。
 
 - **作者**：**Jojo / Michiyo**（Delage Jordan）— [GitHub 主页](https://github.com/Michiy0)
 - 🏅 **核心测试玩家**：**Nefer**（Quentin B）— 测试游玩及大部分物品记录
-- **测试与物品记录**：**Nico**（De Oliveira Gomes Nicolas）— “Number One Chris Fan” 👊
+- **测试与物品记录**：**Nico**（De Oliveira Gomes Nicolas）— “Number One Chris Fan” 👊 · 克里斯“专家”难度的完整记录
 - **测试与物品记录**：**Arver**（Arnaud L.）
 - **[BhdTool](https://github.com/eleval/BhdTool)**（eleval，GPLv3）：房间名称与连接、*便利设置*标签页中的跳过开门动画，对记录工作帮助很大。研究所电梯音效的修正来自 FluffyQuack 的 Door Skip 模组。
 - **[Archipelago](https://archipelago.gg)**：可进行多世界游戏的跨游戏随机器。**ARCtool**（FluffyQuack）帮助我们研究了游戏档案。
-- 灵感来自社区随机器（BioRand、Benn Powell 的旧版随机器）。Benn Powell 的物品数据已与我们的记录对照。
+- 灵感来自社区随机器（BioRand、Benn Powell 的旧版随机器）。Benn Powell 的物品数据已与我们的记录对照。 感谢他：欢迎在 Steam 上了解他的游戏 [DeadOS](https://store.steampowered.com/app/1590850/DeadOS/)。
 
 ## 许可证
 

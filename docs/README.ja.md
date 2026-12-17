@@ -30,7 +30,7 @@
   さらに **ゲームを起動** と **Steam に追加** ボタン（専用の Steam 用画像付き）。
 - **クリスとジル**：クリスはベリーイージーとイージー、ジルはベリーイージー。ニューゲームと「2周目」に対応。ノーマルとハードは
   調査後に追加予定。
-- **Windows と Steam Deck**：Windows 用アプリと、Steam Deck 用のネイティブ Linux アプリ。
+- **Windows と Steam Deck**：Windows 用アプリと、Steam Deck 用のネイティブ Linux アプリ。 新機能（0.9.11）：コントローラーとゲームモード向けの **Steam Deck 用アプリ**（**テスト中**、まだ安定版ではありません。アーカイブ `…-steamdeck.tar.gz`）。
 - **9 言語**：英語、フランス語、ドイツ語、イタリア語、日本語、スペイン語、ポルトガル語、ロシア語、中国語
   （初期設定はシステムの言語）。
 - **コミュニティプロジェクト**：内蔵の調査モードで、誰でもゲームのアイテム調査に協力できます。
@@ -265,11 +265,11 @@
 
 - **作者**：**Jojo / Michiyo**（Delage Jordan）— [GitHub プロフィール](https://github.com/Michiy0)
 - 🏅 **トップベータテスター**：**Nefer**（Quentin B）— ベータテストとアイテム調査の大部分
-- **テストとアイテム調査**：**Nico**（De Oliveira Gomes Nicolas）— “Number One Chris Fan” 👊
+- **テストとアイテム調査**：**Nico**（De Oliveira Gomes Nicolas）— “Number One Chris Fan” 👊 · クリス（エキスパート）の全調査
 - **テストとアイテム調査**：**Arver**（Arnaud L.）
 - **[BhdTool](https://github.com/eleval/BhdTool)**（eleval、GPLv3）：部屋の名前とつながり、*快適さ* タブのドア演出スキップ、調査の大きな助け。研究所のエレベーター音の修正は FluffyQuack 氏の Door Skip MOD によるものです。
 - **[Archipelago](https://archipelago.gg)**：マルチワールドで遊べる、複数ゲーム対応のランダマイザー。**ARCtool**（FluffyQuack）はゲームのアーカイブ調査に役立ちました。
-- コミュニティのランダマイザー（BioRand、Benn Powell 氏の以前のランダマイザー）から着想を得ています。Benn Powell 氏のアイテムデータは、私たちの調査と照合しました。
+- コミュニティのランダマイザー（BioRand、Benn Powell 氏の以前のランダマイザー）から着想を得ています。Benn Powell 氏のアイテムデータは、私たちの調査と照合しました。 感謝を込めて：彼のゲーム [DeadOS](https://store.steampowered.com/app/1590850/DeadOS/)（Steam）もぜひチェックしてください。
 
 ## ライセンス
 

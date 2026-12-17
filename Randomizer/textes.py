@@ -1114,13 +1114,13 @@ T = {
                     "Activar el modo registro (en el próximo inicio del juego)",
                     "Ativar o modo levantamento (no próximo início do jogo)",
                     "Включить режим сбора (при следующем запуске игры)", "启用记录模式（下次启动游戏时生效）"),
-    "etape1": ("1.  Installe la DLL (onglet Installation) et coche la case ci-dessus.",
-               "1.  Install the DLL (Installation tab) and tick the box above.",
-               "1.  DLL をインストールし（インストールタブ）、上のボックスにチェックを入れます。",
-               "1.  Instala la DLL (pestaña Instalación) y marca la casilla de arriba.",
-               "1.  Instale a DLL (aba Instalação) e marque a caixa acima.",
-               "1.  Установите DLL (вкладка «Установка») и отметьте флажок выше.",
-               "1.  安装 DLL（安装标签页）并勾选上方的复选框。"),
+    "etape1": ("1.  Installe la DLL (page Accueil) et coche la case ci-dessus.",
+               "1.  Install the DLL (Home page) and tick the box above.",
+               "1.  DLL をインストールし（「ホーム」ページ）、上のボックスにチェックを入れます。",
+               "1.  Instala la DLL (página Inicio) y marca la casilla de arriba.",
+               "1.  Instale a DLL (página Início) e marque a caixa acima.",
+               "1.  Установите DLL (страница «Главная») и отметьте флажок выше.",
+               "1.  安装 DLL（主页）并勾选上方的复选框。"),
     "releve_prevention": (
         "⚠  Pendant le mode relevé, les objets visibles par terre et leur aperçu sont désactivés. Pour jouer avec "
         "une seed, décoche cette case puis relance le jeu. Pour relever, supprime d'abord la seed installée.",
@@ -1921,8 +1921,8 @@ ALLEMAND_ITALIEN = {
                      "Il randomizer mescola solo gli oggetti già rilevati. Puoi aiutare a completare l'elenco giocando: la DLL registra gli oggetti di ogni stanza visitata, senza modificare la tua partita."),
     'releve_case': ('Erfassungsmodus aktivieren (beim nächsten Spielstart)',
                     'Attiva la modalità rilevamento (al prossimo avvio del gioco)'),
-    'etape1': ('1.  Installiere die DLL (Tab Installation) und setze oben den Haken.',
-               '1.  Installa la DLL (scheda Installazione) e spunta la casella qui sopra.'),
+    'etape1': ('1.  Installiere die DLL (Seite Start) und setze oben den Haken.',
+               '1.  Installa la DLL (pagina Home) e spunta la casella qui sopra.'),
     'releve_prevention': ('⚠  Im Erfassungsmodus sind die am Boden sichtbaren Gegenstände und ihre Vorschau deaktiviert. Um mit einem Seed zu spielen, entferne diesen Haken und starte das Spiel neu. Zum Erfassen entferne zuerst den installierten Seed.',
                           '⚠  Con la modalità rilevamento attiva, gli oggetti visibili a terra e la loro anteprima sono disattivati. Per giocare con un seed, togli questa spunta e riavvia il gioco. Per rilevare, rimuovi prima il seed installato.'),
     'alerte_releve_titre': ('Erfassungsmodus ist aktiv',
@@ -2225,13 +2225,13 @@ T.update({
         "开门时不再播放动画。下次启动游戏时生效。如果你也在使用 BhdTool 并勾选了它自己的 door skip，"
         "即使在这里取消勾选，开门动画也仍会被跳过。"),
     "qdv_pas_de_jeu": (
-        "Dossier du jeu introuvable : indique-le dans l'onglet Installation.",
-        "Game folder not found: set it in the Installation tab.",
-        "ゲームフォルダが見つかりません。「インストール」タブで指定してください。",
-        "No se encuentra la carpeta del juego: indícala en la pestaña Instalación.",
-        "Pasta do jogo não encontrada: indique-a na aba Instalação.",
-        "Папка игры не найдена: укажите её на вкладке «Установка».",
-        "找不到游戏文件夹：请在“安装”标签页中指定。"),
+        "Dossier du jeu introuvable : indique-le sur la page Accueil.",
+        "Game folder not found: set it on the Home page.",
+        "ゲームフォルダが見つかりません。「ホーム」ページで指定してください。",
+        "No se encuentra la carpeta del juego: indícala en la página Inicio.",
+        "Pasta do jogo não encontrada: indique-a na página Início.",
+        "Папка игры не найдена: укажите её на странице «Главная».",
+        "找不到游戏文件夹：请在“主页”中指定。"),
     "qdv_note_sans_bordure": (
         "Fenêtre sans bordure : le jeu tourne en fenêtré, sans cadre, à la taille de l'écran (alt-tab instantané). "
         "Garde la résolution de ton écran pour une image nette.",
@@ -2412,8 +2412,8 @@ ALLEMAND_ITALIEN.update({
         "Le porte si aprono senza animazione. Applicato al prossimo avvio del gioco. Se usi anche il BhdTool con il suo "
         "door skip spuntato, le porte resteranno senza animazione anche togliendo la spunta qui."),
     "qdv_pas_de_jeu": (
-        "Spielordner nicht gefunden: Gib ihn im Tab Installation an.",
-        "Cartella del gioco non trovata: indicala nella scheda Installazione."),
+        "Spielordner nicht gefunden: Gib ihn auf der Seite Start an.",
+        "Cartella del gioco non trovata: indicala nella pagina Home."),
     "qdv_note_sans_bordure": (
         "Randloses Fenster: Das Spiel läuft im Fenster, ohne Rahmen, in Bildschirmgröße (sofortiges Alt-Tab). "
         "Behalte die Auflösung deines Bildschirms für ein scharfes Bild.",
@@ -2536,13 +2536,13 @@ T.update({
                         "サーバーとプレイヤー名を入力してください。", "Indica el servidor y el nombre del jugador.",
                         "Informe o servidor e o nome do jogador.", "Укажите сервер и имя игрока.",
                         "请填写服务器和玩家名称。"),
-    "ap_jeu_introuvable": ("Dossier du jeu introuvable : choisis-le dans l'onglet Installation.",
-                           "Game folder not found: choose it in the Installation tab.",
-                           "ゲームのフォルダーが見つかりません：インストールタブで選んでください。",
-                           "No se encuentra la carpeta del juego: elígela en la pestaña Instalación.",
-                           "Pasta do jogo não encontrada: escolha-a na aba Instalação.",
-                           "Папка игры не найдена: выберите её на вкладке «Установка».",
-                           "找不到游戏文件夹：请在「安装」标签页中选择。"),
+    "ap_jeu_introuvable": ("Dossier du jeu introuvable : choisis-le sur la page Accueil.",
+                           "Game folder not found: choose it on the Home page.",
+                           "ゲームのフォルダーが見つかりません：「ホーム」ページで選んでください。",
+                           "No se encuentra la carpeta del juego: elígela en la página Inicio.",
+                           "Pasta do jogo não encontrada: escolha-a na página Início.",
+                           "Папка игры не найдена: выберите её на странице «Главная».",
+                           "找不到游戏文件夹：请在「主页」中选择。"),
     "ap_donnees_absentes": ("Fichier archipelago_donnees.json introuvable : réinstalle l'application.",
                             "File archipelago_donnees.json not found: reinstall the app.",
                             "archipelago_donnees.json が見つかりません：アプリを再インストールしてください。",
@@ -2608,6 +2608,14 @@ T.update({
                       "自分の {objet} を見つけた（{lieu}）", "Encontraste tu {objet} ({lieu})",
                       "Você encontrou seu {objet} ({lieu})", "Ты нашёл свой предмет: {objet} ({lieu})",
                       "你找到了自己的 {objet}（{lieu}）"),
+    # arrivées / départs des joueurs (16/12/2026, idée de Jojo)
+    "ap_jeu_rejoint": ("{qui} a rejoint la partie ({jeu})", "{qui} joined the game ({jeu})",
+                       "{qui} がゲームに参加しました（{jeu}）", "{qui} se unió a la partida ({jeu})",
+                       "{qui} entrou na partida ({jeu})", "{qui} присоединяется к игре ({jeu})",
+                       "{qui} 加入了游戏（{jeu}）"),
+    "ap_jeu_quitte": ("{qui} a quitté la partie", "{qui} left the game", "{qui} がゲームから退出しました",
+                      "{qui} salió de la partida", "{qui} saiu da partida", "{qui} покидает игру",
+                      "{qui} 离开了游戏"),
 })
 
 ALLEMAND_ITALIEN.update({
@@ -2637,8 +2645,8 @@ ALLEMAND_ITALIEN.update({
     "ap_reconnexion": ("Neuer Versuch in {s} s…", "Nuovo tentativo tra {s} s…"),
     "ap_deconnexion_demandee": ("Getrennt.", "Disconnesso."),
     "ap_champs_vides": ("Gib den Server und den Spielernamen an.", "Indica il server e il nome del giocatore."),
-    "ap_jeu_introuvable": ("Spielordner nicht gefunden: Wähle ihn im Tab Installation.",
-                           "Cartella del gioco non trovata: sceglila nella scheda Installazione."),
+    "ap_jeu_introuvable": ("Spielordner nicht gefunden: Wähle ihn auf der Seite Start.",
+                           "Cartella del gioco non trovata: sceglila nella pagina Home."),
     "ap_donnees_absentes": ("Datei archipelago_donnees.json nicht gefunden: Installiere die App neu.",
                             "File archipelago_donnees.json non trovato: reinstalla l'app."),
     "ap_seed_installee": (
@@ -2660,6 +2668,8 @@ ALLEMAND_ITALIEN.update({
     "ap_jeu_recu": ("{qui} schickt dir {objet}", "{qui} ti invia {objet}"),
     "ap_jeu_envoye": ("Du hast {objet} an {qui} geschickt ({lieu})", "Hai inviato {objet} a {qui} ({lieu})"),
     "ap_jeu_trouve": ("Du hast dein {objet} gefunden ({lieu})", "Hai trovato il tuo {objet} ({lieu})"),
+    "ap_jeu_rejoint": ("{qui} ist dem Spiel beigetreten ({jeu})", "{qui} è entrato nella partita ({jeu})"),
+    "ap_jeu_quitte": ("{qui} hat das Spiel verlassen", "{qui} ha lasciato la partita"),
 })
 
 # ------------------------------------------------------------ Archipelago : activation, malle, .yaml (09/12/2026)
@@ -2890,6 +2900,48 @@ T.update({
     "ap_apworld": ("Installer le monde dans Archipelago", "Install the world into Archipelago",
                    "Archipelago にワールドをインストール", "Instalar el mundo en Archipelago",
                    "Instalar o mundo no Archipelago", "Установить мир в Archipelago", "将世界安装到 Archipelago"),
+    # exemples grisés des cases de connexion (16/12/2026)
+    "ap_ex_joueur": ("ex. : Barry_42", "e.g. Barry_42", "例：Barry_42", "ej.: Barry_42", "ex.: Barry_42", "напр.: Barry_42",
+                     "例如：Barry_42"),
+    "ap_ex_mdp": ("(facultatif)", "(optional)", "（任意）", "(opcional)", "(opcional)", "(необязательно)", "（可选）"),
+    # état du monde installé (16/12/2026)
+    "ap_apworld_maj": ("Mettre à jour le monde dans Archipelago", "Update the world in Archipelago",
+                       "Archipelago のワールドを更新", "Actualizar el mundo en Archipelago",
+                       "Atualizar o mundo no Archipelago", "Обновить мир в Archipelago", "更新 Archipelago 中的世界"),
+    "ap_monde_a_jour": ("✓  Monde à jour dans Archipelago (version {v}).", "✓  World up to date in Archipelago (version {v}).",
+                        "✓  Archipelago のワールドは最新です（バージョン {v}）。",
+                        "✓  Mundo actualizado en Archipelago (versión {v}).",
+                        "✓  Mundo atualizado no Archipelago (versão {v}).",
+                        "✓  Мир в Archipelago обновлён (версия {v}).", "✓  Archipelago 中的世界已是最新（版本 {v}）。"),
+    "ap_monde_ancien": ("Archipelago a une ancienne version du monde ({installe}) ; l'appli a la {v} : mets-le à jour.",
+                        "Archipelago has an old version of the world ({installe}); the app has {v}: update it.",
+                        "Archipelago のワールドは古いバージョン（{installe}）です。アプリは {v}：更新してください。",
+                        "Archipelago tiene una versión antigua del mundo ({installe}); la app tiene la {v}: actualízalo.",
+                        "O Archipelago tem uma versão antiga do mundo ({installe}); o app tem a {v}: atualize-o.",
+                        "В Archipelago старая версия мира ({installe}), в приложении — {v}: обновите её.",
+                        "Archipelago 中的世界是旧版本（{installe}），本程序为 {v}：请更新。"),
+    "ap_monde_recent": ("Archipelago a une version du monde plus récente ({installe}) que l'appli ({v}) : mets l'appli "
+                        "à jour.",
+                        "Archipelago has a newer world ({installe}) than the app ({v}): update the app.",
+                        "Archipelago のワールド（{installe}）はアプリ（{v}）より新しいです：アプリを更新してください。",
+                        "Archipelago tiene un mundo más reciente ({installe}) que la app ({v}): actualiza la app.",
+                        "O Archipelago tem um mundo mais recente ({installe}) que o app ({v}): atualize o app.",
+                        "В Archipelago мир новее ({installe}), чем в приложении ({v}): обновите приложение.",
+                        "Archipelago 中的世界（{installe}）比本程序（{v}）更新：请更新本程序。"),
+    "ap_monde_absent": ("Monde pas encore installé dans Archipelago (version de l'appli : {v}).",
+                        "World not installed in Archipelago yet (app version: {v}).",
+                        "ワールドはまだ Archipelago にインストールされていません（アプリのバージョン：{v}）。",
+                        "Mundo aún no instalado en Archipelago (versión de la app: {v}).",
+                        "Mundo ainda não instalado no Archipelago (versão do app: {v}).",
+                        "Мир ещё не установлен в Archipelago (версия приложения: {v}).",
+                        "世界尚未安装到 Archipelago（本程序版本：{v}）。"),
+    "ap_monde_introuvable": ("Archipelago introuvable sur ce PC (version du monde de l'appli : {v}).",
+                             "Archipelago not found on this PC (app world version: {v}).",
+                             "この PC に Archipelago が見つかりません（アプリのワールド：{v}）。",
+                             "Archipelago no encontrado en este PC (versión del mundo de la app: {v}).",
+                             "Archipelago não encontrado neste PC (versão do mundo do app: {v}).",
+                             "Archipelago не найден на этом ПК (версия мира в приложении: {v}).",
+                             "此电脑上未找到 Archipelago（本程序的世界版本：{v}）。"),
     "ap_apworld_installe": (
         "Monde installé : {chemin}. Relance l'Archipelago Launcher s'il était ouvert.",
         "World installed: {chemin}. Restart the Archipelago Launcher if it was open.",
@@ -2922,6 +2974,18 @@ T.update({
 })
 ALLEMAND_ITALIEN.update({
     "ap_apworld": ("Welt in Archipelago installieren", "Installa il mondo in Archipelago"),
+    "ap_apworld_maj": ("Welt in Archipelago aktualisieren", "Aggiorna il mondo in Archipelago"),
+    "ap_ex_joueur": ("z. B. Barry_42", "es.: Barry_42"),
+    "ap_ex_mdp": ("(optional)", "(facoltativa)"),
+    "ap_monde_a_jour": ("✓  Welt in Archipelago aktuell (Version {v}).", "✓  Mondo aggiornato in Archipelago (versione {v})."),
+    "ap_monde_ancien": ("Archipelago hat eine alte Version der Welt ({installe}); die App hat {v}: aktualisiere sie.",
+                        "Archipelago ha una versione vecchia del mondo ({installe}); l'app ha la {v}: aggiornalo."),
+    "ap_monde_recent": ("Archipelago hat eine neuere Welt ({installe}) als die App ({v}): aktualisiere die App.",
+                        "Archipelago ha un mondo più recente ({installe}) dell'app ({v}): aggiorna l'app."),
+    "ap_monde_absent": ("Welt noch nicht in Archipelago installiert (App-Version: {v}).",
+                        "Mondo non ancora installato in Archipelago (versione dell'app: {v})."),
+    "ap_monde_introuvable": ("Archipelago auf diesem PC nicht gefunden (Welt-Version der App: {v}).",
+                             "Archipelago non trovato su questo PC (versione del mondo dell'app: {v})."),
     "ap_apworld_installe": ("Welt installiert: {chemin}. Starte den Archipelago Launcher neu, falls er offen war.",
                             "Mondo installato: {chemin}. Riavvia l'Archipelago Launcher se era aperto."),
     "ap_apworld_enregistre": (
@@ -3277,18 +3341,18 @@ T.update({
         "FluffyQuack：跳过开门动画所用的实验室电梯音效（Door Skip 模组），以及用来研究游戏档案的 ARCtool。"),
     "info_inspiration": (
         "Inspiré des randomizers de la communauté : BioRand et l'ancien randomizer de Benn Powell, dont les données "
-        "d'objets servent aux difficultés provisoires.",
+        "d'objets servent aux difficultés provisoires. Merci à lui : découvre DeadOS, son jeu sur Steam.",
         "Inspired by community randomizers: BioRand and Benn Powell's former randomizer, whose item data is used "
-        "for the provisional difficulties.",
+        "for the provisional difficulties. Thanks to him: check out DeadOS, his game on Steam.",
         "コミュニティのランダマイザーに着想を得ています：BioRand と Benn Powell の旧ランダマイザー（そのアイテム"
-        "データを暫定の難易度に使用）。",
+        "データを暫定の難易度に使用）。感謝を込めて：彼のゲーム DeadOS（Steam）もぜひ。",
         "Inspirado en los randomizers de la comunidad: BioRand y el antiguo randomizer de Benn Powell, cuyos datos "
-        "de objetos sirven para las dificultades provisionales.",
+        "de objetos sirven para las dificultades provisionales. Gracias a él: descubre DeadOS, su juego en Steam.",
         "Inspirado nos randomizers da comunidade: BioRand e o antigo randomizer de Benn Powell, cujos dados de "
-        "itens servem para as dificuldades provisórias.",
+        "itens servem para as dificuldades provisórias. Obrigado a ele: conheça DeadOS, o jogo dele na Steam.",
         "Вдохновлено рандомайзерами сообщества: BioRand и прежним рандомайзером Benn Powell, чьи данные о "
-        "предметах используются для временных уровней сложности.",
-        "灵感来自社区的随机器：BioRand 以及 Benn Powell 以前的随机器，其物品数据用于暂定的难度。"),
+        "предметах используются для временных уровней сложности. Спасибо ему: загляните в DeadOS, его игру в Steam.",
+        "灵感来自社区的随机器：BioRand 以及 Benn Powell 以前的随机器，其物品数据用于暂定的难度。感谢他：欢迎了解他在 Steam 上的游戏 DeadOS。"),
     "info_archipelago": (
         "Archipelago : le randomizer multi-jeux qui permet de jouer en multi-mondes avec d'autres jeux.",
         "Archipelago: the multi-game randomizer that lets you play in a multiworld with other games.",
@@ -3311,9 +3375,10 @@ ALLEMAND_ITALIEN.update({
         "per esplorare gli archivi del gioco."),
     "info_inspiration": (
         "Inspiriert von Randomizern der Community: BioRand und der frühere Randomizer von Benn Powell, dessen "
-        "Gegenstandsdaten für die vorläufigen Schwierigkeitsgrade dienen.",
+        "Gegenstandsdaten für die vorläufigen Schwierigkeitsgrade dienen. Danke an ihn: Schau dir DeadOS an, sein Spiel "
+        "auf Steam.",
         "Ispirato ai randomizer della community: BioRand e il vecchio randomizer di Benn Powell, i cui dati sugli "
-        "oggetti servono per le difficoltà provvisorie."),
+        "oggetti servono per le difficoltà provvisorie. Grazie a lui: scopri DeadOS, il suo gioco su Steam."),
     "info_archipelago": (
         "Archipelago: der Multi-Game-Randomizer, mit dem man in einer Multiworld mit anderen Spielen spielt.",
         "Archipelago: il randomizer multigioco che permette di giocare in multimondo con altri giochi."),
@@ -3726,8 +3791,37 @@ T.update({
                           "DeathLink：{qui} が死んだ……自分も道連れだ！", "DeathLink: {qui} ha muerto… ¡y tú también!",
                           "DeathLink: {qui} morreu… e você também!", "DeathLink: {qui} умер… и ты тоже!",
                           "DeathLink：{qui} 死了……你也一样！"),
+    # phrases de mort tirées au hasard (16/12/2026, choisies par Jojo) : une phrase par ligne, même nombre dans
+    # chaque langue ; « toi » : ta mort dans RE ; « autre » : n'importe quel jeu ; « autre_re » : joueur aussi sur RE
+    'ap_jeu_morts_toi': ("Le manoir a gagné… et il a emporté tes amis avec toi.\nIl fallait prendre l'herbe verte. Trop tard pour tout le monde.\nFélicitations : tu viens de tuer tout le monde.\nTa mort a fait un effet domino.\nMessage pour l'équipe : désolé.",
+        'The mansion won… and it took your friends with you.\nYou should have taken the green herb. Too late for everyone.\nCongratulations: you just killed everyone.\nYour death set off a domino effect.\nMessage to the team: sorry.',
+        '洋館の勝ちだ……仲間も一緒に連れていかれた。\nグリーンハーブを使うべきだった。もう全員手遅れだ。\nおめでとう：全員を道連れにした。\nあなたの死がドミノ倒しを起こした。\nチームへのメッセージ：ごめん。',
+        'La mansión ganó… y se llevó a tus amigos contigo.\nHabía que tomar la hierba verde. Demasiado tarde para todos.\nEnhorabuena: acabas de matar a todos.\nTu muerte provocó un efecto dominó.\nMensaje para el equipo: lo siento.',
+        'A mansão venceu… e levou seus amigos junto com você.\nEra para ter usado a erva verde. Tarde demais para todo mundo.\nParabéns: você acabou de matar todo mundo.\nSua morte causou um efeito dominó.\nRecado para a equipe: foi mal.',
+        'Особняк победил… и забрал твоих друзей вместе с тобой.\nНадо было взять зелёную траву. Теперь поздно для всех.\nПоздравляем: ты только что убил всех.\nТвоя смерть вызвала эффект домино.\nСообщение для команды: простите.',
+        '洋馆赢了……还把你的朋友们一起带走了。\n早该用绿色草药的。对所有人来说都太迟了。\n恭喜：你刚刚害死了所有人。\n你的死引发了多米诺效应。\n致队友：对不起。'),
+    'ap_jeu_morts_autre': ("{qui} est mort. Solidarité oblige.\n{qui} a fait une erreur. Tu en assumes les conséquences.\nOn ne part jamais seul : {qui} t'emmène avec lui.\n{qui} vient de mourir. Tu l'accompagnes, par politesse.\nLe lien est fait pour ça : {qui} tombe, tu tombes.\nMauvaise nouvelle de {qui} : il est mort. Pire nouvelle : toi aussi.\nUne minute de silence pour {qui}. Et pour toi.\n{qui} est parti en éclaireur… vers l'au-delà.\n{qui} est mort. Tu as gagné un aller simple pour l'écran de game over.",
+        "{qui} died. Solidarity demands it.\n{qui} made a mistake. You bear the consequences.\nNobody leaves alone: {qui} takes you along.\n{qui} just died. You go along, out of politeness.\nThat's what the link is for: {qui} falls, you fall.\nBad news from {qui}: they died. Worse news: so did you.\nA minute of silence for {qui}. And for you.\n{qui} went ahead to scout… the afterlife.\n{qui} died. You won a one-way ticket to the game over screen.",
+        '{qui} が死んだ。連帯責任だ。\n{qui} がミスをした。その結果を背負うのはあなた。\nひとりでは逝かない：{qui} があなたを連れていく。\n{qui} が死んだ。礼儀としてお供する。\nリンクとはそういうもの：{qui} が倒れれば、あなたも倒れる。\n{qui} から悪い知らせ：死んだ。もっと悪い知らせ：あなたも。\n{qui} に黙祷を。そしてあなたにも。\n{qui} が偵察に出た……あの世へ。\n{qui} が死んだ。ゲームオーバー画面への片道切符が当たった。',
+        '{qui} ha muerto. La solidaridad obliga.\n{qui} cometió un error. Tú cargas con las consecuencias.\nNadie se va solo: {qui} te lleva consigo.\n{qui} acaba de morir. Lo acompañas, por cortesía.\nPara eso está el vínculo: {qui} cae, tú caes.\nMala noticia de {qui}: ha muerto. Peor noticia: tú también.\nUn minuto de silencio por {qui}. Y por ti.\n{qui} se adelantó a explorar… el más allá.\n{qui} ha muerto. Ganaste un billete de ida a la pantalla de game over.',
+        '{qui} morreu. Solidariedade obriga.\n{qui} errou. Você arca com as consequências.\nNinguém vai sozinho: {qui} te leva junto.\n{qui} acabou de morrer. Você vai junto, por educação.\nO elo serve pra isso: {qui} cai, você cai.\nMá notícia de {qui}: morreu. Notícia pior: você também.\nUm minuto de silêncio por {qui}. E por você.\n{qui} foi na frente explorar… o além.\n{qui} morreu. Você ganhou uma passagem só de ida para a tela de game over.',
+        '{qui} погиб. Солидарность обязывает.\n{qui} ошибся. Последствия на тебе.\nВ одиночку не уходят: {qui} забирает тебя с собой.\n{qui} только что погиб. Ты составишь компанию, из вежливости.\nДля этого и нужна связь: {qui} падает — падаешь и ты.\nПлохая новость от {qui}: он погиб. Новость похуже: ты тоже.\nМинута молчания по {qui}. И по тебе.\n{qui} ушёл на разведку… в загробный мир.\n{qui} погиб. Ты выиграл билет в один конец на экран «Game Over».',
+        '{qui} 死了。团结就是力量。\n{qui} 犯了错。后果由你承担。\n没人会独自离开：{qui} 带上了你。\n{qui} 刚刚死了。出于礼貌，你也陪着去了。\n链接就是这样：{qui} 倒下，你也倒下。\n来自 {qui} 的坏消息：他死了。更坏的消息：你也是。\n为 {qui} 默哀一分钟。也为你自己。\n{qui} 先行探路……去了另一个世界。\n{qui} 死了。你赢得了一张通往游戏结束画面的单程票。'),
+    'ap_jeu_morts_autre_re': ("{qui} a ouvert la mauvaise porte. Tu en paies le prix.\n{qui} a oublié de sauvegarder. Toi aussi, visiblement.\n{qui} n'avait plus de ruban encreur. Toi non plus, apparemment.\n{qui} a caressé un Cerberus. Mauvaise idée, pour vous deux.\n{qui} a voulu esquiver un Hunter. Le Hunter n'était pas d'accord.\n{qui} est mort. Le manoir te réclame aussi.\n{qui} a goûté au V-JOLT. Tu en as bu aussi, on dirait.\n{qui} a confondu herbe rouge et herbe verte. Funérailles groupées.\n{qui} s'est penché sur un zombie « mort ». Il ne l'était pas.\n{qui} a réveillé la Plante 42. Elle a faim pour deux.\n{qui} pensait que le plafond s'arrêterait. Il ne s'est pas arrêté.\n{qui} est devenu de la nourriture pour Yawn. Il restait de la place.",
+        '{qui} opened the wrong door. You pay the price.\n{qui} forgot to save. So did you, apparently.\n{qui} was out of ink ribbons. So are you, apparently.\n{qui} tried to pet a Cerberus. Bad idea, for both of you.\n{qui} tried to dodge a Hunter. The Hunter disagreed.\n{qui} died. The mansion wants you too.\n{qui} tasted the V-JOLT. Looks like you had some too.\n{qui} mixed up the red and green herbs. Group funeral.\n{qui} leaned over a "dead" zombie. It wasn\'t.\n{qui} woke up Plant 42. It\'s eating for two.\n{qui} thought the ceiling would stop. It didn\'t.\n{qui} became food for Yawn. There was room for more.',
+        '{qui} が間違った扉を開けた。代償を払うのはあなた。\n{qui} はセーブを忘れた。あなたも忘れていたようだ。\n{qui} はインクリボンが切れていた。あなたもらしい。\n{qui} がケルベロスをなでた。二人にとって悪い考えだった。\n{qui} はハンターをかわそうとした。ハンターは同意しなかった。\n{qui} が死んだ。洋館はあなたも求めている。\n{qui} が V-JOLT を味見した。あなたも飲んだようだ。\n{qui} が赤と緑のハーブを取り違えた。合同葬儀だ。\n{qui} が「死んだ」ゾンビに近づいた。死んでいなかった。\n{qui} がプラント42を起こした。二人分の食欲だ。\n{qui} は天井が止まると思っていた。止まらなかった。\n{qui} はヨーンのエサになった。まだ腹に余裕があった。',
+        '{qui} abrió la puerta equivocada. Tú pagas el precio.\n{qui} olvidó guardar. Tú también, por lo visto.\n{qui} se quedó sin cintas de tinta. Tú también, por lo visto.\n{qui} acarició a un Cerberus. Mala idea, para los dos.\n{qui} quiso esquivar a un Hunter. El Hunter no estuvo de acuerdo.\n{qui} ha muerto. La mansión también te reclama.\n{qui} probó el V-JOLT. Parece que tú también bebiste.\n{qui} confundió la hierba roja con la verde. Funeral en grupo.\n{qui} se asomó a un zombi «muerto». No lo estaba.\n{qui} despertó a la Planta 42. Tiene hambre para dos.\n{qui} pensó que el techo se detendría. No se detuvo.\n{qui} acabó como comida de Yawn. Quedaba sitio.',
+        '{qui} abriu a porta errada. Você paga o preço.\n{qui} esqueceu de salvar. Você também, pelo visto.\n{qui} ficou sem fitas de tinta. Você também, pelo visto.\n{qui} fez carinho num Cerberus. Má ideia, para os dois.\n{qui} tentou desviar de um Hunter. O Hunter discordou.\n{qui} morreu. A mansão quer você também.\n{qui} provou o V-JOLT. Parece que você bebeu também.\n{qui} confundiu a erva vermelha com a verde. Funeral coletivo.\n{qui} se debruçou sobre um zumbi "morto". Ele não estava.\n{qui} acordou a Planta 42. Ela tem fome por dois.\n{qui} achou que o teto ia parar. Não parou.\n{qui} virou comida do Yawn. Ainda tinha espaço.',
+        '{qui} открыл не ту дверь. Расплачиваешься ты.\n{qui} забыл сохраниться. Ты, похоже, тоже.\nУ {qui} кончились красящие ленты. У тебя, похоже, тоже.\n{qui} погладил Цербера. Плохая идея — для вас обоих.\n{qui} хотел увернуться от Хантера. Хантер был против.\n{qui} погиб. Особняк требует и тебя.\n{qui} попробовал V-JOLT. Похоже, ты тоже глотнул.\n{qui} перепутал красную и зелёную траву. Похороны на всех.\n{qui} наклонился над «мёртвым» зомби. Он не был мёртв.\n{qui} разбудил Растение 42. Оно голодно за двоих.\n{qui} думал, что потолок остановится. Не остановился.\n{qui} стал кормом для Яуна. Место ещё оставалось.',
+        '{qui} 打开了错误的门。代价由你来付。\n{qui} 忘了存档。看来你也是。\n{qui} 的色带用完了。看来你也是。\n{qui} 摸了地狱犬。对你们俩来说都是坏主意。\n{qui} 想躲开 Hunter。Hunter 不同意。\n{qui} 死了。洋馆也在召唤你。\n{qui} 尝了 V-JOLT。看来你也喝了。\n{qui} 把红草药和绿草药搞混了。集体葬礼。\n{qui} 凑近了一只"死掉"的僵尸。它没死。\n{qui} 唤醒了 42 号植物。它要吃两人份。\n{qui} 以为天花板会停下。它没停。\n{qui} 成了 Yawn 的食物。它的肚子还有空位。'),
 })
 ALLEMAND_ITALIEN.update({
+    'ap_jeu_morts_toi': ('Das Herrenhaus hat gewonnen… und deine Freunde gleich mitgenommen.\nDu hättest das grüne Kraut nehmen sollen. Zu spät für alle.\nGlückwunsch: Du hast gerade alle umgebracht.\nDein Tod hat einen Dominoeffekt ausgelöst.\nNachricht an das Team: Sorry.',
+        "La villa ha vinto… e si è portata via anche i tuoi amici.\nDovevi prendere l'erba verde. Troppo tardi per tutti.\nCongratulazioni: hai appena ucciso tutti.\nLa tua morte ha scatenato un effetto domino.\nMessaggio per la squadra: scusate."),
+    'ap_jeu_morts_autre': ('{qui} ist gestorben. Solidarität verpflichtet.\n{qui} hat einen Fehler gemacht. Du trägst die Folgen.\nNiemand geht allein: {qui} nimmt dich mit.\n{qui} ist gerade gestorben. Du gehst aus Höflichkeit mit.\nDafür ist der Link da: {qui} fällt, du fällst.\nSchlechte Nachricht von {qui}: tot. Schlimmere Nachricht: du auch.\nEine Schweigeminute für {qui}. Und für dich.\n{qui} ist vorausgegangen… ins Jenseits.\n{qui} ist gestorben. Du gewinnst ein One-Way-Ticket zum Game-over-Bildschirm.',
+        "{qui} è morto. La solidarietà lo impone.\n{qui} ha sbagliato. Tu ne paghi le conseguenze.\nNessuno se ne va da solo: {qui} ti porta con sé.\n{qui} è appena morto. Lo accompagni, per cortesia.\nIl legame serve a questo: {qui} cade, tu cadi.\nBrutta notizia da {qui}: è morto. Notizia peggiore: anche tu.\nUn minuto di silenzio per {qui}. E per te.\n{qui} è andato in avanscoperta… nell'aldilà.\n{qui} è morto. Hai vinto un biglietto di sola andata per la schermata di game over."),
+    'ap_jeu_morts_autre_re': ('{qui} hat die falsche Tür geöffnet. Du zahlst den Preis.\n{qui} hat vergessen zu speichern. Du offenbar auch.\n{qui} hatte kein Farbband mehr. Du offenbar auch nicht.\n{qui} hat einen Cerberus gestreichelt. Schlechte Idee, für euch beide.\n{qui} wollte einem Hunter ausweichen. Der Hunter war anderer Meinung.\n{qui} ist gestorben. Das Herrenhaus will dich auch.\n{qui} hat V-JOLT probiert. Sieht aus, als hättest du auch getrunken.\n{qui} hat rotes und grünes Kraut verwechselt. Sammelbeerdigung.\n{qui} hat sich über einen „toten“ Zombie gebeugt. Er war es nicht.\n{qui} hat Pflanze 42 geweckt. Sie hat Hunger für zwei.\n{qui} dachte, die Decke hält an. Sie hielt nicht an.\n{qui} wurde zu Futter für Yawn. Es war noch Platz.',
+        "{qui} ha aperto la porta sbagliata. Tu ne paghi il prezzo.\n{qui} si è dimenticato di salvare. A quanto pare anche tu.\n{qui} era senza nastri d'inchiostro. A quanto pare anche tu.\n{qui} ha accarezzato un Cerberus. Pessima idea, per entrambi.\n{qui} ha cercato di schivare un Hunter. Il Hunter non era d'accordo.\n{qui} è morto. La villa reclama anche te.\n{qui} ha assaggiato il V-JOLT. Sembra che tu ne abbia bevuto anche tu.\n{qui} ha confuso l'erba rossa con quella verde. Funerale di gruppo.\n{qui} si è chinato su uno zombie «morto». Non lo era.\n{qui} ha svegliato la Pianta 42. Ha fame per due.\n{qui} pensava che il soffitto si sarebbe fermato. Non si è fermato.\n{qui} è diventato cibo per Yawn. C'era ancora posto."),
     "ap_deathlink": ("DeathLink: Stirbt ein Spieler, sterben alle", "DeathLink: se un giocatore muore, muoiono tutti"),
     "ap_deathlink_actif": ("DeathLink an: Dein Tod wird an die anderen Spieler gesendet, und ihrer tötet dich.",
                            "DeathLink attivo: la tua morte viene inviata agli altri giocatori, e la loro uccide te."),

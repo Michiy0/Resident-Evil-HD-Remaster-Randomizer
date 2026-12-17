@@ -25,9 +25,10 @@ or strategies.
 - **Nothing else to install**: a small DLL loads with the game and does the work. No game file is modified.
 - **Quality of Life**: door skip, borderless window, 120 FPS, hidden mouse cursor and the game's display
   settings, built in; plus **Launch the game** and **Add to Steam** buttons (with its own Steam artwork).
-- **Chris and Jill**: Chris in Very Easy and Easy, Jill in Very Easy, in a new game and in *Once Again*; Normal
-  and Hard will come after they are surveyed.
-- **Windows and Steam Deck**: a Windows app, and a native Linux app for the Steam Deck.
+- **Chris and Jill**: Chris in Very Easy and Easy, Jill in Very Easy, in a new game and in *Once Again*; Chris on
+  Expert in *Once Again* (surveyed by Nico). Normal, and Expert for Jill, will come after they are surveyed.
+- **Windows and Steam Deck**: a Windows app, a native Linux app, and a **Steam Deck app** made for the controller
+  and Game mode (**in testing**, not stable yet).
 - **9 languages**: English, French, German, Italian, Japanese, Spanish, Portuguese, Russian and Chinese (system language
   by default).
 - **Community project**: every player can help survey the game's items with the built-in survey mode.
@@ -60,11 +61,11 @@ or strategies.
 </tr>
 </table>
 
-## Status: version 0.9.10.2
+## Status: version 0.9.11
 
 | Supported | Coming |
 |---|---|
-| **Chris, Very Easy and Easy** (whole game surveyed, laboratory included; Very Easy by Arver); **Jill, Very Easy** (whole game surveyed by Nefer; keys logic adapted: lock pick, lighter, grenade launcher; empty V-JOLT bottles option, random or always before Plant 42). New game and *Once Again* | Normal and Hard for both (need a survey in game); Jill in Easy (needs a survey) |
+| **Chris, Very Easy and Easy** (whole game surveyed, laboratory included; Very Easy by Arver); **Chris, Expert** (*Once Again* only, whole game surveyed by Nico); **Jill, Very Easy** (whole game surveyed by Nefer; keys logic adapted: lock pick, lighter, grenade launcher; empty V-JOLT bottles option, random or always before Plant 42). New game and *Once Again* | Normal for both and Expert for Jill (need a survey in game); Jill in Easy (needs a survey) |
 | 164 placed-item locations: ammo (handgun, shotgun and magnum), green, red and blue herbs, ink ribbons, daggers, flash grenades, self-defense gun, first aid sprays and boxes | — |
 | **Random keys** and **random puzzle items** options, **with logic**: the game always stays completable (a key never ends up behind the door it opens). Each key and puzzle item can be ticked or unticked; the 3 MO disks can be chosen one by one. Mansion, courtyard, residence and laboratory, including puzzles (tiger statue, dog collar, grave crests, fish tank, insecticide, slide filter, MO terminals, fuse, fuel capsule…) | The bee specimen and the hookless lure of the fish tank puzzle (the puzzle locks up if they are moved, so they stay in place) |
 | **Items visible on the ground**: the new item appears in the room and in the preview before pickup, including items dropped or revealed during the game (dog collar, grave crests), items obtained by examining something (fireplace emblem, fish hook) and items taken during a short scene (fuel capsule machine, Enrico's room); **random starting item box** option (also in *Once Again*); **Closet Key from the start** option | — |
@@ -73,8 +74,8 @@ or strategies.
 | **Fun** section: **bonus weapons** (unlimited Samurai Edge and rocket launcher, each replacing a random item) and **fuel capsule already full** (it explodes if you run, get hit or shoot!). **For the crazy ones**: important items in the greenhouse, **signal rockets anywhere**, **golden emblem shuffled**, **flamethrower shuffled** (Chris: have it on you before picking up the item in the boulder passage, the door closes behind you), **self-defense gun possible at the start** (with the guaranteed starting weapon, the one-bullet self-defense gun counts as a starting weapon: it can be drawn like any weapon, but never lands in place of the knife; if it is not drawn, it can be anywhere else, starting item box included), **ending guaranteed only** (only the ending is checked: some keys or items may never be found) and **no logic** (pure chaos, the game is almost always blocked) | — |
 | **Hints** tab: where is each important item (area, then exact room) and does each room hide something, every hint hidden until you click it, with a search bar. **Spoiler** with a colour code by kind of item (keys, puzzle items, weapons, healing, ammo, ink ribbons), weapon ammo spelled out and the starting inventory | — |
 | **Quality of Life** tab: **door skip** (no door-opening animations), **borderless window**, **120 FPS** (borderless or windowed), **hidden mouse cursor**, and the game's display settings (resolution, refresh rate, vertical sync); **Launch the game** and **Add to Steam** buttons (non-Steam shortcut with its own artwork and, on Steam Deck, its own controls: right trackpad = mouse, left trackpad = scroll) | — |
-| Windows and **Steam Deck** (tested in game under Proton, SD card included); Linux. A **redesigned app** (0.9.10): sidebar, everything on one page, presets, fast start | — |
-| **[Archipelago](#archipelago-beta)** (beta): Chris (Very Easy, Easy) and Jill (Very Easy); the world installs from the app, the `.yaml` uses the solo options, the client starts with the game; other players' items show the Archipelago logo and their real name, received items go to a remote item box; **DeathLink** | Items given by scenes (such as Barry's grenade launcher) |
+| Windows and **Steam Deck** (tested in game under Proton, SD card included); Linux. A **redesigned app** (0.9.10): sidebar, everything on one page, presets, fast start. **Steam Deck app** (0.9.11, **in testing**): full screen, made for the controller and Game mode (see [Steam Deck app](#steam-deck-app-in-testing)) | Steam Deck app: tests on real Decks, then stable |
+| **[Archipelago](#archipelago-beta)** (beta): Chris (Very Easy, Easy, Expert in *Once Again*) and Jill (Very Easy); the world installs from the app (the app shows whether it is up to date), the `.yaml` uses the solo options, the client starts with the game; other players' items show the Archipelago logo and their real name, received items go to a remote item box; examined items (emblems, fish hook, jewels, golden emblem), insecticide and bonus weapons are shuffled too; players joining and leaving are announced in game; **DeathLink** with random death messages | Items given by scenes (such as Barry's grenade launcher) |
 
 **Required game version**: the current Steam `bhd.exe` (9,640,360 bytes, SHA-256
 `39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A`). The app checks it; on any other
@@ -84,8 +85,8 @@ version the randomizer stays inactive and the game is untouched.
 
 The randomizer is already playable, but a lot is still planned. Roughly in order:
 
-1. **Other difficulties**: Jill in Easy needs a survey (new game, *II. Gamer*); Normal and Hard
-   need a full survey in game, for Chris and Jill (removed until then: their provisional data missed some locations).
+1. **Other difficulties**: Jill in Easy needs a survey (new game, *II. Gamer*); Normal (Chris and
+   Jill) and Expert (Jill) need a full survey in game (removed until then: their provisional data missed some locations).
 2. **[Archipelago](#archipelago-beta)** (beta): a real game with several players, and the items given by
    scenes.
 3. **The flamethrower** (Chris only): test the *For the crazy ones* option in game.
@@ -142,9 +143,9 @@ randomizer app.
 
 ### Limits of the beta
 
-- **Chris**: Very Easy and Easy; **Jill**: Very Easy (her Easy is not surveyed yet). Normal and Hard will come after
-  their survey.
-- The bonus weapons are not part of Archipelago.
+- **Chris**: Very Easy, Easy and Expert (*Once Again*); **Jill**: Very Easy (her Easy is not surveyed yet). Normal,
+  and Expert for Jill, will come after their survey.
+- The **No logic** option is not part of Archipelago.
 
 ## Survey progress
 
@@ -162,13 +163,13 @@ Percentage of rooms surveyed in a **new game**, for each character and difficult
 | Chris | Very Easy | 118/118 (100%) | 0 | 260 |
 | Chris | Easy | 118/118 (100%) | 0 | 260 |
 | Chris | Normal | 0/118 (0%) | 12 | 24 |
-| Chris | Hard | 0/118 (0%) | 11 | 24 |
+| Chris | Hard | 118/118 (100%) | 0 | 255 |
 | Jill | Very Easy | 118/118 (100%) | 0 | 258 |
 | Jill | Easy | 0/118 (0%) | 0 | 0 |
 | Jill | Normal | 0/118 (0%) | 0 | 3 |
 | Jill | Hard | 0/118 (0%) | 0 | 3 |
 
-Bonus weapons: 2/2 identified. Updated 2026-12-13.
+Bonus weapons: 2/2 identified. Updated 2026-12-17.
 
 </details>
 
@@ -218,6 +219,24 @@ mouse, left trackpad = scroll). The **Quit** button, at the top right, closes it
 > **Tested and confirmed on Steam Deck**: the DLL works in game under Proton (game installed on the SD
 > card). If something goes wrong, the **Open the log** button shows what happened.
 
+### Steam Deck app (in testing)
+
+> ⚠ **In testing, not stable yet**: it has not been tried on enough Steam Decks. If something does not work,
+> use the Linux app above (Desktop Mode) and [report the problem](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues).
+
+A separate app made **only for the controller and Game Mode**: full screen 1280 × 800, d-pad or stick to move,
+**A** to confirm, **B** to go back, **LB / RB** to change page, **Start** for the menu. Same pages as the PC app
+(Home, Generate, My seed, Quality of Life, Archipelago) and the same seeds.
+
+1. In **Desktop Mode**, download `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` from the
+   [latest release](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest) and extract it.
+2. Make `Resident Evil HD Remaster Randomizer Deck` executable (right-click → *Properties* → *Permissions*).
+3. In Steam: *Games → Add a Non-Steam Game to My Library* → pick that file.
+4. Back in **Game Mode**, start it from your library. On **Home**, install the DLL and read the launch option to
+   put once in Steam (same line as above).
+
+It does not update itself yet: download the new archive to update it.
+
 **Back to the original game**: in the app, **Uninstall the DLL** (on Steam Deck, also remove the launch
 option). “Remove the installed seed” only removes the seed: without a seed, the DLL changes nothing.
 
@@ -251,8 +270,8 @@ and the **Launch the game** button.
 Messages (seed generated, DLL installed…) appear in a banner at the bottom of the window that fades on its own. The
 app refuses to write to the game folder while the game is running.
 
-**Controller**: the app is no longer driven with a controller (mouse and keyboard). A separate app made for the
-Steam Deck is planned.
+**Controller**: the PC app is no longer driven with a controller (mouse and keyboard). A separate app made for the
+Steam Deck is available, in testing: see [Steam Deck app](#steam-deck-app-in-testing).
 
 ### Compatibility
 
@@ -324,6 +343,7 @@ donnees_randomizer_RE1.xlsx   data: rooms, items, locations, surveyed rooms, bon
 DLL/                          the DLL (randomizer.c, xinput1_4.def) and its build scripts
 Randomizer/
   lancer.pyw                  the app's entry point (also the hidden Archipelago client: --archipelago)
+  lancer_deck.py, deck/       the Steam Deck app (pygame, controller, full screen; same core as the PC app)
   appli/                      the app (sidebar, 7 pages, 9 languages): fenetre.py, modele.py (every option once),
                               systeme.py (disk, preferences), widgets.py, theme.py, pages/
   mise_a_jour.py              automatic update from the GitHub Releases
@@ -341,7 +361,7 @@ Randomizer/
   textes.py                   all translations
   construire_exe.bat / construire_linux.sh, creer_version_exe.py, creer_icone.py, icons
 docs/                         the README in other languages and the archives' read-me files
-preparer_publication.py       prepares the repository, the Windows zip and the Linux archive
+preparer_publication.py       prepares the repository, the Windows zip, the Linux and Steam Deck archives
 ```
 
 ### Building
@@ -357,6 +377,7 @@ preparer_publication.py       prepares the repository, the Windows zip and the L
   ```sh
   sh DLL/compiler.sh
   sh Randomizer/construire_linux.sh
+  sh Randomizer/construire_deck_linux.sh     # Steam Deck app
   ```
 - **Without building**: `python Randomizer/lancer.pyw`, or from the command line
   `python Randomizer/generateur_seed.py 12345 --armes-aleatoires --installer`.
@@ -370,14 +391,14 @@ The code, file names and command-line options are in French (the project's worki
 
 - **Author**: **Jojo / Michiyo** (Delage Jordan) — [GitHub profile](https://github.com/Michiy0).
 - 🏅 **Top beta tester**: **Nefer** (Quentin B) — beta testing and a big share of the item surveys
-- **Testing and item surveys**: **Nico** (De Oliveira Gomes Nicolas) — “Number One Chris Fan” 👊
+- **Testing and item surveys**: **Nico** (De Oliveira Gomes Nicolas) — “Number One Chris Fan” 👊 · full survey of Chris on Expert
 - **Testing and item surveys**: **Arver** (Arnaud L.)
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): its `rooms.json` provides the room names and connections,
   the door skip of the *Quality of Life* tab comes from it, and the tool is a great help for surveys (see
   [Help the project](#help-the-project)). The lab elevator sound fix of the door skip comes from FluffyQuack's
   Door Skip mod.
 - **[Archipelago](https://archipelago.gg)**: the multi-game randomizer that makes multiworld play possible. **ARCtool** (FluffyQuack) helped explore the game's archives.
-- Inspired by community randomizers (BioRand, Benn Powell's former randomizer). Benn Powell's item data was compared with our surveys.
+- Inspired by community randomizers (BioRand, Benn Powell's former randomizer). Benn Powell's item data was compared with our surveys. Thanks to him: check out his game [DeadOS](https://store.steampowered.com/app/1590850/DeadOS/) on Steam.
 
 ## License
 
