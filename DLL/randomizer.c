@@ -3885,7 +3885,7 @@ static void copier_zone(DWORD adr, DWORD taille, const char *nom)
         WriteFile(f, tampon, sizeof tampon, &ecrit, NULL);
     }
     CloseHandle(f);
-    journal("TestVie : %08lX copie dans %s (%lu page(s) illisible(s)).", (unsigned long)adr, nom,
+    journal("Copie : %08lX copie dans %s (%lu page(s) illisible(s)).", (unsigned long)adr, nom,
             (unsigned long)illisibles);
 }
 static void test_vie_touche(void)
@@ -3906,6 +3906,214 @@ static void test_vie_touche(void)
         _snprintf(nom, sizeof nom, "randomizer_partie_%d.bin", n);
         copier_partie_vers(nom);
     }
+}
+
+/* TestEnnemis=1 (recherche, 17/12/2026) : préparer la randomisation des ennemis et des portes. Rien n'est modifié dans
+ * le jeu, tout va dans le journal :
+ *   - « Passage » à chaque changement de pièce (pièce de départ -> pièce d'arrivée) : les liaisons entre les pièces ;
+ *   - à chaque arrivée (pièce stable 1,5 s) : la table des « unités » du gestionnaire du personnage
+ *     ([bhd.exe+8F2E84]+0x8B0 : 64 cases de 24 octets, +0 = objet, +4 = poignée ; c'est là que bhd.exe+EC610 trouve
+ *     le joueur). Hypothèse à vérifier : les ennemis y sont aussi. Chaque unité est copiée (0x2000 octets) dans
+ *     randomizer_rech_NNN_PIECE_CC.bin pour chercher hors du jeu le type d'ennemi et la position ;
+ *   - les entrées de la liste des événements de la pièce qui ne sont pas des objets (le relevé des objets les écarte). */
+static int g_test_ennemis;
+static void recherche_periodique(void)
+{
+    static DWORD piece_vue = 0xFFFFFFFF, piece_stable = 0xFFFFFFFF, depuis, derniere = 0xFFFFFFFF;
+    static int arrivees, copies;
+    static BYTE table[0x40 * 24];
+    static DWORD evts[MAX_EVENEMENTS];
+    DWORD piece, gest = 0, joueur;
+    int i, n, nb_evts, autres = 0;
+    char nom[64];
+
+    if (!piece_actuelle(&piece) || piece == 0) return;    /* 0 : chargement ou menu */
+    if (piece != piece_vue) piece_vue = piece;            /* passages de portes : releve_portes_tour() */
+    if (piece != piece_stable) { piece_stable = piece; depuis = GetTickCount(); return; }
+    if (piece == derniere || GetTickCount() - depuis < 1500) return;
+    derniere = piece;
+    arrivees++;
+
+    joueur = adresse_joueur();
+    if (!copier(ADR_GEST_JOUEUR, &gest, 4) || !gest || !copier(gest + 0x8B0, table, sizeof table)) {
+        journal("Recherche piece %X : table des unites illisible (gestionnaire %08lX).", piece, (unsigned long)gest);
+    } else {
+        for (i = 0, n = 0; i < 0x40; i++) {
+            const DWORD *c = (const DWORD *)(table + i * 24);
+            DWORD o[16], vie[2] = { 0, 0 };
+            if (!c[0]) continue;
+            n++;
+            if (!copier(c[0], o, sizeof o)) {
+                journal("Recherche unite\tpiece=%X\tcase=%d\tobj=%08lX illisible", piece, i, (unsigned long)c[0]);
+                continue;
+            }
+            copier(c[0] + VIE_ACTUELLE, vie, sizeof vie);
+            journal("Recherche unite\tpiece=%X\tcase=%d\tjoueur=%d\tobj=%08lX\tcase_table=%08lX,%08lX,%08lX,%08lX,%08lX"
+                    "\tvie=%ld/%ld\tdebut=%08lX,%08lX,%08lX,%08lX,%08lX,%08lX,%08lX,%08lX,%08lX,%08lX,%08lX,%08lX,"
+                    "%08lX,%08lX,%08lX,%08lX", piece, i, c[0] == joueur, (unsigned long)c[0],
+                    (unsigned long)c[1], (unsigned long)c[2], (unsigned long)c[3], (unsigned long)c[4],
+                    (unsigned long)c[5], (long)vie[0], (long)vie[1],
+                    (unsigned long)o[0], (unsigned long)o[1], (unsigned long)o[2], (unsigned long)o[3],
+                    (unsigned long)o[4], (unsigned long)o[5], (unsigned long)o[6], (unsigned long)o[7],
+                    (unsigned long)o[8], (unsigned long)o[9], (unsigned long)o[10], (unsigned long)o[11],
+                    (unsigned long)o[12], (unsigned long)o[13], (unsigned long)o[14], (unsigned long)o[15]);
+            if (copies < 150) {
+                copies++;
+                _snprintf(nom, sizeof nom, "randomizer_rech_%03d_%X_%02d.bin", arrivees, (unsigned)piece, i);
+                copier_zone(c[0], 0x2000, nom);
+            }
+        }
+        journal("Recherche piece %X : %d unite(s) dans la table (arrivee %d).", piece, n, arrivees);
+    }
+
+    nb_evts = evenements_piece(evts);
+    for (i = 0; i < nb_evts; i++) {
+        DWORD o[0x40 / 4];
+        if (!copier(evts[i], o, sizeof o) || est_objet_reel(o)) continue;
+        autres++;
+        journal("Recherche evenement\tpiece=%X\tn=%d\tadr=%08lX\tvaleurs=%08lX,%08lX,%08lX,%08lX,%08lX,%08lX,%08lX,%08lX,"
+                "%08lX,%08lX,%08lX,%08lX,%08lX,%08lX,%08lX,%08lX", piece, i, (unsigned long)evts[i],
+                (unsigned long)o[0], (unsigned long)o[1], (unsigned long)o[2], (unsigned long)o[3],
+                (unsigned long)o[4], (unsigned long)o[5], (unsigned long)o[6], (unsigned long)o[7],
+                (unsigned long)o[8], (unsigned long)o[9], (unsigned long)o[10], (unsigned long)o[11],
+                (unsigned long)o[12], (unsigned long)o[13], (unsigned long)o[14], (unsigned long)o[15]);
+    }
+    journal("Recherche piece %X : %d evenement(s), dont %d autre(s) que des objets.", piece, nb_evts, autres);
+}
+
+/* ------------------------------------------ relevé des ennemis et des portes (17/12/2026, mode relevé ou TestEnnemis)
+ *
+ * Création des ennemis (trouvée le 17/12/2026 ; bhd.exe+3D3F3 du randomizer de Benn sur la version 2021) : trois
+ * fonctions parcourent un « groupe » d'ennemis (+6 = premier numéro, +8 = nombre, +0xC..+0x18 = 4 types) :
+ * bhd.exe+7EFE0 (groupe EBP, entrée ESI, compteur [esp+0x1C]), +7F180 (groupe [esp+0x14], entrée EDI, compteur EBX)
+ * et +7F340 (groupe EBP, entrée EDI, compteur [esp+0x14]) ; test du 17/12 : la 1re crée les ennemis à la 1re visite
+ * ou par une scène, d'autres servent quand on revient. Entrée : +0x30 = laquelle des 4 cases de type (sinon la
+ * 1re), +0x31 = variante, +0x32 = numéro du drapeau « tué », +0x33 = animation de départ ; type 0xFF = aucun.
+ * Points d'arrêt, sans rien modifier :
+ *   +7F056 / +7F206 / +7F3A4 (movsx eax,byte [entrée+0x32]) : chaque entrée lue, même tuée -> « Releve ennemi » ;
+ *   +7EF00 (début de la fonction appelée juste avant la création, par les trois) -> « Ennemi cree » (type,
+ *   variante, animation). Une entrée lue sans « Ennemi cree » (même adresse d'entrée) = ennemi déjà tué.
+ * Le gestionnaire range tout dans une file ; la surveillance l'écrit dans le journal. */
+#define ADR_ENNEMI_E1   (BASE_JEU + 0x7F056u)
+#define ADR_ENNEMI_E2   (BASE_JEU + 0x7F206u)
+#define ADR_ENNEMI_E3   (BASE_JEU + 0x7F3A4u)
+#define ADR_ENNEMI_CREE (BASE_JEU + 0x7EF00u)
+static const BYTE g_ennemi_e1_attendu[6] = { 0x0F, 0xBE, 0x46, 0x32, 0x33, 0xDB };
+static const BYTE g_ennemi_e2_attendu[6] = { 0x0F, 0xBE, 0x47, 0x32, 0x33, 0xF6 };
+static const BYTE g_ennemi_e3_attendu[6] = { 0x0F, 0xBE, 0x47, 0x32, 0x8B, 0x0D };
+static const BYTE g_ennemi_cree_attendu[9] = { 0x8B, 0x44, 0x24, 0x04, 0xB9, 0x0F, 0x00, 0x00, 0x00 };
+static volatile LONG g_ennemi_e1_pose, g_ennemi_e2_pose, g_ennemi_e3_pose, g_ennemi_cree_pose;
+typedef struct {
+    int genre;                       /* 1..3 : entrée lue (par la fonction 1, 2 ou 3) ; 0 : ennemi créé */
+    DWORD piece, adr, groupe, indice, type, variante, anim, retour, etat;
+    WORD premier, nombre;
+    DWORD types[4];
+    DWORD entree[0x40 / 4];
+} EnnemiVu;
+#define MAX_ENNEMIS_VUS 128
+static EnnemiVu g_ennemis_vus[MAX_ENNEMIS_VUS];
+static volatile LONG g_ev_ecrit, g_ev_lu;
+
+static EnnemiVu *ennemi_libre(void)
+{
+    EnnemiVu *v;
+    if (g_ev_ecrit - g_ev_lu >= MAX_ENNEMIS_VUS) return NULL;   /* file pleine : tant pis pour celui-ci */
+    v = &g_ennemis_vus[g_ev_ecrit % MAX_ENNEMIS_VUS];
+    memset(v, 0, sizeof *v);
+    if (!piece_actuelle(&v->piece)) v->piece = 0;
+    return v;
+}
+
+static void noter_entree_ennemi(int fonction, DWORD entree, DWORD groupe, DWORD i)   /* gestionnaire d'exceptions */
+{
+    EnnemiVu *v = ennemi_libre();
+    if (!v) return;
+    v->genre = fonction;
+    v->adr = entree;
+    v->groupe = groupe;
+    copier(groupe + 6, &v->premier, 2);
+    copier(groupe + 8, &v->nombre, 2);
+    copier(groupe + 0xC, v->types, sizeof v->types);
+    copier(entree, v->entree, sizeof v->entree);
+    v->indice = v->premier + i;
+    InterlockedIncrement(&g_ev_ecrit);
+}
+
+static void noter_ennemi_cree(CONTEXT *c)
+{
+    DWORD pile[4] = { 0, 0, 0, 0 };
+    EnnemiVu *v = ennemi_libre();
+    if (!v) return;
+    copier(c->Esp, pile, sizeof pile);          /* retour, type, variante, animation */
+    v->genre = 0;
+    v->retour = pile[0];
+    v->type = pile[1];
+    v->variante = pile[2];
+    v->anim = pile[3];
+    v->adr = pile[0] == BASE_JEU + 0x7F108u ? c->Esi : c->Edi;   /* entrée : ESI pour la fonction 1, EDI sinon */
+    /* état rendu par bhd.exe+4EA3A0 (drapeau de l'ennemi) : 2 = pas créé ; sinon 1 (0) ou 2 (autre valeur), passé à
+     * l'initialisation de l'ennemi. Fonctions 1 et 3 : EBX ; fonction 2 : ESI. Hypothèse : 2 = déjà tué une fois
+     * (Crimson Head ?), à vérifier. */
+    v->etat = pile[0] == BASE_JEU + 0x7F2C6u ? c->Esi : c->Ebx & 0xFF;
+    InterlockedIncrement(&g_ev_ecrit);
+}
+
+static void ecrire_ennemis_vus(void)
+{
+    while (g_ev_lu < g_ev_ecrit) {
+        const EnnemiVu *v = &g_ennemis_vus[g_ev_lu % MAX_ENNEMIS_VUS];
+        const BYTE *b = (const BYTE *)v->entree;
+        if (v->genre) {
+            DWORD choix = b[0x30] < 4 ? b[0x30] : 0;
+            journal("Releve ennemi\tpiece=%X\tfonction=%d\tindice=%lu\tentree_adr=%08lX\tgroupe=%08lX\tpremier=%u"
+                    "\tnombre=%u\ttypes=%lX,%lX,%lX,%lX\tcase=%u\ttype=%lX\tvariante=%u\tdrapeau=%d\tanim=%u"
+                    "\tentree=%08lX,%08lX,%08lX,%08lX,%08lX,%08lX,%08lX,%08lX,%08lX,%08lX,%08lX,%08lX,%08lX,%08lX,"
+                    "%08lX,%08lX",
+                    v->piece, v->genre, (unsigned long)v->indice, (unsigned long)v->adr, (unsigned long)v->groupe,
+                    v->premier, v->nombre, (unsigned long)v->types[0], (unsigned long)v->types[1],
+                    (unsigned long)v->types[2], (unsigned long)v->types[3], b[0x30], (unsigned long)v->types[choix],
+                    b[0x31], (int)(signed char)b[0x32], b[0x33],
+                    (unsigned long)v->entree[0], (unsigned long)v->entree[1], (unsigned long)v->entree[2],
+                    (unsigned long)v->entree[3], (unsigned long)v->entree[4], (unsigned long)v->entree[5],
+                    (unsigned long)v->entree[6], (unsigned long)v->entree[7], (unsigned long)v->entree[8],
+                    (unsigned long)v->entree[9], (unsigned long)v->entree[10], (unsigned long)v->entree[11],
+                    (unsigned long)v->entree[12], (unsigned long)v->entree[13], (unsigned long)v->entree[14],
+                    (unsigned long)v->entree[15]);
+        } else {
+            journal("Ennemi cree\tpiece=%X\tentree_adr=%08lX\ttype=%lX\tvariante=%lu\tanim=%lu\tetat=%lu\tappel=bhd.exe+%lX",
+                    v->piece, (unsigned long)v->adr, (unsigned long)v->type, (unsigned long)v->variante,
+                    (unsigned long)v->anim, (unsigned long)v->etat, (unsigned long)(v->retour - BASE_JEU));
+        }
+        InterlockedIncrement(&g_ev_lu);
+    }
+}
+
+/* Portes : à chaque changement de pièce, la pièce de départ, la pièce d'arrivée et la position du personnage
+ * ([joueur+0x40..+0x48] = x, y, z ; [+0x54] et [+0x5C] = rotation (quaternion y, w) ; relevé TestEnnemis du 17/12 :
+ * la même porte donne exactement la même position). Position notée dès que le personnage est dans la nouvelle pièce
+ * (pos) et 1,5 s plus tard (pos2) : si elles diffèrent, le joueur avançait déjà. */
+static void releve_portes_tour(void)
+{
+    static DWORD vue = 0xFFFFFFFF, de = 0xFFFFFFFF, depuis;
+    static float p0[8];
+    static int etape;                 /* 0 : rien ; 1 : première position à prendre ; 2 : seconde à prendre */
+    DWORD piece, joueur;
+    float f[8];
+    if (!piece_actuelle(&piece) || piece == 0) return;
+    if (piece != vue) {
+        if (vue != 0xFFFFFFFF) { de = vue; etape = 1; }
+        vue = piece;
+        depuis = GetTickCount();
+    }
+    if (!etape) return;
+    joueur = adresse_joueur();
+    if (!joueur || !copier(joueur + 0x40, f, sizeof f)) return;
+    if (etape == 1) { memcpy(p0, f, sizeof p0); etape = 2; return; }
+    if (GetTickCount() - depuis < 1500) return;
+    etape = 0;
+    journal("Releve porte\tde=%X\tvers=%X\tpos=%.2f,%.2f,%.2f\trot=%.4f,%.4f\tpos2=%.2f,%.2f,%.2f\trot2=%.4f,%.4f",
+            de, piece, (double)p0[0], (double)p0[1], (double)p0[2], (double)p0[5], (double)p0[7],
+            (double)f[0], (double)f[1], (double)f[2], (double)f[5], (double)f[7]);
 }
 
 /* Surveillance (4 fois par seconde) : demande trop ancienne, malle vue, point d'arrêt de détection des malles. */
@@ -4085,6 +4293,27 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
             c->Esi = *(DWORD *)ADR_PTR_PARTIE; /* l'instruction remplacée : mov esi,[0xCF2F28] */
             c->Eip = ADR_MALLE_ETAT4 + 6;
         }
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
+        ((DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_ENNEMI_E1 ||
+         (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_ENNEMI_E2 ||
+         (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_ENNEMI_E3)) {
+        DWORD a = (DWORD)ep->ExceptionRecord->ExceptionAddress, i = 0, groupe = 0, entree;
+        if (a == ADR_ENNEMI_E1) { entree = c->Esi; groupe = c->Ebp; copier(c->Esp + 0x1C, &i, 4); }
+        else if (a == ADR_ENNEMI_E2) { entree = c->Edi; copier(c->Esp + 0x14, &groupe, 4); i = c->Ebx; }
+        else { entree = c->Edi; groupe = c->Ebp; copier(c->Esp + 0x14, &i, 4); }
+        if (g_ennemi_e1_pose || g_ennemi_e2_pose || g_ennemi_e3_pose)
+            noter_entree_ennemi(a == ADR_ENNEMI_E1 ? 1 : a == ADR_ENNEMI_E2 ? 2 : 3, entree, groupe, i);
+        c->Eax = (DWORD)(LONG)*(signed char *)(entree + 0x32);   /* l'instruction remplacée : movsx eax,byte [..+0x32] */
+        c->Eip = a + 4;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
+        (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_ENNEMI_CREE) {
+        if (g_ennemi_cree_pose) noter_ennemi_cree(c);
+        c->Eax = *(DWORD *)(c->Esp + 4);       /* l'instruction remplacée : mov eax,[esp+4] */
+        c->Eip = ADR_ENNEMI_CREE + 4;
         return EXCEPTION_CONTINUE_EXECUTION;
     }
     if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
@@ -4481,6 +4710,18 @@ static DWORD WINAPI surveillance(LPVOID inutile)
     if (g_placard && poser_int3(ADR_PLACARD, g_placard_attendu, sizeof g_placard_attendu, &g_placard_pose, 1,
                                 "bhd.exe+A48FB"))
         journal("Cle du placard : point d'arret pose en bhd.exe+A48FB (porte de la salle des costumes).");
+    if (g_releve || g_test_ennemis) {
+        int n = poser_int3(ADR_ENNEMI_E1, g_ennemi_e1_attendu, sizeof g_ennemi_e1_attendu, &g_ennemi_e1_pose, 1,
+                           "bhd.exe+7F056")
+              + poser_int3(ADR_ENNEMI_E2, g_ennemi_e2_attendu, sizeof g_ennemi_e2_attendu, &g_ennemi_e2_pose, 1,
+                           "bhd.exe+7F206")
+              + poser_int3(ADR_ENNEMI_E3, g_ennemi_e3_attendu, sizeof g_ennemi_e3_attendu, &g_ennemi_e3_pose, 1,
+                           "bhd.exe+7F3A4")
+              + poser_int3(ADR_ENNEMI_CREE, g_ennemi_cree_attendu, sizeof g_ennemi_cree_attendu, &g_ennemi_cree_pose,
+                           1, "bhd.exe+7EF00");
+        journal("Releve des ennemis : %d point(s) d'arret pose(s) sur 4 (bhd.exe+7F056, +7F206, +7F3A4, +7EF00 ; rien "
+                "n'est modifie).", n);
+    }
     if (g_examens_voulus && poser_examen(1))
         journal("Objets examines : point d'arret pose en bhd.exe+151284 (%d remplacement(s) prevu(s)).", g_nb_examens);
 
@@ -4495,6 +4736,15 @@ static DWORD WINAPI surveillance(LPVOID inutile)
                 poser_int3(ADR_MALLE_ETAT4, g_malle_etat4_attendu, sizeof g_malle_etat4_attendu, &g_malle_etat4_pose, 0, "");
             if (g_placard_pose)
                 poser_int3(ADR_PLACARD, g_placard_attendu, sizeof g_placard_attendu, &g_placard_pose, 0, "");
+            if (g_ennemi_e1_pose)
+                poser_int3(ADR_ENNEMI_E1, g_ennemi_e1_attendu, sizeof g_ennemi_e1_attendu, &g_ennemi_e1_pose, 0, "");
+            if (g_ennemi_e2_pose)
+                poser_int3(ADR_ENNEMI_E2, g_ennemi_e2_attendu, sizeof g_ennemi_e2_attendu, &g_ennemi_e2_pose, 0, "");
+            if (g_ennemi_e3_pose)
+                poser_int3(ADR_ENNEMI_E3, g_ennemi_e3_attendu, sizeof g_ennemi_e3_attendu, &g_ennemi_e3_pose, 0, "");
+            if (g_ennemi_cree_pose)
+                poser_int3(ADR_ENNEMI_CREE, g_ennemi_cree_attendu, sizeof g_ennemi_cree_attendu, &g_ennemi_cree_pose,
+                           0, "");
             if (g_np_armes_pose)
                 poser_int3(ADR_NP_ARMES, g_np_armes_attendu, sizeof g_np_armes_attendu, &g_np_armes_pose, 0, "");
             if (g_np_armes_jill_pose)
@@ -4507,6 +4757,8 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         if (InterlockedExchange(&g_veille_changee, 0)) parcourir_threads(2);   /* pièges déplacés */
         else if (tour % 4 == 0) parcourir_threads(1);   /* arme les threads créés depuis le dernier passage */
         if (g_diagnostic || g_releve) diagnostic_periodique();
+        if (g_releve || g_test_ennemis) { ecrire_ennemis_vus(); releve_portes_tour(); }
+        if (g_test_ennemis) recherche_periodique();
         /* Inventaire et malle de départ : vérifiés à chaque tour (4 fois par seconde), pour modifier la nouvelle partie
          * pendant son chargement, AVANT l'apparition du joueur (test du 21/11/2026 : après 4 s, Chris tenait déjà le
          * couteau). Les deux ne s'appliquent qu'au contenu exact de départ : jamais deux fois. */
@@ -4738,13 +4990,14 @@ static void appliquer_door_skip(void)
  *     bouge (toujours là pour les menus).
  *   - SansBordure=1 : jeu en mode fenêtré seulement (FullScreen=OFF dans config.ini) : plus de cadre ni de barre de
  *     titre, fenêtre à la taille de l'écran ; si le jeu ou Windows remet le cadre ou change la taille, on l'en empêche.
- *     En plein écran, rien n'est touché. */
+ *     En plein écran, rien n'est touché. SansBordureTaille=1280x720 (17/12/2026, demande de Jojo) : fenêtre sans
+ *     bordure de cette taille, en haut à gauche de l'écran, au lieu de tout l'écran. */
 #define DELAI_CURSEUR_MS  2000
 #define WM_CACHER_CURSEUR (WM_APP + 0x52D)
 #define STYLE_CADRE       (WS_CAPTION | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_BORDER | \
                            WS_DLGFRAME)
 #define STYLE_EX_CADRE    (WS_EX_DLGMODALFRAME | WS_EX_CLIENTEDGE | WS_EX_STATICEDGE | WS_EX_WINDOWEDGE)
-static int  g_curseur_cache, g_sans_bordure;
+static int  g_curseur_cache, g_sans_bordure, g_sb_largeur, g_sb_hauteur;
 static HWND g_fenetre_jeu;
 static WNDPROC g_proc_jeu;
 static volatile LONG g_curseur_masque, g_sans_bordure_actif;
@@ -4767,6 +5020,11 @@ static int rect_ecran(HWND w, RECT *r)
     mi.cbSize = sizeof mi;
     if (!GetMonitorInfoA(MonitorFromWindow(w, MONITOR_DEFAULTTONEAREST), &mi)) return 0;
     *r = mi.rcMonitor;
+    if (g_sb_largeur > 0 && g_sb_hauteur > 0 && g_sb_largeur <= r->right - r->left &&
+        g_sb_hauteur <= r->bottom - r->top) {       /* SansBordureTaille : en haut à gauche de l'écran */
+        r->right = r->left + g_sb_largeur;
+        r->bottom = r->top + g_sb_hauteur;
+    }
     return 1;
 }
 
@@ -4892,7 +5150,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.11.1 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.11.2 : demarrage");
     AddVectoredExceptionHandler(0, noter_plantage);  /* en dernier : nos points d'arrêt passent avant */
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,
@@ -4915,6 +5173,11 @@ static void demarrer(void)
     g_door_skip = GetPrivateProfileIntA("Randomizer", "DoorSkip", 0, ini);
     g_curseur_cache = GetPrivateProfileIntA("Randomizer", "CurseurCache", 0, ini);
     g_sans_bordure = GetPrivateProfileIntA("Randomizer", "SansBordure", 0, ini);
+    {
+        char taille[32];
+        GetPrivateProfileStringA("Randomizer", "SansBordureTaille", "", taille, sizeof taille, ini);
+        if (sscanf(taille, "%dx%d", &g_sb_largeur, &g_sb_hauteur) != 2) g_sb_largeur = g_sb_hauteur = 0;
+    }
     if (g_door_skip) journal("DoorSkip actif : les animations de portes seront sautees.");
     if (g_door_skip || g_curseur_cache || g_sans_bordure)
         CloseHandle(CreateThread(NULL, 0, confort, NULL, 0, NULL));
@@ -4931,6 +5194,9 @@ static void demarrer(void)
     }
     g_pieges = g_diagnostic && GetPrivateProfileIntA("Randomizer", "Pieges", 0, ini);
     g_releve = GetPrivateProfileIntA("Randomizer", "Releve", 0, ini);
+    g_test_ennemis = GetPrivateProfileIntA("Randomizer", "TestEnnemis", 0, ini);
+    if (g_test_ennemis)
+        journal("TestEnnemis actif : passages de portes, unites et evenements de chaque piece notes ici (rien n'est modifie).");
     /* actifs par défaut (11/12/2026 : l'appli n'écrivait jamais MessagesJeu=1, aucun message chez Nefer) ;
      * MessagesJeu=0 pour les couper */
     g_messages_jeu = GetPrivateProfileIntA("Randomizer", "MessagesJeu", 1, ini);
@@ -4967,7 +5233,7 @@ static void demarrer(void)
     if (!charger_seed(chemin_seed)) {
         journal("Seed introuvable : %s. Le jeu tourne sans randomizer%s.", chemin_seed,
                 g_diagnostic || g_releve ? " (releve ou diagnostic seul)" : "");
-        if (!g_diagnostic && !g_releve) return;
+        if (!g_diagnostic && !g_releve && !g_test_ennemis) return;
     } else {
         journal("Seed %ld chargee : %d emplacements, %d objet(s) examine(s), %d case(s) de malle, armes aleatoires : %s. "
                 "Fichier : %s", g_graine, g_nb, g_nb_examens, g_nb_malle,
@@ -4977,7 +5243,7 @@ static void demarrer(void)
                     g_noms_difficulte[g_difficulte], g_difficulte);
     }
     if (g_nb == 0 && g_nb_examens == 0 && g_nb_malle == 0 && g_nb_inv == 0 && g_depart_id == 0 &&
-        !g_diagnostic && !g_releve) return;
+        !g_diagnostic && !g_releve && !g_test_ennemis) return;
     /* Objets examinés : relevé (pour connaître leurs ids), diagnostic, ou seed qui en remplace. Examens=0 dans
      * randomizer.ini désactive ce point d'arrêt. */
     g_examens_voulus = GetPrivateProfileIntA("Randomizer", "Examens", 1, ini)

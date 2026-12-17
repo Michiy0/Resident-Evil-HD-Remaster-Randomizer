@@ -10,8 +10,8 @@ from .. import systeme
 from .. import modele
 from ..modele import DIFFICULTES, DIFFICULTES_DISPO, PRESETS, SECTIONS, TOUTES, VIEILLES_CLES
 from ..theme import C, DIFFICULTE_COULEURS, TONS, melange
-from ..widgets import (Bouton, Carte, Case, Defilable, Flux, Infobulle, Interrupteur, Texte, demander_texte, dialogue,
-                       ecrire, journal)
+from ..widgets import (Bouton, Carte, Case, Defilable, Flux, Infobulle, Interrupteur, Pastille, Texte, demander_texte,
+                       dialogue, ecrire, journal)
 from . import Page
 
 
@@ -62,6 +62,8 @@ class Generer(Page):
                 continue
             for i, o in enumerate(options):
                 self.ligne_option(carte.corps, o, premiere=i == 0)
+            if cle == "carte_ennemis":
+                self._fichiers_ennemis(carte.corps)
         self.onglets_sections = {}
         for cle in ["carte_partie"] + [k for k in self.sections if k != "carte_partie"]:
             onglet = tk.Label(ancres, text=t(TITRES_SECTIONS.get(cle, cle)), font=P(10, "bold"), fg=C["texte"],
@@ -535,6 +537,90 @@ class Generer(Page):
     def etat_change(self, etat):
         if hasattr(self, "b_generer"):
             self.rafraichir()
+        if hasattr(self, "pastille_ennemis"):
+            self._etat_ennemis(etat)
+
+    # ------------------------------------------------------------------ fichiers des ennemis
+    def _fichiers_ennemis(self, parent):
+        """Fichiers des ennemis (17/12/2026, déplacés de l'Accueil à l'onglet Ennemis à la demande de Jojo) : extraits du
+        jeu du joueur pour les ennemis aléatoires, comme le patch de Benn Powell (fichiers_ennemis.py)."""
+        P, t = self.P, self.t
+        cadre = tk.Frame(parent, bg=C["panneau"])
+        cadre.pack(fill="x", padx=18, pady=(4, 16))
+        tk.Label(cadre, text=t("ennemis_fichiers_titre"), font=P(10, "bold"), bg=C["panneau"], fg=C["texte"],
+                 anchor="w").pack(fill="x")
+        self.pastille_ennemis = Pastille(cadre, P, t("ennemis_etat_absent"), "neutre")
+        self.pastille_ennemis.pack(anchor="w", pady=(6, 0))
+        Texte(cadre, P, t("ennemis_fichiers_note"), fg=C["discret"], taille=9).pack(fill="x", pady=(8, 0))
+        ligne = tk.Frame(cadre, bg=C["panneau"])
+        ligne.pack(fill="x", pady=(10, 0))
+        self.b_ennemis = Bouton(ligne, P, t("ennemis_extraire"), self.extraire_ennemis)
+        self.b_ennemis.pack(side="left")
+        self.b_ennemis_retirer = Bouton(ligne, P, "", self.retirer_ennemis, genre="fantome", icone_="supprimer")
+        self.b_ennemis_retirer.pack(side="left", padx=(8, 0))
+        Infobulle(self.b_ennemis_retirer, P, t("ennemis_retirer"))
+        self._ennemis_occupe = False
+        self._etat_ennemis(getattr(self.app, "etat", None))
+
+    def _garde(self):
+        """Jamais d'écriture dans le dossier du jeu pendant qu'il tourne."""
+        if systeme.jeu_lance():
+            self.app.toast(self.t("install_jeu_lance"), "danger")
+            return False
+        return True
+
+    def _etat_ennemis(self, e):
+        if self._ennemis_occupe or e is None:
+            return
+        r = systeme.etat_fichiers_ennemis(e.dossier) if e.trouve else None
+        n, total = r or (0, 0)
+        if not r or n == 0:
+            self.pastille_ennemis.regler(self.t("ennemis_etat_absent"), "neutre")
+        elif n >= total:
+            self.pastille_ennemis.regler(self.t("ennemis_etat_ok", n=n), "ok")
+        else:
+            self.pastille_ennemis.regler(self.t("ennemis_etat_partiel", n=n, total=total), "alerte")
+        self.b_ennemis.actif(bool(r) and n < total)
+        self.b_ennemis_retirer.actif(bool(r) and n > 0)
+        ok = bool(r) and n >= total             # options Ennemis grisées sans tous les fichiers (Jojo, 17/12/2026)
+        if getattr(self.m, "fichiers_ennemis_ok", False) != ok:
+            self.m.fichiers_ennemis_ok = ok
+            self.rafraichir()
+
+    def extraire_ennemis(self):
+        if not self._garde():
+            return
+        self._ennemis_occupe = True
+        self.b_ennemis.actif(False)
+        self.b_ennemis_retirer.actif(False)
+
+        def progres(n, total):            # appelé dans le fil de travail : l'affichage passe par Tk
+            self.after(0, lambda: self.pastille_ennemis.regler(self.t("ennemis_en_cours", n=n, total=total),
+                                                               "chargement"))
+        self.app.executer(systeme.installer_fichiers_ennemis, self._fin_ennemis, self.app.etat.dossier, progres)
+
+    def _fin_ennemis(self, r):
+        self._ennemis_occupe = False
+        if isinstance(r, systeme.JeuLance):
+            self.app.toast(self.t("install_jeu_lance"), "danger")
+        elif isinstance(r, Exception):
+            self.app.toast(str(r), "danger")
+        elif r["erreurs"]:
+            self.app.toast(self.t("ennemis_erreurs", n=len(r["erreurs"])), "alerte")
+        else:
+            self.app.toast(self.t("ennemis_extraits", n=r["crees"]), "ok")
+        self.app.actualiser_etat()
+
+    def retirer_ennemis(self):
+        if not self._garde() or not dialogue(self.app, self.t("ennemis_retirer"), self.t("ennemis_confirmer_retirer"),
+                                             self.t("ennemis_retirer"), self.t("annuler"), "danger"):
+            return
+        try:
+            n = systeme.retirer_fichiers_ennemis(self.app.etat.dossier)
+            self.app.toast(self.t("ennemis_retires", n=n), "ok")
+        except (OSError, systeme.JeuLance) as e:
+            self.app.toast(str(e) or self.t("install_jeu_lance"), "danger")
+        self.app.actualiser_etat()
 
     # ------------------------------------------------------------------ génération
     def ouvrir_seeds(self):

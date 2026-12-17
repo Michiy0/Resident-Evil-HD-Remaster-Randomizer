@@ -105,6 +105,8 @@ FICHIERS = {
     "Randomizer/client_archipelago.py": "Randomizer/client_archipelago.py",  # client Archipelago (onglet)
     "Randomizer/modele_archipelago.py": "Randomizer/modele_archipelago.py",  # pièce au logo (objets Archipelago)
     "Randomizer/archipelago_donnees.json": "Randomizer/archipelago_donnees.json",  # lieux / objets (construire_apworld)
+    "Randomizer/fichiers_ennemis.py": "Randomizer/fichiers_ennemis.py",  # extraction des fichiers des ennemis
+    "Randomizer/fichiers_ennemis.json": "Randomizer/fichiers_ennemis.json",  # liste (noms + MD5, aucun fichier Capcom)
     "Randomizer/re_hd_remaster.apworld": "Randomizer/re_hd_remaster.apworld",  # monde Archipelago (bouton d'installation)
     "Randomizer/noms_jeu.py": "Randomizer/noms_jeu.py",
     "images/progression.svg": "images/progression.svg",

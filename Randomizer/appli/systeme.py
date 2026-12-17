@@ -281,6 +281,30 @@ def retirer_seed(dossier):
     (Path(dossier) / gen.NOM_SEED_JEU).unlink(missing_ok=True)
 
 
+def installer_fichiers_ennemis(dossier, progres=None):
+    """Extrait les fichiers des ennemis depuis les archives du jeu (fichiers_ennemis.py). Refuse si le jeu tourne."""
+    if jeu_lance():
+        raise JeuLance()
+    import fichiers_ennemis
+    return fichiers_ennemis.installer(dossier, progres)
+
+
+def retirer_fichiers_ennemis(dossier):
+    if jeu_lance():
+        raise JeuLance()
+    import fichiers_ennemis
+    return fichiers_ennemis.retirer(dossier)
+
+
+def etat_fichiers_ennemis(dossier):
+    """(présents, total), ou None si la liste manque ou si le dossier du jeu n'est pas connu."""
+    try:
+        import fichiers_ennemis
+        return fichiers_ennemis.etat(dossier) if dossier else None
+    except (OSError, ValueError, ImportError):
+        return None
+
+
 def ouvrir(chemin):
     if SOUS_WINDOWS:
         os.startfile(chemin)

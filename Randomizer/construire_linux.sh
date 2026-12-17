@@ -29,6 +29,7 @@ fi
     --add-data "$RES/steam_jaquette.png:." --add-data "$RES/steam_banniere.png:." \
     --add-data "$RES/steam_fond.png:." --add-data "$RES/steam_logo.png:." --add-data "$RES/manette_steam_deck.vdf:." \
     --add-data "$RES/archipelago_donnees.json:." \
+    --add-data "$RES/fichiers_ennemis.json:." --hidden-import fichiers_ennemis \
     --add-data "$RES/re_hd_remaster.apworld:." \
     "$ICI/lancer.pyw"
 echo "OK : $ICI/dist/Resident Evil HD Remaster Randomizer"

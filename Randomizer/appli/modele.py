@@ -33,6 +33,7 @@ class Option:
     defaut: bool = False
     yaml: str = None               # nom dans le .yaml Archipelago
     colle: bool = False            # pas de trait au-dessus : suite de l'option précédente (même objet)
+    fichiers_ennemis: bool = False # grisée tant que les fichiers des ennemis ne sont pas installés (Jojo, 17/12/2026)
 
 
 # Jojo, 12/12/2026 : plus de section « Options » ; « Objets visibles par terre » rejoint Personnage et difficulté,
@@ -72,7 +73,8 @@ SECTIONS = {
     "carte_fun": [
         Option("armes_bonus", "armes_bonus", "note_armes_bonus_fun", liste="bonus"),
         Option("capsule", "capsule_pleine", "note_capsule_pleine", "danger", yaml="full_capsule")],    # explose : en rouge (Jojo)
-    "carte_ennemis": [Option("ennemis", "ennemis_aleatoires", a_venir=True)],
+    "carte_ennemis": [Option("ennemis", "ennemis_aleatoires", "note_ennemis_fichiers", a_venir=True,
+                             fichiers_ennemis=True)],
     "carte_portes": [Option("portes", "portes_aleatoires", "note_portes", a_venir=True)],
 }
 TOUTES = {o.var: o for options in SECTIONS.values() for o in options}
@@ -166,6 +168,8 @@ class Modele:
         o = TOUTES[nom]
         if o.a_venir or (o.perso and o.perso != self.personnage.get()):
             return False
+        if o.fichiers_ennemis and not getattr(self, "fichiers_ennemis_ok", False):
+            return False                   # fichiers des ennemis absents du jeu : la pièce planterait
         return all(any(self.vars[x].get() for x in r.split("|")) for r in o.requiert)
 
     def actives(self):
