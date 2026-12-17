@@ -29,8 +29,15 @@ class Projet(Page):
         self.releve = tk.BooleanVar(self, self.app.etat.releve)
         self.inter = Interrupteur(ligne, self.releve)
         self.inter.pack(side="right")
-        tk.Label(ligne, text=t("releve_case"), font=P(10, "bold"), fg=C["texte"], bg=C["panneau"]).pack(side="left")
+        self.libelle_releve = tk.Label(ligne, text=t("releve_case"), font=P(10, "bold"), fg=C["texte"], bg=C["panneau"])
+        self.libelle_releve.pack(side="left")
         self.releve.trace_add("write", lambda *_: self.basculer_releve())
+        # pas de mode relevé avec une seed installée (Jojo et Nefer, 17/12/2026 : une seed d'une autre difficulté,
+        # restée dans le jeu, coupait la note des objets ramassés) : il faut d'abord retirer la seed
+        self.note_seed = Texte(r.corps, P, t("releve_seed_installee"), fg=C["danger"], taille=9)
+        self.note_seed.pack(fill="x", pady=(0, 4))
+        self.note_seed.pack_forget()
+        self._apres_ligne = ligne
         Texte(r.corps, P, t("releve_prevention"), fg=C["ambre"], taille=9).pack(fill="x")
         for etape in ("etape1", "etape2", "etape3", "etape4", "releve_saccade"):
             Texte(r.corps, P, t(etape), fg=C["discret"], taille=9).pack(fill="x", pady=1)
@@ -63,12 +70,25 @@ class Projet(Page):
             self.releve.set(e.releve)
             self._sans_ecrire = False
         if hasattr(self, "inter"):
-            self.inter.actif(e.trouve)
+            # seed installée : la case ne peut plus être cochée (décocher reste possible)
+            permis = e.trouve and (not e.seed or self.releve.get())
+            self.inter.actif(permis)
+            self.libelle_releve.configure(fg=C["texte"] if permis else C["grise"])
+            if e.seed and not self.note_seed.winfo_manager():
+                self.note_seed.pack(fill="x", pady=(0, 4), after=self._apres_ligne)
+            elif not e.seed:
+                self.note_seed.pack_forget()
 
     def basculer_releve(self):
         if getattr(self, "_sans_ecrire", False):
             return
         actif = self.releve.get()
+        if actif and self.app.etat.seed:              # seed installée : refusé (voir etat_change)
+            self.app.toast(self.t("releve_seed_installee"), "danger")
+            self._sans_ecrire = True
+            self.releve.set(False)
+            self._sans_ecrire = False
+            return
         try:
             systeme.ecrire_ini(self.app.etat.dossier, "Releve", "1" if actif else None)
         except (OSError, systeme.JeuLance) as e:

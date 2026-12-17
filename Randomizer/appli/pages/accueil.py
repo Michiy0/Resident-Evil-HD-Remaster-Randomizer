@@ -64,9 +64,9 @@ class Accueil(Page):
         self.b_generer = Bouton(actions, P, t("aller_generer"), lambda: self.app.afficher("generer"),
                                 genre="primaire", icone_="generer")
         self.b_generer.pack(side="left")
-        self.b_suppr = Bouton(actions, P, "", self.retirer_seed, genre="fantome", icone_="supprimer")
+        # bouton rouge avec son texte (Nefer, 17/12/2026 : la petite corbeille seule ne se voyait pas)
+        self.b_suppr = Bouton(actions, P, t("supprimer_seed"), self.retirer_seed, genre="danger", icone_="supprimer")
         self.b_suppr.pack(side="left", padx=(8, 0))
-        Infobulle(self.b_suppr, P, t("supprimer_seed"))
 
         # Proton (Linux / Steam Deck seulement) ; « Ajouter à Steam » est dans la barre latérale (Jojo, 12/12/2026)
         if systeme.SOUS_LINUX:

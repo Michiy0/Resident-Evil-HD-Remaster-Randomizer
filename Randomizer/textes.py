@@ -3906,6 +3906,14 @@ T.update({
     "ennemis_retires": ("Fichiers des ennemis retirés ({n}).", "Enemy files removed ({n}).",
                         "敵のファイルを削除しました（{n}）。", "Archivos de enemigos quitados ({n}).",
                         "Arquivos dos inimigos removidos ({n}).", "Файлы врагов удалены ({n}).", "敌人文件已移除（{n}）。"),
+    "releve_seed_installee": (
+        "Une seed est installée : retire-la d'abord (page Accueil, bouton « Supprimer la seed installée ») pour activer le mode relevé.",
+        "A seed is installed: remove it first (Home page, \"Remove the installed seed\" button) to enable survey mode.",
+        "シードがインストールされています。調査モードを有効にするには、先に削除してください（ホーム画面の「インストール済みのシードを削除」ボタン）。",
+        "Hay una seed instalada: quítala primero (página Inicio, botón «Eliminar la seed instalada») para activar el modo registro.",
+        "Há uma seed instalada: remova-a primeiro (página Início, botão \"Remover a seed instalada\") para ativar o modo de registro.",
+        "Установлен сид: сначала удали его (страница «Главная», кнопка «Удалить установленный сид»), чтобы включить режим записи.",
+        "已安装种子：请先移除它（主页的“删除已安装的种子”按钮），才能启用记录模式。"),
     "note_ennemis_fichiers": ("Demande les fichiers des ennemis (bouton ci-dessous) : sans eux, l'option reste grisée.",
                               "Requires the enemy files (button below): without them, the option stays greyed out.",
                               "敵のファイルが必要です（下のボタン）。ない場合、このオプションは選択できません。",
@@ -3937,6 +3945,9 @@ ALLEMAND_ITALIEN.update({
     "ennemis_erreurs": ("Extraktion unvollständig: {n} Datei(en) im Spiel nicht gefunden.",
                         "Estrazione incompleta: {n} file non trovati nel gioco."),
     "ennemis_retires": ("Gegnerdateien entfernt ({n}).", "File dei nemici rimossi ({n})."),
+    "releve_seed_installee": (
+        "Ein Seed ist installiert: entferne ihn zuerst (Seite „Start“, Schaltfläche „Installierten Seed entfernen“), um den Erfassungsmodus zu aktivieren.",
+        "È installato un seed: rimuovilo prima (pagina Home, pulsante «Rimuovi il seed installato») per attivare la modalità rilevamento."),
     "note_ennemis_fichiers": ("Benötigt die Gegnerdateien (Schaltfläche unten): ohne sie bleibt die Option ausgegraut.",
                               "Richiede i file dei nemici (pulsante sotto): senza di essi l'opzione resta disattivata."),
     "ennemis_confirmer_retirer": (
