@@ -1,0 +1,1086 @@
+"""Thèmes de saison (Jojo, 16-17/12/2026) : décorations animées et icônes des boutons de thème.
+
+  - Noël : guirlande électrique en haut de la fenêtre (ampoules qui clignotent) et neige sur toute la fenêtre
+    (Windows ; ailleurs, dans la barre latérale).
+  - Halloween : guirlande de citrouilles-lanternes dont la bougie vacille, pluie de sang (traits rouges fins) sur
+    toute la fenêtre (Windows), et une araignée qui descend au bout de son
+    fil dans la barre latérale (les chauves-souris ont été retirées : trop envahissantes, Jojo 17/12/2026).
+Tout est dessiné sur des Canvas (Tk ne sait pas superposer un dessin transparent sur des widgets) ; les animations
+s'arrêtent d'elles-mêmes quand leur Canvas est détruit (changement de langue ou de thème)."""
+import math
+import random
+import tkinter as tk
+
+from .theme import C, melange
+
+AMPOULES = ("#ff4d4d", "#ffd43b", "#3dd68c", "#5aa9ff", "#ff8fc7")
+
+
+def _donnees(largeur, hauteur, pixel):
+    """Texte des pixels pour PhotoImage.put (calcul pur, possible hors du fil de Tk)."""
+    return " ".join("{" + " ".join(pixel(x + .5, y + .5) for x in range(largeur)) + "}" for y in range(hauteur))
+
+
+def _image(largeur, hauteur, pixel):
+    """PhotoImage calculée pixel par pixel : pixel(px, py) -> couleur « #rrggbb » (centres de pixels)."""
+    img = tk.PhotoImage(width=largeur, height=hauteur)
+    img.put(_donnees(largeur, hauteur, pixel))
+    return img
+
+
+def _rgb(couleur):
+    return int(couleur[1:3], 16), int(couleur[3:5], 16), int(couleur[5:7], 16)
+
+
+def _png(largeur, hauteur, pixel):
+    """Image PNG en base64 avec vraie transparence par pixel : pixel(px, py) -> (r, v, b, alpha 0-1). Tk l'affiche
+    par-dessus le reste du Canvas sans fond rectangulaire (personnages qui se croisent). Calcul pur : possible hors
+    du fil de Tk."""
+    import base64
+    import struct
+    import zlib
+    brut = bytearray()
+    for y in range(hauteur):
+        brut.append(0)
+        for x in range(largeur):
+            r, v, b, a = pixel(x + .5, y + .5)
+            brut += bytes((round(r), round(v), round(b), round(255 * max(0., min(1., a))))) if a > 0 else b"\0\0\0\0"
+
+    def bloc(type_, donnees):
+        return struct.pack(">I", len(donnees)) + type_ + donnees + struct.pack(">I", zlib.crc32(type_ + donnees))
+    return base64.b64encode(b"\x89PNG\r\n\x1a\n" + bloc(b"IHDR", struct.pack(">IIBBBBB", largeur, hauteur, 8, 6, 0, 0, 0))
+                            + bloc(b"IDAT", zlib.compress(bytes(brut))) + bloc(b"IEND", b"")).decode("ascii")
+
+
+def _composer(couches, x, y, distance):
+    """Couches ((r, v, b), formes) de l'arrière vers l'avant au point (x, y) -> (r, v, b, alpha)."""
+    R = V = B = A = 0.
+    for (r, v, b), formes in couches:
+        a = _couvre(distance(x, y, **formes))
+        if a:
+            R, V, B, A = r * a + R * (1 - a), v * a + V * (1 - a), b * a + B * (1 - a), a + A * (1 - a)
+    return (R / A, V / A, B / A, A) if A else (0, 0, 0, 0)
+
+
+def _couvre(d):
+    return min(max(.5 - d, 0), 1)
+
+
+# Goutte de sang (Jojo, 17/12/2026 : l'ancienne n'était pas belle) : vraie forme de larme (profil
+# x = sin t · sin^m(t/2)), bas bien rond, pointe fine ; ombrée du rouge sombre (bords) au rouge vif (cœur), avec un
+# reflet net en haut à gauche du ventre. Couverture calculée par suréchantillonnage 4 × 4 : bords lissés partout.
+_M = 1.6
+_K = max((1 - y * y) ** .5 * ((1 - y) / 2) ** (_M / 2) for y in (i / 500 - 1 for i in range(1001)))
+
+
+def _dans_goutte(x, y, l, h):
+    yn = 1 - 2 * y / h                                          # 1 : pointe (en haut), -1 : bas
+    if not -1 < yn < 1:
+        return False
+    return abs(x - l / 2) <= l / 2 * (1 - yn * yn) ** .5 * ((1 - yn) / 2) ** (_M / 2) / _K
+
+
+def goutte_pixel(x, y, l, h):
+    """(couverture 0-1, (r, v, b)) du point (x, y) d'une goutte de l × h (pointe en haut)."""
+    n = sum(_dans_goutte(x + (i - 1.5) / 4, y + (j - 1.5) / 4, l, h) for i in range(4) for j in range(4))
+    if not n:
+        return 0, (0, 0, 0)
+    d = (((x - l * .42) / (l * .55)) ** 2 + ((y - h * .66) / (h * .42)) ** 2) ** .5
+    t = max(0., min(1., 1 - d)) ** .7                           # 1 au cœur, 0 sur les bords
+    rgb = [a + (b - a) * t for a, b in zip((96, 4, 12), (222, 26, 40))]
+    rf = (((x - l * .33) / (l * .12)) ** 2 + ((y - h * .63) / (h * .11)) ** 2) ** .5
+    k = max(0., min(1., (1 - rf) * 1.8)) * (.3 + .5 * min(1, l / 24))   # reflet, discret sur les petites gouttes
+    rgb = [a + (255 - a) * k for a in rgb]
+    return n / 16, tuple(round(c) for c in rgb)
+
+
+class Guirlande(tk.Canvas):
+    """Fil qui pend en arcs sur toute la largeur. Noël : ampoules qui changent de couleur à tour de rôle ; Halloween :
+    citrouilles-lanternes dont la bougie vacille. Fil et lanternes sont des images lissées (les ovales et les lignes
+    du Canvas ne le sont pas : crénelés). Les lanternes tiennent entières dans la hauteur de la bande."""
+    PAS, ARC, HAUT = 46, 6, 3                                   # haut du fil, creux des arcs
+    TAILLE = {"noel": (18, 20), "halloween": (20, 20)}          # taille des images des lanternes
+    _sprites = {}                                               # cache partagé
+
+    def __init__(self, parent, saison):
+        self.saison = saison
+        self.hauteur = self.HAUT + self.ARC + self.TAILLE[saison][1] + 1
+        super().__init__(parent, height=self.hauteur, bg=C["fond"], highlightthickness=0, borderwidth=0)
+        self.tour, self.items, self._attente, self.flammes = 0, [], None, {}
+        self.bind("<Configure>", lambda _: self._plus_tard())
+        self.after(700, self.clignoter)
+
+    def _y(self, x):
+        return self.HAUT + self.ARC * abs(math.sin(math.pi * x / (self.PAS * 3)))
+
+    def _plus_tard(self):                                       # pendant un redimensionnement : une seule fois
+        if self._attente:
+            self.after_cancel(self._attente)
+        self._attente = self.after(120, self.dessiner)
+
+    def dessiner(self):
+        self._attente = None
+        largeur = self.winfo_width()
+        if largeur < 10:
+            return
+        fond, fil = C["fond"], melange(C["fond"], "#8a8f99", .55)
+        ys = [self._y(x + .5) for x in range(largeur)]
+
+        def pixel_fil(px, py):                                  # trait de 1,4 px, lissé verticalement
+            y = ys[int(px)]
+            pente = abs(ys[min(int(px) + 1, largeur - 1)] - y)
+            return melange(fond, fil, _couvre(abs(py - y) / (1 + pente * pente) ** .5 - .7))
+        self._fond = _image(largeur, self.hauteur, pixel_fil)
+        self.delete("all")
+        self.create_image(0, 0, image=self._fond, anchor="nw")
+        self.items = []
+        for i, x in enumerate(range(self.PAS // 2, largeur, self.PAS)):
+            self.items.append((self.create_image(x, round(self._y(x)) - 1, anchor="n"), i))
+        self.colorer()
+
+    @classmethod
+    def ampoule(cls, couleur, allumee, fond):
+        """Douille grise, ampoule en goutte, halo doux si elle est allumée ; 18 × 20 px."""
+        cle = ("ampoule", couleur, allumee, fond)
+        if cle not in cls._sprites:
+            teinte = couleur if allumee else melange(fond, couleur, .3)
+
+            def pixel(px, py):
+                c = fond
+                if allumee:                                     # halo
+                    d = ((px - 9) ** 2 + ((py - 11) * .85) ** 2) ** .5
+                    c = melange(c, couleur, max(0, .3 * (1 - d / 9)))
+                douille = max(abs(px - 9) - 1.8, abs(py - 3.5) - 2.2)
+                c = melange(c, "#6b707a", _couvre(douille))
+                corps = ((px - 9) ** 2 / 3.8 ** 2 + (py - 11.5) ** 2 / 5.4 ** 2) ** .5 * 3.8 - 3.8
+                c = melange(c, teinte, _couvre(corps))
+                if allumee:                                     # petit reflet
+                    c = melange(c, "#ffffff", _couvre(((px - 7.8) ** 2 + (py - 9.5) ** 2) ** .5 - 1) * .55)
+                return c
+            cls._sprites[cle] = _image(18, 20, pixel)
+        return cls._sprites[cle]
+
+    @classmethod
+    def citrouille(cls, flamme, fond):
+        """Citrouille-lanterne (tige, côtes, yeux et bouche éclairés) ; flamme de 0 (éteinte) à 3 ; 20 × 20 px."""
+        cle = ("citrouille", flamme, fond)
+        if cle not in cls._sprites:
+            f = flamme / 3
+            peau = melange("#b8480c", "#ff8424", .35 + .45 * f)
+            sillon = melange(peau, "#000000", .3)
+            lueur = melange("#3a1806", "#ffd447", .25 + .75 * f)
+
+            def ellipse(px, py, cx, cy, rx, ry):
+                return (((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2) ** .5 * min(rx, ry) - min(rx, ry)
+
+            def pixel(px, py):
+                c = fond
+                d = ((px - 10) ** 2 + (py - 12.5) ** 2) ** .5    # halo orangé, plus fort quand la flamme monte
+                c = melange(c, "#ff7a1a", max(0, (.12 + .2 * f) * (1 - d / 10)))
+                tige = max(abs(px - 10.4) - 1.1, abs(py - 3.2) - 2.2)
+                c = melange(c, "#5d8a3a", _couvre(tige))
+                corps = min(ellipse(px, py, 10, 12.4, 4.4, 6.3), ellipse(px, py, 6.9, 12.8, 3.8, 5.5),
+                            ellipse(px, py, 13.1, 12.8, 3.8, 5.5))
+                dedans = _couvre(corps)
+                c = melange(c, peau, dedans)
+                for sx in (7.9, 12.1):                          # côtes
+                    c = melange(c, sillon, _couvre(abs(px - sx) - .35) * _couvre(corps + 1.4) * .7)
+                yeux = min(ellipse(px, py, 7.9, 10.8, 1.3, 1.1), ellipse(px, py, 12.1, 10.8, 1.3, 1.1))
+                bouche = max(ellipse(px, py, 10, 14.2, 3.4, 1.9), 13.9 - py)   # demi-lune
+                c = melange(c, lueur, _couvre(min(yeux, bouche)) * dedans)
+                return c
+            cls._sprites[cle] = _image(20, 20, pixel)
+        return cls._sprites[cle]
+
+    def colorer(self):
+        fond = C["fond"]
+        for item, i in self.items:
+            if self.saison == "halloween":
+                image = self.citrouille(self.flammes.get(i, 3), fond)
+            else:
+                couleur = AMPOULES[(i + self.tour) % len(AMPOULES)]
+                allumee = (i + self.tour) % 3 != 0              # une ampoule sur trois s'éteint à chaque tour
+                image = self.ampoule(couleur, allumee, fond)
+            self.itemconfigure(item, image=image)
+
+    def clignoter(self):
+        if not self.winfo_exists():
+            return
+        self.tour += 1
+        if self.saison == "halloween":                          # bougies : vacillent, s'éteignent parfois un instant
+            for _, i in self.items:
+                self.flammes[i] = random.choices((0, 1, 2, 3), (1, 4, 10, 18))[0]
+            self.colorer()
+            self.after(170, self.clignoter)
+        else:
+            self.colorer()
+            self.after(650, self.clignoter)
+
+
+class NeigeFenetre:
+    """Neige (Noël) ou gouttes de sang (Halloween) sur TOUTE la fenêtre (Windows) : une fenêtre transparente posée sur
+    l'appli (fenêtre « en couches », transparence par pixel : dessin lissé), que les clics traversent, qui suit la
+    fenêtre et reste juste au-dessus d'elle. Flocons et gouttes sont de petites images précalculées (alpha
+    prémultiplié), copiées à chaque image (25 / s)."""
+
+    def __init__(self, app, sang=False):
+        self.sang = sang
+        nombre = 55 if sang else 90
+        import ctypes
+        from ctypes import wintypes as wt
+        self.ct, self.wt, self.app = ctypes, wt, app
+        self.u32, self.gdi = ctypes.windll.user32, ctypes.windll.gdi32
+        # types des fonctions Windows utilisées (les poignées sont des entiers 64 bits : sans ça, ctypes les tronque)
+        vp = ctypes.c_void_p
+        for dll, nom, args, retour in (
+                (self.u32, "GetParent", (wt.HWND,), wt.HWND), (self.u32, "GetDC", (wt.HWND,), wt.HDC),
+                (self.u32, "ReleaseDC", (wt.HWND, wt.HDC), ctypes.c_int),
+                (self.u32, "GetWindowLongW", (wt.HWND, ctypes.c_int), ctypes.c_long),
+                (self.u32, "SetWindowLongW", (wt.HWND, ctypes.c_int, ctypes.c_long), ctypes.c_long),
+                (self.u32, "ShowWindow", (wt.HWND, ctypes.c_int), wt.BOOL),
+                (self.u32, "IsWindowVisible", (wt.HWND,), wt.BOOL),
+                (self.u32, "UpdateLayeredWindow", (wt.HWND, wt.HDC, vp, vp, wt.HDC, vp, wt.DWORD, vp, wt.DWORD),
+                 wt.BOOL),
+                (self.gdi, "CreateCompatibleDC", (wt.HDC,), wt.HDC), (self.gdi, "DeleteDC", (wt.HDC,), wt.BOOL),
+                (self.gdi, "CreateDIBSection", (wt.HDC, vp, wt.UINT, ctypes.POINTER(vp), wt.HANDLE, wt.DWORD),
+                 wt.HBITMAP),
+                (self.gdi, "SelectObject", (wt.HDC, wt.HGDIOBJ), wt.HGDIOBJ),
+                (self.gdi, "DeleteObject", (wt.HGDIOBJ,), wt.BOOL)):
+            fonction = getattr(dll, nom)
+            fonction.argtypes, fonction.restype = args, retour
+        self.haut = tk.Toplevel(app)
+        self.haut.overrideredirect(True)
+        self.haut.geometry("1x1+0+0")
+        self.haut.update_idletasks()
+        self.hwnd = self.u32.GetParent(self.haut.winfo_id())
+        style = self.u32.GetWindowLongW(self.hwnd, -20)        # GWL_EXSTYLE
+        # en couches, traversée par les clics, hors barre des tâches, jamais active
+        self.u32.SetWindowLongW(self.hwnd, -20, style | 0x80000 | 0x20 | 0x80 | 0x08000000)
+        principale = self.u32.GetParent(app.winfo_id())
+        self.u32.SetWindowLongPtrW.argtypes = (wt.HWND, ctypes.c_int, ctypes.c_ssize_t)
+        self.u32.SetWindowLongPtrW(self.hwnd, -8, principale)   # propriétaire : reste juste au-dessus de l'appli
+        self.dc_ecran = self.u32.GetDC(None)
+        self.dc = self.gdi.CreateCompatibleDC(self.dc_ecran)
+        self.bits, self.taille, self.bitmap = None, (0, 0), None
+        if sang:
+            self.sprites = {m: self._trait(m) for m in ((18, 1.4, .65), (24, 1.6, .75), (30, 1.7, .82), (38, 1.9, .9))}
+        else:
+            self.sprites = {r: self._sprite(r) for r in (1.2, 1.6, 2.0, 2.5, 3.0)}
+        self.flocons = []
+        self.nombre = nombre
+        self.actif = True
+        self.haut.deiconify()
+        self.tour()
+
+    @staticmethod
+    def _sprite(rayon):
+        """Flocon lissé, blanc légèrement transparent, BGRA prémultiplié : (côté, [lignes en bytes])."""
+        cote = int(rayon * 2 + 3)
+        c = cote / 2
+        lignes = []
+        for y in range(cote):
+            ligne = bytearray()
+            for x in range(cote):
+                a = _couvre(((x + .5 - c) ** 2 + (y + .5 - c) ** 2) ** .5 - rayon) * .85
+                v = round(255 * a)
+                ligne += bytes((v, v, v, v))
+            lignes.append(bytes(ligne))
+        return cote, lignes
+
+    @staticmethod
+    def _trait(modele):
+        """Pluie de sang (Jojo, 17/12/2026) : un trait rouge fin, vertical, qui s'efface vers le haut ; lissé sur
+        les côtés (position au sous-pixel). BGRA prémultiplié : (largeur, [lignes en bytes])."""
+        longueur, epaisseur, opacite = modele
+        largeur, cx = 4, 2.0
+        lignes = []
+        for y in range(longueur):
+            fondu = ((y + .5) / longueur) ** 1.6 * opacite        # transparent en haut, plein en bas
+            ligne = bytearray()
+            for x in range(largeur):
+                a = max(0., min(1., epaisseur / 2 + .5 - abs(x + .5 - cx))) * fondu
+                r, v, b = 205, 22, 34
+                ligne += bytes((round(b * a), round(v * a), round(r * a), round(255 * a)))
+            lignes.append(bytes(ligne))
+        return largeur, lignes
+
+    def _preparer(self, l, h):
+        if (l, h) == self.taille:
+            return
+        ct, wt = self.ct, self.wt
+
+        class BMI(ct.Structure):
+            _fields_ = [("biSize", wt.DWORD), ("biWidth", wt.LONG), ("biHeight", wt.LONG), ("biPlanes", wt.WORD),
+                        ("biBitCount", wt.WORD), ("biCompression", wt.DWORD), ("biSizeImage", wt.DWORD),
+                        ("biXPelsPerMeter", wt.LONG), ("biYPelsPerMeter", wt.LONG), ("biClrUsed", wt.DWORD),
+                        ("biClrImportant", wt.DWORD)]
+        bmi = BMI(ct.sizeof(BMI), l, -h, 1, 32, 0, 0, 0, 0, 0, 0)     # de haut en bas, 32 bits
+        bits = ct.c_void_p()
+        bitmap = self.gdi.CreateDIBSection(self.dc, ct.byref(bmi), 0, ct.byref(bits), None, 0)
+        ancien = self.gdi.SelectObject(self.dc, bitmap)
+        if self.bitmap:
+            self.gdi.DeleteObject(self.bitmap)
+        elif ancien:
+            pass
+        self.bitmap, self.bits, self.taille = bitmap, bits.value, (l, h)
+        if not self.flocons:
+            for _ in range(self.nombre):
+                self.flocons.append([random.uniform(0, l), random.uniform(0, h), random.choice(list(self.sprites)),
+                                     random.uniform(20, 30) if self.sang else random.uniform(0, 6.3)])
+
+    def tour(self):
+        if not self.actif:
+            return
+        try:
+            self._image()
+        except Exception:
+            self.fermer()                                       # jamais d'erreur à l'écran pour un décor
+            return
+        self.app.after(30 if self.sang else 40, self.tour)
+
+    def _image(self):
+        ct, app = self.ct, self.app
+        visible = app.winfo_viewable() and app.state() != "iconic"
+        if not visible:
+            self.u32.ShowWindow(self.hwnd, 0)
+            return
+        x, y, l, h = app.winfo_rootx(), app.winfo_rooty(), app.winfo_width(), app.winfo_height()
+        if l < 2 or h < 2:
+            return
+        self._preparer(l, h)
+        ct.memset(self.bits, 0, l * h * 4)
+        rangee = l * 4
+        for f in self.flocons:
+            rayon = f[2]
+            cote, lignes = self.sprites[rayon]
+            if self.sang:                                       # pluie : chute rapide, les longs traits plus vite
+                f[3] = min(f[3] + 1.5, 18 + rayon[0] * .8)      # px par image (33 / s) : ~1000 à 1200 px / s
+                f[1] += f[3]
+            else:
+                f[3] += .045
+                f[1] += .35 + rayon * .38                       # les gros flocons tombent plus vite
+                f[0] += math.sin(f[3]) * .45
+            if f[1] > h + 6:
+                f[0], f[1] = random.uniform(0, l), -len(lignes) - random.uniform(0, h * .6)
+                if self.sang:
+                    f[3] = random.uniform(12, 20)
+            fx, fy = int(f[0]), int(f[1])
+            if fx < 0 or fx + cote > l:
+                continue
+            for j, ligne in enumerate(lignes):
+                yy = fy + j
+                if 0 <= yy < h:
+                    ct.memmove(self.bits + yy * rangee + fx * 4, ligne, cote * 4)
+
+        class POINT(ct.Structure):
+            _fields_ = [("x", ct.c_long), ("y", ct.c_long)]
+
+        class SIZE(ct.Structure):
+            _fields_ = [("cx", ct.c_long), ("cy", ct.c_long)]
+        melange_ = (ct.c_ubyte * 4)(0, 0, 255, 1)              # AC_SRC_OVER, opacité 255, AC_SRC_ALPHA
+        self.u32.UpdateLayeredWindow(self.hwnd, self.dc_ecran, ct.byref(POINT(x, y)), ct.byref(SIZE(l, h)), self.dc,
+                                     ct.byref(POINT(0, 0)), 0, melange_, 2)
+        if not self.u32.IsWindowVisible(self.hwnd):
+            self.u32.ShowWindow(self.hwnd, 8)                   # SW_SHOWNA : montrée sans prendre le focus
+
+    def fermer(self):
+        self.actif = False
+        try:
+            self.haut.destroy()
+        except tk.TclError:
+            pass
+        try:
+            if self.bitmap:
+                self.gdi.DeleteObject(self.bitmap)
+            self.gdi.DeleteDC(self.dc)
+            self.u32.ReleaseDC(None, self.dc_ecran)
+        except Exception:
+            pass
+
+
+class Neige(tk.Canvas):
+    """Flocons qui tombent en se balançant (barre latérale)."""
+
+    def __init__(self, parent, nombre=34):
+        super().__init__(parent, bg=C["rail"], highlightthickness=0, borderwidth=0)
+        self.flocons = []
+        self.nombre = nombre
+        self.bind("<Configure>", lambda _: self.semer())
+        self.after(60, self.tomber)
+
+    def semer(self):
+        l, h = max(self.winfo_width(), 1), max(self.winfo_height(), 1)
+        if self.flocons:                                        # barre réduite ou dépliée : flocons ramenés dedans
+            for item, _, _ in self.flocons:
+                x0, y0, x1, y1 = self.coords(item)
+                if x0 > l:
+                    self.move(item, random.uniform(0, l) - x0, 0)
+            return
+        for _ in range(self.nombre):
+            r = random.uniform(1, 2.6)
+            x, y = random.uniform(0, l), random.uniform(0, h)
+            gris = melange(C["rail"], "#ffffff", random.uniform(.45, .9))
+            item = self.create_oval(x - r, y - r, x + r, y + r, fill=gris, outline="")
+            self.flocons.append([item, random.uniform(.4, 1.2) * r, random.uniform(0, 6.3)])
+
+    def tomber(self):
+        if not self.winfo_exists():
+            return
+        l, h = self.winfo_width(), self.winfo_height()
+        for f in self.flocons:
+            item, vitesse, phase = f
+            f[2] = phase + .05
+            self.move(item, math.sin(f[2]) * .4, vitesse)
+            x0, y0, x1, y1 = self.coords(item)
+            if y0 > h:                                          # retour en haut, à une place au hasard
+                self.move(item, random.uniform(0, l) - x0, -h - (y1 - y0) - random.uniform(0, 20))
+        self.after(50, self.tomber)
+
+
+class Araignee(tk.Canvas):
+    """Une petite araignée qui descend au bout de son fil dans la barre latérale, s'arrête, puis remonte."""
+    HAUTEUR = 18                                                # hauteur du dessin : cachée tout entière au-dessus
+
+    def __init__(self, parent):
+        super().__init__(parent, bg=C["rail"], highlightthickness=0, borderwidth=0)
+        self.cache = -self.HAUTEUR - 2
+        self.y, self.cible, self.attente, self.monte = float(self.cache), None, 60, False
+        self.fil = self.create_line(0, 0, 0, 0, fill=melange(C["rail"], "#d8cce3", .3))
+        self.bete = self.create_image(0, self.cache, image=self.sprite(C["rail"]), anchor="n")
+        self.after(80, self.bouger)
+
+    @staticmethod
+    def sprite(fond):
+        cle = ("araignee", fond)
+        if cle not in Guirlande._sprites:
+            corps_c = melange(fond, "#c9b6d9", .5)
+
+            def segment(px, py, a, b):
+                (ax, ay), (bx, by) = a, b
+                vx, vy = bx - ax, by - ay
+                k = max(0, min(1, ((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy)))
+                return ((px - ax - k * vx) ** 2 + (py - ay - k * vy) ** 2) ** .5
+
+            pattes = []
+            for s in (-1, 1):
+                for i in range(4):
+                    depart = (11 + 2 * s, 7 + 1.3 * i)
+                    genou = (11 + s * (5.5 + .4 * i), 2.5 + 3.2 * i)
+                    pied = (11 + s * (9 + .3 * i), 5.5 + 3.4 * i)
+                    pattes += [(depart, genou), (genou, pied)]
+
+            def pixel(px, py):
+                c = fond
+                d = min(segment(px, py, a, b) for a, b in pattes) - .5
+                c = melange(c, corps_c, _couvre(d))
+                ventre = ((px - 11) ** 2 / 3.4 ** 2 + (py - 11.5) ** 2 / 4.2 ** 2) ** .5 * 3.4 - 3.4
+                tete = ((px - 11) ** 2 + (py - 5.6) ** 2) ** .5 - 2.3
+                c = melange(c, corps_c, _couvre(min(ventre, tete)))
+                for ox in (10.1, 11.9):
+                    c = melange(c, "#ff8a2a", _couvre(((px - ox) ** 2 + (py - 5) ** 2) ** .5 - .7))
+                return c
+            Guirlande._sprites[cle] = _image(22, 18, pixel)
+        return Guirlande._sprites[cle]
+
+    def bouger(self):
+        if not self.winfo_exists():
+            return
+        l, h = self.winfo_width(), self.winfo_height()
+        if h > 40:
+            if self.attente > 0:
+                self.attente -= 1
+            elif self.monte:                                    # remonte, puis reste cachée un moment
+                self.y -= 1.1
+                if self.y <= self.cache:
+                    self.monte, self.cible, self.attente = False, None, random.randint(120, 300)
+            else:
+                if self.cible is None:
+                    self.cible = random.uniform(h * .25, h - 30)
+                self.y += .6
+                if self.y >= self.cible:
+                    self.monte, self.attente = True, random.randint(80, 220)
+            x = l // 2                                          # au milieu de la barre
+            self.coords(self.fil, x, 0, x, max(self.y + 4, 0))
+            self.coords(self.bete, x, self.y)
+        self.after(40, self.bouger)
+
+
+
+def _segment(px, py, ax, ay, bx, by):
+    vx, vy = bx - ax, by - ay
+    k = max(0, min(1, ((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy)))
+    return ((px - ax - k * vx) ** 2 + (py - ay - k * vy) ** 2) ** .5
+
+
+class Traineau(tk.Canvas):
+    """Noël, pendant de l'araignée (Jojo, 17/12/2026) : de temps en temps, le traîneau du Père Noël tiré par deux
+    rennes (celui de tête au nez rouge) traverse la barre en galopant dans le ciel, en semant des étincelles
+    dorées qui s'éteignent derrière lui. Silhouettes lissées, deux images de galop, dans les deux sens."""
+    L, H = 66, 24                                               # taille du dessin
+
+    def __init__(self, parent):
+        super().__init__(parent, bg=C["rail"], highlightthickness=0, borderwidth=0)
+        self.item = self.create_image(-200, -200, anchor="nw")
+        self.etincelles = []                                    # [item, x, y, âge]
+        self.x, self.sens, self.base, self.tour, self.attente = 0.0, 1, 0.0, 0, 50
+        self.en_vol = False
+        self.after(80, self.bouger)
+
+    @classmethod
+    def dessin(cls, image_galop, sens, fond):
+        cle = ("traineau", image_galop, sens, fond)
+        if cle in Guirlande._sprites:
+            return Guirlande._sprites[cle]
+        silhouette = melange(fond, "#f0dca0", .85)              # silhouette crème dorée, comme sous la lune
+        rouge = "#ff4d4d"
+        traits, ronds, ellipses = [], [], []
+        # traîneau : caisse au dossier relevé, patin recourbé devant
+        traits += [(3, 19, 21, 19, .8), (21, 19, 23.5, 16.5, .8), (6, 16, 6, 19, .6), (17, 16, 17, 19, .6)]
+        ellipses += [(12, 13.5, 8, 3), (5.5, 10.5, 2.2, 4.5)]
+        # rênes
+        traits += [(14.5, 8.5, 33, 11, .35), (33, 11, 51, 11, .35)]
+        for x0, tete in ((30, False), (46, True)):
+            ellipses += [(x0 + 6, 13, 5.2, 2.7)]                 # corps
+            traits += [(x0 + 10, 12, x0 + 12.5, 8.5, 1.1)]       # cou
+            ellipses += [(x0 + 13.5, 8, 2.2, 1.6)]               # tête
+            traits += [(x0 + 12.5, 7, x0 + 11.5, 2.5, .45), (x0 + 11.8, 4.5, x0 + 9.8, 3.2, .4),
+                       (x0 + 13, 6.8, x0 + 14.3, 3, .45), (x0 + 13.8, 4.8, x0 + 15.8, 3.6, .4)]   # bois
+            traits += [(x0 + 1, 12, x0 - 1.5, 11, .6)]           # queue
+            if image_galop == 0:                                 # pattes tendues (galop)
+                traits += [(x0 + 9, 14.5, x0 + 13, 19, .6), (x0 + 8, 14.5, x0 + 11.5, 19.5, .6),
+                           (x0 + 3, 14.5, x0 - 1, 19, .6), (x0 + 2, 14.5, x0 - 2, 18.5, .6)]
+            else:                                                # pattes repliées
+                traits += [(x0 + 9, 14.5, x0 + 10.5, 18, .6), (x0 + 10.5, 18, x0 + 9, 19.5, .5),
+                           (x0 + 3, 14.5, x0 + 4.5, 18, .6), (x0 + 4.5, 18, x0 + 3, 19.5, .5)]
+            if tete:
+                ronds.append((x0 + 15.6, 8.6, 1.1, rouge))       # nez rouge
+
+        def pixel(px, py):
+            if sens < 0:
+                px = cls.L - px
+            d = 9.0
+            for ax, ay, bx, by, e in traits:
+                d = min(d, _segment(px, py, ax, ay, bx, by) - e)
+            for cx, cy, rx, ry in ellipses:
+                d = min(d, (((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2) ** .5 * min(rx, ry) - min(rx, ry))
+            # Père Noël en rouge (manteau, bonnet), barbe blanche, assis derrière le bord de la caisse
+            pere = min((((px - 12) / 3.3) ** 2 + ((py - 9.5) / 3.6) ** 2) ** .5 * 3.3 - 3.3,
+                       _segment(px, py, 12, 3.6, 8.2, 4.8) - 1.1)
+            c = melange(fond, "#e23b3b", _couvre(pere))
+            c = melange(c, "#f4efe6", _couvre(((px - 13) ** 2 + (py - 5.6) ** 2) ** .5 - 1.9))
+            c = melange(c, "#f4efe6", _couvre(((px - 7.8) ** 2 + (py - 5) ** 2) ** .5 - .9))   # pompon
+            c = melange(c, silhouette, _couvre(d))
+            for rond in ronds:
+                cx, cy, r = rond[:3]
+                c = melange(c, rond[3] if len(rond) > 3 else silhouette,
+                            _couvre(((px - cx) ** 2 + (py - cy) ** 2) ** .5 - r))
+            return c
+        Guirlande._sprites[cle] = _image(cls.L, cls.H, pixel)
+        return Guirlande._sprites[cle]
+
+    @staticmethod
+    def etincelle(force, fond):
+        """Petit point doré flou, de plus en plus pâle (force 1 à 4)."""
+        cle = ("etincelle", force, fond)
+        if cle not in Guirlande._sprites:
+            Guirlande._sprites[cle] = _image(5, 5, lambda px, py: melange(
+                fond, "#ffd66b", max(0, 1 - ((px - 2.5) ** 2 + (py - 2.5) ** 2) ** .5 / 2.4) * force / 4))
+        return Guirlande._sprites[cle]
+
+    def bouger(self):
+        if not self.winfo_exists():
+            return
+        l, h = self.winfo_width(), self.winfo_height()
+        fond = C["rail"]
+        self.tour += 1
+        if not self.en_vol and h > self.H + 10:
+            self.attente -= 1
+            if self.attente <= 0:                               # nouveau passage, d'un côté ou de l'autre
+                self.en_vol, self.sens = True, random.choice((-1, 1))
+                self.x = -self.L if self.sens > 0 else l
+                self.base = random.uniform(h * .35, h - self.H - 4)
+        if self.en_vol:
+            self.x += 2.2 * self.sens
+            avance = (self.x + self.L) / (l + 2 * self.L) if self.sens > 0 else (l - self.x) / (l + self.L)
+            y = self.base - avance * 14 + math.sin(self.tour / 5) * 2   # monte doucement en ondulant
+            self.coords(self.item, round(self.x), round(y))
+            self.itemconfigure(self.item, image=self.dessin((self.tour // 4) % 2, self.sens, fond))
+            if self.tour % 2 == 0:                              # étincelles semées derrière le traîneau
+                ex = self.x + (2 if self.sens > 0 else self.L - 2)
+                self.etincelles.append([self.create_image(round(ex), round(y + 18), image=self.etincelle(4, fond)),
+                                        ex, y + 18, 0])
+            if self.x > l + 4 or self.x < -self.L - 4:
+                self.en_vol, self.attente = False, random.randint(150, 400)
+                self.coords(self.item, -200, -200)
+        for e in self.etincelles[:]:                            # elles tombent un peu et s'éteignent
+            e[3] += 1
+            e[2] += .35
+            if e[3] >= 24:
+                self.delete(e[0])
+                self.etincelles.remove(e)
+            else:
+                self.coords(e[0], round(e[1] + random.uniform(-.5, .5)), round(e[2]))
+                if e[3] % 6 == 0:
+                    self.itemconfigure(e[0], image=self.etincelle(4 - e[3] // 6, fond))
+        self.after(40, self.bouger)
+
+
+def _lerp(a, b, t):
+    return a + (b - a) * t
+
+
+def _monstre_zombie(pas, t):
+    """Zombie (tourné vers la droite) : veste olive déchirée, chemise ouverte tachée de sang, pantalon brun foncé
+    retroussé, peau gris-vert. Repère : pieds en y = 32, x des pieds ≈ 18."""
+    if pas == 0:
+        jambes = [(18, 21, 20, 26.5, 1.6), (20, 26.5, 21, 30, 1.45), (17.5, 21, 15.2, 26.5, 1.6), (15.2, 26.5, 14.8, 30, 1.45)]
+        chevilles = [(21, 30, 21.2, 32, 1.1), (14.8, 30, 14.6, 32, 1.1)]
+    else:
+        jambes = [(18, 21, 18.8, 26.5, 1.6), (18.8, 26.5, 19, 30, 1.45), (17.5, 21, 16.4, 26.5, 1.6), (16.4, 26.5, 16.2, 30, 1.45)]
+        chevilles = [(19, 30, 19.2, 32, 1.1), (16.2, 30, 16, 32, 1.1)]
+    peau = "#aab39b"
+    return [
+        ("#40362b", dict(traits=jambes + [(17.7, 19.5, 17.7, 21.5, 2.6)])),
+        (peau, dict(traits=chevilles)),
+        ("#5a6442", dict(traits=[(20.5, 11, 19, 16, 3.2), (19, 16, 17.7, 21, 2.6),          # veste, dos voûté
+                                 (21, 12, 25, 14.6, 1.3), (20, 13.5, 24, 16.6, 1.2)])),  # manches
+        ("#cfc8b0", dict(traits=[(22.5, 12.5, 21, 19, .9)])),                            # chemise ouverte
+        ("#9c2a20", dict(ronds=[(22.2, 14.2, .9), (21.4, 17.2, .8), (19.5, 12.5, .7)])),  # sang
+        (peau, dict(traits=[(25, 14.6, 29.5, 16, 1.05), (24, 16.6, 28.5, 18.5, .95),     # avant-bras, mains
+                            (22, 9.5, 20.5, 11, 1.3)])),                                 # cou
+        ("#b9bfab", dict(ronds=[(23.7, 8.6, 3.2)])),                                     # tête
+        ("#3a3d35", dict(ronds=[(25.3, 7.9, .7)])),                                      # orbite
+        ("#8e2a1e", dict(traits=[(25.4, 10.3, 26.4, 10.1, .45)])),                       # bouche
+    ]
+
+
+def _monstre_hunter(pas, t):
+    """Hunter (refait, Jojo : « un lézard mutant, pas un singe ») : corps penché en avant, hanches fines et
+    épaules massives, queue, tête basse à la mâchoire ouverte, œil jaune, longs bras aux griffes osseuses, pattes
+    digitigrades griffues ; écailles plus sombres. pas 0 : bond (pattes tendues), 1 : accroupi. Pieds en y = 28."""
+    vert, sombre, ventre, os = "#6f7d3e", "#4a5629", "#c2bd8c", "#e0d6ad"
+    if pas == 0:                                                # en plein bond : tout tendu vers l'avant
+        proche = [(13, 16, 17, 20, 2.4), (17, 20, 12.5, 24, 1.5), (12.5, 24, 7.5, 27, .9)]
+        loin = [(12, 16, 14.5, 20.5, 2.0), (14.5, 20.5, 10, 24.5, 1.3), (10, 24.5, 5.5, 27.5, .8)]
+        bras = [(23, 10, 28.5, 14.5, 2.2), (28.5, 14.5, 34, 17, 1.7)]
+        griffes = [(34, 17, 38, 15.5, .5), (34, 17, 38.2, 18, .5), (34, 17, 37, 20, .5)]
+        bras_loin = [(21, 11, 26, 16, 1.7), (26, 16, 31, 19, 1.3)]
+    else:                                                       # accroupi, prêt à bondir
+        proche = [(13, 16, 18.5, 21, 2.6), (18.5, 21, 14.5, 25.5, 1.6), (14.5, 25.5, 20.5, 28, 1.0)]
+        loin = [(12, 16, 15.5, 21.5, 2.2), (15.5, 21.5, 11, 26, 1.4), (11, 26, 16.5, 28, .9)]
+        bras = [(23, 10, 27, 17, 2.3), (27, 17, 29.5, 24.5, 1.8)]
+        griffes = [(29.5, 24.5, 34, 27.8, .5), (29.5, 24.5, 32.5, 28.6, .5), (29.5, 24.5, 35, 26.2, .5)]
+        bras_loin = [(21, 11, 23, 18, 1.8), (23, 18, 24, 25, 1.4)]
+    return [
+        (sombre, dict(traits=loin + bras_loin + [(10.5, 16.5, 5.5, 19.5, 1.0), (5.5, 19.5, 2, 23.5, .6)])),  # + queue
+        (vert, dict(traits=[(13, 15.5, 18, 12, 2.9), (18, 12, 23, 9.8, 4.0),          # dos : fin → épaules
+                            (24, 10, 26.5, 11.4, 2.3)] + proche,                       # cou court, tête rentrée
+                    ellipses=[(12.6, 16.2, 2.8, 2.4), (28.4, 11.6, 2.7, 2.5)])),       # hanches, crâne rond
+        (ventre, dict(ellipses=[(22.2, 13.6, 2.4, 2.0)])),
+        (sombre, dict(ronds=[(16, 12.6, .7), (19.4, 9.6, .8), (22.6, 8.1, .7), (14.2, 14.6, .6), (25.5, 9.6, .5)])),
+        (vert, dict(traits=bras + [(28.6, 11.9, 31.4, 12.5, 1.15), (28.2, 13.4, 30.6, 15.4, 1.0)])),  # mâchoires courtes
+        (os, dict(traits=griffes + [(proche[2][2], proche[2][3], proche[2][2] + 2, proche[2][3] + .4, .4)])),
+        (sombre, dict(traits=[(27.2, 9.6, 30, 10, .5)])),                              # arcade
+        ("#ffd84a", dict(ronds=[(29.4, 10.7, .7)])),
+        ("#4a1a16", dict(traits=[(28.8, 13.2, 30.8, 13.9, .55)])),                    # gueule grande ouverte
+        (os, dict(ronds=[(30.6, 13.3, .35), (29.8, 14.4, .3)])),                      # crocs
+    ]
+
+
+def _monstre_cerbere(pas, t):
+    """Cerberus : doberman décharné noir-brun aux plaies rougeâtres, oreilles pointues ; galop (pas) ; t : 0 debout
+    → 1 couché (chute). Pieds en y = 24, x ≈ 18."""
+    if pas == 0:
+        av = [(26, 15, 30.5, 19.5), (30.5, 19.5, 33, 24)]
+        ar = [(12, 14, 8, 19), (8, 19, 5, 23.5)]
+    else:
+        av = [(25, 15, 24, 19.5), (24, 19.5, 26.5, 24)]
+        ar = [(13, 14, 16, 19), (16, 19, 14, 24)]
+    couche_av = [(26, 20, 31, 22), (31, 22, 37, 23.5)]
+    couche_ar = [(13, 20, 8, 22.5), (8, 22.5, 3, 23.5)]
+    pattes = []
+    for (debout, couche) in ((av, couche_av), (ar, couche_ar)):
+        for (ax, ay, bx, by), (cx, cy, dx, dy) in zip(debout, couche):
+            pattes.append((_lerp(ax, cx, t), _lerp(ay, cy, t), _lerp(bx, dx, t), _lerp(by, dy, t),
+                           1.6 if ay < 17 else 1.25))
+    dy, dt = 7 * t, 12 * t                                      # corps puis tête qui tombent au sol
+    poil, plaie = "#57493f", "#b5603f"
+    return [
+        (poil, dict(traits=pattes + [(10, 10.5 + dy, 6.5, 9.5 + dy, .7), (25.5, 11 + dy, 29.5, 6.5 + dt, 2.4),
+                                     (32, 6.6 + dt, 36.8, 7.6 + dt, 1.35), (29.8, 4.6 + dt, 28.6, 1.6 + dt, .75)],
+                    ellipses=[(18.5, 12 + dy, 9.2, 3.8), (24.5, 13 + dy, 4.8, 4.4), (31, 5.9 + dt, 3.2, 2.4)])),
+        (plaie, dict(ronds=[(16.5, 11 + dy, 1.4), (22, 12.6 + dy, 1.1), (28.6, 8 + (dy + dt) / 2, .8)])),
+        ("#e6e1d6", dict(ronds=[(32.2, 5 + dt, .5)])),
+    ]
+
+
+def _monstre_tyran(pas, t):
+    """Tyran : géant pâle et chauve, cœur rouge à nu sur la poitrine, bras droit terminé par de longues griffes.
+    Pieds en y = 42, x ≈ 16."""
+    if pas == 0:
+        jambes = [(15, 27, 13, 34.5, 2.4), (13, 34.5, 12.5, 41.5, 2.0), (17, 27, 19.5, 34.5, 2.4), (19.5, 34.5, 20, 41.5, 2.0)]
+    else:
+        jambes = [(15, 27, 14.6, 34.5, 2.4), (14.6, 34.5, 14.8, 41.5, 2.0), (17, 27, 17.8, 34.5, 2.4), (17.8, 34.5, 18, 41.5, 2.0)]
+    pale, ombre, os = "#cbc6bd", "#9f988e", "#e6dfcd"
+    return [
+        (ombre, dict(traits=[(13, 14, 10.5, 21.5, 1.7), (10.5, 21.5, 11.5, 28, 1.5)])),  # bras gauche (derrière)
+        (pale, dict(traits=jambes + [(16, 14, 16, 25, 4.6), (16, 25, 16, 28, 3.6), (12, 13, 20, 13, 2.6),
+                                     (17, 10, 17, 12.5, 1.6),
+                                     (20, 14, 25, 20, 2.2), (25, 20, 31, 24, 2.5)],          # bras griffu
+                    ellipses=[(17.5, 7.5, 3.0, 3.6)])),                                  # tête chauve
+        ("#8f3a52", dict(traits=[(25, 20, 30, 23, .4), (14, 19, 12.5, 24, .35)])),       # veines
+        ("#c4282c", dict(ellipses=[(19.2, 16, 2.7, 2.5)])),                              # cœur
+        ("#ff6a5c", dict(ronds=[(18.5, 15.2, .7)])),
+        (os, dict(traits=[(31, 24, 40.5, 21.5, .7), (31, 24.5, 40.5, 26.5, .7), (30.5, 25, 37.5, 30, .7)])),
+        ("#3a2a2a", dict(ronds=[(19.2, 6.8, .55)])),
+    ]
+
+
+# nom : dessin, largeur et hauteur du dessin, x des pieds, balles, vitesse, chute (rotation ou couché), tête, poids
+MONSTRES = {
+    "zombie": dict(dessin=_monstre_zombie, l=32, h=34, pieds=18, balles=3, vitesse=.55, rotation=True, tete=(23.7, 8.6),
+                   poids=6),
+    "hunter": dict(dessin=_monstre_hunter, l=50, h=30, pieds=16, balles=4, vitesse=1.0, rotation=False,
+                   affaisse=True, tete=(28.4, 11.6),
+                   poids=2),
+    "cerbere": dict(dessin=_monstre_cerbere, l=40, h=26, pieds=18, balles=2, vitesse=1.7, rotation=False,
+                    tete=(31.3, 5.6), poids=5),
+    "tyran": dict(dessin=_monstre_tyran, l=42, h=44, pieds=16, balles=14, debut=.15, vitesse=.35, rotation=True,
+                  tete=(17.5, 7.5),
+                  poids=.35),                                   # boss : très rare (~3 %)
+}
+
+
+class Duel(tk.Canvas):
+    """Sans thème (Jojo, 17/12/2026) : clin d'œil aux jeux de survie. Une survivante (silhouette simplifiée aux
+    couleurs d'une tenue de policière d'élite : béret et épaulières bleu ardoise, t-shirt gris, pantalon bleu nuit,
+    gants et rangers noirs ; aucun logo ni insigne) tient la droite de la barre et tire vers la gauche ; les monstres
+    arrivent en boucle par la gauche (MONSTRES : zombie le plus souvent, Hunter qui bondit, Cerberus qui galope,
+    Tyran lent et coriace), chacun ses balles (éclair au canon, sang, recul), puis il tombe, le corps s'efface
+    doucement pendant que le suivant approche : jamais de coupure.
+    Barre repliée : seule la survivante se voit, elle tire sur quelque chose hors champ (déplier pour voir quoi)."""
+    L_SURV, H = 26, 34
+    LARGEUR_SCENE = 232                                         # scène calculée à cette largeur, même barre repliée
+
+    def __init__(self, parent):
+        super().__init__(parent, bg=C["rail"], highlightthickness=0, borderwidth=0)
+        self.survivante = self.create_image(-100, -100, anchor="nw")
+        self.eclair = self.create_image(-100, -100, anchor="center")
+        self.zombies = []                                       # dicts : x, etat, coups, recul, angle, age, item
+        self.gouttes = []                                       # [item, x, y, vx, vy] (x dans la scène)
+        self.tour, self.flash = 0, 0
+        self.after(80, self.bouger)
+        import threading
+        threading.Thread(target=self._precalculer, args=(C["rail"],), daemon=True).start()
+
+    _pretes = {}                                                # clé -> (largeur, hauteur, pixels) prêts à poser
+
+    @classmethod
+    def _precalculer(cls, fond):
+        """Fil à part : calcule d'avance les pixels de toutes les poses des monstres, pour qu'aucune arrivée ni chute
+        ne fasse d'à-coup (Tk ne pose ensuite que l'image, instantané)."""
+        for nom in MONSTRES:
+            for pas, angle, force in ([(0, 0, 1), (1, 0, 1)] + [(0, a, 1) for a in range(6, 91, 6)]
+                                      + [(0, 90, f / 8) for f in range(1, 8)]):
+                cle = ("monstre", nom, pas, angle, force, fond)
+                if cle not in Guirlande._sprites and cle not in cls._pretes:
+                    cls._pretes[cle] = cls._calcul_monstre(nom, pas, angle, force, fond)
+
+    # ------------------------------------------------------------------ dessins
+    @staticmethod
+    def _dist(px, py, traits=(), ronds=(), boites=(), ellipses=()):
+        d = 9.0
+        for ax, ay, bx, by, e in traits:
+            d = min(d, _segment(px, py, ax, ay, bx, by) - e)
+        for cx, cy, r in ronds:
+            d = min(d, ((px - cx) ** 2 + (py - cy) ** 2) ** .5 - r)
+        for x0, y0, x1, y1 in boites:
+            d = min(d, max(x0 - px, px - x1, y0 - py, py - y1))
+        for cx, cy, rx, ry in ellipses:
+            d = min(d, (((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2) ** .5 * min(rx, ry) - min(rx, ry))
+        return d
+
+    @classmethod
+    def dessin_survivante(cls, recul, fond):
+        """Survivante de profil, tournée vers la GAUCHE, pistolet tendu à deux mains ; recul : bras relevés. Couches
+        dessinées de l'arrière vers l'avant. 26 × 34."""
+        cle = ("survivante", recul, fond)
+        if cle in Guirlande._sprites:
+            return Guirlande._sprites[cle]
+        r = 1.3 if recul else 0
+        pantalon, rangers, tshirt = "#3c5872", "#2a2c31", "#b8bcc4"
+        bleu, peau, cheveux, noir, arme = "#466178", "#e2b497", "#8a5634", "#1f2024", "#6b7079"
+        couches = [
+            (pantalon, dict(traits=[(10, 19.5, 7.8, 25.5, 1.7), (7.8, 25.5, 7, 30.5, 1.5),
+                                    (10.6, 19.5, 12.8, 25.5, 1.7), (12.8, 25.5, 13.5, 30.5, 1.5)])),
+            (rangers, dict(boites=[(5.2, 29.5, 9.2, 32.4), (11.6, 29.5, 15.8, 32.4)])),
+            (tshirt, dict(traits=[(10, 11.5, 10, 17.5, 3.0)])),
+            (noir, dict(boites=[(7, 17.6, 13, 19.4)])),           # ceinture
+            (tshirt, dict(traits=[(10.5, 11.5, 13.5, 11.4 - r * .4, 1.3)])),   # manche courte
+            (peau, dict(traits=[(13.5, 11.4 - r * .4, 18.6, 11.4 - r, 1.05), (10.5, 12.9, 18, 12.4 - r, 1.0)])),
+            (noir, dict(ronds=[(18.6, 11.7 - r, 1.3)])),          # gants
+            (arme, dict(boites=[(18.4, 10 - r, 23.8, 11.8 - r), (18.7, 11 - r, 20.4, 14.2 - r)])),
+            (bleu, dict(ellipses=[(9.6, 11.2, 3.6, 2.0)])),        # épaulière
+            (peau, dict(traits=[(10.2, 8, 10.2, 10, 1.2)], ronds=[(10.6, 5.6, 3.0)])),   # cou, visage
+            (cheveux, dict(ellipses=[(8.9, 6.2, 2.4, 3.0)])),      # carré court derrière
+            (bleu, dict(ellipses=[(10.2, 3.2, 3.9, 1.7)])),        # béret
+        ]
+
+        couches = [(_rgb(couleur), formes) for couleur, formes in couches]
+        Guirlande._sprites[cle] = tk.PhotoImage(format="png", data=_png(
+            cls.L_SURV, cls.H, lambda px, py: _composer(couches, cls.L_SURV - px, py, cls._dist)))   # vers la gauche
+        return Guirlande._sprites[cle]
+
+    @classmethod
+    def dessin_monstre(cls, nom, pas, angle, force, fond):
+        """Monstre tourné vers la droite ; pas : 0/1 (marche) ; angle : chute vers la gauche, en degrés (Cerberus :
+        se couche) ; force : 1 → 0 quand le corps s'efface. Image élargie à gauche pour le corps au sol.
+        Les pixels viennent du fil de précalcul s'il les a déjà faits (sinon calculés ici)."""
+        cle = ("monstre", nom, pas, angle, force, fond)
+        if cle not in Guirlande._sprites:
+            donnees = cls._pretes.pop(cle, None) or cls._calcul_monstre(nom, pas, angle, force, fond)
+            Guirlande._sprites[cle] = tk.PhotoImage(format="png", data=donnees)
+        return Guirlande._sprites[cle]
+
+    @classmethod
+    def _calcul_monstre(cls, nom, pas, angle, force, fond):
+        m = MONSTRES[nom]
+        couches = [(_rgb(couleur), formes) for couleur, formes in m["dessin"](pas, 0 if m["rotation"] else angle / 90)]
+        a = math.radians(angle if m["rotation"] else 0)
+        cos, sin, cx, cy = math.cos(a), math.sin(a), m["pieds"], m["h"] - 2
+        decalage = m["h"]                                       # place à gauche pour le corps couché
+
+        tasse = angle / 90 if m.get("affaisse") else 0          # Hunter : s'écrase au sol au lieu de basculer
+
+        def pixel(px, py):
+            dx, dy = px - decalage - cx, py - cy                # point ramené dans la pose debout
+            qx, qy = cx + dx * cos - dy * sin, cy + dx * sin + dy * cos
+            if tasse:
+                qx, qy = cx + (qx - cx) / (1 + .3 * tasse), cy + (qy - cy) / (1 - .6 * tasse)
+            r, v, b, a = _composer(couches, qx, qy, cls._dist)
+            return r, v, b, a * force                           # le corps s'efface en devenant transparent
+        return _png(m["l"] + m["h"], m["h"], pixel)
+
+    @staticmethod
+    def dessin_eclair(fond):
+        cle = ("eclair", fond)
+        if cle not in Guirlande._sprites:
+            def pixel(px, py):
+                halo = max(0, 1 - ((px - 4.5) ** 2 + (py - 4.5) ** 2) ** .5 / 4.5)
+                etoile = _couvre(min(abs(px - 4.5) * 2.2 + abs(py - 4.5) * .5,
+                                     abs(py - 4.5) * 2.2 + abs(px - 4.5) * .5) - 2.2)
+                a = etoile + halo * (1 - etoile)
+                if not a:
+                    return 0, 0, 0, 0
+                k = etoile / a
+                return 255, 179 + (243 - 179) * k, 71 + (196 - 71) * k, a
+            Guirlande._sprites[cle] = tk.PhotoImage(format="png", data=_png(9, 9, pixel))
+        return Guirlande._sprites[cle]
+
+    @staticmethod
+    def dessin_goutte(fond):
+        cle = ("sang", fond)
+        if cle not in Guirlande._sprites:
+            Guirlande._sprites[cle] = tk.PhotoImage(format="png", data=_png(4, 4, lambda px, py: (
+                200, 24, 44, _couvre(((px - 2) ** 2 + (py - 2) ** 2) ** .5 - 1.3))))
+        return Guirlande._sprites[cle]
+
+    # ------------------------------------------------------------------ scène
+    def _nouveau_zombie(self):
+        noms = list(MONSTRES)
+        nom = random.choices(noms, [MONSTRES[n]["poids"] for n in noms])[0]
+        if nom == "tyran" and getattr(self, "dernier", None) == "tyran":
+            nom = "zombie"                                      # jamais deux Tyrans de suite
+        self.dernier, m = nom, MONSTRES[nom]
+        self.zombies.append({"nom": nom, "x": -float(m["l"] - m["pieds"]), "etat": "marche", "coups": 0, "recul": 0,
+                             "angle": 0, "age": 0, "vitesse": m["vitesse"] * random.uniform(.9, 1.15),
+                             "item": self.create_image(-100, -100, anchor="nw")})
+
+    def bouger(self):
+        if not self.winfo_exists():
+            return
+        l, h = self.winfo_width(), self.winfo_height()
+        if l < 20 or h < 45:
+            self.after(80, self.bouger)
+            return
+        fond = C["rail"]
+        self.tour += 1
+        sol = h - 6
+        S = max(l, self.LARGEUR_SCENE)                          # largeur de la scène
+        xs_scene = S - 14 - self.L_SURV                         # survivante, à droite
+        xs = min(l - 14 - self.L_SURV, (l - self.L_SURV) // 2 + 6) if l < 150 else xs_scene
+        decalage = xs - xs_scene                                # scène -> barre (barre repliée : zombies hors champ)
+        self.coords(self.survivante, xs, sol - self.H)
+        if not self.zombies:
+            self._nouveau_zombie()
+        cible = xs_scene - 60                                   # là où le zombie tomberait sans balle
+        for z in self.zombies[:]:
+            m = MONSTRES[z["nom"]]
+            z["age"] += 1
+            if z["etat"] == "marche":
+                if z["recul"] > 0:                              # touché : repoussé un instant (le Tyran à peine)
+                    z["recul"] -= 1
+                    z["x"] -= .3 if z["nom"] == "tyran" else .8
+                    z["dy"] = min(0, z.get("dy", 0) + 2)        # touché en plein bond : retombe
+                elif z["nom"] == "hunter":                      # grands bonds rapides, puis s'accroupit
+                    k = z["age"] % 26
+                    if k < 12:
+                        z["x"] += z["vitesse"] * 2.8
+                        z["dy"] = -9 * math.sin(math.pi * k / 12)
+                    else:
+                        z["x"] += .15
+                        z["dy"] = 0
+                elif z["nom"] == "zombie":
+                    z["x"] += z["vitesse"] + .15 * math.sin(self.tour / 3)   # titube
+                else:
+                    z["x"] += z["vitesse"]
+                n = m["balles"]
+                debut = m.get("debut", .35)                     # Tyran : on lui tire dessus plus tôt
+                seuil = -24 + (cible + 24) * (debut + (.82 - debut) * z["coups"] / max(1, n - 1))
+                if z["x"] > seuil and z["recul"] == 0:          # coup de feu
+                    z["coups"] += 1
+                    z["recul"], self.flash = 6, 3
+                    tx, ty = z["x"] + m["tete"][0] - m["pieds"], sol - (m["h"] - 2) + m["tete"][1] + z.get("dy", 0)
+                    for _ in range(5):                          # sang projeté vers l'arrière (la gauche)
+                        self.gouttes.append([self.create_image(-100, -100, image=self.dessin_goutte(fond)),
+                                             tx, ty, random.uniform(-1.4, -.3), random.uniform(-1.6, -.4)])
+                    if z["coups"] == n:
+                        z["etat"] = "chute"
+                        self._nouveau_zombie()                  # le suivant arrive déjà
+                cadence = 3 if z["nom"] == "cerbere" else 6
+                pas = (0 if z["age"] % 26 < 12 else 1) if z["nom"] == "hunter" else (self.tour // cadence) % 2
+                image = self.dessin_monstre(z["nom"], pas, 0, 1, fond)
+            elif z["etat"] == "chute":
+                z["dy"] = min(0, z.get("dy", 0) + 2)            # retombe s'il était en l'air
+                z["angle"] = min(90, z["angle"] + (10 if z["nom"] == "cerbere" else 6))
+                z["x"] -= .3
+                if z["angle"] >= 90:
+                    z["etat"], z["age"] = "sol", 0
+                image = self.dessin_monstre(z["nom"], 0, round(z["angle"] / 6) * 6, 1, fond)
+            else:                                               # au sol, puis s'efface doucement
+                force = 1 if z["age"] < 60 else max(0, 1 - (z["age"] - 60) / 40)
+                force = round(force * 8) / 8
+                if force <= 0:
+                    self.delete(z["item"])
+                    self.zombies.remove(z)
+                    continue
+                image = self.dessin_monstre(z["nom"], 0, 90, force, fond)
+            self.itemconfigure(z["item"], image=image)
+            self.coords(z["item"], round(z["x"] - m["h"] - m["pieds"] + decalage),
+                        round(sol - (m["h"] - 2) + (z.get("dy", 0) if z["etat"] != "sol" else 0)))
+        # éclair au canon et recul de l'arme
+        if self.flash > 0:
+            self.flash -= 1
+            self.itemconfigure(self.survivante, image=self.dessin_survivante(True, fond))
+            self.itemconfigure(self.eclair, image=self.dessin_eclair(fond))
+            self.coords(self.eclair, xs - 1, sol - self.H + 10)
+        else:
+            self.itemconfigure(self.survivante, image=self.dessin_survivante(False, fond))
+            self.coords(self.eclair, -100, -100)
+        for g in self.gouttes[:]:                               # gouttes : projetées puis retombent
+            g[1] += g[3]
+            g[2] += g[4]
+            g[4] += .22
+            if g[2] > sol:
+                self.delete(g[0])
+                self.gouttes.remove(g)
+            else:
+                self.coords(g[0], round(g[1] + decalage), round(g[2]))
+        self.tag_raise(self.survivante)
+        self.tag_raise(self.eclair)
+        self.after(40, self.bouger)
+
+
+# ---------------------------------------------------------------- icônes des boutons de thème (dessinées, lissées)
+_icones = {}
+
+
+def icone_theme(nom, taille, fond):
+    """« aucun » : cercle barré ; « halloween » : citrouille ; « noel » : sapin avec son étoile ; « neige » : flocon ;
+    « sang » : goutte ; « neige_non » / « sang_non » : le même, pâli, sous un panneau d'interdiction rouge."""
+    cle = (nom, taille, fond)
+    if cle in _icones:
+        return _icones[cle]
+    s = taille
+    couvre = lambda d: min(max(.5 - d, 0), 1)                   # noqa: E731
+
+    def ellipse(px, py, cx, cy, rx, ry):
+        return (((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2) ** .5 * min(rx, ry) - min(rx, ry)
+
+    def triangle(px, py, haut, bas, demi):                      # triangle isocèle pointe en haut (distance approchée)
+        if py < haut or py > bas:
+            return max(haut - py, py - bas)
+        largeur = demi * (py - haut) / (bas - haut)
+        return abs(px - s / 2) - largeur
+
+    def segment(px, py, ax, ay, bx, by):
+        vx, vy = bx - ax, by - ay
+        k = max(0, min(1, ((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy)))
+        return ((px - ax - k * vx) ** 2 + (py - ay - k * vy) ** 2) ** .5
+
+    def flocon(px, py):                                         # 6 branches, chacune avec un petit « V »
+        d = 9
+        for k in range(6):
+            a = k * math.pi / 3
+            ex, ey = s / 2 + math.cos(a) * s * .38, s / 2 + math.sin(a) * s * .38
+            d = min(d, segment(px, py, s / 2, s / 2, ex, ey))
+            mx, my = s / 2 + math.cos(a) * s * .24, s / 2 + math.sin(a) * s * .24
+            for b in (a + .7, a - .7):
+                d = min(d, segment(px, py, mx, my, mx + math.cos(b) * s * .11, my + math.sin(b) * s * .11))
+        return d - s * .035
+
+    img = tk.PhotoImage(width=s, height=s)
+    lignes = []
+    for y in range(s):
+        ligne = []
+        for x in range(s):
+            px, py = x + .5, y + .5
+            c = fond
+            if nom == "aucun":
+                d = abs(((px - s / 2) ** 2 + (py - s / 2) ** 2) ** .5 - s * .36) - s * .045
+                barre = abs((px - py) / 1.414) - s * .045 if abs(px - s / 2) < s * .3 else 9
+                c = melange(fond, C["doux"], max(couvre(d), couvre(barre)))
+            elif nom == "halloween":
+                corps = min(ellipse(px, py, s * .5, s * .6, s * .2, s * .3), ellipse(px, py, s * .32, s * .6, s * .2, s * .27),
+                            ellipse(px, py, s * .68, s * .6, s * .2, s * .27))
+                c = melange(c, "#ff7a1a", couvre(corps))
+                c = melange(c, melange("#ff7a1a", "#000000", .35),
+                            couvre(abs(px - s * .41) - s * .015) * couvre(corps + 1) * .8)
+                c = melange(c, melange("#ff7a1a", "#000000", .35),
+                            couvre(abs(px - s * .59) - s * .015) * couvre(corps + 1) * .8)
+                tige = max(abs(px - s * .52) - s * .05, abs(py - s * .24) - s * .09)
+                c = melange(c, "#5fae3e", couvre(tige))
+            elif nom == "palette":                              # palette de peintre (bouton de la barre repliée)
+                corps = ellipse(px, py, s * .5, s * .52, s * .4, s * .33)
+                trou = ((px - s * .64) ** 2 + (py - s * .66) ** 2) ** .5 - s * .08
+                c = melange(c, C["doux"], couvre(max(corps, -trou)))
+                for bx, by, couleur in ((.3, .44, "#ff4d4d"), (.45, .3, "#ffd43b"), (.62, .36, "#3dd68c"),
+                                        (.34, .64, "#5aa9ff")):
+                    c = melange(c, couleur, couvre(((px - s * bx) ** 2 + (py - s * by) ** 2) ** .5 - s * .065))
+            elif nom.startswith(("neige", "sang")):
+                barre_ = nom.endswith("_non")
+                if nom.startswith("neige"):
+                    c = melange(c, "#e4eef8", couvre(flocon(px, py)) * (.55 if barre_ else 1))
+                else:
+                    gl, gh = s * .6, s * .9
+                    a, rgb = goutte_pixel(px - (s - gl) / 2, py - s * .04, gl, gh)
+                    c = melange(c, "#%02x%02x%02x" % rgb, a * (.55 if barre_ else 1))
+                if barre_:                                      # panneau d'interdiction
+                    rond = abs(((px - s / 2) ** 2 + (py - s / 2) ** 2) ** .5 - s * .42) - s * .05
+                    trait = abs((px - py) / 1.414) - s * .05 if abs(px - s / 2) < s * .32 else 9
+                    c = melange(c, "#ff4f57", max(couvre(rond), couvre(trait)))
+            else:
+                sapin = min(triangle(px, py, s * .12, s * .5, s * .26), triangle(px, py, s * .3, s * .7, s * .34),
+                            triangle(px, py, s * .48, s * .86, s * .42))
+                c = melange(c, "#2fa86b", couvre(sapin))
+                tronc = max(abs(px - s * .5) - s * .06, abs(py - s * .92) - s * .06)
+                c = melange(c, "#8a5a32", couvre(tronc))
+                etoile = ((px - s * .5) ** 2 + (py - s * .12) ** 2) ** .5 - s * .08
+                c = melange(c, "#ffd43b", couvre(etoile))
+                for bx, by, couleur in ((.42, .45, "#ff4d4d"), (.6, .62, "#5aa9ff"), (.4, .76, "#ffd43b")):
+                    c = melange(c, couleur, couvre(((px - s * bx) ** 2 + (py - s * by) ** 2) ** .5 - s * .045))
+            ligne.append(c)
+        lignes.append("{" + " ".join(ligne) + "}")
+    img.put(" ".join(lignes))
+    _icones[cle] = img
+    return img

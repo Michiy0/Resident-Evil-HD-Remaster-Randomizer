@@ -64,6 +64,7 @@ FICHIERS = {
     "Randomizer/lancer.pyw": "Randomizer/lancer.pyw",
     "Randomizer/appli/__init__.py": "Randomizer/appli/__init__.py",
     "Randomizer/appli/credits_donnees.py": "Randomizer/appli/credits_donnees.py",
+    "Randomizer/appli/decor.py": "Randomizer/appli/decor.py",   # thèmes (oubli de la 0.9.11 : l'appli plantait)
     "Randomizer/appli/fenetre.py": "Randomizer/appli/fenetre.py",
     "Randomizer/appli/i18n.py": "Randomizer/appli/i18n.py",
     "Randomizer/appli/manette_nav.py": "Randomizer/appli/manette_nav.py",
@@ -254,7 +255,18 @@ def readmes_separes():
     (ICI / "docs" / "README.en.md").write_text(anglais, encoding="utf-8", newline="\n")
 
 
+def verifier_liste():
+    """Garde-fou (0.9.11.1, 17/12/2026 : appli/decor.py oublié, l'exe publié plantait au démarrage) : tout fichier
+    .py des paquets appli/ et deck/ doit être dans la liste blanche."""
+    manquants = [f.relative_to(ICI).as_posix() for d in ("Randomizer/appli", "Randomizer/deck")
+                 for f in (ICI / d).rglob("*.py")
+                 if "__pycache__" not in f.parts and f.relative_to(ICI).as_posix() not in FICHIERS]
+    if manquants:
+        sys.exit("Fichiers absents de la liste FICHIERS (l'appli publiée planterait) :\n  " + "\n  ".join(manquants))
+
+
 def main():
+    verifier_liste()
     # Barres d'avancement (images/progression.svg et section du README) à jour avant la copie
     progression.mettre_a_jour(ICI / "donnees_randomizer_RE1.xlsx", [ICI / "README.md", ICI / "docs" / "README.fr.md"],
                               ICI / "images" / "progression.svg")
