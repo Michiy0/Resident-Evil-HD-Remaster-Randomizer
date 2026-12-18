@@ -375,8 +375,6 @@ class Application(tk.Tk):
         # numéro de version en tout petit, dans le coin en bas à gauche (Jojo, 12/12/2026)
         version = tk.Label(pied, text=f"v{systeme.VERSION}", font=P(8), fg=C["discret"], bg=C["rail"])
         version.pack(side="left")
-        # mode développeur caché (Jojo et Nefer, 18/12/2026) : 7 clics rapides sur le numéro de version l'activent ou le
-        # coupent ; il ajoute une carte « Mode développeur » à la page Qualité de vie (malle partout…)
         version.bind("<Button-1>", lambda _: self._clic_version())
         from .version import PROTOTYPE
         if PROTOTYPE:

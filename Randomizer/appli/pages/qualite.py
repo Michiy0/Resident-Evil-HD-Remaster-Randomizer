@@ -85,7 +85,7 @@ class Qualite(Page):
         self.etat_confort = Texte(confort.corps, P, t("qdv_note_confort"), fg=C["discret"], taille=9)
         self.etat_confort.pack(fill="x", pady=(6, 0))
 
-        # mode développeur (caché : 7 clics sur le numéro de version, voir fenetre._clic_version)
+        # options de test (cachées)
         self.carte_dev = Carte(c, P, t("dev_titre"), ton="alerte")
         l = tk.Frame(self.carte_dev.corps, bg=C["panneau"])
         l.pack(fill="x", pady=7)

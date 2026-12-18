@@ -11,9 +11,12 @@ import logique_cles
 # Difficultés relevées (comme DIFFICULTES_DISPO de l'appli, 12/12/2026)
 # Chris Expert (« Une fois de plus » seulement : pas d'Expert en nouvelle partie) : relevé complet de Nico (16/12/2026)
 # Jill Normal : relevé complet de Nefer (17/12/2026)
+# Jill Expert (« Une fois de plus » seulement, comme Chris) : relevé complet de Nico (18/12/2026)
+# Chris Normal : relevé complet de Nefer (19/12/2026)
 DIFFICULTES_DISPO = {"Chris": ("nouvelle:Très facile", "ufp:Très facile", "nouvelle:Facile", "ufp:Facile",
-                               "ufp:Difficile"),
-                     "Jill": ("nouvelle:Très facile", "ufp:Très facile", "nouvelle:Normal", "ufp:Normal")}
+                               "nouvelle:Normal", "ufp:Normal", "ufp:Difficile"),
+                     "Jill": ("nouvelle:Très facile", "ufp:Très facile", "nouvelle:Normal", "ufp:Normal",
+                              "ufp:Difficile")}
 DIFFICULTES = {"nouvelle": (("Très facile", "III. Casual"), ("Facile", "II. Gamer"), ("Normal", "I. Old school")),
                "ufp": (("Très facile", None), ("Facile", None), ("Normal", None), ("Difficile", None))}
 VIEILLES_CLES = ("109", "10e", "118", "209", "21c")

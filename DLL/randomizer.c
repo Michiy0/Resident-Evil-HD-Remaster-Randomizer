@@ -3697,8 +3697,8 @@ static volatile LONG g_malle_vue;       /* une vraie malle a été vue (gestionn
 static volatile LONG g_malle_ouverte;   /* la malle a été ouverte (pour le journal) */
 static int g_touche_malle = 0x42;       /* B (ToucheMalle, code de touche Windows ; F5 est pris par BHD Tool) */
 static int g_boutons_malle = 0xC0;      /* L3 + R3 (BoutonsMalle, masque XInput) */
-/* MalleDev=1 (mode développeur de l'appli, 18/12/2026, demande de Jojo et Nefer) : la malle à distance marche partout
- * et tout le temps, en solo comme en Archipelago, avec ou sans seed, jamais coupée (tests, développement). */
+/* MalleDev=1 (tests, 18/12/2026) : la malle à distance marche partout et tout le temps, en solo comme en Archipelago,
+ * avec ou sans seed, jamais coupée. */
 static int g_malle_dev;
 
 /* Ouverte seulement après le premier objet Archipelago reçu (idée de Jojo, 09/12/2026 : pas de malle à distance pour
@@ -5801,7 +5801,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.11.8 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.12 : demarrage");
     AddVectoredExceptionHandler(0, noter_plantage);  /* en dernier : nos points d'arrêt passent avant */
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,

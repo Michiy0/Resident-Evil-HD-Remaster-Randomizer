@@ -31,10 +31,12 @@ tempi o strategie.
 - **Nient'altro da installare**: una piccola DLL si carica con il gioco e fa il lavoro. Nessun file del gioco
   viene modificato.
 - **Qualità della vita**: salto delle porte, finestra senza bordi, 120 FPS, cursore del mouse nascosto e le
-  impostazioni dello schermo del gioco, integrati; in più i pulsanti **Avvia il gioco** e **Aggiungi a Steam**
-  (con le sue immagini Steam).
-- **Chris e Jill**: Chris in Molto facile e Facile, Jill in Molto facile, in nuova partita e in *Ancora una volta*;
-  Normale e Difficile arriveranno dopo il rilevamento.
+  impostazioni di visualizzazione del gioco, integrati; **salta i loghi e il video iniziale** e **salta
+  l'introduzione a inizio partita** (inizi nella sala da pranzo, pronto a giocare, in pochi secondi); in più i
+  pulsanti **Avvia il gioco** e **Aggiungi a Steam**.
+- **Chris e Jill**: Chris in Molto facile, Facile e Normale, Jill in Molto facile e Normale, in nuova partita e in
+  *Ancora una volta*; Esperto per entrambi in *Ancora una volta* (l'unico modo in cui il gioco lo propone). Jill in
+  Facile arriverà dopo il suo rilevamento.
 - **Windows e Steam Deck**: un'app per Windows e un'app Linux nativa per Steam Deck. Novità (0.9.11): un'**app per Steam Deck** pensata per il controller e la modalità Gioco (**in prova**, non ancora stabile; archivio `…-steamdeck.tar.gz`).
 - **9 lingue**: inglese, francese, tedesco, italiano, giapponese, spagnolo, portoghese, russo e cinese (per
   impostazione predefinita, la lingua del sistema).
@@ -73,17 +75,17 @@ tempi o strategie.
 
 | Disponibile | In arrivo |
 |---|---|
-| **Chris, Molto facile e Facile** (tutto il gioco rilevato, laboratorio compreso; Molto facile da Arver); **Jill, Molto facile** (tutto il gioco rilevato da Nefer; logica delle chiavi adattata: grimaldello, accendino, lanciagranate; opzione bottiglie vuote del V-JOLT, casuali o sempre prima della Pianta 42). Nuova partita e *Ancora una volta* | Normale e Difficile per entrambi (da rilevare in gioco); Jill in Facile (da rilevare) |
+| **Chris, Molto facile, Facile e Normale** (tutto il gioco rilevato, laboratorio compreso; Molto facile da Arver, Normale da Nefer); **Chris, Esperto** (solo *Ancora una volta*, tutto il gioco rilevato da Nico); **Jill, Molto facile e Normale** (tutto il gioco rilevato da Nefer; logica delle chiavi adattata: grimaldello, accendino, lanciagranate; opzione bottiglie vuote del V-JOLT, casuali o sempre prima della Pianta 42); **Jill, Esperto** (solo *Ancora una volta*, tutto il gioco rilevato da Nico). Nuova partita e *Ancora una volta* | Jill in Facile (da rilevare) |
 | 164 posizioni: munizioni (pistola, fucile e magnum), erbe verdi, rosse e blu, nastri, pugnali, granate accecanti, pistola di autodifesa, spray e kit di pronto soccorso | — |
 | Opzioni **Chiavi casuali** e **Oggetti degli enigmi casuali**, **con logica**: la partita resta sempre completabile (una chiave non finisce mai dietro la porta che apre). Ogni oggetto si può spuntare o togliere; i 3 dischi MO uno per uno. Villa, cortile, residenza e laboratorio, enigmi compresi | Il campione d'ape e l'esca senza amo (l'enigma dell'acquario si blocca se vengono spostati) |
 | **Oggetti visibili a terra**: il nuovo oggetto appare nella stanza e nell'anteprima, anche gli oggetti lasciati cadere o rivelati durante la partita (collare del cane, stemmi della tomba), quelli ottenuti esaminando qualcosa (emblema del camino, amo) e quelli presi durante una breve scena; opzione **Baule iniziale casuale** (anche in *Ancora una volta*); opzione **Chiave dell'armadio fin dall'inizio** | — |
 | Opzione **Armi casuali**, scegliendo quali armi mescolare (pistola, fucile, fucile d'assalto, magnum; lanciagranate con Jill) e **Arma garantita all'inizio** (nell'inventario all'avvio, con le munizioni; con Jill sostituisce la pistola iniziale); opzione **Coltello iniziale casuale** (puoi iniziare senza armi!); veri modelli a terra per il coltello (con Jill il suo), la Samurai Edge e il lanciarazzi illimitati | Il lanciafiamme come arma normale, nemici casuali, porte casuali |
 | **Borraccia**: borraccia casuale (sempre trovabile) e borraccia già piena (2 cariche) | — |
-| Sezione **Divertimento**: **armi bonus** (Samurai Edge e lanciarazzi con munizioni illimitate, ognuna al posto di un oggetto a caso) e **capsula di carburante già piena** (esplode se corri, vieni colpito o spari!). **Per i pazzi**: oggetti importanti nella serra, **razzi di segnalazione ovunque**, **emblema dorato mescolato**, **lanciafiamme mescolato** (Chris: tienilo con te prima di raccogliere l'oggetto del corridoio del masso, la porta si chiude dietro di te), **pistola di autodifesa possibile all'inizio** (con l'arma garantita, la pistola di autodifesa, con un solo colpo, conta come arma iniziale: può uscire come qualsiasi arma, ma mai al posto del coltello; se non esce, può trovarsi ovunque, baule iniziale compreso), **solo il finale garantito** e **senza logica** (caos puro, la partita è quasi sempre bloccata) | — |
+| Sezione **Divertimento**: **armi bonus** (Samurai Edge e lanciarazzi con munizioni illimitate, ognuna al posto di un oggetto a caso) e **capsula di carburante già piena** (esplode se corri, vieni colpito o spari!). **Per i pazzi**: oggetti importanti nella serra, **razzi di segnalazione ovunque**, **emblema dorato mescolato**, **lanciafiamme mescolato** (Chris: tienilo con te prima di raccogliere l'oggetto del corridoio del masso, la porta si chiude dietro di te), **pistola di autodifesa possibile all'inizio** (con l'arma garantita, la pistola di autodifesa, con un solo colpo, conta come arma iniziale: può uscire come qualsiasi arma, ma mai al posto del coltello; se non esce, può trovarsi ovunque, baule iniziale compreso), **solo il finale garantito** e **senza logica** (caos puro, la partita è quasi sempre bloccata); **zombi molto pericoloso (Forest)** (lo zombi bonus coperto di granate: sparargli = game over immediato; altrimenti rimosso, anche se hai sbloccato il bonus) | — |
 | Scheda **Indizi**: dove si trova ogni oggetto importante (zona, poi stanza esatta) e se ogni stanza nasconde qualcosa, ogni indizio nascosto fino al clic, con barra di ricerca. **Spoiler** con un codice colore per tipo di oggetto (chiavi, oggetti degli enigmi, armi, cure, munizioni, nastri, oggetti di difesa), munizioni delle armi scritte per esteso e inventario iniziale | — |
-| Scheda **Qualità della vita**: **salto delle porte** (niente animazione di apertura), **finestra senza bordi**, **120 FPS** (senza bordi o in finestra), **cursore del mouse nascosto** e le impostazioni dello schermo del gioco (risoluzione, frequenza dello schermo, sincronizzazione verticale); pulsanti **Avvia il gioco** e **Aggiungi a Steam** (collegamento non Steam con le sue immagini e, su Steam Deck, i suoi comandi: trackpad destro = mouse, trackpad sinistro = scorrimento) | — |
+| Scheda **Qualità della vita**: **salto delle porte** (niente animazione di apertura), **finestra senza bordi**, **120 FPS** (senza bordi o in finestra), **cursore del mouse nascosto** e le impostazioni dello schermo del gioco (risoluzione, frequenza dello schermo, sincronizzazione verticale); pulsanti **Avvia il gioco** e **Aggiungi a Steam** (collegamento non Steam con le sue immagini e, su Steam Deck, i suoi comandi: trackpad destro = mouse, trackpad sinistro = scorrimento); **salta i loghi e il video iniziale** (subito alla schermata del titolo), **salta l'introduzione a inizio partita** (Chris e Jill: niente video di arrivo, niente scene nell'atrio, niente scena di Barry; inizi nella sala da pranzo, pronto a giocare) | — |
 | Windows e **Steam Deck** (testato in gioco con Proton, anche su scheda SD); Linux. **App ridisegnata** (0.9.10): barra laterale, tutto in una pagina, preimpostazioni, avvio rapido | — |
-| **[Archipelago](#archipelago-beta)** (beta): Chris (Molto facile, Facile) e Jill (Molto facile); il mondo si installa dall'app, il `.yaml` riprende le opzioni della modalità singola, il client si avvia con il gioco; gli oggetti degli altri giocatori mostrano il logo Archipelago e il loro vero nome, gli oggetti ricevuti vanno in un baule a distanza; **DeathLink** | Oggetti dati da una scena (come il lanciagranate di Barry) |
+| **[Archipelago](#archipelago-beta)** (beta): Chris (Molto facile, Facile, Normale, Esperto in *Ancora una volta*) e Jill (Molto facile, Normale, Esperto in *Ancora una volta*); il mondo si installa dall'app, il `.yaml` riprende le opzioni della modalità singola, il client si avvia con il gioco; gli oggetti degli altri giocatori mostrano il logo Archipelago e il loro vero nome, gli oggetti ricevuti vanno in un baule a distanza; **DeathLink** | Oggetti dati da una scena (come il lanciagranate di Barry) |
 
 **Versione del gioco richiesta**: il `bhd.exe` attuale di Steam (9.640.360 byte). L'app lo controlla; con
 qualsiasi altra versione il randomizer resta inattivo e il gioco non viene toccato.
@@ -92,8 +94,7 @@ qualsiasi altra versione il randomizer resta inattivo e il gioco non viene tocca
 
 Il randomizer è già giocabile, ma c'è ancora molto in programma, più o meno in quest'ordine:
 
-1. **Altre difficoltà**: Jill in Facile è da rilevare (nuova partita, *II. Gamer*); Normale e
-   Difficile richiedono un rilevamento completo in gioco, per Chris e Jill (rimosse fino ad allora: i loro dati provvisori dimenticavano posizioni).
+1. **Jill in Facile**: l'ultima difficoltà da rilevare (nuova partita, *II. Gamer*).
 2. **[Archipelago](#archipelago-beta)** (beta): una vera partita con più giocatori e gli oggetti dati da
    una scena.
 3. **Il lanciafiamme** (solo Chris): provare in gioco l'opzione *Per i pazzi*.
@@ -145,9 +146,9 @@ randomizer.
 
 ### Limiti della beta
 
-- **Chris**: Molto facile e Facile; **Jill**: Molto facile (il suo Facile non è ancora rilevato). Normale e Difficile
-  arriveranno dopo il rilevamento.
-- Le armi bonus non fanno parte di Archipelago.
+- **Chris**: Molto facile, Facile, Normale ed Esperto (*Ancora una volta*); **Jill**: Molto facile, Normale ed
+  Esperto (*Ancora una volta*); il suo Facile non è ancora rilevato.
+- L'opzione **Senza logica** non fa parte di Archipelago.
 
 ## Avanzamento dei rilevamenti
 
@@ -167,7 +168,7 @@ Percentuale di stanze rilevate in una **nuova partita**, per personaggio e diffi
 4. Scegli le opzioni e clicca su **Genera il seed** (lascia spuntata «Installa il seed nel gioco»).
 5. Avvia il gioco da Steam con il **personaggio e la difficoltà scelti nell'app** (Chris, Facile per
    impostazione predefinita). Per Facile, alla domanda sul tuo stile di gioco scegli la 2ª risposta,
-   **«II. Gamer»**. Da un salvataggio di gioco finito («Ancora una volta»), scegli la difficoltà per nome. Con un
+   **«II. Gamer»** (Normale: **«I. Old school»**). Da un salvataggio di gioco finito («Ancora una volta»), scegli la difficoltà per nome. Con un
    altro personaggio o un'altra difficoltà il seed non viene applicato.
 
 Per cambiare seed: generane uno nuovo e riavvia il gioco. L'app **si aggiorna da sola**: controlla all'avvio e
@@ -277,8 +278,8 @@ Vedi la [versione inglese](README.en.md#for-developers) (funzionamento, contenut
 ## Ringraziamenti
 
 - **Autore**: **Jojo / Michiyo** (Delage Jordan) — [profilo GitHub](https://github.com/Michiy0).
-- 🏅 **Grande beta tester**: **Nefer** (Quentin B) — beta test e gran parte del rilevamento degli oggetti
-- **Test e rilevamento degli oggetti**: **Nico** (De Oliveira Gomes Nicolas) — «Number One Chris Fan» 👊 · rilevamento completo di Chris in Esperto
+- 🏅 **Grande beta tester**: **Nefer** (Quentin B) — beta test e gran parte del rilevamento degli oggetti · rilevamenti completi di Jill e Chris in Normale
+- **Test e rilevamento degli oggetti**: **Nico** (De Oliveira Gomes Nicolas) — «Number One Chris Fan» 👊 · rilevamenti completi di Chris e Jill in Esperto
 - **Test e rilevamento degli oggetti**: **Arver** (Arnaud L.)
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nomi e collegamenti delle stanze, il salto delle porte della scheda *Qualità della vita*, un grande aiuto per i rilevamenti. La correzione del suono dell'ascensore del laboratorio viene dalla mod Door Skip di FluffyQuack.
 - **[Archipelago](https://archipelago.gg)**: il randomizer multigioco che permette di giocare in multimondo. **ARCtool** (FluffyQuack) è servito a esplorare gli archivi del gioco.
