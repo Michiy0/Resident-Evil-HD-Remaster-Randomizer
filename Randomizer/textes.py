@@ -3954,6 +3954,68 @@ ALLEMAND_ITALIEN.update({
         "Vom Randomizer erstellte Gegnerdateien löschen? Die Originaldateien des Spiels bleiben unberührt.",
         "Eliminare i file dei nemici creati dal randomizer? I file originali del gioco non vengono toccati."),
 })
+# mode développeur caché (18/12/2026)
+T.update({
+    "dev_titre": ("Mode développeur", "Developer mode", "開発者モード", "Modo desarrollador", "Modo desenvolvedor",
+                  "Режим разработчика", "开发者模式"),
+    "dev_malle": ("Malle partout", "Item box everywhere", "どこでもアイテムボックス", "Baúl en todas partes",
+                  "Baú em todo lugar", "Сундук везде", "随处使用道具箱"),
+    "dev_note_malle": (
+        "En jeu, la touche B (ou L3 + R3 à la manette) ouvre la malle n'importe où et tout le temps, en solo comme en Archipelago. Relance le jeu après un changement.",
+        "In game, the B key (or L3 + R3 on a controller) opens the item box anywhere, at any time, solo or in Archipelago. Restart the game after a change.",
+        "ゲーム中、Bキー（コントローラーはL3 + R3）でいつでもどこでもアイテムボックスを開けます（ソロでもArchipelagoでも）。変更後はゲームを再起動してください。",
+        "En el juego, la tecla B (o L3 + R3 con mando) abre el baúl en cualquier lugar y momento, en solitario o en Archipelago. Reinicia el juego tras un cambio.",
+        "No jogo, a tecla B (ou L3 + R3 no controle) abre o baú em qualquer lugar e a qualquer momento, solo ou no Archipelago. Reinicie o jogo após uma mudança.",
+        "В игре клавиша B (или L3 + R3 на геймпаде) открывает сундук где угодно и когда угодно, в одиночной игре и в Archipelago. Перезапусти игру после изменения.",
+        "游戏中按 B 键（手柄为 L3 + R3）可随时随地打开道具箱，单人和 Archipelago 均可。更改后请重启游戏。"),
+    "dev_note": ("Pour les tests et le développement seulement. 7 clics sur le numéro de version pour quitter ce mode.",
+                 "For testing and development only. Click the version number 7 times to leave this mode.",
+                 "テストと開発専用です。このモードを終了するには、バージョン番号を7回クリックしてください。",
+                 "Solo para pruebas y desarrollo. Haz 7 clics en el número de versión para salir de este modo.",
+                 "Apenas para testes e desenvolvimento. Clique 7 vezes no número da versão para sair deste modo.",
+                 "Только для тестов и разработки. Нажми 7 раз на номер версии, чтобы выйти из этого режима.",
+                 "仅用于测试和开发。点击版本号 7 次即可退出此模式。"),
+    "dev_active": ("Mode développeur activé (page Qualité de vie).", "Developer mode on (Quality of Life page).",
+                   "開発者モードをオンにしました（快適性ページ）。", "Modo desarrollador activado (página Calidad de vida).",
+                   "Modo desenvolvedor ativado (página Qualidade de vida).", "Режим разработчика включён (страница «Удобство»).",
+                   "开发者模式已开启（便利设置页面）。"),
+    "dev_desactive": ("Mode développeur désactivé.", "Developer mode off.", "開発者モードをオフにしました。",
+                      "Modo desarrollador desactivado.", "Modo desenvolvedor desativado.", "Режим разработчика выключен.",
+                      "开发者模式已关闭。"),
+})
+ALLEMAND_ITALIEN.update({
+    "dev_titre": ("Entwicklermodus", "Modalità sviluppatore"),
+    "dev_malle": ("Kiste überall", "Baule ovunque"),
+    "dev_note_malle": (
+        "Im Spiel öffnet die Taste B (oder L3 + R3 am Controller) die Kiste überall und jederzeit, solo wie in Archipelago. Starte das Spiel nach einer Änderung neu.",
+        "Nel gioco, il tasto B (o L3 + R3 sul controller) apre il baule ovunque e in qualsiasi momento, in solitario o in Archipelago. Riavvia il gioco dopo una modifica."),
+    "dev_note": ("Nur für Tests und Entwicklung. Klicke 7-mal auf die Versionsnummer, um diesen Modus zu verlassen.",
+                 "Solo per test e sviluppo. Clicca 7 volte sul numero di versione per uscire da questa modalità."),
+    "dev_active": ("Entwicklermodus an (Seite Komfort).", "Modalità sviluppatore attiva (pagina Qualità della vita)."),
+    "dev_desactive": ("Entwicklermodus aus.", "Modalità sviluppatore disattivata."),
+})
+# ennemis et portes en alpha (18/12/2026)
+T.update({
+    "note_alpha": ("ALPHA : en cours de développement, pas stable, pas jouable pour l'instant.",
+                   "ALPHA: in development, not stable, not playable for now.",
+                   "アルファ版：開発中のため不安定で、現時点ではプレイできません。",
+                   "ALFA: en desarrollo, no es estable ni jugable por ahora.",
+                   "ALFA: em desenvolvimento, não é estável nem jogável por enquanto.",
+                   "АЛЬФА: в разработке, нестабильно, пока не играбельно.",
+                   "ALPHA：开发中，不稳定，暂时无法游玩。"),
+})
+ALLEMAND_ITALIEN.update({
+    "note_alpha": ("ALPHA: in Entwicklung, nicht stabil, vorerst nicht spielbar.",
+                   "ALPHA: in sviluppo, non stabile, per ora non giocabile."),
+})
+# page de dons Ko-fi (18/12/2026)
+T.update({
+    "soutenir_kofi": ("Soutenir sur Ko-fi", "Support on Ko-fi", "Ko-fiで支援する", "Apoyar en Ko-fi", "Apoiar no Ko-fi",
+                      "Поддержать на Ko-fi", "在 Ko-fi 上支持"),
+})
+ALLEMAND_ITALIEN.update({
+    "soutenir_kofi": ("Auf Ko-fi unterstützen", "Sostieni su Ko-fi"),
+})
 for _cle, _traductions in ALLEMAND_ITALIEN.items():
     T[_cle] = T[_cle] + _traductions
 

@@ -283,14 +283,14 @@ class Application(tk.Tk):
         # sur la zone des mises à jour (avec le bouton « Mettre à jour » s'il y en a une)
         # thème, Steam, mise à jour, langue : même case (44 × 38, comme la ligne Steam), même survol, même écart
         # (Jojo, 17/12/2026)
-        def case(texte, fg):
+        def case(texte, fg, action=None):
             cadre = tk.Frame(reduit, bg=C["rail"], height=38, cursor="hand2")
             cadre.pack(fill="x", padx=12, pady=(0, 4))
             cadre.pack_propagate(False)
             lib = tk.Label(cadre, text=texte, font=P.icone(13), fg=fg, bg=C["rail"])
             lib.place(relx=.5, rely=.5, anchor="center")
             for w in (cadre, lib):
-                w.bind("<ButtonRelease-1>", lambda _: self.basculer_rail())
+                w.bind("<ButtonRelease-1>", lambda _: (action or self.basculer_rail)())
                 w.bind("<Enter>", lambda _: [x.configure(bg=C["panneau"]) for x in (cadre, lib)])
                 w.bind("<Leave>", lambda _: [x.configure(bg=C["rail"]) for x in (cadre, lib)])
             return cadre, lib
@@ -300,6 +300,10 @@ class Application(tk.Tk):
         self.maj_point = tk.Label(reduit, text="", font=P(8, "bold"), fg=C["accent"], bg=C["rail"])
         _, lang = case(icone(P, "langue"), C["doux"])
         Infobulle(lang, P, self.t("langue"), cote="droite")
+        # café sous la langue : page Ko-fi directement (Jojo, 18/12/2026)
+        import webbrowser
+        _, cafe = case(icone(P, "cafe"), C["accent"], lambda: webbrowser.open(systeme.URL_KOFI))
+        Infobulle(cafe, P, self.t("soutenir_kofi"), cote="droite")
         # mises à jour (refaites, Jojo 12/12/2026) : plus de boîte, alignées sur les entrées de la barre.
         #   [icône d'état]  À jour / v… disponible                ⟳
         #                   v0.9.9.3.9        [Stable | Test]
@@ -348,10 +352,26 @@ class Application(tk.Tk):
         choix.set(auto if self.preference_langue == "auto" else i18n.LANGUES[self.langue])
         choix.pack(fill="x")
         choix.bind("<<ComboboxSelected>>", lambda _: self.changer_langue(choix.current()))
+        # « Soutenir sur Ko-fi » sous le choix de langue (Jojo, 18/12/2026), comme la tasse de la barre repliée
+        kofi = tk.Frame(bas, bg=C["rail"], cursor="hand2")
+        kofi.pack(fill="x", pady=(10, 0))
+        # icône + texte centrés ensemble, comme « Ajouter à Steam » : chacun prend la moitié de la place libre
+        ick = tk.Label(kofi, text=icone(P, "cafe"), font=P.icone(13), fg=C["accent"], bg=C["rail"], pady=4)
+        ick.pack(side="left", padx=(0, 8), expand=True, anchor="e")
+        libk = tk.Label(kofi, text=self.t("soutenir_kofi"), font=P(10, "bold"), fg=C["doux"], bg=C["rail"], anchor="w")
+        libk.pack(side="left", expand=True, anchor="w")
+        for w in (kofi, ick, libk):
+            w.bind("<ButtonRelease-1>", lambda _: webbrowser.open(systeme.URL_KOFI))
+            w.bind("<Enter>", lambda _, l=(kofi, ick, libk): [x.configure(bg=C["panneau"]) for x in l])
+            w.bind("<Leave>", lambda _, l=(kofi, ick, libk): [x.configure(bg=C["rail"]) for x in l])
         pied = tk.Frame(bas, bg=C["rail"])
         pied.pack(fill="x", pady=(12, 0))
         # numéro de version en tout petit, dans le coin en bas à gauche (Jojo, 12/12/2026)
-        tk.Label(pied, text=f"v{systeme.VERSION}", font=P(8), fg=C["discret"], bg=C["rail"]).pack(side="left")
+        version = tk.Label(pied, text=f"v{systeme.VERSION}", font=P(8), fg=C["discret"], bg=C["rail"])
+        version.pack(side="left")
+        # mode développeur caché (Jojo et Nefer, 18/12/2026) : 7 clics rapides sur le numéro de version l'activent ou le
+        # coupent ; il ajoute une carte « Mode développeur » à la page Qualité de vie (malle partout…)
+        version.bind("<Button-1>", lambda _: self._clic_version())
         from .version import PROTOTYPE
         if PROTOTYPE:
             tk.Label(pied, text="PROTOTYPE", font=P(8, "bold"), fg=C["ambre"], bg=C["ambre_fond"], padx=6).pack(
@@ -573,6 +593,21 @@ class Application(tk.Tk):
         self.bouton_jouer.pack(side="left", fill="y")      # même hauteur que la carte d'état
 
     # ------------------------------------------------------------------ navigation
+    def _clic_version(self):
+        import time
+        maintenant = time.monotonic()
+        clics = [c for c in getattr(self, "_clics_version", []) if maintenant - c < 3] + [maintenant]
+        self._clics_version = clics
+        if len(clics) < 7:
+            return
+        self._clics_version = []
+        actif = self.prefs.get("mode_dev") != "1"
+        self.prefs.set("mode_dev", "1" if actif else "0")
+        self.toast(self.t("dev_active" if actif else "dev_desactive"), "alerte" if actif else "ok")
+        page = self.pages.get("qualite")
+        if page is not None and hasattr(page, "afficher_mode_dev"):
+            page.afficher_mode_dev()
+
     def afficher(self, nom):
         if nom in VERROUILLEES and not self.etat.pret:
             self.toast(i18n.sans_pastille(self.t("badge_origine" if self.etat.trouve else "badge_jeu_introuvable")),

@@ -81,7 +81,29 @@ class Qualite(Page):
             self.options[option] = var
         self.etat_confort = Texte(confort.corps, P, t("qdv_note_confort"), fg=C["discret"], taille=9)
         self.etat_confort.pack(fill="x", pady=(6, 0))
+
+        # mode développeur (caché : 7 clics sur le numéro de version, voir fenetre._clic_version)
+        self.carte_dev = Carte(c, P, t("dev_titre"), ton="alerte")
+        l = tk.Frame(self.carte_dev.corps, bg=C["panneau"])
+        l.pack(fill="x", pady=7)
+        var = tk.BooleanVar(self)
+        Interrupteur(l, var).pack(side="right", anchor="n", padx=(16, 0))
+        txt = tk.Frame(l, bg=C["panneau"])
+        txt.pack(side="left", fill="x", expand=True)
+        tk.Label(txt, text=t("dev_malle"), font=P(10, "bold"), fg=C["texte"], bg=C["panneau"], anchor="w").pack(fill="x")
+        Texte(txt, P, t("dev_note_malle"), fg=C["discret"], taille=9).pack(fill="x")
+        var.trace_add("write", lambda *_: self.basculer("MalleDev"))
+        self.options["MalleDev"] = var
+        Texte(self.carte_dev.corps, P, t("dev_note"), fg=C["ambre"], taille=9).pack(fill="x", pady=(6, 0))
+        self.afficher_mode_dev()
         self._chargement = False
+
+    def afficher_mode_dev(self):
+        if self.app.prefs.get("mode_dev") == "1":
+            if not self.carte_dev.winfo_manager():
+                self.carte_dev.pack(fill="x", pady=(12, 0))
+        else:
+            self.carte_dev.pack_forget()
 
     def a_l_affichage(self):
         """Relit config.ini à chaque visite (le jeu réécrit ses réglages en quittant)."""

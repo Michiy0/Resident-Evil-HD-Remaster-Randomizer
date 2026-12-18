@@ -654,6 +654,43 @@ def _monstre_zombie(pas, t):
     ]
 
 
+def _monstre_crimson(pas, t):
+    """Crimson Head (Jojo, 17/12/2026) : zombie revenu à la vie, peau rouge vif, les habits du zombie (veste olive,
+    pantalon brun) pleins de sang, yeux blancs qui brillent, longues griffes ; il COURT, penché en avant (pas 0 : grande foulée, 1 : jambes
+    croisées). Pieds en y = 32, x ≈ 17."""
+    peau, sang, habit, chemise, pantalon, os = "#c2453a", "#7e1712", "#5a6442", "#cfc8b0", "#40362b", "#e8dcc4"
+    if pas == 0:
+        jambes = [(16, 20, 12, 25.5, 1.6), (12, 25.5, 9.5, 30.5, 1.4), (17.5, 20, 21.5, 24.5, 1.6),
+                  (21.5, 24.5, 22.5, 30.5, 1.4)]
+        pieds = [(9.5, 30.5, 8, 32, 1.0), (22.5, 30.5, 24.5, 32, 1.0)]
+        bras = [(22, 12.5, 26.5, 15, 1.3), (26.5, 15, 30.5, 16.5, 1.1)]
+        bras_loin = [(21, 13.5, 24, 18, 1.2), (24, 18, 27.5, 19.5, 1.0)]
+    else:
+        jambes = [(16, 20, 17, 25.5, 1.6), (17, 25.5, 15, 30.5, 1.4), (17.5, 20, 18.5, 25.5, 1.6),
+                  (18.5, 25.5, 19.5, 30.5, 1.4)]
+        pieds = [(15, 30.5, 14, 32, 1.0), (19.5, 30.5, 21.5, 32, 1.0)]
+        bras = [(22, 12.5, 25.5, 16.5, 1.3), (25.5, 16.5, 29.5, 18.5, 1.1)]
+        bras_loin = [(21, 13.5, 25, 15.5, 1.2), (25, 15.5, 29, 15.5, 1.0)]
+    main, main_loin = bras[1][2:4], bras_loin[1][2:4]
+    griffes = [(main[0], main[1], main[0] + 3, main[1] - .8, .4), (main[0], main[1], main[0] + 3, main[1] + 1, .4),
+               (main_loin[0], main_loin[1], main_loin[0] + 2.6, main_loin[1] + .6, .35)]
+    return [
+        (peau, dict(traits=bras_loin)),                                                  # bras du fond
+        (pantalon, dict(traits=jambes + [(16.8, 19, 16.8, 21, 2.6)])),
+        (peau, dict(traits=pieds)),
+        (habit, dict(traits=[(22, 11, 19.5, 16, 3.3), (19.5, 16, 17, 20.5, 2.7),          # veste, penché en avant
+                             (22, 12.5, 24.5, 14, 1.4)])),                               # manche
+        (chemise, dict(traits=[(23.6, 12, 21, 19, .9)])),                                # chemise ouverte
+        (sang, dict(ronds=[(23.2, 13.8, 1.0), (21.6, 16.8, .9), (19.6, 12.2, .8), (18.4, 18.6, .7),
+                           (20.5, 22, .6)])),                                            # sang partout
+        (peau, dict(traits=bras + [(23.2, 9.6, 21.6, 11, 1.3)])),                         # bras, cou
+        (os, dict(traits=griffes)),
+        (peau, dict(ronds=[(25.3, 8.6, 3.1)])),                                          # tête rouge
+        (sang, dict(traits=[(23.4, 7.2, 25.8, 6, .5), (26.3, 10.4, 27.4, 10.1, .45)])),  # chair à vif, bouche
+        ("#fff4e0", dict(ronds=[(26.6, 8, .75)])),                                       # œil blanc
+    ]
+
+
 def _monstre_hunter(pas, t):
     """Hunter (refait, Jojo : « un lézard mutant, pas un singe ») : corps penché en avant, hanches fines et
     épaules massives, queue, tête basse à la mâchoire ouverte, œil jaune, longs bras aux griffes osseuses, pattes
@@ -743,6 +780,8 @@ MONSTRES = {
     "hunter": dict(dessin=_monstre_hunter, l=50, h=30, pieds=16, balles=4, vitesse=1.0, rotation=False,
                    affaisse=True, tete=(28.4, 11.6),
                    poids=2),
+    "crimson": dict(dessin=_monstre_crimson, l=34, h=34, pieds=17, balles=5, vitesse=1.3, rotation=True,
+                    tete=(25.3, 8.6), poids=2),                 # même rareté que le Hunter (Jojo)
     "cerbere": dict(dessin=_monstre_cerbere, l=40, h=26, pieds=18, balles=2, vitesse=1.7, rotation=False,
                     tete=(31.3, 5.6), poids=5),
     "tyran": dict(dessin=_monstre_tyran, l=42, h=44, pieds=16, balles=14, debut=.15, vitesse=.35, rotation=True,
@@ -947,7 +986,7 @@ class Duel(tk.Canvas):
                     if z["coups"] == n:
                         z["etat"] = "chute"
                         self._nouveau_zombie()                  # le suivant arrive déjà
-                cadence = 3 if z["nom"] == "cerbere" else 6
+                cadence = 3 if z["nom"] == "cerbere" else 4 if z["nom"] == "crimson" else 6
                 pas = (0 if z["age"] % 26 < 12 else 1) if z["nom"] == "hunter" else (self.tour // cadence) % 2
                 image = self.dessin_monstre(z["nom"], pas, 0, 1, fond)
             elif z["etat"] == "chute":

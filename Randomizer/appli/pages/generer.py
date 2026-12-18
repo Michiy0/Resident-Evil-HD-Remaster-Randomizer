@@ -17,6 +17,7 @@ from . import Page
 
 # titre affiché d'une section quand il diffère de sa clé (Jojo, 12/12/2026)
 TITRES_SECTIONS = {"carte_armes": "carte_armes_malle"}
+ALPHA = ("carte_ennemis", "carte_portes")          # sections en alpha : pas stables, pas jouables (Jojo, 18/12/2026)
 
 
 # sections sans liste dépliante, présentées sur deux colonnes pour tenir sans défiler (Jojo, 12/12/2026)
@@ -60,13 +61,17 @@ class Generer(Page):
                 self.grilles[cle] = [self.ligne_option(carte.corps, o, grille=True) for o in options]
                 self._regrouper(cle)
                 continue
+            if cle in ALPHA:                               # ennemis et portes : en alpha (Jojo, 18/12/2026)
+                Texte(carte.corps, P, t("note_alpha"), fg=C["danger"], taille=9, gras=True).pack(
+                    fill="x", padx=18, pady=(10, 2))
             for i, o in enumerate(options):
                 self.ligne_option(carte.corps, o, premiere=i == 0)
             if cle == "carte_ennemis":
                 self._fichiers_ennemis(carte.corps)
         self.onglets_sections = {}
         for cle in ["carte_partie"] + [k for k in self.sections if k != "carte_partie"]:
-            onglet = tk.Label(ancres, text=t(TITRES_SECTIONS.get(cle, cle)), font=P(10, "bold"), fg=C["texte"],
+            onglet = tk.Label(ancres, text=t(TITRES_SECTIONS.get(cle, cle)) + ("  · ALPHA" if cle in ALPHA else ""),
+                              font=P(10, "bold"), fg=C["texte"],
                               bg=C["carte"], cursor="hand2", padx=14, pady=6, highlightthickness=1,
                               highlightbackground=C["bord"], highlightcolor=C["bord"])
             onglet.bind("<ButtonRelease-1>", lambda _, k=cle: self.montrer_section(k))

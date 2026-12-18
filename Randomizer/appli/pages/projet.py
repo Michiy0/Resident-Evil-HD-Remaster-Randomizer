@@ -47,6 +47,8 @@ class Projet(Page):
         Bouton(b, P, t("journal_emplacement"), lambda: self.journal(True), icone_="dossier")
         # bouton normal (Nico, 16/12/2026 : en « fantome », sans fond à côté des deux autres, il paraissait grisé)
         Bouton(b, P, t("signaler_github"), lambda: webbrowser.open(systeme.URL_DEPOT + "/issues"), icone_="lien")
+        # page de dons (Jojo, 18/12/2026)
+        Bouton(b, P, t("soutenir_kofi"), lambda: webbrowser.open(systeme.URL_KOFI), icone_="cafe")
         b.placer()
 
         droite = tk.Frame(c, bg=C["fond"])

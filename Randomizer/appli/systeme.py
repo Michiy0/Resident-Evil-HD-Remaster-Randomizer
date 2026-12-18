@@ -23,6 +23,7 @@ if RANDOMIZER.is_dir() and str(RANDOMIZER) not in sys.path:
 BASE = Path(sys.executable).resolve().parent if FIGE else ICI
 POINT_ENTREE = ICI / "lancer.pyw"                             # pour le client invisible et le raccourci Steam
 URL_DEPOT = "https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer"
+URL_KOFI = "https://ko-fi.com/jojo_michiy0"   # page de dons (Jojo, 18/12/2026)
 TAILLE_BHD_EXE = 9640360
 SHA256_BHD_EXE = "39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A"
 SOUS_WINDOWS = sys.platform == "win32"

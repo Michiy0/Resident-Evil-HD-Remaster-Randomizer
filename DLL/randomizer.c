@@ -3432,7 +3432,13 @@ static int poser_int3(DWORD adr, const BYTE *attendu, DWORD taille, volatile LON
     BYTE voulu = poser ? 0xCC : attendu[0];
     if (!lisible(p, taille, 0)) return 0;
     if (memcmp(p + 1, attendu + 1, taille - 1) != 0 || (p[0] != 0xCC && p[0] != attendu[0])) {
-        if (poser) journal("Code inattendu en %s, rien n'est pose.", nom);
+        if (poser) {
+            char octets[3 * 16 + 1];
+            DWORD k;
+            for (k = 0; k < taille && k < 16; k++) sprintf(octets + 3 * k, "%02X ", p[k]);
+            octets[3 * k] = 0;
+            journal("Code inattendu en %s, rien n'est pose (octets trouves : %s).", nom, octets);
+        }
         return 0;
     }
     if (p[0] == voulu) { InterlockedExchange(pose, poser); return 1; }
@@ -3670,6 +3676,9 @@ static volatile LONG g_malle_vue;       /* une vraie malle a été vue (gestionn
 static volatile LONG g_malle_ouverte;   /* la malle a été ouverte (pour le journal) */
 static int g_touche_malle = 0x42;       /* B (ToucheMalle, code de touche Windows ; F5 est pris par BHD Tool) */
 static int g_boutons_malle = 0xC0;      /* L3 + R3 (BoutonsMalle, masque XInput) */
+/* MalleDev=1 (mode développeur de l'appli, 18/12/2026, demande de Jojo et Nefer) : la malle à distance marche partout
+ * et tout le temps, en solo comme en Archipelago, avec ou sans seed, jamais coupée (tests, développement). */
+static int g_malle_dev;
 
 /* Ouverte seulement après le premier objet Archipelago reçu (idée de Jojo, 09/12/2026 : pas de malle à distance pour
  * « tricher » avant d'en avoir besoin), et jusqu'à la première vraie malle. */
@@ -3700,6 +3709,7 @@ static void ap_noter_fin(void)
 static int malle_distance_possible(void)
 {
     EtatPartie *e;
+    if (g_malle_dev) return !g_coupe;
     if (!g_ap || g_coupe || !bonne_difficulte()) return 0;
     e = etat_partie(0);
     return e && e->ap_recus > 0 && !(e->drapeaux & ETAT_MALLE_COUPEE);
@@ -3713,7 +3723,7 @@ static void malle_touche(WORD boutons, int manette)
     int clavier = 0, appui = 0;
     DWORD pid = 0;
     if (manette) vie_touche();
-    if (!g_ap) return;
+    if (!g_ap && !g_malle_dev) return;
     if (manette) {
         int b = g_boutons_malle && (boutons & g_boutons_malle) == g_boutons_malle;
         if (b && !avant_manette) appui = 1;
@@ -4005,7 +4015,7 @@ static const BYTE g_ennemi_cree_attendu[9] = { 0x8B, 0x44, 0x24, 0x04, 0xB9, 0x0
 static volatile LONG g_ennemi_e1_pose, g_ennemi_e2_pose, g_ennemi_e3_pose, g_ennemi_cree_pose;
 typedef struct {
     int genre;                       /* 1..3 : entrée lue (par la fonction 1, 2 ou 3) ; 0 : ennemi créé */
-    DWORD piece, adr, groupe, indice, type, variante, anim, retour, etat;
+    DWORD piece, adr, groupe, indice, type, variante, anim, retour, etat, avant;
     WORD premier, nombre;
     DWORD types[4];
     DWORD entree[0x40 / 4];
@@ -4022,6 +4032,155 @@ static EnnemiVu *ennemi_libre(void)
     memset(v, 0, sizeof *v);
     if (!piece_actuelle(&v->piece)) v->piece = 0;
     return v;
+}
+
+/* TestEnnemi (essai de remplacement, 17/12/2026) : TestEnnemi=PIECE:NUMERO:TYPE[,…] dans randomizer.ini, en hexadécimal
+ * (ex. 112:9:F = l'ennemi n° 9 de la West Wing Outer Stairway devient un Hunter) ; * = toutes les pièces ou tous les
+ * numéros. Le type est changé juste avant la création, dans les 3 fonctions : argument de bhd.exe+7EF00 et registre
+ * qui le garde pour la création de l'unité (EDI pour la fonction 1, EBP pour les fonctions 2 et 3). La variante et
+ * l'animation de départ sont remises à 0 (comme le randomizer de Benn pour l'animation). Position facultative :
+ * PIECE:NUMERO:TYPE@X,Y,Z (entrées alors séparées par « ; ») : écrite dans la fiche ([entrée+0x10/+0x14/+0x18], relevé
+ * du 17/12/2026) pour un ennemi d'origine qui arrivait en sautant (chiens de l'Outside Boiler) ou par une fenêtre.
+ * NUMERO précédé de « d » (ex. 114:d0:14) = numéro du DRAPEAU de l'ennemi ([entrée+0x32]) : essai de Jojo du 17/12, un
+ * même ennemi passe par d'autres fiches quand on revient dans la pièce (chien n° 1, puis n° 2, puis n° 13), mais garde
+ * son drapeau (et sa variante). TYPE suivi de « v » + variante (ex. 14v1) : variante choisie au lieu de 0 (sons du
+ * zombie faux avec la variante 0 à la place d'un chien, essai de Jojo du 17/12). */
+#define MAX_TEST_ENNEMIS 16
+typedef struct { DWORD piece, indice, type, variante; int toutes_pieces, tous_numeros, avec_pos, par_drapeau; float pos[3]; } TestEnnemi;
+static TestEnnemi g_test_ennemi[MAX_TEST_ENNEMIS];
+static int g_nb_test_ennemi;
+static volatile DWORD g_der_entree, g_der_indice, g_der_drapeau;   /* dernière entrée lue (juste avant la création) */
+
+static DWORD remplacer_ennemi(CONTEXT *c)              /* gestionnaire d'exceptions ; renvoie l'ancien type */
+{
+    DWORD retour = 0, type = 0, piece = 0, entree;
+    int k;
+    if (!g_nb_test_ennemi || !copier(c->Esp, &retour, 4) || !copier(c->Esp + 4, &type, 4)) return 0xFFFFFFFFu;
+    entree = retour == BASE_JEU + 0x7F108u ? c->Esi : c->Edi;
+    if (entree != g_der_entree || !piece_actuelle(&piece)) return 0xFFFFFFFFu;
+    for (k = 0; k < g_nb_test_ennemi; k++) {
+        const TestEnnemi *t = &g_test_ennemi[k];
+        if (!t->toutes_pieces && t->piece != piece) continue;
+        if (!t->tous_numeros && t->indice != (t->par_drapeau ? g_der_drapeau : g_der_indice)) continue;
+        if (t->type == type) return 0xFFFFFFFFu;
+        *(DWORD *)(c->Esp + 4) = t->type;              /* type, variante, animation (arguments de +7EF00) */
+        *(DWORD *)(c->Esp + 8) = t->variante;
+        *(DWORD *)(c->Esp + 0xC) = 0;
+        if (lisible((void *)(entree + 0x30), 4, 1)) {   /* relues à l'initialisation de l'ennemi */
+            *(BYTE *)(entree + 0x31) = (BYTE)t->variante;
+            *(BYTE *)(entree + 0x33) = 0;
+        }
+        if (t->avec_pos && lisible((void *)(entree + 0x10), 12, 1)) memcpy((void *)(entree + 0x10), t->pos, 12);
+        if (retour == BASE_JEU + 0x7F108u) c->Edi = t->type; else c->Ebp = t->type;
+        return type;
+    }
+    return 0xFFFFFFFFu;
+}
+
+/* TestEnnemiSons (17/12/2026) : chaque pièce ne charge qu'UNE banque de sons d'ennemis, celle de son type principal
+ * (bhd.exe+4E2F20 : type rendu par bhd.exe+4EAE80(0) ; bhd.exe+4E2E70 : type en argument ; banque
+ * sound\se\em\emXX\emXX, table type -> em en 0xC2F17C). Les zombies (em10..em1F) jouent leurs sons dans cette banque :
+ * dans une pièce à chiens (em00), un zombie mis par le randomizer est muet ou joue des sons de chien (essais de Jojo,
+ * Outside Boiler et Roofed Passage). TestEnnemiSons=PIECE:TYPE[;…] (hexa) force le type principal de ces pièces.
+ *   +4E2F3A (cmp eax,0xFF après l'appel à +4EAE80) : EAX remplacé, ZF recalculé (seul le je suivant le lit) ;
+ *   +4E2E70 (mov eax,[esp+4]) : argument remplacé. */
+/* Adresses du vidage (bhd_memoire.bin) : +4E2F3A et +4E2E70 ; dans le jeu (essai du 17/12), le code n'y est pas : les
+ * deux endroits sont donc cherchés par leur motif dans le code du jeu au lancement (uniques dans le vidage). */
+static DWORD g_adr_sons_piece, g_adr_sons_type;
+#define ADR_SONS_PIECE  g_adr_sons_piece
+#define ADR_SONS_TYPE   g_adr_sons_type
+static const BYTE g_sons_piece_attendu[7] = { 0x3D, 0xFF, 0x00, 0x00, 0x00, 0x0F, 0x84 };
+static const BYTE g_sons_type_attendu[7] = { 0x8B, 0x44, 0x24, 0x04, 0x83, 0xEC, 0x44 };
+static const BYTE g_sons_piece_motif[21] = { 0x3D, 0xFF, 0x00, 0x00, 0x00, 0x0F, 0x84, 0x9A, 0x00, 0x00, 0x00, 0x83, 0xF8,
+                                             0x33, 0xC6, 0x86, 0x04, 0xC7, 0x05, 0x00, 0x00 };
+static const BYTE g_sons_type_motif[13] = { 0x8B, 0x44, 0x24, 0x04, 0x83, 0xEC, 0x44, 0x83, 0xF8, 0x33, 0x53, 0x56, 0x57 };
+
+static DWORD chercher_code(const BYTE *motif, DWORD n)   /* première occurrence dans le code de bhd.exe, sinon 0 */
+{
+    DWORD a, fin = BASE_JEU + 0x900000u;
+    for (a = BASE_JEU + 0x1000u; a + n < fin; a += 0x1000u) {
+        const BYTE *p = (const BYTE *)a;
+        DWORD k, lim;
+        if (!lisible(p, 0x1000, 0)) continue;
+        lim = lisible(p + 0x1000, n, 0) ? 0x1000 : 0x1000 - n;
+        for (k = 0; k < lim; k++)
+            if (p[k] == motif[0] && memcmp(p + k, motif, n) == 0) return a + k;
+    }
+    return 0;
+}
+static volatile LONG g_sons_piece_pose, g_sons_type_pose;
+#define MAX_TEST_SONS 8
+static DWORD g_sons_piece[MAX_TEST_SONS], g_sons_type[MAX_TEST_SONS];
+static int g_nb_sons;
+static volatile LONG g_sons_force_n;                 /* nombre de forçages (écrit dans le journal par la surveillance) */
+static volatile DWORD g_sons_force_de, g_sons_force_vers, g_sons_force_piece;
+
+static int sons_forces(DWORD *type)                  /* gestionnaire d'exceptions */
+{
+    DWORD piece;
+    int k;
+    if (!g_nb_sons || !piece_actuelle(&piece)) return 0;
+    for (k = 0; k < g_nb_sons; k++)
+        if (g_sons_piece[k] == piece) {
+            g_sons_force_de = *type;
+            g_sons_force_vers = g_sons_type[k];
+            g_sons_force_piece = piece;
+            *type = g_sons_type[k];
+            InterlockedIncrement(&g_sons_force_n);
+            return 1;
+        }
+    return 0;
+}
+
+static void lire_test_sons(const char *texte)
+{
+    char copie[256], *morceau, *suite;
+    _snprintf(copie, sizeof copie, "%s", texte);
+    for (morceau = strtok_r(copie, ";,", &suite); morceau && g_nb_sons < MAX_TEST_SONS;
+         morceau = strtok_r(NULL, ";,", &suite)) {
+        char *deux = strchr(morceau, ':');
+        if (!deux) continue;
+        g_sons_piece[g_nb_sons] = strtoul(morceau, NULL, 16);
+        g_sons_type[g_nb_sons] = strtoul(deux + 1, NULL, 16);
+        journal("TestEnnemiSons : piece %lX, sons des ennemis du type %lX.", (unsigned long)g_sons_piece[g_nb_sons],
+                (unsigned long)g_sons_type[g_nb_sons]);
+        g_nb_sons++;
+    }
+}
+
+static void lire_test_ennemis(const char *texte)
+{
+    char copie[512], *morceau, *suite;
+    const char *sep = strchr(texte, ';') || strchr(texte, '@') ? ";" : ",";   /* « , » dans les positions */
+    _snprintf(copie, sizeof copie, "%s", texte);
+    for (morceau = strtok_r(copie, sep, &suite); morceau && g_nb_test_ennemi < MAX_TEST_ENNEMIS;
+         morceau = strtok_r(NULL, sep, &suite)) {
+        TestEnnemi *t = &g_test_ennemi[g_nb_test_ennemi];
+        char *a = morceau, *b, *c2, *arobase;
+        while (*a == ' ') a++;
+        if (!(b = strchr(a, ':')) || !(c2 = strchr(b + 1, ':'))) continue;
+        *b++ = 0; *c2++ = 0;
+        memset(t, 0, sizeof *t);
+        if ((arobase = strchr(c2, '@'))) {
+            *arobase++ = 0;
+            t->avec_pos = sscanf(arobase, "%f,%f,%f", &t->pos[0], &t->pos[1], &t->pos[2]) == 3;
+        }
+        t->toutes_pieces = a[0] == '*';
+        t->tous_numeros = b[0] == '*';
+        t->par_drapeau = b[0] == 'd' || b[0] == 'D';
+        t->piece = strtoul(a, NULL, 16);
+        t->indice = strtoul(t->par_drapeau ? b + 1 : b, NULL, 16);
+        {
+            char *v = strpbrk(c2, "vV");
+            t->type = strtoul(c2, NULL, 16);
+            t->variante = v ? strtoul(v + 1, NULL, 10) : 0;
+        }
+        journal("TestEnnemi : piece %s, ennemi %s %s -> type %lX variante %lu%s (position %.0f, %.0f, %.0f).",
+                t->toutes_pieces ? "toutes" : a, t->par_drapeau ? "au drapeau" : "n", t->tous_numeros ? "tous" :
+                t->par_drapeau ? b + 1 : b, (unsigned long)t->type, (unsigned long)t->variante,
+                t->avec_pos ? "" : ", position d'origine", (double)t->pos[0], (double)t->pos[1], (double)t->pos[2]);
+        g_nb_test_ennemi++;
+    }
 }
 
 static void noter_entree_ennemi(int fonction, DWORD entree, DWORD groupe, DWORD i)   /* gestionnaire d'exceptions */
@@ -4055,6 +4214,7 @@ static void noter_ennemi_cree(CONTEXT *c)
      * l'initialisation de l'ennemi. Fonctions 1 et 3 : EBX ; fonction 2 : ESI. Hypothèse : 2 = déjà tué une fois
      * (Crimson Head ?), à vérifier. */
     v->etat = pile[0] == BASE_JEU + 0x7F2C6u ? c->Esi : c->Ebx & 0xFF;
+    v->avant = 0xFFFFFFFFu;
     InterlockedIncrement(&g_ev_ecrit);
 }
 
@@ -4080,11 +4240,99 @@ static void ecrire_ennemis_vus(void)
                     (unsigned long)v->entree[12], (unsigned long)v->entree[13], (unsigned long)v->entree[14],
                     (unsigned long)v->entree[15]);
         } else {
-            journal("Ennemi cree\tpiece=%X\tentree_adr=%08lX\ttype=%lX\tvariante=%lu\tanim=%lu\tetat=%lu\tappel=bhd.exe+%lX",
+            journal("Ennemi cree\tpiece=%X\tentree_adr=%08lX\ttype=%lX\tvariante=%lu\tanim=%lu\tetat=%lu\tappel=bhd.exe+%lX%s",
                     v->piece, (unsigned long)v->adr, (unsigned long)v->type, (unsigned long)v->variante,
-                    (unsigned long)v->anim, (unsigned long)v->etat, (unsigned long)(v->retour - BASE_JEU));
+                    (unsigned long)v->anim, (unsigned long)v->etat, (unsigned long)(v->retour - BASE_JEU),
+                    v->avant != 0xFFFFFFFFu ? "\tREMPLACE (TestEnnemi)" : "");
+            if (v->avant != 0xFFFFFFFFu)
+                journal("TestEnnemi : piece %X, ennemi de type %lX remplace par le type %lX.", v->piece,
+                        (unsigned long)v->avant, (unsigned long)v->type);
         }
         InterlockedIncrement(&g_ev_lu);
+    }
+}
+
+/* ------------------------------------------------ portes (18/12/2026)
+ *
+ * Au chargement d'une pièce, bhd.exe+47DE70.. copie chaque fiche de porte des données de la pièce (ECX, tableau
+ * [[ebp+0x60]+0x78], numéro EBX) dans un objet porte (ESI, vtable 0xC23408), 0x4C octets : +0x10..+0x2C zone
+ * (4 coins x, z ?), +0x30/+0x34/+0x38 position d'arrivée, +0x40 stage, +0x41 pièce, +0x42 caméra, +0x43 serrure,
+ * +0x48 angle (mêmes champs que le randomizer de Benn, setDoorByID). INT3 en +47DF7B (mov eax,[edi+8], juste après
+ * la copie) : relevé exact (lignes « Porte ») et essai TestPorte=PIECE:N=DEST:CAMERA@X,Y,Z,ANGLE[;…] (hexa pour
+ * PIECE, N, DEST et CAMERA ; DEST = stage et pièce, ex. 105) : la porte n° N de PIECE mène à DEST. */
+#define ADR_PORTE_COPIE (BASE_JEU + 0x7DF7Bu)
+static const BYTE g_porte_copie_attendu[6] = { 0x8B, 0x47, 0x08, 0x8B, 0x4F, 0x04 };
+static volatile LONG g_porte_copie_pose;
+typedef struct { DWORD piece, n; BYTE o[0x4C]; int modifiee; } PorteVue;
+#define MAX_PORTES_VUES 64
+static PorteVue g_portes_vues[MAX_PORTES_VUES];
+static volatile LONG g_pv_ecrit, g_pv_lu;
+#define MAX_TEST_PORTES 16
+typedef struct { DWORD piece, n, dest, camera; float pos[3], angle; } TestPorte;
+static TestPorte g_test_porte[MAX_TEST_PORTES];
+static int g_nb_test_porte;
+
+static void porte_copiee(CONTEXT *c)                  /* gestionnaire d'exceptions */
+{
+    DWORD piece = 0;
+    int k, modifiee = 0;
+    BYTE *o = (BYTE *)c->Esi;
+    if (!lisible(o, 0x4C, 1)) return;
+    piece_actuelle(&piece);
+    for (k = 0; k < g_nb_test_porte; k++) {
+        const TestPorte *t = &g_test_porte[k];
+        if (t->piece != piece || t->n != c->Ebx) continue;
+        o[0x40] = (BYTE)(t->dest >> 8);
+        o[0x41] = (BYTE)(t->dest & 0xFF);
+        o[0x42] = (BYTE)t->camera;
+        memcpy(o + 0x30, t->pos, 12);
+        memcpy(o + 0x48, &t->angle, 4);
+        modifiee = 1;
+    }
+    if ((g_releve || g_test_ennemis || modifiee) && g_pv_ecrit - g_pv_lu < MAX_PORTES_VUES) {
+        PorteVue *v = &g_portes_vues[g_pv_ecrit % MAX_PORTES_VUES];
+        v->piece = piece;
+        v->n = c->Ebx;
+        memcpy(v->o, o, 0x4C);
+        v->modifiee = modifiee;
+        InterlockedIncrement(&g_pv_ecrit);
+    }
+}
+
+static void ecrire_portes_vues(void)
+{
+    while (g_pv_lu < g_pv_ecrit) {
+        const PorteVue *v = &g_portes_vues[g_pv_lu % MAX_PORTES_VUES];
+        const BYTE *o = v->o;
+        const float *f = (const float *)o;
+        journal("Porte\tpiece=%X\tn=%lu\tvers=%X%02X\tcamera=%X\tserrure=%X\tpos=%.2f,%.2f,%.2f\tangle=%.4f"
+                "\tzone=%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f\toctets=%02X%02X%02X%02X,%08lX%s",
+                v->piece, (unsigned long)v->n, o[0x40], o[0x41], o[0x42], o[0x43],
+                (double)f[0x30 / 4], (double)f[0x34 / 4], (double)f[0x38 / 4], (double)f[0x48 / 4],
+                (double)f[4], (double)f[5], (double)f[6], (double)f[7], (double)f[8], (double)f[9],
+                (double)f[10], (double)f[11], o[0xC], o[0xD], o[0xE], o[0xF], (unsigned long)*(const DWORD *)(o + 0x44),
+                v->modifiee ? "\tMODIFIEE (TestPorte)" : "");
+        InterlockedIncrement(&g_pv_lu);
+    }
+}
+
+static void lire_test_portes(const char *texte)
+{
+    char copie[512], *morceau, *suite;
+    _snprintf(copie, sizeof copie, "%s", texte);
+    for (morceau = strtok_r(copie, ";", &suite); morceau && g_nb_test_porte < MAX_TEST_PORTES;
+         morceau = strtok_r(NULL, ";", &suite)) {
+        TestPorte *t = &g_test_porte[g_nb_test_porte];
+        unsigned piece, n, dest, cam;
+        if (sscanf(morceau, " %x:%x=%x:%x@%f,%f,%f,%f", &piece, &n, &dest, &cam, &t->pos[0], &t->pos[1], &t->pos[2],
+                   &t->angle) != 8) {
+            journal("TestPorte : entree illisible : %s", morceau);
+            continue;
+        }
+        t->piece = piece; t->n = n; t->dest = dest; t->camera = cam;
+        journal("TestPorte : piece %X, porte n %X -> piece %X, camera %X, position %.1f %.1f %.1f, angle %.3f.", piece, n,
+                dest, cam, (double)t->pos[0], (double)t->pos[1], (double)t->pos[2], (double)t->angle);
+        g_nb_test_porte++;
     }
 }
 
@@ -4117,6 +4365,19 @@ static void releve_portes_tour(void)
 }
 
 /* Surveillance (4 fois par seconde) : demande trop ancienne, malle vue, point d'arrêt de détection des malles. */
+/* Mode développeur sans Archipelago : seulement la touche, l'abandon d'une demande trop ancienne et le journal. */
+static void malle_dev_tour(void)
+{
+    LONG d = g_malle_demande;
+    malle_touche(0, 0);
+    if (d && GetTickCount() - (DWORD)d > 1500) {
+        InterlockedExchange(&g_malle_demande, 0);
+        poser_int3(ADR_MALLE_ETAT4, g_malle_etat4_attendu, sizeof g_malle_etat4_attendu, &g_malle_etat4_pose, 0, "");
+    }
+    if (InterlockedExchange(&g_malle_ouverte, 0))
+        journal("Malle a distance (mode developpeur) : ouverte.");
+}
+
 static void malle_distance_tour(void)
 {
     LONG d = g_malle_demande;
@@ -4303,7 +4564,14 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
         if (a == ADR_ENNEMI_E1) { entree = c->Esi; groupe = c->Ebp; copier(c->Esp + 0x1C, &i, 4); }
         else if (a == ADR_ENNEMI_E2) { entree = c->Edi; copier(c->Esp + 0x14, &groupe, 4); i = c->Ebx; }
         else { entree = c->Edi; groupe = c->Ebp; copier(c->Esp + 0x14, &i, 4); }
-        if (g_ennemi_e1_pose || g_ennemi_e2_pose || g_ennemi_e3_pose)
+        {
+            WORD premier = 0;
+            copier(groupe + 6, &premier, 2);
+            g_der_indice = premier + i;
+            g_der_drapeau = *(BYTE *)(entree + 0x32);
+            g_der_entree = entree;
+        }
+        if (g_releve || g_test_ennemis)
             noter_entree_ennemi(a == ADR_ENNEMI_E1 ? 1 : a == ADR_ENNEMI_E2 ? 2 : 3, entree, groupe, i);
         c->Eax = (DWORD)(LONG)*(signed char *)(entree + 0x32);   /* l'instruction remplacée : movsx eax,byte [..+0x32] */
         c->Eip = a + 4;
@@ -4311,9 +4579,38 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
     }
     if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
         (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_ENNEMI_CREE) {
-        if (g_ennemi_cree_pose) noter_ennemi_cree(c);
+        DWORD avant = remplacer_ennemi(c);
+        if (g_releve || g_test_ennemis || avant != 0xFFFFFFFFu) {
+            noter_ennemi_cree(c);
+            if (g_ev_ecrit > 0) g_ennemis_vus[(g_ev_ecrit - 1) % MAX_ENNEMIS_VUS].avant = avant;
+        }
         c->Eax = *(DWORD *)(c->Esp + 4);       /* l'instruction remplacée : mov eax,[esp+4] */
         c->Eip = ADR_ENNEMI_CREE + 4;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
+        (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_SONS_PIECE) {
+        DWORD t = c->Eax;
+        if (g_sons_piece_pose && sons_forces(&t)) c->Eax = t;
+        c->EFlags &= ~0x41u;                     /* l'instruction remplacée : cmp eax,0xFF (ZF et CF) */
+        if (c->Eax == 0xFF) c->EFlags |= 0x40u;
+        else if (c->Eax < 0xFF) c->EFlags |= 0x01u;
+        c->Eip = ADR_SONS_PIECE + 5;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
+        (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_SONS_TYPE) {
+        DWORD t = *(DWORD *)(c->Esp + 4);
+        if (g_sons_type_pose && sons_forces(&t)) *(DWORD *)(c->Esp + 4) = t;
+        c->Eax = *(DWORD *)(c->Esp + 4);         /* l'instruction remplacée : mov eax,[esp+4] */
+        c->Eip = ADR_SONS_TYPE + 4;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
+        (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_PORTE_COPIE) {
+        if (g_porte_copie_pose) porte_copiee(c);
+        c->Eax = *(DWORD *)(c->Edi + 8);       /* l'instruction remplacée : mov eax,[edi+8] */
+        c->Eip = ADR_PORTE_COPIE + 3;
         return EXCEPTION_CONTINUE_EXECUTION;
     }
     if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
@@ -4710,7 +5007,7 @@ static DWORD WINAPI surveillance(LPVOID inutile)
     if (g_placard && poser_int3(ADR_PLACARD, g_placard_attendu, sizeof g_placard_attendu, &g_placard_pose, 1,
                                 "bhd.exe+A48FB"))
         journal("Cle du placard : point d'arret pose en bhd.exe+A48FB (porte de la salle des costumes).");
-    if (g_releve || g_test_ennemis) {
+    if (g_releve || g_test_ennemis || g_nb_test_ennemi) {
         int n = poser_int3(ADR_ENNEMI_E1, g_ennemi_e1_attendu, sizeof g_ennemi_e1_attendu, &g_ennemi_e1_pose, 1,
                            "bhd.exe+7F056")
               + poser_int3(ADR_ENNEMI_E2, g_ennemi_e2_attendu, sizeof g_ennemi_e2_attendu, &g_ennemi_e2_pose, 1,
@@ -4722,6 +5019,24 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         journal("Releve des ennemis : %d point(s) d'arret pose(s) sur 4 (bhd.exe+7F056, +7F206, +7F3A4, +7EF00 ; rien "
                 "n'est modifie).", n);
     }
+    if (g_nb_sons) {
+        int a, b;
+        g_adr_sons_piece = chercher_code(g_sons_piece_motif, sizeof g_sons_piece_motif);
+        g_adr_sons_type = chercher_code(g_sons_type_motif, sizeof g_sons_type_motif);
+        journal("TestEnnemiSons : code trouve en bhd.exe+%lX et bhd.exe+%lX (vidage : +4E2F3A et +4E2E70).",
+                (unsigned long)(g_adr_sons_piece ? g_adr_sons_piece - BASE_JEU : 0),
+                (unsigned long)(g_adr_sons_type ? g_adr_sons_type - BASE_JEU : 0));
+        a = g_adr_sons_piece && poser_int3(ADR_SONS_PIECE, g_sons_piece_attendu, sizeof g_sons_piece_attendu, &g_sons_piece_pose, 1,
+                           "bhd.exe+4E2F3A");
+        b = g_adr_sons_type && poser_int3(ADR_SONS_TYPE, g_sons_type_attendu, sizeof g_sons_type_attendu, &g_sons_type_pose, 1,
+                           "bhd.exe+4E2E70");
+        journal("TestEnnemiSons : point d'arret bhd.exe+4E2F3A %s, bhd.exe+4E2E70 %s.", a ? "pose" : "NON pose",
+                b ? "pose" : "NON pose");
+    }
+    if ((g_releve || g_test_ennemis || g_nb_test_porte) &&
+        poser_int3(ADR_PORTE_COPIE, g_porte_copie_attendu, sizeof g_porte_copie_attendu, &g_porte_copie_pose, 1,
+                   "bhd.exe+7DF7B"))
+        journal("Releve des portes : point d'arret pose en bhd.exe+7DF7B (fiches des portes au chargement d'une piece).");
     if (g_examens_voulus && poser_examen(1))
         journal("Objets examines : point d'arret pose en bhd.exe+151284 (%d remplacement(s) prevu(s)).", g_nb_examens);
 
@@ -4736,6 +5051,13 @@ static DWORD WINAPI surveillance(LPVOID inutile)
                 poser_int3(ADR_MALLE_ETAT4, g_malle_etat4_attendu, sizeof g_malle_etat4_attendu, &g_malle_etat4_pose, 0, "");
             if (g_placard_pose)
                 poser_int3(ADR_PLACARD, g_placard_attendu, sizeof g_placard_attendu, &g_placard_pose, 0, "");
+            if (g_porte_copie_pose)
+                poser_int3(ADR_PORTE_COPIE, g_porte_copie_attendu, sizeof g_porte_copie_attendu, &g_porte_copie_pose, 0,
+                           "");
+            if (g_sons_piece_pose)
+                poser_int3(ADR_SONS_PIECE, g_sons_piece_attendu, sizeof g_sons_piece_attendu, &g_sons_piece_pose, 0, "");
+            if (g_sons_type_pose)
+                poser_int3(ADR_SONS_TYPE, g_sons_type_attendu, sizeof g_sons_type_attendu, &g_sons_type_pose, 0, "");
             if (g_ennemi_e1_pose)
                 poser_int3(ADR_ENNEMI_E1, g_ennemi_e1_attendu, sizeof g_ennemi_e1_attendu, &g_ennemi_e1_pose, 0, "");
             if (g_ennemi_e2_pose)
@@ -4757,7 +5079,19 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         if (InterlockedExchange(&g_veille_changee, 0)) parcourir_threads(2);   /* pièges déplacés */
         else if (tour % 4 == 0) parcourir_threads(1);   /* arme les threads créés depuis le dernier passage */
         if (g_diagnostic || g_releve) diagnostic_periodique();
-        if (g_releve || g_test_ennemis) { ecrire_ennemis_vus(); releve_portes_tour(); }
+        if (g_malle_dev && !g_ap) malle_dev_tour();
+        if (g_releve || g_test_ennemis || g_nb_test_porte) ecrire_portes_vues();
+        if (g_releve || g_test_ennemis || g_nb_test_ennemi) ecrire_ennemis_vus();
+        {
+            static LONG vus;
+            if (g_sons_force_n != vus) {
+                vus = g_sons_force_n;
+                journal("TestEnnemiSons : piece %lX, sons du type %lX charges a la place du type %lX.",
+                        (unsigned long)g_sons_force_piece, (unsigned long)g_sons_force_vers,
+                        (unsigned long)g_sons_force_de);
+            }
+        }
+        if (g_releve || g_test_ennemis) releve_portes_tour();
         if (g_test_ennemis) recherche_periodique();
         /* Inventaire et malle de départ : vérifiés à chaque tour (4 fois par seconde), pour modifier la nouvelle partie
          * pendant son chargement, AVANT l'apparition du joueur (test du 21/11/2026 : après 4 s, Chris tenait déjà le
@@ -5150,7 +5484,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.11.3 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.11.4 : demarrage");
     AddVectoredExceptionHandler(0, noter_plantage);  /* en dernier : nos points d'arrêt passent avant */
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,
@@ -5195,6 +5529,18 @@ static void demarrer(void)
     g_pieges = g_diagnostic && GetPrivateProfileIntA("Randomizer", "Pieges", 0, ini);
     g_releve = GetPrivateProfileIntA("Randomizer", "Releve", 0, ini);
     g_test_ennemis = GetPrivateProfileIntA("Randomizer", "TestEnnemis", 0, ini);
+    g_malle_dev = GetPrivateProfileIntA("Randomizer", "MalleDev", 0, ini);
+    if (g_malle_dev)
+        journal("MalleDev actif (mode developpeur) : malle a distance partout et tout le temps (touche B, ou L3 + R3).");
+    {
+        char te[512];
+        GetPrivateProfileStringA("Randomizer", "TestEnnemi", "", te, sizeof te, ini);
+        if (te[0]) lire_test_ennemis(te);
+        GetPrivateProfileStringA("Randomizer", "TestEnnemiSons", "", te, sizeof te, ini);
+        if (te[0]) lire_test_sons(te);
+        GetPrivateProfileStringA("Randomizer", "TestPorte", "", te, sizeof te, ini);
+        if (te[0]) lire_test_portes(te);
+    }
     if (g_test_ennemis)
         journal("TestEnnemis actif : passages de portes, unites et evenements de chaque piece notes ici (rien n'est modifie).");
     /* actifs par défaut (11/12/2026 : l'appli n'écrivait jamais MessagesJeu=1, aucun message chez Nefer) ;
@@ -5233,7 +5579,7 @@ static void demarrer(void)
     if (!charger_seed(chemin_seed)) {
         journal("Seed introuvable : %s. Le jeu tourne sans randomizer%s.", chemin_seed,
                 g_diagnostic || g_releve ? " (releve ou diagnostic seul)" : "");
-        if (!g_diagnostic && !g_releve && !g_test_ennemis) return;
+        if (!g_diagnostic && !g_releve && !g_test_ennemis && !g_nb_test_ennemi && !g_nb_sons && !g_malle_dev && !g_nb_test_porte) return;
     } else {
         journal("Seed %ld chargee : %d emplacements, %d objet(s) examine(s), %d case(s) de malle, armes aleatoires : %s. "
                 "Fichier : %s", g_graine, g_nb, g_nb_examens, g_nb_malle,
@@ -5243,7 +5589,7 @@ static void demarrer(void)
                     g_noms_difficulte[g_difficulte], g_difficulte);
     }
     if (g_nb == 0 && g_nb_examens == 0 && g_nb_malle == 0 && g_nb_inv == 0 && g_depart_id == 0 &&
-        !g_diagnostic && !g_releve && !g_test_ennemis) return;
+        !g_diagnostic && !g_releve && !g_test_ennemis && !g_nb_test_ennemi && !g_nb_sons && !g_malle_dev && !g_nb_test_porte) return;
     /* Objets examinés : relevé (pour connaître leurs ids), diagnostic, ou seed qui en remplace. Examens=0 dans
      * randomizer.ini désactive ce point d'arrêt. */
     g_examens_voulus = GetPrivateProfileIntA("Randomizer", "Examens", 1, ini)
@@ -5335,7 +5681,7 @@ DWORD WINAPI XInputGetState(DWORD a, void *b)
     DWORD r;
     if (!f) f = (T_XInputGetState)vraie("XInputGetState");
     r = f ? f(a, b) : ERROR_DEVICE_NOT_CONNECTED;
-    if (a == 0 && g_ap) malle_touche(r == ERROR_SUCCESS && b ? *(WORD *)((BYTE *)b + 4) : 0, 1);
+    if (a == 0 && (g_ap || g_malle_dev)) malle_touche(r == ERROR_SUCCESS && b ? *(WORD *)((BYTE *)b + 4) : 0, 1);
     return r;
 }
 TRANSMETTRE(XInputSetState,              "XInputSetState",              DWORD, ERROR_DEVICE_NOT_CONNECTED, (DWORD a, void *b), (a, b))
