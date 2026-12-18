@@ -65,7 +65,10 @@ class Qualite(Page):
         confort.pack(fill="x", pady=(12, 0))
         self.options = {}
         for i, (option, cle, note) in enumerate((("DoorSkip", "qdv_door_skip", "qdv_note_door_skip"),
-                                                 ("CurseurCache", "qdv_curseur", "qdv_note_curseur"))):
+                                                 ("CurseurCache", "qdv_curseur", "qdv_note_curseur"),
+                                                 ("PasserIntro", "qdv_passer_intro", "qdv_note_passer_intro"),
+                                                 ("PasserOuverture", "qdv_passer_ouverture",
+                                                  "qdv_note_passer_ouverture"))):
             if i:
                 tk.Frame(confort.corps, bg=C["bord"], height=1).pack(fill="x")
             l = tk.Frame(confort.corps, bg=C["panneau"])

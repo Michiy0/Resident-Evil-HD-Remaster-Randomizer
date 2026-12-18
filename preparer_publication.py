@@ -160,7 +160,7 @@ FICHIERS = {
     "Randomizer/logo.png": "Randomizer/logo.png",
     "Randomizer/logo_entete.png": "Randomizer/logo_entete.png",
 }
-ONGLETS_RETIRES = ["Vocabulaire Benn"]
+ONGLETS_RETIRES = ["Vocabulaire Benn", "Portes"]   # Portes : reprend la table du trainer de Benn (18/12/2026)
 
 
 def nettoyer_tableur(chemin):

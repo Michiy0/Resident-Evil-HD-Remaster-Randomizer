@@ -76,7 +76,7 @@ SECTIONS = {
         Option("armes_bonus", "armes_bonus", "note_armes_bonus_fun", liste="bonus"),
         Option("capsule", "capsule_pleine", "note_capsule_pleine", "danger", yaml="full_capsule")],    # explose : en rouge (Jojo)
     "carte_ennemis": [Option("ennemis", "ennemis_aleatoires", "note_ennemis_fichiers", a_venir=True,
-                             fichiers_ennemis=True)],
+                             fichiers_ennemis=True, liste="ennemis")],
     "carte_portes": [Option("portes", "portes_aleatoires", "note_portes", a_venir=True)],
 }
 TOUTES = {o.var: o for options in SECTIONS.values() for o in options}
@@ -88,7 +88,8 @@ ARGUMENTS = {"visibles": "objets_visibles", "malle": "malle_aleatoire", "arme_de
              "bouteilles_avant": "bouteilles_avant_plante", "fin_garantie": "fin_garantie",
              "sans_logique": "sans_logique", "serre_dangereuse": "serre_dangereuse", "fusees": "fusees_aleatoires",
              "embleme_dore": "embleme_dore", "lance_flammes": "lance_flammes_aleatoire",
-             "autodefense": "autodefense_depart", "capsule": "capsule_pleine", "forest": "forest"}
+             "autodefense": "autodefense_depart", "capsule": "capsule_pleine", "forest": "forest",
+             "portes": "passer_intro"}   # portes aléatoires : l'introduction est passée d'office (Jojo, 18/12/2026)
 
 # Préréglages (nouveau) : un clic règle toutes les options d'un coup ; le joueur ajuste ensuite
 PRESETS = {
@@ -145,6 +146,7 @@ class Modele:
         self.vieilles_cochees = {p: v(True) for p in VIEILLES_CLES}
         self.disques_mo = v(True)
         self.bonus_coches = {ident: v(True) for _, ident, _ in gen.ARMES_BONUS}
+        self.ennemis_coches = {ident: v(True) for _, ident, _ in gen.ENNEMIS_CHOIX}   # Jojo, 18/12/2026
         for variable in (self.personnage, self.choix_partie, self.cle_placard):
             variable.trace_add("write", lambda *_: self._regles())
         for nom in TOUTES:
@@ -181,7 +183,8 @@ class Modele:
     # ni la difficulté), enregistré sous un nom dans prereglages_perso.json (dossier du prototype)
     def _listes(self):
         return {"armes": self.armes_cochees, "cles": self.cles_cochees, "enigmes": self.enigmes_cochees,
-                "vieilles": self.vieilles_cochees, "bonus": self.bonus_coches}
+                "vieilles": self.vieilles_cochees, "bonus": self.bonus_coches,
+                "ennemis": self.ennemis_coches}
 
     def instantane(self):
         d = {"options": sorted(n for n in TOUTES if self.vars[n].get()), "disques_mo": self.disques_mo.get(),

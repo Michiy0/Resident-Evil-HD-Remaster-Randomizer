@@ -114,6 +114,7 @@ static int     g_ufp;
  * (bhd.exe+47ED80) ; ce bit est recopié des options à chaque nouvelle partie, et le bonus, une fois débloqué, est actif
  * partout dans la version Steam (Nico). Bit 1 = partie « Une fois de plus » (relevé de Nico) : jamais touché. */
 static int     g_forest;
+static int     g_seed_passer_intro;   /* « passer_intro = 1 » : portes aléatoires (Jojo, 18/12/2026) */
 /* Secours du chien du balcon (v0.9.8.4, ligne « secours = 0x40C, id, qte ») : une fois la Plante 42 tuée, le chien
  * (appelé avec le sifflet) ne vient plus. Si on ramasse l'objet de la salle de la Plante 42 sans avoir eu celui du
  * chien, il est mis dans la malle (par la boucle de surveillance, pas pendant le ramassage). Depuis le 09/12/2026,
@@ -279,6 +280,9 @@ static int charger_seed(const char *chemin)
             } else {
                 journal("Ligne de seed ignoree (format inattendu) : %.200s", ligne);
             }
+        } else if (strstr(ligne, "passer_intro =")) {
+            DWORD v[2];
+            if (lire_nombres(ligne, v, 2) == 1) g_seed_passer_intro = v[0] != 0;
         } else if (strstr(ligne, "forest =")) {
             DWORD v[2];
             if (lire_nombres(ligne, v, 2) == 1) g_forest = v[0] != 0;
@@ -4400,6 +4404,141 @@ static void regler_forest(void)
     }
 }
 
+/* TestPasserIntro=1 (essai du 18/12/2026, Jill) : à une nouvelle partie, met d'avance les drapeaux d'histoire de
+ * l'introduction dans l'état de fin d'intro (copie TestMalle=2 de Jojo, Dining Room après le crochet) et donne le
+ * crochet de serrurier que Barry donne à la fin. Bloc des drapeaux = [0xCF2FC8]+0x1F8 = partie+0xE4D28 (adresse fixe
+ * 0xC2660C en +0) ; groupe g, numéro n : bit n&31 du mot [bloc + debut(g) + (n>>5)*4] (bhd.exe+4916A0).
+ * 1er essai (allumés 7 s après, une fois dans la Dining Room) : trop tard, le code de la pièce teste ces drapeaux à
+ * son chargement (bhd.exe+4A3A2A : (0,0x41), (0,0x42), (0,0x44), (1,3)…) et les scènes étaient déjà lancées.
+ * 2e essai : dès que la nouvelle partie a rempli le bloc (g0 n.2 allumé), pendant la 1re cinématique, et répété
+ * pendant 30 s (le jeu pourrait les remettre à zéro). */
+static int g_passer_intro;
+static volatile LONG g_passer_intro_arme;
+static const DWORD g_intro_jill[][2] = {          /* (décalage dans le bloc, bits) : fin d'intro moins le départ */
+    {0x04, 0x0C}, {0x0C, 0x19E}, {0x24, 0x08}, {0xE4, 0x02}, {0x144, 0x70}, {0x184, 0x50} };
+/* Chris (intro jouée par Jojo le 18/12/2026, copies 105 -> 103 -> 105 -> 106) : g1 n.3, g5 n.4, g7 n.4. Rien de
+ * nouveau à l'arrivée dans le hall (copie faite 3 s après : scène de Wesker peut-être pas finie, à vérifier). */
+static const DWORD g_intro_chris[][2] = { {0x04, 0x08}, {0x24, 0x08}, {0x144, 0x10}, {0x184, 0x50} };
+/* + g0 n.3 et g7 n.6 (essai 2, 18/12/2026 : la scène de Wesker du hall se jouait encore). g0 n.3 = allumé par la fin
+ * des scènes du hall (bhd.exe+5FFA45 pour Chris, +5FFCC1 pour Jill) et testé par le code du hall (+4A4106, +4A446D) ;
+ * g7 n.6 = allumé à l'arrivée dans le hall dans l'intro de Jill (supposé commun). */
+
+/* Pose les drapeaux de fin d'intro dans le bloc de la partie ; renvoie 1 (Jill), 2 (Chris), 0 (bloc pas prêt).
+ * Appelée aussi depuis le gestionnaire d'exceptions (point d'arrêt de la Dining Room) : pas de journal ici. */
+static int poser_drapeaux_intro(DWORD partie)
+{
+    DWORD *bloc = (DWORD *)(partie + 0xE4D28u);
+    size_t i;
+    int jill;
+    if (!lisible(bloc, 0x1A4, 1) || bloc[0] != BASE_JEU + 0x82660Cu || !lisible((void *)(partie + 0x5110), 1, 0))
+        return 0;
+    jill = *(BYTE *)(partie + 0x5110) == 1;
+    if (jill)
+        for (i = 0; i < sizeof g_intro_jill / sizeof g_intro_jill[0]; i++) bloc[g_intro_jill[i][0] / 4] |= g_intro_jill[i][1];
+    else
+        for (i = 0; i < sizeof g_intro_chris / sizeof g_intro_chris[0]; i++)
+            bloc[g_intro_chris[i][0] / 4] |= g_intro_chris[i][1];
+    return jill ? 1 : 2;
+}
+
+/* Scène d'entrée de Jill dans la Dining Room (Barry) : le code de la pièce (bhd.exe+4A3A10, appelé à son
+ * chargement) teste (0,0x41) en +4A3A2A pour la lancer ; les drapeaux posés par la boucle arrivaient une fraction
+ * de seconde trop tard (essai 2 de Jojo). Point d'arrêt posé à la nouvelle partie, retiré au premier passage :
+ * on pose les drapeaux juste avant le test. Instruction remplacée : push esi (0x56). */
+#define ADR_SALLE_105 (BASE_JEU + 0xA3A10u)
+static const BYTE g_salle_105_attendu[8] = { 0x56, 0x8B, 0xF1, 0xE8, 0x58, 0xF5, 0xFF, 0xFF };
+static volatile LONG g_salle_105_pose, g_salle_105_vue;
+
+/* Cinématiques de la nouvelle partie (18/12/2026) : machine à états bhd.exe+464EE0 ([objet+0x458]).
+ * État 0 (+464F19) : si [partie+0xE477C] (reprise) -> état 5 sans vidéo, sinon +464F43 lance la vidéo n.1 (« 01 »,
+ * l'arrivée au manoir) avec 488D40. On saute de +464F43 à +464F33 (état 5, comme la reprise) : pas de vidéo.
+ * État 20 (+4650BE) : faux chargement (phrase selon la difficulté) tant que le minuteur [objet+0x454] > 0 et que
+ * les 3 chargements (482530) ne sont pas finis. On met le minuteur à 0 : il ne reste que le vrai chargement. */
+#define ADR_VIDEO_INTRO     (BASE_JEU + 0x64F43u)
+#define ADR_VIDEO_INTRO_SUITE (BASE_JEU + 0x64F33u)
+#define ADR_FAUX_CHARGEMENT (BASE_JEU + 0x650BEu)
+static const BYTE g_video_intro_attendu[6] = { 0x8B, 0x0D, 0x48, 0x94, 0xD5, 0x00 };
+static const BYTE g_faux_chargement_attendu[5] = { 0xA1, 0x04, 0x94, 0xD5, 0x00 };
+static volatile LONG g_video_intro_pose, g_faux_chargement_pose, g_video_intro_sautee, g_faux_chargement_coupe;
+/* Scènes du hall (porte d'entrée, arrivée des personnages) : l'initialisation de la nouvelle partie (bhd.exe+4EE71F)
+ * met la pièce de départ en [partie+0xE4750/54/58] = 1, 6, 0 (Main Hall, caméra 0) ; l'état 20 la charge ensuite
+ * (+465166 -> 48C2B0, position [partie+0xE46F0/F4/F8], angle [+0xE4700]). À la fin des scènes, le jeu envoie le
+ * personnage dans la Dining Room par la porte n.0 du hall (arrivée 930, 0, -4.94, angle -7.854, caméra 0) et allume
+ * g0 n.1 (Chris) ou n.2 (Jill). On fait pareil d'avance, à l'état 10 (+46504E, une fois par nouvelle partie),
+ * avant que 48C9E0 prépare la pièce de départ. Instruction remplacée : mov eax,[0xCF2F28]. */
+#define ADR_ETAT_10 (BASE_JEU + 0x6504Eu)
+static const BYTE g_etat_10_attendu[5] = { 0xA1, 0x28, 0x2F, 0xCF, 0x00 };
+static volatile LONG g_depart_arme, g_depart_fait, g_etat_10_pose;
+
+/* PasserOuverture=1 (option Qualité de vie, 18/12/2026) : au lancement du jeu, la scène « AaLogo » (vtable 0xC21A08)
+ * enchaîne ses phases [objet+0xA4] = table 0xCB6328[[objet+0xA8]] : 0 = logos (bhd.exe+4661A0 : Capcom, etc.),
+ * 1 = vidéo n.0 (« 14 », le zombie de la morgue, +4663A0), 2 = passage à l'écran titre (+463EC0). Point d'arrêt au
+ * début de la phase 0 : on passe directement à la phase 2 et on sort (instruction remplacée : push esi). */
+#define ADR_LOGOS (BASE_JEU + 0x661A0u)
+static const BYTE g_logos_attendu[9] = { 0x56, 0x8B, 0xF1, 0x8B, 0x86, 0xB0, 0x00, 0x00, 0x00 };
+static int g_passer_ouverture;
+static volatile LONG g_logos_pose, g_logos_sautes, g_logos_sautes_deja;
+
+static int couper_intro_voulu(void)
+{
+    return g_passer_intro || (g_seed_passer_intro && bonne_difficulte());
+}
+
+static void passer_intro_tour(void)
+{
+    static DWORD depuis, debut_pose;
+    DWORD partie, piece = 0, *bloc;
+    int jill;
+    if (!g_passer_intro_arme || g_coupe || !lisible((void *)ADR_PTR_PARTIE, 4, 0) || !(partie = *(DWORD *)ADR_PTR_PARTIE))
+        return;
+    if (!depuis) depuis = GetTickCount();
+    if (debut_pose && GetTickCount() - debut_pose > 30000) {          /* fini : 30 s de pose */
+        InterlockedExchange(&g_passer_intro_arme, 0);
+        if (g_salle_105_pose)
+            poser_int3(ADR_SALLE_105, g_salle_105_attendu, sizeof g_salle_105_attendu, &g_salle_105_pose, 0, "");
+        depuis = debut_pose = 0;
+        journal("PasserIntro : fin de la pose des drapeaux.");
+        return;
+    }
+    if (!debut_pose && GetTickCount() - depuis > 120000) {
+        InterlockedExchange(&g_passer_intro_arme, 0);
+        depuis = 0;
+        journal("PasserIntro : bloc des drapeaux pas pret apres 2 minutes, rien n'est fait.");
+        return;
+    }
+    bloc = (DWORD *)(partie + 0xE4D28u);
+    if (!lisible(bloc, 0x1A4, 1) || bloc[0] != BASE_JEU + 0x82660Cu || !lisible((void *)(partie + 0x5110), 1, 0))
+        return;
+    if (!g_passer_intro && !bonne_difficulte()) {   /* imposé par la seed seulement : pas dans une autre partie */
+        if (GetTickCount() - depuis > 20000) {
+            InterlockedExchange(&g_passer_intro_arme, 0);
+            depuis = 0;
+            journal("PasserIntro (seed) : partie qui n'est pas celle de la seed, introduction normale.");
+        }
+        return;
+    }
+    jill = *(BYTE *)(partie + 0x5110) == 1;
+    if (InterlockedExchange(&g_salle_105_vue, 0))
+        journal("PasserIntro : drapeaux poses au chargement de la Dining Room (point d'arret bhd.exe+4A3A10, %s).",
+                jill ? "Jill" : "Chris");
+    if (!(bloc[1] & (jill ? 4u : 2u))) return;     /* g0 n.2 (Jill) / n.1 (Chris) : nouvelle partie pas encore remplie */
+    poser_drapeaux_intro(partie);
+    if (!debut_pose) {
+        debut_pose = GetTickCount();
+        piece_actuelle(&piece);
+        journal("PasserIntro : drapeaux de fin d'introduction de %s poses (piece %03lX, %lu ms apres la nouvelle "
+                "partie).", jill ? "Jill" : "Chris", (unsigned long)piece, (unsigned long)(debut_pose - depuis));
+        /* le crochet a sa case cachée (case 9, partie+0x78, quantité 0) comme le briquet de Chris ; dans une case
+         * normale il est inutilisable (essai 2 de Jojo, 18/12/2026) */
+        if (lisible((void *)ADR_POSER_CASE, sizeof g_poser_case_attendu, 0) &&
+            memcmp((void *)ADR_POSER_CASE, g_poser_case_attendu, sizeof g_poser_case_attendu) == 0 &&
+            jill && lisible((void *)(partie + 0x78), 8, 1) && *(DWORD *)(partie + 0x78) == 0) {
+            ((PoserCase)ADR_POSER_CASE)((void *)partie, 8, 0x2B, 0, 1);
+            journal("PasserIntro : crochet de serrurier mis dans sa case cachee (case 9).");
+        }
+    }
+}
+
 /* Surveillance (4 fois par seconde) : demande trop ancienne, malle vue, point d'arrêt de détection des malles. */
 /* Mode développeur sans Archipelago : seulement la touche, l'abandon d'une demande trop ancienne et le journal. */
 static void malle_dev_tour(void)
@@ -4499,9 +4638,97 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
             memset((void *)(c->Ecx + OFS_ETAT), 0, sizeof(EtatPartie));
             InterlockedExchange(&g_nouvelle_partie_vue, 1);
         }
+        if (g_passer_intro || g_seed_passer_intro) InterlockedExchange(&g_depart_arme, 1);   /* départ en 105 */
+        if ((g_passer_intro || g_seed_passer_intro) && !g_salle_105_pose)   /* scène de Barry : voir ADR_SALLE_105 */
+            poser_int3(ADR_SALLE_105, g_salle_105_attendu, sizeof g_salle_105_attendu, &g_salle_105_pose, 1,
+                       "bhd.exe+4A3A10");
         c->Esp -= 4;                           /* l'instruction remplacée : push ebx */
         *(DWORD *)c->Esp = c->Ebx;
         c->Eip = ADR_NOUVELLE_PARTIE + 1;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
+        (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_LOGOS) {
+        if (g_passer_ouverture && lisible((void *)(c->Ecx + 0xA4), 8, 1) && lisible((void *)c->Esp, 4, 0)) {
+            *(DWORD *)(c->Ecx + 0xA4) = BASE_JEU + 0x63EC0u;   /* phase 2 : écran titre */
+            *(DWORD *)(c->Ecx + 0xA8) = 2;
+            c->Eip = *(DWORD *)c->Esp;                    /* ret : la phase 0 ne fait rien ce tour-ci */
+            c->Esp += 4;
+            poser_int3(ADR_LOGOS, g_logos_attendu, sizeof g_logos_attendu, &g_logos_pose, 0, "");
+            InterlockedExchange(&g_logos_sautes, 1);
+            InterlockedExchange(&g_logos_sautes_deja, 1);
+        } else {
+            c->Esp -= 4;                                  /* l'instruction remplacée : push esi */
+            *(DWORD *)c->Esp = c->Esi;
+            c->Eip = ADR_LOGOS + 1;
+        }
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
+        (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_VIDEO_INTRO) {
+        if (couper_intro_voulu()) {
+            InterlockedExchange(&g_video_intro_sautee, 1);
+            c->Eip = ADR_VIDEO_INTRO_SUITE;            /* état 5, comme une reprise : pas de vidéo */
+        } else {
+            c->Ecx = *(DWORD *)(BASE_JEU + 0x959448u); /* l'instruction remplacée : mov ecx,[0xD59448] */
+            c->Eip = ADR_VIDEO_INTRO + 6;
+        }
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
+        (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_ETAT_10) {
+        if (g_depart_arme && couper_intro_voulu()) {
+            DWORD partie = lisible((void *)ADR_PTR_PARTIE, 4, 0) ? *(DWORD *)ADR_PTR_PARTIE : 0;
+            InterlockedExchange(&g_depart_arme, 0);
+            if (partie && lisible((void *)(partie + 0xE46F0), 0x70, 1) && lisible((void *)(partie + 0x5110), 1, 0) &&
+                *(DWORD *)(partie + 0xE4750) == 1 && *(DWORD *)(partie + 0xE4754) == 6) {
+                DWORD *bloc = (DWORD *)(partie + 0xE4D28u);
+                *(DWORD *)(partie + 0xE4754) = 5;                   /* Dining Room (1, 5), caméra 0 */
+                *(DWORD *)(partie + 0xE4758) = 0;
+                /* pièce courante aussi (essai 1 de Jojo : plantage « effect\prov\rst\r106.epv » : le code de la
+                 * Dining Room charge ses effets d'après la pièce courante [partie+0xE472C/30], restée sur le hall de
+                 * l'écran titre ; bhd.exe+4A2F94 -> 4D6BA0) ; pièce d'avant = hall, comme après la porte n.0. */
+                *(DWORD *)(partie + 0xE472C) = 1;
+                *(DWORD *)(partie + 0xE4730) = 5;
+                *(DWORD *)(partie + 0xE4734) = 0;
+                *(DWORD *)(partie + 0xE4720) = 1;
+                *(DWORD *)(partie + 0xE4724) = 6;
+                *(DWORD *)(partie + 0xE4728) = 0;
+                *(float *)(partie + 0xE46F0) = 930.0f;
+                *(float *)(partie + 0xE46F4) = 0.0f;
+                *(float *)(partie + 0xE46F8) = -4.94f;
+                *(float *)(partie + 0xE4700) = -7.854f;
+                if (lisible(bloc, 8, 1) && bloc[0] == BASE_JEU + 0x82660Cu)
+                    bloc[1] |= *(BYTE *)(partie + 0x5110) == 1 ? 4u : 2u;   /* scène du hall vue */
+                InterlockedExchange(&g_depart_fait, 1);
+            } else if (partie && lisible((void *)(partie + 0xE4750), 8, 0))
+                InterlockedExchange(&g_depart_fait, 0x10000 | (*(DWORD *)(partie + 0xE4750) & 0xFF) << 8 |
+                                                    (*(DWORD *)(partie + 0xE4754) & 0xFF));
+        }
+        c->Eax = *(DWORD *)ADR_PTR_PARTIE;           /* l'instruction remplacée : mov eax,[0xCF2F28] */
+        c->Eip = ADR_ETAT_10 + 5;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
+        (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_FAUX_CHARGEMENT) {
+        if (couper_intro_voulu() && lisible((void *)(c->Edi + 0x454), 4, 1) && *(float *)(c->Edi + 0x454) > 0.0f) {
+            *(float *)(c->Edi + 0x454) = 0.0f;
+            InterlockedExchange(&g_faux_chargement_coupe, 1);
+        }
+        c->Eax = *(DWORD *)(BASE_JEU + 0x959404u);   /* l'instruction remplacée : mov eax,[0xD59404] */
+        c->Eip = ADR_FAUX_CHARGEMENT + 5;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
+        (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_SALLE_105) {
+        DWORD partie;
+        if (g_salle_105_pose && (g_passer_intro || bonne_difficulte()) && lisible((void *)ADR_PTR_PARTIE, 4, 0) &&
+            (partie = *(DWORD *)ADR_PTR_PARTIE) && poser_drapeaux_intro(partie))
+            InterlockedExchange(&g_salle_105_vue, 1);
+        poser_int3(ADR_SALLE_105, g_salle_105_attendu, sizeof g_salle_105_attendu, &g_salle_105_pose, 0, "");
+        c->Esp -= 4;                           /* l'instruction remplacée : push esi */
+        *(DWORD *)c->Esp = c->Esi;
+        c->Eip = ADR_SALLE_105 + 1;
         return EXCEPTION_CONTINUE_EXECUTION;
     }
     if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
@@ -4996,6 +5223,17 @@ static void lancer_client_archipelago(void)
     free(texte);
 }
 
+/* PasserOuverture (essai 2, 18/12/2026 : le logo Capcom passait encore) : le point d'arrêt des logos est posé dès
+ * que le code est déchiffré (octets attendus présents), sans attendre la fenêtre + 3 s comme le reste. */
+static volatile LONG g_veh_ajoute;
+static void ouverture_tot(void)
+{
+    if (!g_passer_ouverture || g_logos_pose || !lisible((void *)ADR_LOGOS, sizeof g_logos_attendu, 0) ||
+        memcmp((void *)ADR_LOGOS, g_logos_attendu, sizeof g_logos_attendu) != 0) return;
+    if (!InterlockedExchange(&g_veh_ajoute, 1)) AddVectoredExceptionHandler(1, gestionnaire);
+    poser_int3(ADR_LOGOS, g_logos_attendu, sizeof g_logos_attendu, &g_logos_pose, 1, "bhd.exe+4661A0");
+}
+
 static DWORD WINAPI surveillance(LPVOID inutile)
 {
     int fenetre = 0;
@@ -5007,10 +5245,14 @@ static DWORD WINAPI surveillance(LPVOID inutile)
     /* On attend que le jeu soit vraiment lancé (fenêtre visible) : avant, la protection Steam
      * déchiffre encore le code et n'aime pas forcément les registres de débogage. */
     while (!fenetre) {
-        Sleep(500);
+        int k;
+        for (k = 0; k < 10; k++) { ouverture_tot(); Sleep(50); }
         EnumWindows(chercher_fenetre, (LPARAM)&fenetre);
     }
-    Sleep(3000);
+    {
+        int k;
+        for (k = 0; k < 60; k++) { ouverture_tot(); Sleep(50); }   /* 3 s */
+    }
 
     if (g_diagnostic) vider_image();
     if (g_visible) preparer_modeles_perso();          /* avant les listes de modèles des pièces */
@@ -5027,12 +5269,24 @@ static DWORD WINAPI surveillance(LPVOID inutile)
     }
     /* Pas de message d'accueil : c'est le client Archipelago qui annoncera la connexion (07/12/2026). */
     if (g_messages_jeu) messages_demarrer(g_dossier, journal);
-    AddVectoredExceptionHandler(1, gestionnaire);
+    if (!InterlockedExchange(&g_veh_ajoute, 1)) AddVectoredExceptionHandler(1, gestionnaire);
     InterlockedExchange(&g_actif, 1);
     journal("Point d'arret pose en bhd.exe+1512ED.");
     if (poser_int3(ADR_NOUVELLE_PARTIE, g_nouvelle_partie_attendu, sizeof g_nouvelle_partie_attendu,
                    &g_nouvelle_partie_pose, 1, "bhd.exe+EE840"))
         journal("Nouvelle partie : point d'arret pose en bhd.exe+EE840 (etat du randomizer remis a zero).");
+    if (g_passer_ouverture && g_logos_pose)
+        journal("PasserOuverture : point d'arret des logos pose des le dechiffrement du code (bhd.exe+4661A0).");
+    else if (g_passer_ouverture && !g_logos_sautes_deja &&
+             poser_int3(ADR_LOGOS, g_logos_attendu, sizeof g_logos_attendu, &g_logos_pose, 1, "bhd.exe+4661A0"))
+        journal("PasserOuverture : point d'arret pose (logos, bhd.exe+4661A0).");
+    if ((g_passer_intro || g_seed_passer_intro) &&
+        poser_int3(ADR_VIDEO_INTRO, g_video_intro_attendu, sizeof g_video_intro_attendu, &g_video_intro_pose, 1,
+                   "bhd.exe+464F43") &&
+        poser_int3(ADR_FAUX_CHARGEMENT, g_faux_chargement_attendu, sizeof g_faux_chargement_attendu,
+                   &g_faux_chargement_pose, 1, "bhd.exe+4650BE") &&
+        poser_int3(ADR_ETAT_10, g_etat_10_attendu, sizeof g_etat_10_attendu, &g_etat_10_pose, 1, "bhd.exe+46504E"))
+        journal("PasserIntro : points d'arret poses (video d'arrivee bhd.exe+464F43, faux chargement +4650BE, depart +46504E).");
     /* Jill (05/12/2026) : son propre point d'arrêt (ADR_NP_ARMES_JILL) : départ normal comme sans armes infinies */
     if (g_ufp && g_perso == 1 && poser_int3(ADR_NP_ARMES_JILL, g_np_armes_jill_attendu, sizeof g_np_armes_jill_attendu,
                                             &g_np_armes_jill_pose, 1, "bhd.exe+EE861"))
@@ -5108,6 +5362,18 @@ static DWORD WINAPI surveillance(LPVOID inutile)
             if (g_np_armes_jill_pose)
                 poser_int3(ADR_NP_ARMES_JILL, g_np_armes_jill_attendu, sizeof g_np_armes_jill_attendu,
                            &g_np_armes_jill_pose, 0, "");
+            if (g_video_intro_pose)
+                poser_int3(ADR_VIDEO_INTRO, g_video_intro_attendu, sizeof g_video_intro_attendu, &g_video_intro_pose,
+                           0, "");
+            if (g_faux_chargement_pose)
+                poser_int3(ADR_FAUX_CHARGEMENT, g_faux_chargement_attendu, sizeof g_faux_chargement_attendu,
+                           &g_faux_chargement_pose, 0, "");
+            if (g_salle_105_pose)
+                poser_int3(ADR_SALLE_105, g_salle_105_attendu, sizeof g_salle_105_attendu, &g_salle_105_pose, 0, "");
+            if (g_logos_pose)
+                poser_int3(ADR_LOGOS, g_logos_attendu, sizeof g_logos_attendu, &g_logos_pose, 0, "");
+            if (g_etat_10_pose)
+                poser_int3(ADR_ETAT_10, g_etat_10_attendu, sizeof g_etat_10_attendu, &g_etat_10_pose, 0, "");
             parcourir_threads(0);
             journal("Points d'arret retires de tous les threads.");
             return 0;
@@ -5230,7 +5496,21 @@ static DWORD WINAPI surveillance(LPVOID inutile)
             }
             InterlockedExchange(&g_arsenal_etape, 0);
         }
-        if (InterlockedExchange(&g_nouvelle_partie_vue, 0))
+        if (g_passer_intro || g_seed_passer_intro) passer_intro_tour();
+        if (InterlockedExchange(&g_logos_sautes, 0))
+            journal("PasserOuverture : logos et video d'ouverture sautes, ecran titre direct (bhd.exe+4661A0).");
+        if (InterlockedExchange(&g_video_intro_sautee, 0))
+            journal("PasserIntro : video d'arrivee au manoir sautee (bhd.exe+464F43).");
+        {
+            LONG f = InterlockedExchange(&g_depart_fait, 0);
+            if (f == 1) journal("PasserIntro : depart directement dans la Dining Room (scenes du hall sautees).");
+            else if (f) journal("PasserIntro : piece de depart inattendue (%X%02X), rien n'est change.",
+                                (unsigned)((f >> 8) & 0xFF), (unsigned)(f & 0xFF));
+        }
+        if (InterlockedExchange(&g_faux_chargement_coupe, 0))
+            journal("PasserIntro : faux chargement coupe (minuteur mis a 0, bhd.exe+4650BE).");
+        if (InterlockedExchange(&g_nouvelle_partie_vue, 0) &&
+            (g_passer_intro_arme = g_passer_intro || g_seed_passer_intro, 1))
             journal("Nouvelle partie : etat du randomizer de la partie d'avant efface (objets Archipelago recus "
                     "redonnes, secours du chien remis a zero).");
         if (tour % 4 == 1 && !g_coupe && bonne_difficulte()) {   /* chaque seconde, solo comme Archipelago */
@@ -5521,7 +5801,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.11.7 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.11.8 : demarrage");
     AddVectoredExceptionHandler(0, noter_plantage);  /* en dernier : nos points d'arrêt passent avant */
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,
@@ -5567,6 +5847,14 @@ static void demarrer(void)
     g_releve = GetPrivateProfileIntA("Randomizer", "Releve", 0, ini);
     g_test_ennemis = GetPrivateProfileIntA("Randomizer", "TestEnnemis", 0, ini);
     g_malle_dev = GetPrivateProfileIntA("Randomizer", "MalleDev", 0, ini);
+    /* PasserIntro=1 : option Qualité de vie de l'appli (18/12/2026) ; TestPasserIntro = ancien nom de l'essai */
+    g_passer_intro = GetPrivateProfileIntA("Randomizer", "PasserIntro", 0, ini) ||
+                     GetPrivateProfileIntA("Randomizer", "TestPasserIntro", 0, ini);
+    g_passer_ouverture = GetPrivateProfileIntA("Randomizer", "PasserOuverture", 0, ini);
+    if (g_passer_ouverture)
+        journal("PasserOuverture actif : logos et video d'ouverture sautes au lancement du jeu.");
+    if (g_passer_intro)
+        journal("PasserIntro actif : a chaque nouvelle partie, les scenes de l'introduction sont marquees comme vues.");
     if (g_malle_dev)
         journal("MalleDev actif (mode developpeur) : malle a distance partout et tout le temps (touche B, ou L3 + R3).");
     {
@@ -5616,7 +5904,7 @@ static void demarrer(void)
     if (!charger_seed(chemin_seed)) {
         journal("Seed introuvable : %s. Le jeu tourne sans randomizer%s.", chemin_seed,
                 g_diagnostic || g_releve ? " (releve ou diagnostic seul)" : "");
-        if (!g_diagnostic && !g_releve && !g_test_ennemis && !g_nb_test_ennemi && !g_nb_sons && !g_malle_dev && !g_nb_test_porte) return;
+        if (!g_diagnostic && !g_releve && !g_test_ennemis && !g_nb_test_ennemi && !g_nb_sons && !g_malle_dev && !g_nb_test_porte && !g_passer_intro && !g_passer_ouverture) return;
     } else {
         journal("Seed %ld chargee : %d emplacements, %d objet(s) examine(s), %d case(s) de malle, armes aleatoires : %s. "
                 "Fichier : %s", g_graine, g_nb, g_nb_examens, g_nb_malle,
@@ -5624,9 +5912,11 @@ static void demarrer(void)
         if (g_difficulte >= 0)
             journal("Seed faite pour la difficulte %s (%ld) : elle ne s'applique que dans cette difficulte.",
                     g_noms_difficulte[g_difficulte], g_difficulte);
+        if (g_seed_passer_intro)
+            journal("Seed : introduction passee (portes aleatoires) dans les parties de la seed.");
     }
     if (g_nb == 0 && g_nb_examens == 0 && g_nb_malle == 0 && g_nb_inv == 0 && g_depart_id == 0 &&
-        !g_diagnostic && !g_releve && !g_test_ennemis && !g_nb_test_ennemi && !g_nb_sons && !g_malle_dev && !g_nb_test_porte) return;
+        !g_diagnostic && !g_releve && !g_test_ennemis && !g_nb_test_ennemi && !g_nb_sons && !g_malle_dev && !g_nb_test_porte && !g_passer_intro && !g_passer_ouverture) return;
     /* Objets examinés : relevé (pour connaître leurs ids), diagnostic, ou seed qui en remplace. Examens=0 dans
      * randomizer.ini désactive ce point d'arrêt. */
     g_examens_voulus = GetPrivateProfileIntA("Randomizer", "Examens", 1, ini)

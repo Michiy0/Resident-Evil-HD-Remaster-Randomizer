@@ -68,6 +68,9 @@ class Generer(Page):
                 self.ligne_option(carte.corps, o, premiere=i == 0)
             if cle == "carte_ennemis":
                 self._fichiers_ennemis(carte.corps)
+            elif cle == "carte_portes":                    # l'intro est passée d'office (Jojo, 18/12/2026)
+                Texte(carte.corps, P, t("note_portes_intro"), fg=C["discret"], taille=9).pack(
+                    fill="x", padx=18, pady=(0, 12))
         self.onglets_sections = {}
         for cle in ["carte_partie"] + [k for k in self.sections if k != "carte_partie"]:
             onglet = tk.Label(ancres, text=t(TITRES_SECTIONS.get(cle, cle)) + ("  · ALPHA" if cle in ALPHA else ""),
@@ -230,6 +233,9 @@ class Generer(Page):
                                   None))
         elif nom == "bonus":
             cases = [(t(cle), m.bonus_coches[ident], 1, None) for cle, ident, _ in gen.ARMES_BONUS]
+        elif nom == "ennemis":            # types d'ennemis à mélanger (Jojo, 18/12/2026) ; grisés tant que « à venir »
+            pret = m.disponible("ennemis")
+            cases = [(t(cle), m.ennemis_coches[ident], pret, None) for cle, ident, _ in gen.ENNEMIS_CHOIX]
         else:
             import logique_cles
             choix = logique_cles.CLES_CHOIX if nom == "cles" else logique_cles.ENIGMES_CHOIX
@@ -285,6 +291,8 @@ class Generer(Page):
             self._deplier(sous, var)
         if nom == "bonus":
             Texte(cadre, P, t("note_armes_bonus"), fg=C["discret"], taille=9).pack(fill="x", pady=(4, 0))
+        elif nom == "ennemis":
+            Texte(cadre, P, t("note_ennemis_types"), fg=C["discret"], taille=9).pack(fill="x", pady=(4, 0))
 
     @staticmethod
     def _deplier(sous, var):
@@ -499,10 +507,11 @@ class Generer(Page):
             inter.actif(dispo)
             titre.configure(fg=C["texte"] if dispo else C["grise"])
             if sous is not None:
-                if m.vars[nom].get() and dispo:
-                    if self.listes.get(nom) != perso:
+                apercu = o.a_venir                  # option à venir : sa liste se voit, grisée (Jojo, 18/12/2026)
+                if (m.vars[nom].get() and dispo) or apercu:
+                    if self.listes.get(nom) != (perso, dispo):
                         self.remplir_liste(o.liste, sous)
-                        self.listes[nom] = perso
+                        self.listes[nom] = (perso, dispo)
                     if not sous.winfo_manager():
                         sous.pack(fill="x")
                 else:
