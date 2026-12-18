@@ -4016,6 +4016,20 @@ T.update({
 ALLEMAND_ITALIEN.update({
     "soutenir_kofi": ("Auf Ko-fi unterstützen", "Sostieni su Ko-fi"),
 })
+# Générer fermé en mode relevé (18/12/2026)
+T.update({
+    "generer_bloque_releve": ("Mode relevé actif : décoche-le (page Aider le projet) pour générer une seed.",
+                              "Survey mode is on: untick it (Help the project page) to generate a seed.",
+                              "調査モードが有効です。シードを生成するには、オフにしてください（プロジェクトに協力ページ）。",
+                              "Modo registro activo: desmárcalo (página Ayudar al proyecto) para generar una semilla.",
+                              "Modo de registro ativo: desmarque-o (página Ajudar o projeto) para gerar uma seed.",
+                              "Режим записи включён: отключи его (страница «Помочь проекту»), чтобы создать сид.",
+                              "记录模式已开启：取消勾选（协助项目页面）才能生成种子。"),
+})
+ALLEMAND_ITALIEN.update({
+    "generer_bloque_releve": ("Erfassungsmodus aktiv: Deaktiviere ihn (Seite Projekt unterstützen), um einen Seed zu erzeugen.",
+                              "Modalità rilevamento attiva: disattivala (pagina Aiuta il progetto) per generare un seed."),
+})
 for _cle, _traductions in ALLEMAND_ITALIEN.items():
     T[_cle] = T[_cle] + _traductions
 

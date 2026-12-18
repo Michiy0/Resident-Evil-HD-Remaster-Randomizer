@@ -648,10 +648,9 @@ class Generer(Page):
             if systeme.jeu_lance():                       # garde-fou ajouté : jamais pendant que le jeu tourne
                 app.toast(t("install_jeu_lance"), "danger")
                 return
-            if m.vars["visibles"].get() and app.etat.releve and dialogue(
-                    app, t("alerte_releve_titre"), t("alerte_releve"), t("alerte_releve_desactiver"),
-                    t("alerte_releve_garder")):
-                systeme.ecrire_ini(app.etat.dossier, "Releve", None)
+            if app.etat.releve:                           # mode relevé : page fermée (fenetre._bloquee)
+                app.toast(t("generer_bloque_releve"), "alerte")
+                return
         donnees = systeme.ressource(self.gen.FICHIER_PAR_DEFAUT)
         if not donnees:
             ecrire(self.journal, t("donnees_absentes", fichier=self.gen.FICHIER_PAR_DEFAUT), "danger", effacer=True)

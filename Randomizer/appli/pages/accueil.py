@@ -104,7 +104,7 @@ class Accueil(Page):
         else:
             self._etape("seed", False, i18n.sans_pastille(t("badge_aucune_seed")), "neutre")
         self.texte_seed.configure(text=t("pret") if e.pret else "")
-        self.b_generer.actif(e.pret)
+        self.b_generer.actif(e.pret and not e.releve)        # pas de seed en mode relevé (Nefer, 18/12/2026)
         self.b_suppr.actif(bool(e.seed))
         if hasattr(self, "option_proton"):
             self.option_proton.set(systeme.OPTION_PROTON_DINPUT8 if e.dinput8 else systeme.OPTION_PROTON)
@@ -135,7 +135,7 @@ class Accueil(Page):
         if not self._garde():
             return
         if not e.version_ok and not dialogue(self.app, self.t("installer_dll"), self.t("version_confirmer"),
-                                             self.t("installer_dll"), self.t("alerte_releve_garder")):
+                                             self.t("installer_dll"), self.t("annuler")):
             return
         self.b_dll.actif(False)
         self.app.executer(systeme.installer_dll, self._fin_dll, e.dossier)
@@ -151,7 +151,7 @@ class Accueil(Page):
 
     def retirer_dll(self):
         if not self._garde() or not dialogue(self.app, self.t("desinstaller_dll"), self.t("confirmer_desinstaller"),
-                                             self.t("desinstaller_dll"), self.t("alerte_releve_garder"), "danger"):
+                                             self.t("desinstaller_dll"), self.t("annuler"), "danger"):
             return
         try:
             systeme.retirer_dll(self.app.etat.dossier)
@@ -167,7 +167,7 @@ class Accueil(Page):
         if not seed or not self._garde():
             return
         if dialogue(self.app, self.t("supprimer_seed"), self.t("confirmer_supprimer_seed", graine=seed[0], armes=self.t(
-                "avec_armes") if seed[1] else ""), self.t("supprimer_seed"), self.t("alerte_releve_garder"), "danger"):
+                "avec_armes") if seed[1] else ""), self.t("supprimer_seed"), self.t("annuler"), "danger"):
             try:
                 systeme.retirer_seed(self.app.etat.dossier)
             except (OSError, systeme.JeuLance) as e:

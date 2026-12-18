@@ -171,8 +171,14 @@ class Application(tk.Tk):
         self._peindre_entete()
         for page in self.pages.values():
             page.etat_change(etat)
-        if self.page in VERROUILLEES and not etat.pret:
-            self.afficher("accueil")
+        if self._bloquee(self.page):
+            self.afficher("projet" if etat.releve else "accueil")
+
+    def _bloquee(self, nom):
+        """Page fermée : sans la DLL à jour ; et « Générer » tant que le mode relevé est coché (Nefer, 18/12/2026 :
+        on pouvait générer une seed en mode relevé ; plus de fenêtre d'alerte, la page est simplement fermée)."""
+        e = self.etat
+        return (nom in VERROUILLEES and not e.pret) or (nom == "generer" and e.releve)
 
     # ------------------------------------------------------------------ construction
     def construire(self):
@@ -609,10 +615,14 @@ class Application(tk.Tk):
             page.afficher_mode_dev()
 
     def afficher(self, nom):
-        if nom in VERROUILLEES and not self.etat.pret:
-            self.toast(i18n.sans_pastille(self.t("badge_origine" if self.etat.trouve else "badge_jeu_introuvable")),
-                       "alerte")
-            nom = "accueil"
+        if self._bloquee(nom):
+            if nom == "generer" and self.etat.releve and self.etat.pret:
+                self.toast(self.t("generer_bloque_releve"), "alerte")
+                nom = "projet"
+            else:
+                self.toast(i18n.sans_pastille(self.t("badge_origine" if self.etat.trouve else "badge_jeu_introuvable")),
+                           "alerte")
+                nom = "accueil"
         if self.page in self.pages:
             self.pages[self.page].pack_forget()
         self.page = nom
@@ -636,7 +646,7 @@ class Application(tk.Tk):
     def _peindre_entree(self, nom, survol):
         ligne, barre, ic, lib, cadenas = self.entrees[nom]
         choisi = nom == self.page
-        bloque = nom in VERROUILLEES and not self.etat.pret
+        bloque = self._bloquee(nom)
         fond = C["panneau"] if choisi else (C["panneau"] if survol else C["rail"])
         for w in (ligne, ic, ic.case, lib, cadenas):
             w.configure(bg=fond)
