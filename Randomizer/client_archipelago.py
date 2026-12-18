@@ -489,6 +489,7 @@ class Client(threading.Thread):
                   "  difficulte = %d," % int(self.donnees.get("jeu_difficulte", 0)),
                   "  perso = %d," % int(self.donnees.get("jeu_perso", 0)), "  placard = 0,",
                   "  ufp = %d," % (1 if self.options_partie.get("once_again") else 0),
+                  "  forest = %d," % (1 if self.options_partie.get("dangerous_zombie") else 0),
                   "  remplacements = {"]
         inventaire, coffre, decors, examens = [], {}, {}, []
         for it in infos:

@@ -4030,6 +4030,26 @@ ALLEMAND_ITALIEN.update({
     "generer_bloque_releve": ("Erfassungsmodus aktiv: Deaktiviere ihn (Seite Projekt unterstützen), um einen Seed zu erzeugen.",
                               "Modalità rilevamento attiva: disattivala (pagina Aiuta il progetto) per generare un seed."),
 })
+# zombie Forest (One Dangerous Zombie), option Pour les fous (18/12/2026)
+T.update({
+    "forest_dangereux": ("Zombie très dangereux (Forest)", "One Dangerous Zombie (Forest)", "とても危険なゾンビ（フォレスト）",
+                         "Zombi muy peligroso (Forest)", "Zumbi muito perigoso (Forest)", "Очень опасный зомби (Форест)",
+                         "极度危险的僵尸（福里斯特）"),
+    "note_forest_dangereux": (
+        "Forest, couvert de grenades, peut apparaître à 6 endroits du manoir (bonus « One Dangerous Zombie »). Si tu lui tires dessus, il explose : game over immédiat. Sans cette option, il est retiré, même si le bonus est débloqué dans ton jeu.",
+        "Forest, covered in grenades, can appear in 6 places of the mansion (\"One Dangerous Zombie\" bonus). If you shoot him, he explodes: instant game over. Without this option he is removed, even if the bonus is unlocked in your game.",
+        "手榴弾を身につけたフォレストが洋館の6か所に現れることがあります（ボーナス「One Dangerous Zombie」）。撃つと爆発し、即ゲームオーバーになります。このオプションがない場合、ボーナスが解放済みでも出現しません。",
+        "Forest, cubierto de granadas, puede aparecer en 6 lugares de la mansión (bonus «One Dangerous Zombie»). Si le disparas, explota: game over inmediato. Sin esta opción se retira, aunque el bonus esté desbloqueado en tu juego.",
+        "Forest, coberto de granadas, pode aparecer em 6 lugares da mansão (bônus \"One Dangerous Zombie\"). Se você atirar nele, ele explode: game over imediato. Sem esta opção ele é removido, mesmo com o bônus desbloqueado no seu jogo.",
+        "Форест, обвешанный гранатами, может появиться в 6 местах особняка (бонус «One Dangerous Zombie»). Если выстрелить в него, он взорвётся: мгновенный конец игры. Без этой опции его нет, даже если бонус открыт в твоей игре.",
+        "挂满手榴弹的福里斯特可能出现在洋馆的 6 个地点（奖励「One Dangerous Zombie」）。向他开枪就会爆炸：立即游戏结束。不勾选此选项时，即使游戏中已解锁该奖励，他也不会出现。"),
+})
+ALLEMAND_ITALIEN.update({
+    "forest_dangereux": ("Sehr gefährlicher Zombie (Forest)", "Zombi molto pericoloso (Forest)"),
+    "note_forest_dangereux": (
+        "Forest, mit Granaten behängt, kann an 6 Stellen der Villa auftauchen (Bonus „One Dangerous Zombie“). Schießt du auf ihn, explodiert er: sofortiges Game Over. Ohne diese Option wird er entfernt, auch wenn der Bonus in deinem Spiel freigeschaltet ist.",
+        "Forest, coperto di granate, può comparire in 6 punti della villa (bonus «One Dangerous Zombie»). Se gli spari, esplode: game over immediato. Senza questa opzione viene rimosso, anche se il bonus è sbloccato nel tuo gioco."),
+})
 for _cle, _traductions in ALLEMAND_ITALIEN.items():
     T[_cle] = T[_cle] + _traductions
 

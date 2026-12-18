@@ -109,6 +109,11 @@ static LONG    g_perso = -1;
 static int     g_placard;
 /* « ufp = 1 » : seed pour une partie « Une fois de plus » (v0.9.7.3), voir ADR_NP_ARMES */
 static int     g_ufp;
+/* « forest = 1 » (option « Pour les fous », 18/12/2026) : zombie Forest (bonus One Dangerous Zombie) ; sinon il est
+ * retiré. Le jeu le crée (type 0x17, variante 3, à 6 endroits du manoir) seulement si le bit 0 de [partie+0x28] est mis
+ * (bhd.exe+47ED80) ; ce bit est recopié des options à chaque nouvelle partie, et le bonus, une fois débloqué, est actif
+ * partout dans la version Steam (Nico). Bit 1 = partie « Une fois de plus » (relevé de Nico) : jamais touché. */
+static int     g_forest;
 /* Secours du chien du balcon (v0.9.8.4, ligne « secours = 0x40C, id, qte ») : une fois la Plante 42 tuée, le chien
  * (appelé avec le sifflet) ne vient plus. Si on ramasse l'objet de la salle de la Plante 42 sans avoir eu celui du
  * chien, il est mis dans la malle (par la boucle de surveillance, pas pendant le ramassage). Depuis le 09/12/2026,
@@ -274,6 +279,9 @@ static int charger_seed(const char *chemin)
             } else {
                 journal("Ligne de seed ignoree (format inattendu) : %.200s", ligne);
             }
+        } else if (strstr(ligne, "forest =")) {
+            DWORD v[2];
+            if (lire_nombres(ligne, v, 2) == 1) g_forest = v[0] != 0;
         } else if (strstr(ligne, "ufp =")) {
             DWORD v[2];
             if (lire_nombres(ligne, v, 2) == 1) g_ufp = v[0] != 0;
@@ -3367,7 +3375,16 @@ static void test_donner(void)
     if (GetTickCount() - depuis < 4000 || deja) return;  /* pièce stable depuis 4 s : le joueur a la main */
     deja = 1;                                            /* une fois par arrivée dans une pièce */
     /* TestMalle=1 : une copie au début ; TestMalle=2 : à chaque arrivée dans une pièce (relevés en cours de partie) */
-    if (g_test_malle && (!g_malle_faite || g_test_malle == 2)) { g_malle_faite = 1; copier_partie(); }
+    if (g_test_malle && (!g_malle_faite || g_test_malle == 2)) {
+        /* TestMalle=2 : une copie numérotée par arrivée (recherche des drapeaux de l'introduction, 18/12/2026) */
+        static int n_copies;
+        char nom[64];
+        g_malle_faite = 1;
+        if (g_test_malle == 2 && n_copies < 60) {
+            _snprintf(nom, sizeof nom, "randomizer_partie_%03d_%X.bin", ++n_copies, (unsigned)piece);
+            copier_partie_vers(nom);
+        } else if (g_test_malle != 2) copier_partie();
+    }
     /* (inventaire et malle de départ : vérifiés en continu dans la boucle de surveillance) */
     if (g_test_donner_id && !g_test_donne) { g_test_donne = 1; donner_objet(g_test_donner_id, g_test_donner_qte); }
     if (g_test_malle_id && !g_test_malle_donne) { g_test_malle_donne = 1; donner_malle(g_test_malle_id, g_test_malle_qte); }
@@ -4364,6 +4381,25 @@ static void releve_portes_tour(void)
             (double)f[0], (double)f[1], (double)f[2], (double)f[5], (double)f[7]);
 }
 
+/* Forest (One Dangerous Zombie) : bit 0 de [partie+0x28] remis comme la seed le veut (retiré sauf « forest = 1 »),
+ * dans une partie de la seed seulement. Vérifié à chaque tour : le jeu le recopie des options à la nouvelle partie. */
+static void regler_forest(void)
+{
+    static int dernier = -1;
+    DWORD partie;
+    BYTE *b;
+    if (g_coupe || !bonne_difficulte() || !lisible((void *)ADR_PTR_PARTIE, 4, 0) || !(partie = *(DWORD *)ADR_PTR_PARTIE))
+        return;
+    b = (BYTE *)(partie + 0x28);
+    if (!lisible(b, 1, 1) || (*b & 1) == (g_forest ? 1 : 0)) return;
+    if (g_forest) *b |= 1; else *b &= (BYTE)~1u;
+    if (dernier != g_forest) {
+        dernier = g_forest;
+        journal("Forest (One Dangerous Zombie) : %s pour cette partie (bit 0 de [partie+0x28]).",
+                g_forest ? "active (option Pour les fous)" : "retire");
+    }
+}
+
 /* Surveillance (4 fois par seconde) : demande trop ancienne, malle vue, point d'arrêt de détection des malles. */
 /* Mode développeur sans Archipelago : seulement la touche, l'abandon d'une demande trop ancienne et le journal. */
 static void malle_dev_tour(void)
@@ -5080,6 +5116,7 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         else if (tour % 4 == 0) parcourir_threads(1);   /* arme les threads créés depuis le dernier passage */
         if (g_diagnostic || g_releve) diagnostic_periodique();
         if (g_malle_dev && !g_ap) malle_dev_tour();
+        if (g_nb || g_ap) regler_forest();
         if (g_releve || g_test_ennemis || g_nb_test_porte) ecrire_portes_vues();
         if (g_releve || g_test_ennemis || g_nb_test_ennemi) ecrire_ennemis_vus();
         {
@@ -5484,7 +5521,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.11.6 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.11.7 : demarrage");
     AddVectoredExceptionHandler(0, noter_plantage);  /* en dernier : nos points d'arrêt passent avant */
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,

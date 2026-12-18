@@ -876,7 +876,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
              enigmes_aleatoires=False, enigmes_choisies=None, gourde_aleatoire=False,
              gourde_remplie=False, fusees_aleatoires=False, capsule_pleine=False, sans_logique=False, embleme_dore=False,
              fin_garantie=False, vieilles_choisies=None, bouteilles_aleatoires=False, bouteilles_avant_plante=False,
-             lance_flammes_aleatoire=False, autodefense_depart=False):
+             lance_flammes_aleatoire=False, autodefense_depart=False, forest=False):
     """Génère une seed et écrit ses fichiers. Partagé par la ligne de commande et l'application.
     Renvoie True si tout s'est bien passé. langue : langue des messages et du spoiler (textes.py).
     dire_spoiler : si donné, reçoit le contenu de la seed (dictionnaire du fichier .json, à afficher avec
@@ -898,6 +898,8 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     fin_garantie : option « Pour les fous » : la logique ne garantit que la fin du jeu (clés et objets d'énigme
     peuvent rester introuvables). Ignorée avec sans_logique.
     capsule_pleine : option « Fun » : la capsule de carburant est déjà pleine au ramassage (dangereuse).
+    forest : option « Pour les fous » : le zombie Forest (bonus One Dangerous Zombie) peut apparaître ; sans elle, la
+    DLL le retire même si le bonus est débloqué dans le jeu.
     fusees_aleatoires : option « Pour les fous » (à tester en jeu) : les fusées de signalisation sont placées par la
     logique, n'importe où avant l'héliport.
     embleme_dore : option « Pour les fous » (à tester en jeu) : l'emblème doré de la cachette du bar est mélangé et
@@ -1038,6 +1040,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
                                       "bouteilles_aleatoires": bool(bouteilles_aleatoires or bouteilles_avant_plante),
                                       "bouteilles_avant_plante": bool(bouteilles_avant_plante),
                                       "capsule_pleine": bool(capsule_pleine),
+                                      "forest": bool(forest),
                                       "sans_logique": bool(sans_logique and ids_logique),
                                       "fin_garantie": bool(fin_garantie and ids_logique and not sans_logique),
                                       "vieilles_choisies": sorted(vieilles_choisies) if vieilles_choisies is not None
@@ -1071,7 +1074,9 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
            # clé du placard dès le départ : la DLL (v0.9.7.3+) active aussi la porte de la salle des costumes
            f"  placard = {1 if cle_placard and not une_fois_de_plus else 0},",
            # « Une fois de plus » : la DLL (v0.9.7.3+) retire les armes infinies et remet un départ normal
-           f"  ufp = {1 if une_fois_de_plus else 0},", "  remplacements = {"]
+           f"  ufp = {1 if une_fois_de_plus else 0},",
+           # zombie Forest (bonus One Dangerous Zombie) : retiré par la DLL sauf « forest = 1 » (18/12/2026)
+           f"  forest = {1 if forest else 0},", "  remplacements = {"]
     posees = [r for r in resultat if r["piece"] not in PIECES_SPECIALES and not r.get("examen")
               and not r.get("mobile")]
     inventaire = sorted((r for r in resultat if r["piece"] == PIECE_INVENTAIRE), key=lambda r: r["case"])

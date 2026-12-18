@@ -70,7 +70,8 @@ SECTIONS = {
         Option("lance_flammes", "lance_flammes_aleatoire", "note_lance_flammes_aleatoire", "danger", perso="Chris",
                yaml="random_flamethrower"),
         Option("autodefense", "autodefense_depart", "note_autodefense_depart", "danger",
-               requiert=("armes", "arme_depart"), yaml="self_defense_start")],
+               requiert=("armes", "arme_depart"), yaml="self_defense_start"),
+        Option("forest", "forest_dangereux", "note_forest_dangereux", "danger", yaml="dangerous_zombie")],
     "carte_fun": [
         Option("armes_bonus", "armes_bonus", "note_armes_bonus_fun", liste="bonus"),
         Option("capsule", "capsule_pleine", "note_capsule_pleine", "danger", yaml="full_capsule")],    # explose : en rouge (Jojo)
@@ -87,7 +88,7 @@ ARGUMENTS = {"visibles": "objets_visibles", "malle": "malle_aleatoire", "arme_de
              "bouteilles_avant": "bouteilles_avant_plante", "fin_garantie": "fin_garantie",
              "sans_logique": "sans_logique", "serre_dangereuse": "serre_dangereuse", "fusees": "fusees_aleatoires",
              "embleme_dore": "embleme_dore", "lance_flammes": "lance_flammes_aleatoire",
-             "autodefense": "autodefense_depart", "capsule": "capsule_pleine"}
+             "autodefense": "autodefense_depart", "capsule": "capsule_pleine", "forest": "forest"}
 
 # Préréglages (nouveau) : un clic règle toutes les options d'un coup ; le joueur ajuste ensuite
 PRESETS = {
