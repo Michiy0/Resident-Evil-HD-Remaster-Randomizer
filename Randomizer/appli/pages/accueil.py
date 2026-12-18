@@ -103,7 +103,10 @@ class Accueil(Page):
                                                            armes=t("badge_armes") if e.seed[1] else "")), "ok")
         else:
             self._etape("seed", False, i18n.sans_pastille(t("badge_aucune_seed")), "neutre")
-        self.texte_seed.configure(text=t("pret") if e.pret else "")
+        if e.releve:                     # boutons grisés en mode relevé : dire pourquoi (Jojo, 18/12/2026)
+            self.texte_seed.configure(text=t("generer_bloque_releve"), fg=C["ambre"])
+        else:
+            self.texte_seed.configure(text=t("pret") if e.pret else "", fg=C["discret"])
         self.b_generer.actif(e.pret and not e.releve)        # pas de seed en mode relevé (Nefer, 18/12/2026)
         self.b_suppr.actif(bool(e.seed))
         if hasattr(self, "option_proton"):

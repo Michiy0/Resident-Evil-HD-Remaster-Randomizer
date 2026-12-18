@@ -203,10 +203,50 @@ def resolution_bureau():
         return None
 
 
+def _bhd_dans_la_liste():
+    """Windows : bhd.exe dans la liste des processus, lue directement (CreateToolhelp32Snapshot, environ 1 ms) au
+    lieu de lancer tasklist (60 ms et un programme à chaque fois ; l'appli vérifie toutes les 3 s tant que le jeu
+    tourne, 18/12/2026). None si l'appel échoue (on retombe alors sur tasklist)."""
+    import ctypes
+    from ctypes import wintypes
+
+    class PROCESSENTRY32W(ctypes.Structure):
+        _fields_ = [("dwSize", wintypes.DWORD), ("cntUsage", wintypes.DWORD), ("th32ProcessID", wintypes.DWORD),
+                    ("th32DefaultHeapID", ctypes.c_size_t), ("th32ModuleID", wintypes.DWORD),
+                    ("cntThreads", wintypes.DWORD), ("th32ParentProcessID", wintypes.DWORD),
+                    ("pcPriClassBase", ctypes.c_long), ("dwFlags", wintypes.DWORD),
+                    ("szExeFile", ctypes.c_wchar * 260)]
+    try:
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+        k32.CreateToolhelp32Snapshot.argtypes = (wintypes.DWORD, wintypes.DWORD)
+        k32.Process32FirstW.argtypes = k32.Process32NextW.argtypes = (wintypes.HANDLE, ctypes.POINTER(PROCESSENTRY32W))
+        k32.CloseHandle.argtypes = (wintypes.HANDLE,)
+        instantane = k32.CreateToolhelp32Snapshot(0x2, 0)          # TH32CS_SNAPPROCESS
+        if not instantane or instantane == wintypes.HANDLE(-1).value:
+            return None
+        try:
+            e = PROCESSENTRY32W()
+            e.dwSize = ctypes.sizeof(e)
+            ok = k32.Process32FirstW(instantane, ctypes.byref(e))
+            while ok:
+                if e.szExeFile.lower() == "bhd.exe":
+                    return True
+                ok = k32.Process32NextW(instantane, ctypes.byref(e))
+            return False
+        finally:
+            k32.CloseHandle(instantane)
+    except (OSError, AttributeError, ValueError):
+        return None
+
+
 def jeu_lance():
     """Vrai si bhd.exe tourne (le jeu réécrit config.ini en quittant : on n'y touche pas pendant ce temps)."""
     try:
         if sys.platform == "win32":
+            trouve = _bhd_dans_la_liste()
+            if trouve is not None:
+                return trouve
             sortie = subprocess.run(["tasklist", "/fi", "imagename eq bhd.exe", "/nh"], capture_output=True,
                                     text=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
             return "bhd.exe" in sortie.lower()

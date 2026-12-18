@@ -677,6 +677,7 @@ class Application(tk.Tk):
         if e.tourne:
             self.bouton_jouer.texte(self.t("jeu_tourne"))
             self.bouton_jouer.actif(False)
+            self._guetter_fin_du_jeu()
         else:
             self.bouton_jouer.texte(self.t("lancer_jeu"))
             self.bouton_jouer.actif(e.trouve)
@@ -713,6 +714,25 @@ class Application(tk.Tk):
         systeme.ouvrir("steam://rungameid/" + qualite_vie.ID_STEAM)
         self.toast(self.t("lancer_jeu") + "…", "ok")
         self.after(8000, self.actualiser_etat)
+
+    def _guetter_fin_du_jeu(self):
+        """Jeu lancé : vérifie toutes les 3 s s'il tourne encore ; à sa fermeture, l'état est relu et le bouton
+        « Lancer le jeu » revient (Nico et Nefer, 18/12/2026 : il restait sur « Jeu en cours » après la fermeture,
+        impossible de relancer)."""
+        if getattr(self, "_guet_jeu", False):
+            return
+        self._guet_jeu = True
+
+        def verifier():
+            self.executer(systeme.jeu_lance, resultat)
+
+        def resultat(tourne):
+            if tourne is True:
+                self.after(3000, verifier)
+            else:
+                self._guet_jeu = False
+                self.actualiser_etat()
+        self.after(3000, verifier)
 
     def ajouter_steam(self):
         """Ajoute l'appli à Steam comme jeu hors Steam, avec ses images (steam_raccourci.py de l'appli)."""
