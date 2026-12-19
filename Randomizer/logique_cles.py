@@ -93,7 +93,9 @@ ARETES_EN_PLUS = [
     # portes absentes des pages du site (onglet « Pièces ») : chambre 002 sur le couloir central ; monte-plats de la
     # cuisine (200) vers le couloir de l'ascenseur au 1er étage
     ("405", "406", None), ("406", "405", None),
-    ("21c", "213", None), ("213", "21c", None),
+    # monte-plats / ascenseur de la cuisine : hors service tant que le courant n'est pas remis par le disjoncteur des
+    # couloirs en béton (21A / 21B), atteints seulement par le trou de 20C (Jojo et Nefer, 19/12/2026, seed 449464)
+    ("21c", "213", "courant_cuisine"), ("213", "21c", "courant_cuisine"),
     ("31a", "315", None), ("315", "31a", None),                             # passage de l'autel -> tombe de Jessica
     # livre rouge (joueur, 26/11/2026) : posé dans la bibliothèque de la chambre 003, il ouvre une porte vers la salle
     # de la Plante 42 ; on en ressort par une autre double porte (vers la galerie)
@@ -171,6 +173,7 @@ DONS = [
     # caisse de la réserve souterraine (318) mise sur la plateforme, amenée au compacteur (316) et écrasée : lance-
     # flammes cassé (joueur, 26/11/2026). 318 n'est atteignable que par 316 et 317 (libres) : atteindre 318 suffit.
     ("318", "caisse", ()),
+    ("21b", "courant_cuisine", ()),     # disjoncteur des couloirs en béton : ascenseur de la cuisine (voir ARETES_EN_PLUS)
     # terminaux MO (un disque chacun, n'importe lequel) : voir REMPLACEMENTS, condition « codes_mo »
     ("50a", "capsule_pleine", (111,)),
     ("20a", 115, ()), ("20a", 116, ()),  # spécimen d'abeille et leurre sans hameçon : sur les tableaux (non mélangés)
@@ -421,6 +424,8 @@ def _ouvre(cond, possede, vieilles_utilisees):
         return all(possede[x] >= 1 for x in (93, 94, 95)) and possede["terminal_mo"] >= 3
     if cond == "medailles":
         return possede[51] >= 1 and possede[52] >= 1
+    if cond == "courant_cuisine":
+        return possede["courant_cuisine"] >= 1
     if cond == "arbre_cylindre":
         return possede[122] >= 1 and possede[123] >= 1
     return possede[CLE[cond]] >= 1
