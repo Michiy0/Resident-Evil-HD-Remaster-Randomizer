@@ -493,6 +493,16 @@ static void dessiner(IDirect3DDevice9 *dev)
  * (multi-thread, « pur », traitement des sommets…) : 1er essai du 07/12/2026, branché sur la table d'un appareil
  * simple, 0 appel du jeu. On crée donc un appareil jetable de chaque sorte et on branche chaque table trouvée ; chaque
  * table garde sa propre fonction d'origine. */
+/* Plantage chez Arver (19/12/2026) : le BhdTool (dinput8.dll) détourne EndScene en réécrivant le début de la fonction
+ * que donne la table de l'appareil, et il en recopie TOUJOURS 7 octets, même au milieu d'une instruction (fait pour le
+ * début d'EndScene de d3d9.dll : mov edi,edi ; push ebp ; mov ebp,esp ; push xx). Quand notre DLL s'est branchée
+ * avant lui (selon la vitesse du PC), il détournait notre mon_fin_scene et coupait « mov ecx,[adresse] » -> plantage
+ * au premier EndScene. Corrections : on ne touche plus à EndScene (il ne servait qu'à compter) ; Present et Reset
+ * passent par une entrée dont les 7 premiers octets sont des instructions entières sans adresse, puis un saut vers la
+ * vraie fonction : n'importe quel outil de détournement peut les recopier. */
+#define ENTREE(nom, octets) \
+    __asm__(".text\n\t.p2align 4\n_" #nom "_entree@" #octets ":\n\t" \
+            "movl %edi, %edi\n\tpushl %ebp\n\tmovl %esp, %ebp\n\tpopl %ebp\n\tnop\n\tjmp _" #nom "@" #octets "\n")
 typedef HRESULT (WINAPI *T_Present)(IDirect3DDevice9 *, const RECT *, const RECT *, HWND, const RGNDATA *);
 typedef HRESULT (WINAPI *T_Reset)(IDirect3DDevice9 *, D3DPRESENT_PARAMETERS *);
 typedef HRESULT (WINAPI *T_EndScene)(IDirect3DDevice9 *);
@@ -518,7 +528,7 @@ static TableAppareil *table_de(void *objet)
     return g_nb_tables ? &g_tables[0] : NULL;
 }
 
-static HRESULT WINAPI mon_present(IDirect3DDevice9 *dev, const RECT *a, const RECT *b, HWND c, const RGNDATA *d)
+static HRESULT WINAPI __attribute__((used, noinline)) mon_present(IDirect3DDevice9 *dev, const RECT *a, const RECT *b, HWND c, const RGNDATA *d)
 {
     TableAppareil *t = table_de(dev);
     HRESULT r;
@@ -543,15 +553,7 @@ static HRESULT WINAPI mon_present(IDirect3DDevice9 *dev, const RECT *a, const RE
     return r;
 }
 
-static HRESULT WINAPI mon_fin_scene(IDirect3DDevice9 *dev)
-{
-    TableAppareil *t = table_de(dev);
-    if (!t) return D3DERR_INVALIDCALL;
-    InterlockedIncrement(&g_nb_fin_scene);   /* seulement compté : pour savoir quelle table le jeu utilise */
-    return t->fin_scene(dev);
-}
-
-static HRESULT WINAPI mon_reset(IDirect3DDevice9 *dev, D3DPRESENT_PARAMETERS *pp)
+static HRESULT WINAPI __attribute__((used, noinline)) mon_reset(IDirect3DDevice9 *dev, D3DPRESENT_PARAMETERS *pp)
 {
     TableAppareil *t = table_de(dev);
     HRESULT r;
@@ -562,6 +564,12 @@ static HRESULT WINAPI mon_reset(IDirect3DDevice9 *dev, D3DPRESENT_PARAMETERS *pp
                          pp ? pp->BackBufferHeight : 0, (unsigned long)r);
     return r;
 }
+
+/* entrées détournables (voir plus haut) : ce sont elles qu'on met dans les tables */
+ENTREE(mon_present, 20);
+ENTREE(mon_reset, 8);
+HRESULT WINAPI mon_present_entree(IDirect3DDevice9 *, const RECT *, const RECT *, HWND, const RGNDATA *);
+HRESULT WINAPI mon_reset_entree(IDirect3DDevice9 *, D3DPRESENT_PARAMETERS *);
 
 static void *remplacer(void **table, int index, void *nouvelle)
 {
@@ -608,17 +616,16 @@ static int dans_d3d9(const void *f)
 /* Met nos fonctions dans la table (si elles n'y sont pas déjà). Les fonctions d'origine sont gardées par table. */
 static void brancher_table(void **table, const char *nom)
 {
-    static const int indices[3] = { 16, 17, 42 };
-    void *notres[3];
+    static const int indices[2] = { 16, 17 };
+    void *notres[2];
     TableAppareil *t = NULL;
     int i, faits = 0;
     static int rebranchements;
 
-    notres[0] = (void *)mon_reset;
-    notres[1] = (void *)mon_present;
-    notres[2] = (void *)mon_fin_scene;
+    notres[0] = (void *)mon_reset_entree;
+    notres[1] = (void *)mon_present_entree;
     for (i = 0; i < g_nb_tables; i++) if (g_tables[i].table == table) t = &g_tables[i];
-    if (t && table[16] == notres[0] && table[17] == notres[1] && table[42] == notres[2]) return;   /* cas courant */
+    if (t && table[16] == notres[0] && table[17] == notres[1]) return;   /* cas courant */
     if (!t) {
         if (g_nb_tables == MAX_TABLES) return;
         t = &g_tables[g_nb_tables];
@@ -626,20 +633,18 @@ static void brancher_table(void **table, const char *nom)
         /* fonctions d'origine ; si la table contient déjà les nôtres (recopie d'un modèle branché), celles du modèle */
         t->reset = table[16] != notres[0] ? (T_Reset)table[16] : g_nb_tables ? g_tables[0].reset : NULL;
         t->present = table[17] != notres[1] ? (T_Present)table[17] : g_nb_tables ? g_tables[0].present : NULL;
-        t->fin_scene = table[42] != notres[2] ? (T_EndScene)table[42] : g_nb_tables ? g_tables[0].fin_scene : NULL;
-        if (!t->reset || !t->present || !t->fin_scene) return;
+        if (!t->reset || !t->present) return;
         g_nb_tables++;                  /* visible AVANT le branchement : nos fonctions la trouvent toujours */
     } else {
         /* table remise d'origine par quelqu'un : on reprend ses valeurs actuelles comme fonctions d'origine */
         if (table[16] != notres[0]) t->reset = (T_Reset)table[16];
         if (table[17] != notres[1]) t->present = (T_Present)table[17];
-        if (table[42] != notres[2]) t->fin_scene = (T_EndScene)table[42];
     }
-    for (i = 0; i < 3; i++)
+    for (i = 0; i < 2; i++)
         if (table[indices[i]] != notres[i] && remplacer(table, indices[i], notres[i])) faits++;
     if (faits && g_noter) {
-        if (t == &g_tables[g_nb_tables - 1] && rebranchements == 0 && faits == 3)
-            g_noter("Messages en jeu : %s %p branchee (Present / Reset / EndScene).", nom, (void *)table);
+        if (t == &g_tables[g_nb_tables - 1] && rebranchements == 0 && faits == 2)
+            g_noter("Messages en jeu : %s %p branchee (Present / Reset).", nom, (void *)table);
         else if (++rebranchements <= 5)
             g_noter("Messages en jeu : %s %p rebranchee (%d fonction(s) remise(s) d'origine).", nom, (void *)table,
                     faits);
@@ -659,9 +664,9 @@ static void brancher_jeu(void)
             table = *(void ***)candidat;
             /* une vraie table d'appareil : Reset, Present et EndScene sont dans d3d9.dll (ou déjà à nous) */
             if (lisible_ici(table, 43 * sizeof(void *), 0) &&
-                (dans_d3d9(table[16]) || table[16] == (void *)mon_reset) &&
-                (dans_d3d9(table[17]) || table[17] == (void *)mon_present) &&
-                (dans_d3d9(table[42]) || table[42] == (void *)mon_fin_scene))
+                (dans_d3d9(table[16]) || table[16] == (void *)mon_reset_entree) &&
+                (dans_d3d9(table[17]) || table[17] == (void *)mon_present_entree) &&
+                dans_d3d9(table[42]))
                 dev = candidat;
         }
     }
@@ -677,9 +682,9 @@ static void brancher_jeu(void)
     if (lisible_ici(table - 1, 4, 0)) {
         void **modele = (void **)table[-1];
         if (dans_d3d9(modele) && lisible_ici(modele, 43 * sizeof(void *), 0) &&
-            (dans_d3d9(modele[16]) || modele[16] == (void *)mon_reset) &&
-            (dans_d3d9(modele[17]) || modele[17] == (void *)mon_present) &&
-            (dans_d3d9(modele[42]) || modele[42] == (void *)mon_fin_scene))
+            (dans_d3d9(modele[16]) || modele[16] == (void *)mon_reset_entree) &&
+            (dans_d3d9(modele[17]) || modele[17] == (void *)mon_present_entree) &&
+            dans_d3d9(modele[42]))
             brancher_table(modele, "modele dans d3d9.dll");
     }
 }

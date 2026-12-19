@@ -173,7 +173,7 @@ Pourcentage de pièces relevées en **nouvelle partie** pour chaque personnage e
 | Jill | Normal | 118/118 (100 %) | 0 | 258 |
 | Jill | Difficile | 118/118 (100 %) | 0 | 263 |
 
-Armes bonus : 2/2 identifiées. Mis à jour le 18/12/2026.
+Armes bonus : 2/2 identifiées. Mis à jour le 19/12/2026.
 
 </details>
 

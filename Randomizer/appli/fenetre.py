@@ -350,7 +350,7 @@ class Application(tk.Tk):
             mot.bind("<ButtonRelease-1>", lambda _, v=valeur: (self.choix_canal.set(v), self._changer_canal()))
             Infobulle(mot, P, self.t("info_versions_test"))
             self.mots_canal[valeur] = mot
-        self.bouton_maj = Bouton(maj, P, "", self._mettre_a_jour, genre="primaire", icone_="maj")
+        self.bouton_maj = Bouton(maj, P, "", self._mettre_a_jour, genre="primaire", icone_="maj", centre=True)
 
         auto = f"{self.t('langue_auto')} ({i18n.LANGUES[self._langue_systeme()]})"
         self.noms_langues = [auto] + list(i18n.LANGUES.values())

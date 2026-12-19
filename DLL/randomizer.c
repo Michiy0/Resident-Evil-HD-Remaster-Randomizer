@@ -4066,8 +4066,10 @@ static EnnemiVu *ennemi_libre(void)
  * même ennemi passe par d'autres fiches quand on revient dans la pièce (chien n° 1, puis n° 2, puis n° 13), mais garde
  * son drapeau (et sa variante). TYPE suivi de « v » + variante (ex. 14v1) : variante choisie au lieu de 0 (sons du
  * zombie faux avec la variante 0 à la place d'un chien, essai de Jojo du 17/12). */
-#define MAX_TEST_ENNEMIS 16
-typedef struct { DWORD piece, indice, type, variante; int toutes_pieces, tous_numeros, avec_pos, par_drapeau; float pos[3]; } TestEnnemi;
+#define MAX_TEST_ENNEMIS 24
+/* TYPE…n + animation (ex. 14n10) : animation de départ choisie au lieu de 0 (essai du Crimson Head d'emblée, 19/12/2026 :
+ * le Crimson qui se relève est un zombie 0x14 avec l'animation 10). « n » parce que « a » est un chiffre hexadécimal. */
+typedef struct { DWORD piece, indice, type, variante, anim; int toutes_pieces, tous_numeros, avec_pos, par_drapeau; float pos[3]; } TestEnnemi;
 static TestEnnemi g_test_ennemi[MAX_TEST_ENNEMIS];
 static int g_nb_test_ennemi;
 static volatile DWORD g_der_entree, g_der_indice, g_der_drapeau;   /* dernière entrée lue (juste avant la création) */
@@ -4086,10 +4088,10 @@ static DWORD remplacer_ennemi(CONTEXT *c)              /* gestionnaire d'excepti
         if (t->type == type) return 0xFFFFFFFFu;
         *(DWORD *)(c->Esp + 4) = t->type;              /* type, variante, animation (arguments de +7EF00) */
         *(DWORD *)(c->Esp + 8) = t->variante;
-        *(DWORD *)(c->Esp + 0xC) = 0;
+        *(DWORD *)(c->Esp + 0xC) = t->anim;
         if (lisible((void *)(entree + 0x30), 4, 1)) {   /* relues à l'initialisation de l'ennemi */
             *(BYTE *)(entree + 0x31) = (BYTE)t->variante;
-            *(BYTE *)(entree + 0x33) = 0;
+            *(BYTE *)(entree + 0x33) = (BYTE)t->anim;
         }
         if (t->avec_pos && lisible((void *)(entree + 0x10), 12, 1)) memcpy((void *)(entree + 0x10), t->pos, 12);
         if (retour == BASE_JEU + 0x7F108u) c->Edi = t->type; else c->Ebp = t->type;
@@ -4130,7 +4132,7 @@ static DWORD chercher_code(const BYTE *motif, DWORD n)   /* première occurrence
     return 0;
 }
 static volatile LONG g_sons_piece_pose, g_sons_type_pose;
-#define MAX_TEST_SONS 8
+#define MAX_TEST_SONS 24
 static DWORD g_sons_piece[MAX_TEST_SONS], g_sons_type[MAX_TEST_SONS];
 static int g_nb_sons;
 static volatile LONG g_sons_force_n;                 /* nombre de forçages (écrit dans le journal par la surveillance) */
@@ -4155,7 +4157,7 @@ static int sons_forces(DWORD *type)                  /* gestionnaire d'exception
 
 static void lire_test_sons(const char *texte)
 {
-    char copie[256], *morceau, *suite;
+    char copie[512], *morceau, *suite;
     _snprintf(copie, sizeof copie, "%s", texte);
     for (morceau = strtok_r(copie, ";,", &suite); morceau && g_nb_sons < MAX_TEST_SONS;
          morceau = strtok_r(NULL, ";,", &suite)) {
@@ -4192,13 +4194,14 @@ static void lire_test_ennemis(const char *texte)
         t->piece = strtoul(a, NULL, 16);
         t->indice = strtoul(t->par_drapeau ? b + 1 : b, NULL, 16);
         {
-            char *v = strpbrk(c2, "vV");
+            char *v = strpbrk(c2, "vV"), *n = strpbrk(c2, "nN");
             t->type = strtoul(c2, NULL, 16);
             t->variante = v ? strtoul(v + 1, NULL, 10) : 0;
+            t->anim = n ? strtoul(n + 1, NULL, 10) : 0;
         }
-        journal("TestEnnemi : piece %s, ennemi %s %s -> type %lX variante %lu%s (position %.0f, %.0f, %.0f).",
+        journal("TestEnnemi : piece %s, ennemi %s %s -> type %lX variante %lu animation %lu%s (position %.0f, %.0f, %.0f).",
                 t->toutes_pieces ? "toutes" : a, t->par_drapeau ? "au drapeau" : "n", t->tous_numeros ? "tous" :
-                t->par_drapeau ? b + 1 : b, (unsigned long)t->type, (unsigned long)t->variante,
+                t->par_drapeau ? b + 1 : b, (unsigned long)t->type, (unsigned long)t->variante, (unsigned long)t->anim,
                 t->avec_pos ? "" : ", position d'origine", (double)t->pos[0], (double)t->pos[1], (double)t->pos[2]);
         g_nb_test_ennemi++;
     }
@@ -4584,6 +4587,75 @@ static void malle_distance_tour(void)
 /* Plantages (11/12/2026 : crash de Jojo en changeant la résolution dans les options, sans rapport Windows) : toute
  * exception grave est notée au journal (adresse, module, adresse lue ou écrite), 8 fois au plus. Rien n'est changé :
  * l'exception continue son chemin. Appelé en dernier, après notre gestionnaire des points d'arrêt. */
+/* Nom court du module qui contient adr (« ? » sinon) et décalage. Plantage chez Arver (19/12/2026) : on ne savait
+ * pas qui avait appelé le code fautif ; on note donc aussi la zone mémoire, les octets et les adresses de retour. */
+static const char *module_de(DWORD adr, DWORD *decalage)
+{
+    static char nom[MAX_PATH];
+    HMODULE mod = NULL;
+    *decalage = adr;
+    strcpy(nom, "?");
+    if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                           (LPCSTR)adr, &mod) && mod) {
+        GetModuleFileNameA(mod, nom, sizeof nom);
+        *decalage = adr - (DWORD)mod;
+    }
+    return strrchr(nom, '\\') ? strrchr(nom, '\\') + 1 : nom;
+}
+
+static void detailler_plantage(EXCEPTION_POINTERS *ep)
+{
+    DWORD eip = (DWORD)ep->ExceptionRecord->ExceptionAddress, esp = ep->ContextRecord->Esp, dec, i;
+    MEMORY_BASIC_INFORMATION mbi;
+    char t[1024];
+    int n = 0;
+    if (VirtualQuery((void *)eip, &mbi, sizeof mbi))
+        journal("PLANTAGE detail : zone du code fautif base %08lX (allouee en %08lX, taille %lX, protection %lX, "
+                "type %lX).", (unsigned long)mbi.BaseAddress, (unsigned long)mbi.AllocationBase,
+                (unsigned long)mbi.RegionSize, (unsigned long)mbi.Protect, (unsigned long)mbi.Type);
+    if (lisible((void *)(eip - 3), 19, 0)) {
+        const BYTE *o = (const BYTE *)(eip - 3);
+        for (i = 0; i < 19; i++) n += _snprintf(t + n, sizeof t - n, i == 3 ? " |%02X" : " %02X", o[i]);
+        journal("PLANTAGE detail : octets (EIP-3 ..) :%s", t);
+    }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_ACCESS_VIOLATION) {
+        DWORD lu = (DWORD)ep->ExceptionRecord->ExceptionInformation[1];
+        const char *m = module_de(lu, &dec);
+        journal("PLANTAGE detail : adresse lue %08lX dans %s+%lX.", (unsigned long)lu, m, (unsigned long)dec);
+    }
+    n = 0;
+    t[0] = 0;
+    for (i = 0; i < 96 && n < (int)sizeof t - 80; i++) {
+        DWORD v, a = esp + 4 * i;
+        const char *m;
+        if (!lisible((void *)a, 4, 0)) break;
+        v = *(DWORD *)a;
+        if (v < 0x10000) continue;
+        m = module_de(v, &dec);
+        if (m[0] == '?') continue;
+        n += _snprintf(t + n, sizeof t - n, " [esp+%lX] %s+%lX", (unsigned long)(4 * i), m, (unsigned long)dec);
+    }
+    journal("PLANTAGE detail : pile (adresses dans un module) :%s", n ? t : " aucune");
+}
+
+/* Liste des modules chargés : pour voir ce qui tourne dans le jeu (mods, overlays). */
+static void lister_modules(void)
+{
+    HANDLE s = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, GetCurrentProcessId());
+    MODULEENTRY32 me;
+    int nb = 0;
+    if (s == INVALID_HANDLE_VALUE) return;
+    me.dwSize = sizeof me;
+    if (Module32First(s, &me))
+        do {
+            journal("Module charge : %s en %08lX (taille %lX) : %s", me.szModule, (unsigned long)me.modBaseAddr,
+                    (unsigned long)me.modBaseSize, me.szExePath);
+            nb++;
+        } while (Module32Next(s, &me));
+    CloseHandle(s);
+    journal("Modules charges : %d.", nb);
+}
+
 static LONG CALLBACK noter_plantage(EXCEPTION_POINTERS *ep)
 {
     static volatile LONG nb;
@@ -4611,6 +4683,7 @@ static LONG CALLBACK noter_plantage(EXCEPTION_POINTERS *ep)
             (unsigned long)ep->ContextRecord->Eax, (unsigned long)ep->ContextRecord->Ecx,
             (unsigned long)ep->ContextRecord->Edx, (unsigned long)ep->ContextRecord->Esi,
             (unsigned long)ep->ContextRecord->Edi, (unsigned long)ep->ContextRecord->Esp);
+    detailler_plantage(ep);
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
@@ -5268,6 +5341,7 @@ static DWORD WINAPI surveillance(LPVOID inutile)
                     ajouter_arc_partout("wep11"));
     }
     /* Pas de message d'accueil : c'est le client Archipelago qui annoncera la connexion (07/12/2026). */
+    lister_modules();
     if (g_messages_jeu) messages_demarrer(g_dossier, journal);
     if (!InterlockedExchange(&g_veh_ajoute, 1)) AddVectoredExceptionHandler(1, gestionnaire);
     InterlockedExchange(&g_actif, 1);
@@ -5801,7 +5875,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.12 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.12.1 : demarrage");
     AddVectoredExceptionHandler(0, noter_plantage);  /* en dernier : nos points d'arrêt passent avant */
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,

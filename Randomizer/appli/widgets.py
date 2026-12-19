@@ -414,22 +414,30 @@ class Bouton(tk.Frame):
                 "danger": (C["carte"], C["danger_fond"], C["danger"]),
                 "ambre": (C["ambre"], "#ffc75e", "#1a1206")}
 
-    def __init__(self, parent, P, texte, commande, genre="secondaire", icone_=None, grand=False):
+    def __init__(self, parent, P, texte, commande, genre="secondaire", icone_=None, grand=False, centre=False):
         self.P, self.commande, self.genre, self._actif = P, commande, genre, True
         self.fond_parent = parent["bg"]
         super().__init__(parent, cursor="hand2", takefocus=1, padx=20 if grand else 13, pady=9 if grand else 5)
         self.parties = []
+        self.parties_fond = []
+        # centre=True : icône et texte centrés quand le bouton est plus large qu'eux (pack fill="x"), comme le
+        # bouton « Mettre à jour » de la barre latérale (Jojo, 19/12/2026 : il était calé à gauche)
+        boite = self
+        if centre:
+            boite = tk.Frame(self, cursor="hand2")
+            boite.pack(anchor="center")
+            self.parties_fond.append(boite)
         if icone_:
             taille = 11 if grand else 10
             hauteur = tkfont.Font(font=P(taille, "bold")).metrics("linespace")
-            self.case_ic, self.ic = case_icone(self, P, icone_, taille, hauteur + 4, hauteur)
+            self.case_ic, self.ic = case_icone(boite, P, icone_, taille, hauteur + 4, hauteur)
             self.case_ic.pack(side="left", padx=(0, 8) if texte else 0)
             self.parties.append(self.ic)
-            self.parties_fond = [self.case_ic]
-        self.lib = tk.Label(self, font=P(11 if grand else 10, "bold"))
+            self.parties_fond.append(self.case_ic)
+        self.lib = tk.Label(boite, font=P(11 if grand else 10, "bold"))
         self.parties.append(self.lib)
         self.texte(texte)
-        for w in [self] + self.parties:
+        for w in [self] + self.parties + self.parties_fond:
             w.bind("<Enter>", lambda _: self._peindre(True))
             w.bind("<Leave>", lambda _: self._peindre(False))
             w.bind("<ButtonRelease-1>", self._clic)
