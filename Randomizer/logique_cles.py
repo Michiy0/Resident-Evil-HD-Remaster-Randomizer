@@ -47,8 +47,8 @@ ARETES_SITE = [
     ("210", "20e", None), ("212", "106", None), ("213", "214", None), ("213", "219", None),
     ("214", "101", "autre_cote"), ("214", "112", None), ("214", "202", None), ("214", "213", "autre_cote"),
     ("214", "217", None), ("215", "101", None), ("216", "217", None), ("217", "214", None),
-    ("217", "216", "casque"), ("219", "213", None), ("21a", "20c", None), ("21a", "21b", None),
-    ("21b", "21a", None), ("21b", "21c", None), ("21c", "103", None), ("21c", "21b", None),
+    ("217", "216", "casque"), ("219", "213", None), ("21a", "20c", "impossible"), ("21a", "21b", None),
+    ("21b", "21a", None), ("21b", "21c", None), ("21c", "103", None), ("21c", "21b", "autre_cote"),
     ("300", "11b", None), ("300", "301", None), ("300", "302", None), ("301", "300", None),
     ("301", "302", None), ("302", "300", "batterie"), ("302", "301", None), ("302", "304", None),
     ("302", "307", None), ("303", "501", None), ("304", "302", None), ("304", "400", None),
@@ -322,6 +322,9 @@ def _aretes():
     # Grille du fond de la grande galerie vers le cimetière (joueur, 26/11/2026) : elle ne s'ouvre que depuis la
     # grande galerie (vieille clé) ; du cimetière, on ne peut pas passer.
     sens[("10b", "117")] = "impossible"
+    # Sous-sol sous la salle au piège coulissant (Jojo et Nefer, 19/12/2026, seed 903303 bloquée) : on y arrive la
+    # première fois en sautant dans le trou de 20C (20C -> 21A -> 21B -> 21C). La porte cuisine (21C) -> 21B ne s'ouvre
+    # que depuis 21B (« autre_cote ») ; l'échelle de 21A remonte au niveau du trou, pas dans le haut de 20C (statue).
     for (a, b), c in REMPLACEMENTS.items():
         sens[(a, b)] = c
     liste = [(a, b, c) for (a, b), c in sens.items() if c not in ("autre_cote", "impossible")]
