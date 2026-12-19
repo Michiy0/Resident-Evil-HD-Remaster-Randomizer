@@ -3172,13 +3172,15 @@ static int malle_correspond(DWORD partie, int decalage, DWORD *plus_haute)
 static void remplacer_malle_depart(void)
 {
     DWORD partie, haut = 0;
-    int k, verrou, d, decalage = -1;
+    int k, verrou, d, decalage = -99;
     if (g_nb_malle == 0) return;
     if (!lisible((void *)ADR_PTR_PARTIE, 4, 0) || !(partie = *(DWORD *)ADR_PTR_PARTIE)) return;
     if (!lisible((void *)(partie + 0x88), NB_CASES_MALLE * 8, 1) || !lisible((void *)partie, 0x20, 0)) return;
-    for (d = 0; d <= 3 && decalage < 0; d++)
+    /* -1 : la seed « Une fois de plus » attend la clé du placard en case 1, mais avec le départ normal de Jill le jeu
+     * ne la met pas : le contenu est remonté d'une case (Nefer, 19/12/2026, seed 553174 : malle « 33 68 », rien changé) */
+    for (d = -1; d <= 3 && decalage == -99; d++)
         if (malle_correspond(partie, d, &haut)) decalage = d;
-    if (decalage < 0) {
+    if (decalage == -99) {
         if (!g_malle_signalee) {
             /* une seule fois par lancement : contenu des 8 premières cases, pour comprendre le décalage */
             const DWORD *c = (const DWORD *)(partie + 0x88);
@@ -5977,7 +5979,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.12.5 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.12.6 : demarrage");
     AddVectoredExceptionHandler(0, noter_plantage);  /* en dernier : nos points d'arrêt passent avant */
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,
