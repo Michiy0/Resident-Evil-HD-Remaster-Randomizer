@@ -340,6 +340,29 @@ def autodefense_hors_depart(resultat, graine):
     return len(a_sortir)
 
 
+def defense_hors_inventaire(resultat, graine):
+    """Objets de défense (poignard, grenade aveuglante, impulsion électrique, batterie) jamais dans l'inventaire de
+    départ : ils y sont inutilisables (Jojo, 19/12/2026 : poignard de Nefer à la place du couteau ; « couteau
+    aléatoire » pouvait y mettre n'importe quel objet ordinaire, environ une seed sur dix). Chacun est échangé avec un
+    objet ordinaire d'ailleurs (ni objet de défense, ni autodéfense, ni l'emplacement de départ du hall). La malle de
+    départ reste permise : la DLL y range ces objets dans l'Arsenal tactique (defense_hors_malle). Renvoie le nombre
+    d'échanges."""
+    a_sortir = [r for r in resultat if r["piece"] == PIECE_INVENTAIRE and r["nouveau"]["id"] in IDS_DEFENSE]
+    if not a_sortir:
+        return 0
+    rng = random.Random(graine ^ 0xDEF5)
+    places = sorted((r for r in resultat if r["piece"] not in PIECES_SPECIALES
+                     and r["nouveau"]["id"] in IDS_LIBRES_DE_BASE - IDS_DEFENSE - {ID_AUTODEFENSE}
+                     and not (r["piece"].lower() == PIECE_DEPART and r["ancien"]["id"] == ID_DEPART)),
+                    key=lambda r: (r["piece"], r["empreinte"]))
+    for r in a_sortir:
+        if not places:
+            break
+        autre = places.pop(rng.randrange(len(places)))
+        r["nouveau"], autre["nouveau"] = autre["nouveau"], r["nouveau"]
+    return len(a_sortir)
+
+
 def garantir_arme_depart(resultat, graine, ids_armes):
     """Option « arme garantie au départ » (v0.9.6, choix du joueur le 21/11/2026) : une des armes mélangées, tirée
     au sort selon la graine (toutes ont la même chance, Magnum compris), est DONNÉE dans l'inventaire au début d'une
@@ -1026,6 +1049,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     proteger_serre(resultat, graine, IDS_ARMES | IDS_ARMES_BONUS | ids_logique, serre_dangereuse)
     if autodefense_depart and arme_depart and armes_aleatoires:
         autodefense_hors_depart(resultat, graine)   # la logique a pu la remettre à la place du couteau
+    defense_hors_inventaire(resultat, graine)       # en dernier : rien ne déplace plus les objets ordinaires ensuite
     if gourde_remplie:
         remplir_gourde(resultat, emplacements)
     if capsule_pleine:
