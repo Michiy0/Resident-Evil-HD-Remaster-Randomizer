@@ -3948,6 +3948,90 @@ static void test_vie_touche(void)
  *     randomizer_rech_NNN_PIECE_CC.bin pour chercher hors du jeu le type d'ennemi et la position ;
  *   - les entrées de la liste des événements de la pièce qui ne sont pas des objets (le relevé des objets les écarte). */
 static int g_test_ennemis;
+/* Début (TestEnnemis, 19/12/2026 ; d'abord F6) : « photo » de toutes les unités de la pièce (0x2000 octets chacune) dans
+ * randomizer_photo_NN_PIECE_CC.bin. But : comparer le corps de Crimson couché avant l'essence, pendant qu'il se relève
+ * et une fois debout, pour trouver ce qui le réveille et le faire nous-mêmes. */
+static volatile LONG g_photo_auto;   /* photos demandées par le réveil (Inser), prises au tour suivant */
+static void photo_unites(void)
+{
+    static int avant, n;
+    static BYTE table[0x40 * 24];
+    DWORD pid = 0, piece = 0, gest = 0, joueur;
+    int appui, i, nb = 0;
+    char nom[64];
+    GetWindowThreadProcessId(GetForegroundWindow(), &pid);
+    appui = pid == GetCurrentProcessId() && (GetAsyncKeyState(VK_HOME) & 0x8001);
+    if (!appui && g_photo_auto > 0 && InterlockedDecrement(&g_photo_auto) >= 0) appui = 2, avant = 0;
+    if (appui && !avant && n < 40 && piece_actuelle(&piece) && copier(ADR_GEST_JOUEUR, &gest, 4) && gest &&
+        copier(gest + 0x8B0, table, sizeof table)) {
+        n++;
+        joueur = adresse_joueur();
+        for (i = 0; i < 0x40; i++) {
+            const DWORD *c = (const DWORD *)(table + i * 24);
+            LONG vie[2] = { 0, 0 };
+            if (!c[0] || c[0] == joueur) continue;
+            copier(c[0] + VIE_ACTUELLE, vie, sizeof vie);
+            if (vie[1] == 100) continue;               /* x/100 : pas un ennemi (décor, porte…) */
+            _snprintf(nom, sizeof nom, "randomizer_photo_%02d_%X_%02d.bin", n, (unsigned)piece, i);
+            journal("Photo %d\tpiece=%X\tcase=%d\tobj=%08lX\tvie=%ld/%ld", n, (unsigned)piece, i, (unsigned long)c[0],
+                    (long)vie[0], (long)vie[1]);
+            copier_zone(c[0], 0x2000, nom);
+            nb++;
+        }
+        journal("Photo %d : %d ennemi(s) copie(s) dans la piece %X.", n, nb, (unsigned)piece);
+    }
+    avant = appui != 0;
+}
+
+/* Inser (TestEnnemis, 19/12/2026 ; d'abord F5, mais F5 ouvre le BhdTool) : réveille les corps de Crimson couchés de la pièce. Photos du corps de l'Elevator
+ * Corridor (lot 7) : couché = état [+0x1430..] (1, 7, 1, 0) avec le drapeau 0x2000 de [+0x1444] ; à l'essence le jeu
+ * le passe à (1, 8, 0, 0) (bhd.exe+179B15 : appel de « changer d'état » bhd.exe+281190) puis il se relève (le
+ * drapeau 0x2000 tombe) et poursuit le joueur (1, 0xB). On écrit le même état que le jeu. */
+static void reveil_touche(void)
+{
+    static int avant;
+    static BYTE table[0x40 * 24];
+    DWORD pid = 0, piece = 0, gest = 0, joueur;
+    int appui, i, nb = 0;
+    GetWindowThreadProcessId(GetForegroundWindow(), &pid);
+    appui = pid == GetCurrentProcessId() && (GetAsyncKeyState(VK_INSERT) & 0x8001);
+    if (appui && !avant && piece_actuelle(&piece) && copier(ADR_GEST_JOUEUR, &gest, 4) && gest &&
+        copier(gest + 0x8B0, table, sizeof table)) {
+        joueur = adresse_joueur();
+        for (i = 0; i < 0x40; i++) {
+            const DWORD *c = (const DWORD *)(table + i * 24);
+            DWORD *etat;
+            LONG vie[2] = { 0, 0 };
+            if (!c[0] || c[0] == joueur || !copier(c[0] + VIE_ACTUELLE, vie, sizeof vie) || vie[0] <= 0) continue;
+            etat = (DWORD *)(c[0] + 0x1430);
+            if (!lisible(etat, 0x18, 1)) continue;
+            journal("Reveil : piece %X, case %d, etat %lX,%lX,%lX,%lX, drapeaux %08lX%s", (unsigned)piece, i,
+                    (unsigned long)etat[0], (unsigned long)etat[1], (unsigned long)etat[2], (unsigned long)etat[3],
+                    (unsigned long)etat[5], etat[0] == 1 && etat[1] == 7 && (etat[5] & 0x2000) ? " -> reveille" : "");
+            if (etat[0] == 1 && etat[1] == 7 && (etat[5] & 0x2000)) {
+                etat[2] = 0;
+                etat[3] = 0;
+                /* essai 1 (19/12) : état 8 seul -> se relève mais invincible, le drapeau 0x2000 restait ; l'essence
+                 * l'efface tout de suite (photo 2 : 0x2010 -> 0x10) */
+                InterlockedAnd((LONG *)&etat[5], ~0x2000L);
+                /* essai 2 (19/12) : relevé mais plus une cible. Photo après notre réveil comparée à celle de l'essence :
+                 * restaient « couchés » [+0x13B0] et [+0x13B8] (0x80000000 -> 0) et [+0x1684..+0x168C]
+                 * (-1, 2, 1 en flottants -> 0) ; le reste ne diffère que par les liens vers les flammes. */
+                if (lisible((void *)(c[0] + 0x13B0), 0x0C, 1)) {
+                    *(DWORD *)(c[0] + 0x13B0) = 0;
+                    *(DWORD *)(c[0] + 0x13B8) = 0;
+                }
+                if (lisible((void *)(c[0] + 0x1684), 0x0C, 1)) memset((void *)(c[0] + 0x1684), 0, 0x0C);
+                InterlockedExchange((LONG *)&etat[1], 8);
+                nb++;
+            }
+        }
+        journal("Reveil (Inser) : %d corps reveille(s) dans la piece %X.", nb, (unsigned)piece);
+        if (nb) InterlockedExchange(&g_photo_auto, 1);   /* photo juste après, pour comparer avec l'essence */
+    }
+    avant = appui != 0;
+}
+
 static void recherche_periodique(void)
 {
     static DWORD piece_vue = 0xFFFFFFFF, piece_stable = 0xFFFFFFFF, depuis, derniere = 0xFFFFFFFF;
@@ -4067,9 +4151,13 @@ static EnnemiVu *ennemi_libre(void)
  * son drapeau (et sa variante). TYPE suivi de « v » + variante (ex. 14v1) : variante choisie au lieu de 0 (sons du
  * zombie faux avec la variante 0 à la place d'un chien, essai de Jojo du 17/12). */
 #define MAX_TEST_ENNEMIS 24
+#define SANS_VARIANTE 0xFFFFFFFFu   /* « v » absent : variante d'origine si même type, sinon 0 */
 /* TYPE…n + animation (ex. 14n10) : animation de départ choisie au lieu de 0 (essai du Crimson Head d'emblée, 19/12/2026 :
  * le Crimson qui se relève est un zombie 0x14 avec l'animation 10). « n » parce que « a » est un chiffre hexadécimal. */
-typedef struct { DWORD piece, indice, type, variante, anim; int toutes_pieces, tous_numeros, avec_pos, par_drapeau; float pos[3]; } TestEnnemi;
+/* « o » + octet en hexadécimal (ex. o20) : octet +0x35 de la fiche. Corps couché du Mirror Corridor (n8) : 0x20 ;
+ * zombie ordinaire : 0x04 (19/12/2026, pour poser un corps de Crimson ailleurs). */
+#define SANS_OCTET 0xFFFFFFFFu
+typedef struct { DWORD piece, indice, type, variante, anim, octet35; int toutes_pieces, tous_numeros, avec_pos, par_drapeau; float pos[3]; } TestEnnemi;
 static TestEnnemi g_test_ennemi[MAX_TEST_ENNEMIS];
 static int g_nb_test_ennemi;
 static volatile DWORD g_der_entree, g_der_indice, g_der_drapeau;   /* dernière entrée lue (juste avant la création) */
@@ -4085,13 +4173,22 @@ static DWORD remplacer_ennemi(CONTEXT *c)              /* gestionnaire d'excepti
         const TestEnnemi *t = &g_test_ennemi[k];
         if (!t->toutes_pieces && t->piece != piece) continue;
         if (!t->tous_numeros && t->indice != (t->par_drapeau ? g_der_drapeau : g_der_indice)) continue;
-        if (t->type == type) return 0xFFFFFFFFu;
+        /* même type : rien à faire, sauf si une animation est demandée (essai 20 du 19/12/2026 : zombie -> zombie qui
+         * se relève, ignoré parce que le type ne changeait pas) */
+        if (t->type == type && !t->anim && t->octet35 == SANS_OCTET) return 0xFFFFFFFFu;
         *(DWORD *)(c->Esp + 4) = t->type;              /* type, variante, animation (arguments de +7EF00) */
-        *(DWORD *)(c->Esp + 8) = t->variante;
-        *(DWORD *)(c->Esp + 0xC) = t->anim;
-        if (lisible((void *)(entree + 0x30), 4, 1)) {   /* relues à l'initialisation de l'ennemi */
-            *(BYTE *)(entree + 0x31) = (BYTE)t->variante;
-            *(BYTE *)(entree + 0x33) = (BYTE)t->anim;
+        /* variante non donnée : on garde celle d'origine si le type ne change pas (essai 32 du 19/12/2026 : zombie
+         * changé d'apparence parce que la variante passait à 0), sinon 0 */
+        {
+            int garder = t->variante == SANS_VARIANTE && t->type == type;
+            DWORD var = t->variante == SANS_VARIANTE ? 0 : t->variante;
+            if (!garder) *(DWORD *)(c->Esp + 8) = var;
+            *(DWORD *)(c->Esp + 0xC) = t->anim;
+            if (lisible((void *)(entree + 0x30), 4, 1)) {   /* relues à l'initialisation de l'ennemi */
+                if (!garder) *(BYTE *)(entree + 0x31) = (BYTE)var;
+                *(BYTE *)(entree + 0x33) = (BYTE)t->anim;
+                if (t->octet35 != SANS_OCTET) *(BYTE *)(entree + 0x35) = (BYTE)t->octet35;
+            }
         }
         if (t->avec_pos && lisible((void *)(entree + 0x10), 12, 1)) memcpy((void *)(entree + 0x10), t->pos, 12);
         if (retour == BASE_JEU + 0x7F108u) c->Edi = t->type; else c->Ebp = t->type;
@@ -4192,12 +4289,17 @@ static void lire_test_ennemis(const char *texte)
         t->tous_numeros = b[0] == '*';
         t->par_drapeau = b[0] == 'd' || b[0] == 'D';
         t->piece = strtoul(a, NULL, 16);
-        t->indice = strtoul(t->par_drapeau ? b + 1 : b, NULL, 16);
+        /* en décimal, comme dans les lignes « Releve ennemi » (essai 27 du 19/12/2026 : « 12 » lu 0x12 = 18, rien remplacé) */
+        t->indice = strtoul(t->par_drapeau ? b + 1 : b, NULL, 10);
         {
             char *v = strpbrk(c2, "vV"), *n = strpbrk(c2, "nN");
             t->type = strtoul(c2, NULL, 16);
-            t->variante = v ? strtoul(v + 1, NULL, 10) : 0;
+            t->variante = v ? strtoul(v + 1, NULL, 10) : SANS_VARIANTE;
             t->anim = n ? strtoul(n + 1, NULL, 10) : 0;
+            {
+                char *o = strpbrk(c2, "oO");
+                t->octet35 = o ? strtoul(o + 1, NULL, 16) & 0xFF : SANS_OCTET;
+            }
         }
         journal("TestEnnemi : piece %s, ennemi %s %s -> type %lX variante %lu animation %lu%s (position %.0f, %.0f, %.0f).",
                 t->toutes_pieces ? "toutes" : a, t->par_drapeau ? "au drapeau" : "n", t->tous_numeros ? "tous" :
@@ -5469,7 +5571,7 @@ static DWORD WINAPI surveillance(LPVOID inutile)
             }
         }
         if (g_releve || g_test_ennemis) releve_portes_tour();
-        if (g_test_ennemis) recherche_periodique();
+        if (g_test_ennemis) { recherche_periodique(); photo_unites(); reveil_touche(); }
         /* Inventaire et malle de départ : vérifiés à chaque tour (4 fois par seconde), pour modifier la nouvelle partie
          * pendant son chargement, AVANT l'apparition du joueur (test du 21/11/2026 : après 4 s, Chris tenait déjà le
          * couteau). Les deux ne s'appliquent qu'au contenu exact de départ : jamais deux fois. */
@@ -5875,7 +5977,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.12.1 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.12.2 : demarrage");
     AddVectoredExceptionHandler(0, noter_plantage);  /* en dernier : nos points d'arrêt passent avant */
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,

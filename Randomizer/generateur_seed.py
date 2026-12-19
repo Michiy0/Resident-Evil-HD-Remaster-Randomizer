@@ -320,7 +320,11 @@ def autodefense_hors_depart(resultat, graine):
     à la place du couteau, il est échangé avec un objet ordinaire d'ailleurs (Nefer avait eu l'autodéfense à la place
     du couteau ET le Magnum en arme de départ). La malle de départ reste permise (Jojo : « complètement aléatoire »,
     dans la malle ou sur le terrain s'il n'est pas tiré). Renvoie le nombre d'échanges."""
-    a_sortir = [r for r in resultat if r["piece"] == PIECE_INVENTAIRE and r["nouveau"]["id"] == ID_AUTODEFENSE]
+    # seulement à la place du COUTEAU : avec Jill, l'arme garantie est elle aussi une ligne de l'inventaire (pistolet
+    # de départ remplacé) ; si le tirage donnait l'autodéfense, elle était retirée et remplacée par un objet ordinaire
+    # (Nefer, 19/12/2026, seed 903303 : poignard en case 1, plus d'arme au départ)
+    a_sortir = [r for r in resultat if r["piece"] == PIECE_INVENTAIRE and r["nouveau"]["id"] == ID_AUTODEFENSE
+                and r["ancien"]["id"] in (ID_COUTEAU, ID_COUTEAU_JILL)]
     if not a_sortir:
         return 0
     rng = random.Random(graine ^ 0xA07D)
