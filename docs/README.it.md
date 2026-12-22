@@ -36,7 +36,7 @@ tempi o strategie.
   pulsanti **Avvia il gioco** e **Aggiungi a Steam**.
 - **Chris e Jill**: Chris in Molto facile, Facile e Normale, Jill in Molto facile, Facile e Normale, in nuova partita e in
   *Ancora una volta*; Esperto per entrambi in *Ancora una volta* (l'unico modo in cui il gioco lo propone).
-- **Windows e Steam Deck**: un'app per Windows e un'app Linux nativa per Steam Deck. Novità (0.9.11): un'**app per Steam Deck** pensata per il controller e la modalità Gioco (**in prova**, non ancora stabile; archivio `…-steamdeck.tar.gz`).
+- **Windows e Steam Deck**: un'app per Windows e un'app Linux nativa per Steam Deck. Inoltre un'**app per Steam Deck** pensata per il controller e la modalità Gioco, che si aggiorna da sola (archivio `…-steamdeck.tar.gz`).
 - **9 lingue**: inglese, francese, tedesco, italiano, giapponese, spagnolo, portoghese, russo e cinese (per
   impostazione predefinita, la lingua del sistema).
 - **Progetto della community**: ogni giocatore può aiutare a rilevare gli oggetti del gioco con la modalità
@@ -230,7 +230,7 @@ seed installato) e il pulsante **Avvia il gioco**.
 I messaggi (seed generato, DLL installata…) compaiono in una fascia in fondo alla finestra che sparisce da sola.
 L'app non scrive nella cartella del gioco mentre il gioco è aperto.
 
-**Controller**: l'app non si usa più con il controller (mouse e tastiera). È disponibile, in test, un'app a parte fatta per
+**Controller**: l'app non si usa più con il controller (mouse e tastiera). È disponibile un'app a parte fatta per
 Steam Deck (archivio `…-steamdeck.tar.gz`).
 
 ### Compatibilità

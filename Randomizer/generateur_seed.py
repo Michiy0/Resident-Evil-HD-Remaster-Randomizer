@@ -910,7 +910,8 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
              enigmes_aleatoires=False, enigmes_choisies=None, gourde_aleatoire=False,
              gourde_remplie=False, fusees_aleatoires=False, capsule_pleine=False, sans_logique=False, embleme_dore=False,
              fin_garantie=False, vieilles_choisies=None, bouteilles_aleatoires=False, bouteilles_avant_plante=False,
-             lance_flammes_aleatoire=False, autodefense_depart=False, forest=False, passer_intro=False):
+             lance_flammes_aleatoire=False, autodefense_depart=False, forest=False, passer_intro=False,
+             avancer=None):
     """Génère une seed et écrit ses fichiers. Partagé par la ligne de commande et l'application.
     Renvoie True si tout s'est bien passé. langue : langue des messages et du spoiler (textes.py).
     dire_spoiler : si donné, reçoit le contenu de la seed (dictionnaire du fichier .json, à afficher avec
@@ -950,6 +951,8 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     dans la salle de la Plante 42 (40C). La seconde suffit (elle mélange aussi).
     une_fois_de_plus : partie « Une fois de plus » (jeu déjà terminé) : le jeu met la clé du placard en case 1 de la
     malle, le contenu de départ est donc décalé d'une case (hypothèse du 22/11/2026, à confirmer en jeu)."""
+    avancer = avancer or (lambda etape, fraction: None)   # suivi : (« lecture » | « melange » | « fin », 0 à 1)
+    avancer("lecture", 0)
     dire_brut = dire
     if not messages_differes:
         dire = lambda m: dire_brut(rendre(m, langue))   # noqa: E731
@@ -1003,7 +1006,9 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
         dire(Msg("gen_aucun", personnage=personnage, difficulte=Msg(f"diff_{difficulte}")))
         return False
     if malle_aleatoire:
+        avancer("lecture", .45)              # la malle relit le tableur : autant de temps que les emplacements
         emplacements = emplacements + lire_malle(fichier, personnage, difficulte)
+    avancer("melange", .9)
     if couteau_aleatoire:
         emplacements = emplacements + emplacement_couteau(personnage)
     mobiles = emplacements_mobiles(personnage)
@@ -1095,6 +1100,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
                     for r in resultat if (r.get("examen") or (r["piece"].lower(), r["ancien"]["id"]) in EXAMENS_LIES)
                     and r["nouveau"]["id"] != r["ancien"]["id"]],
     }
+    avancer("fin", .97)
     (sortie_dir / f"{nom}.json").write_text(json.dumps(sortie, indent=1, ensure_ascii=False), encoding="utf-8")
 
     # Version Lua : lue par la DLL (randomizer_seed.lua) et par appliquer_seed.lua dans Cheat Engine

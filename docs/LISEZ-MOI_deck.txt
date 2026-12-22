@@ -1,13 +1,12 @@
-RESIDENT EVIL HD REMASTER RANDOMIZER — appli Steam Deck (VERSION DE TEST)
-=========================================================================
+RESIDENT EVIL HD REMASTER RANDOMIZER — appli Steam Deck
+=======================================================
 
-ATTENTION : cette appli Steam Deck est EN TEST. Elle n'a pas encore été essayée sur assez de
-Steam Deck pour être déclarée stable. Si quelque chose ne marche pas, utilise l'appli Linux
+Cette appli est récente et a été essayée sur peu de Steam Deck. Si quelque chose ne marche pas, utilise l'appli Linux
 (archive …-linux.tar.gz, en mode Bureau) et signale le problème sur la page GitHub du projet.
 (English: see README.txt)
 
 C'est une appli faite pour la manette et le mode Jeu : plein écran 1280 × 800, croix ou stick
-pour se déplacer, A pour valider, B pour revenir, LB / RB pour changer de page, Start pour le menu.
+pour se déplacer, A pour valider, B pour revenir, LB / RB pour changer de page, LT / RT pour changer d'onglet, Start pour le menu.
 Le jeu, lui, tourne avec Proton comme d'habitude.
 
 INSTALLER (une seule fois, en mode Bureau)
@@ -15,8 +14,9 @@ INSTALLER (une seule fois, en mode Bureau)
 2. Extrais cette archive où tu veux, par exemple dans ton dossier personnel.
 3. Rends le fichier exécutable : clic droit sur « Resident Evil HD Remaster Randomizer Deck » →
    Propriétés → Permissions → coche « Est exécutable ».
-4. Dans Steam (mode Bureau) : Jeux → Ajouter un jeu non-Steam à ma bibliothèque → Parcourir… →
-   choisis « Resident Evil HD Remaster Randomizer Deck ».
+4. Double-clique sur le fichier pour ouvrir l'appli, puis Accueil → « Ajouter à Steam » : l'appli ferme
+   Steam, s'ajoute à ta bibliothèque avec ses images, puis rouvre Steam. Ne déplace plus le fichier ensuite.
+   (À la main : dans Steam, Jeux → Ajouter un jeu non-Steam à ma bibliothèque → Parcourir…)
 5. Reviens en mode Jeu et lance l'appli depuis ta bibliothèque Steam.
 
 PREMIÈRE FOIS DANS L'APPLI
@@ -27,8 +27,8 @@ PREMIÈRE FOIS DANS L'APPLI
 4. Lance le jeu : NOUVELLE PARTIE, avec le personnage et la difficulté de la seed.
 
 MISES À JOUR
-L'appli Steam Deck ne se met pas encore à jour toute seule : télécharge la nouvelle archive
-…-steamdeck.tar.gz sur la page des versions et remplace le fichier.
+L'appli te prévient sur l'Accueil quand une nouvelle version existe : « Mettre à jour » la télécharge et
+redémarre l'appli. Le raccourci Steam et tes réglages restent. (Connexion internet nécessaire.)
 
 REVENIR AU JEU D'ORIGINE
 « Désinstaller la DLL » sur l'Accueil, et retire l'option de lancement dans Steam.

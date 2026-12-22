@@ -31,7 +31,7 @@ or strategies.
 - **Chris and Jill**: Chris in Very Easy, Easy and Normal, Jill in Very Easy, Easy and Normal, in a new game and in
   *Once Again*; Expert for both in *Once Again* (the only way the game offers it).
 - **Windows and Steam Deck**: a Windows app, a native Linux app, and a **Steam Deck app** made for the controller
-  and Game mode (**in testing**, not stable yet).
+  and Game mode.
 - **9 languages**: English, French, German, Italian, Japanese, Spanish, Portuguese, Russian and Chinese (system language
   by default).
 - **Community project**: every player can help survey the game's items with the built-in survey mode.
@@ -64,7 +64,7 @@ or strategies.
 </tr>
 </table>
 
-## Status: version 0.9.13
+## Status: version 0.9.13.1
 
 | Supported | Coming |
 |---|---|
@@ -77,7 +77,7 @@ or strategies.
 | **Chaos** tab, in two parts. **Fun**: **bonus weapons** (unlimited Samurai Edge and rocket launcher, each replacing a random item). **Dangerous**: **fuel capsule already full** (it explodes if you run, get hit or shoot!), important items in the greenhouse, **signal rockets anywhere**, **golden emblem shuffled**, **flamethrower shuffled** (Chris: have it on you before picking up the item in the boulder passage, the door closes behind you), **self-defense gun possible at the start** (with the guaranteed starting weapon, the one-bullet self-defense gun counts as a starting weapon: it can be drawn like any weapon, but never lands in place of the knife; if it is not drawn, it can be anywhere else, starting item box included), **One Dangerous Zombie (Forest)** (the bonus zombie covered in grenades: shoot him and it is instant game over; removed otherwise, even if you unlocked the bonus), **ending guaranteed only** (only the ending is checked: some keys or items may never be found) and **no logic** (pure chaos, the game is almost always blocked) | — |
 | **Hints** tab: where is each important item (area, then exact room) and does each room hide something, every hint hidden until you click it, with a search bar. **Spoiler** with a colour code by kind of item (keys, puzzle items, weapons, healing, ammo, ink ribbons), weapon ammo spelled out and the starting inventory | — |
 | **Quality of Life** tab: **door skip** (no door-opening animations), **borderless window**, **90 / 120 FPS** (borderless or windowed), **hidden mouse cursor**, **skip the logos and the startup video** (straight to the title screen), **skip the new game introduction** (Chris and Jill: no arrival video, no scenes in the main hall, no Barry scene; you start in the dining room, ready to play), and the game's display settings (resolution, refresh rate, vertical sync); **Launch the game** and **Add to Steam** buttons (non-Steam shortcut with its own artwork and, on Steam Deck, its own controls: right trackpad = mouse, left trackpad = scroll) | — |
-| Windows and **Steam Deck** (tested in game under Proton, SD card included); Linux. A **redesigned app** (0.9.10): sidebar, everything on one page, presets, fast start. **Steam Deck app** (0.9.11, **in testing**): full screen, made for the controller and Game mode (see [Steam Deck app](#steam-deck-app-in-testing)) | Steam Deck app: tests on real Decks, then stable |
+| Windows and **Steam Deck** (tested in game under Proton, SD card included); Linux. A **redesigned app** (0.9.10): sidebar, everything on one page, presets, fast start. **Steam Deck app**: full screen, made for the controller and Game mode, updates itself (see [Steam Deck app](#steam-deck-app)) | — |
 | **[Archipelago](#archipelago-beta)** (beta): Chris (Very Easy, Easy, Normal, Expert in *Once Again*) and Jill (Very Easy, Easy, Normal, Expert in *Once Again*); the world installs from the app (the app shows whether it is up to date), the `.yaml` uses the solo options, the client starts with the game; other players' items show the Archipelago logo and their real name, received items go to a remote item box; examined items (emblems, fish hook, jewels, golden emblem), insecticide and bonus weapons are shuffled too; players joining and leaving are announced in game; **DeathLink** with random death messages | Items given by scenes (such as Barry's grenade launcher) |
 
 **Required game version**: the current Steam `bhd.exe` (9,640,360 bytes, SHA-256
@@ -220,23 +220,25 @@ mouse, left trackpad = scroll). The **Quit** button, at the top right, closes it
 > **Tested and confirmed on Steam Deck**: the DLL works in game under Proton (game installed on the SD
 > card). If something goes wrong, the **Open the log** button shows what happened.
 
-### Steam Deck app (in testing)
+### Steam Deck app
 
-> ⚠ **In testing, not stable yet**: it has not been tried on enough Steam Decks. If something does not work,
-> use the Linux app above (Desktop Mode) and [report the problem](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues).
+> It is recent and has been tried on few Steam Decks. If something does not work, use the Linux app above (Desktop
+> Mode) and [report the problem](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues).
 
 A separate app made **only for the controller and Game Mode**: full screen 1280 × 800, d-pad or stick to move,
-**A** to confirm, **B** to go back, **LB / RB** to change page, **Start** for the menu. Same pages as the PC app
+**A** to confirm, **B** to go back, **LB / RB** to change page, **LT / RT** to change tab, **Start** for the menu. Same pages as the PC app
 (Home, Generate, My seed, Quality of Life, Archipelago) and the same seeds.
 
 1. In **Desktop Mode**, download `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` from the
    [latest release](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest) and extract it.
 2. Make `Resident Evil HD Remaster Randomizer Deck` executable (right-click → *Properties* → *Permissions*).
-3. In Steam: *Games → Add a Non-Steam Game to My Library* → pick that file.
+3. Open it, then **Home → Add to Steam**: the app closes Steam, adds itself to your library with its artwork, then
+   reopens Steam. Do not move the file afterwards.
 4. Back in **Game Mode**, start it from your library. On **Home**, install the DLL, then **Copy** the launch
    option and paste it once in Steam (same line as above; keep the app open until it is pasted).
 
-It does not update itself yet: download the new archive to update it.
+**Updates**: Home tells you when a new version exists; **Update** downloads it and restarts the app. In v0.9.13 and
+the Deck test 1 and 2 versions, there is no such button: replace the file by hand once, in the same place.
 
 **Back to the original game**: in the app, **Uninstall the DLL** (on Steam Deck, also remove the launch
 option). “Remove the installed seed” only removes the seed: without a seed, the DLL changes nothing.
@@ -273,7 +275,7 @@ Messages (seed generated, DLL installed…) appear in a banner at the bottom of 
 app refuses to write to the game folder while the game is running.
 
 **Controller**: the PC app is no longer driven with a controller (mouse and keyboard). A separate app made for the
-Steam Deck is available, in testing: see [Steam Deck app](#steam-deck-app-in-testing).
+Steam Deck is available: see [Steam Deck app](#steam-deck-app).
 
 ### Compatibility
 

@@ -25,6 +25,9 @@ VENV="$HOME/.randomizer-deck-venv"
     --add-data "$RES/../donnees_randomizer_RE1.xlsx:." \
     --add-data "$RES/../DLL/xinput1_4.dll:." \
     --add-data "$RES/icone.png:." \
+    --add-data "$RES/steam_jaquette.png:." --add-data "$RES/steam_banniere.png:." \
+    --add-data "$RES/steam_fond.png:." --add-data "$RES/steam_logo.png:." \
+    --add-data "$RES/manette_steam_deck.vdf:." \
     --add-data "$RES/archipelago_donnees.json:." \
     --add-data "$RES/re_hd_remaster.apworld:." \
     "$RES/lancer_deck.py"

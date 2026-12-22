@@ -8,6 +8,8 @@ from ..moteur import Page
 from ..style import C
 
 OPTIONS_CONFORT = (("DoorSkip", "qdv_door_skip", "qdv_note_door_skip"),
+                   ("PasserOuverture", "qdv_passer_ouverture", "qdv_note_passer_ouverture"),
+                   ("PasserIntro", "qdv_passer_intro", "qdv_note_passer_intro"),
                    ("CurseurCache", "qdv_curseur", "qdv_note_curseur"))
 
 
@@ -25,7 +27,7 @@ class Qualite(Page):
         self.confort = {o: False for o, _, _ in OPTIONS_CONFORT}
         self.message = ("", None)
         charge = lambda: self.chemin is not None                     # noqa: E731
-        self.elements = [
+        affichage = [
             Section(lambda: t("carte_qdv_affichage")),
             Texte(lambda: t("qdv_pas_de_config"), 22, lambda: C.ambre, si=lambda: not charge()),
             Selecteur(lambda: t("qdv_resolution"), lambda: [(r, r) for r in self.modes], lambda: self.v["res"],
@@ -44,13 +46,15 @@ class Qualite(Page):
             Interrupteur(lambda: t("qdv_vsync"), lambda: self.v["vsync"], lambda b: self.v.update(vsync=b), si=charge),
             Action(lambda: t("qdv_appliquer"), self.appliquer, genre="primaire", si=charge),
             Texte(lambda: self.message[0], 22, lambda: self.message[1] or C.discret, si=lambda: bool(self.message[0])),
-            Section(lambda: t("carte_qdv_confort")),
         ]
+        # le confort d'abord : sous les réglages d'affichage, personne ne le voyait (Jojo, 22/12/2026)
+        self.elements = [Section(lambda: t("carte_qdv_confort"))]
         for option, cle, note in OPTIONS_CONFORT:
             self.elements.append(Interrupteur(lambda c=cle: t(c), lambda o=option: self.confort[o],
                                               lambda b, o=option: self.basculer(o, b), note=lambda n=note: t(n),
                                               actif=lambda: a.etat.trouve))
         self.elements.append(Texte(lambda: t("qdv_note_confort"), 21, lambda: C.discret))
+        self.elements += affichage
 
     def montrer(self):
         import qualite_vie

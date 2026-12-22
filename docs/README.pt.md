@@ -35,7 +35,7 @@ estratégias.
   jogo** e **Adicionar ao Steam**.
 - **Chris e Jill**: Chris no Muito fácil, Fácil e Normal, Jill no Muito fácil, Fácil e Normal, em novo jogo e em
   *Mais uma vez*; Especialista para os dois em *Mais uma vez* (o único jeito que o jogo oferece).
-- **Windows e Steam Deck**: um app para Windows e um app Linux nativo para o Steam Deck. Novo (0.9.11): um **app para Steam Deck** feito para o controle e o modo Jogo (**em teste**, ainda não estável; arquivo `…-steamdeck.tar.gz`).
+- **Windows e Steam Deck**: um app para Windows e um app Linux nativo para o Steam Deck. Além disso, um **app para Steam Deck** feito para o controle e o modo Jogo, que se atualiza sozinho (arquivo `…-steamdeck.tar.gz`).
 - **9 idiomas**: inglês, francês, alemão, italiano, japonês, espanhol, português, russo e chinês (por padrão,
   o idioma do sistema).
 - **Projeto comunitário**: qualquer jogador pode ajudar a levantar os itens do jogo com o modo levantamento
@@ -231,7 +231,7 @@ As mensagens (seed gerada, DLL instalada…) aparecem numa faixa embaixo da jane
 na pasta do jogo enquanto o jogo está aberto.
 
 **Controle**: o app não é mais usado com controle (mouse e teclado). Um app à parte, feito para o Steam Deck, está
-disponível em teste (arquivo `…-steamdeck.tar.gz`).
+disponível (arquivo `…-steamdeck.tar.gz`).
 
 ### Compatibilidade
 

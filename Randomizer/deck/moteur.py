@@ -4,7 +4,7 @@ encadré « détails », barre des boutons, fenêtres de dialogue, tâches de fo
 Commandes (manette de Steam Input, type Xbox ; clavier en secours pour le développement sur PC) :
   Croix / stick gauche   se déplacer (maintenu : répété)        A        valider, cocher
   LB / RB                page précédente / suivante             B        retour (fenêtre), menu (page)
-  LT / RT                sauter vers le haut / vers le bas      Start    menu (lancer le jeu, langue, quitter)
+  LT / RT                onglet voisin (Générer) ou grand saut Start    menu (lancer le jeu, langue, quitter)
   Clavier : flèches, Entrée = A, Échap = B, Q / E = LB / RB, Page préc. / suiv. = LT / RT, Tab = Start.
 L'écran tactile marche aussi : toucher un élément le choisit et l'active."""
 import os
@@ -16,7 +16,7 @@ import pygame
 
 from appli import i18n, systeme
 
-from . import style, textes
+from . import VERSION_AFFICHEE, style, textes
 from .elements import BLANC, Action
 from .style import C, HAUTEUR, LARGEUR
 
@@ -25,6 +25,7 @@ X0, X1 = RAIL + 48, LARGEUR - 48               # colonne du contenu
 MARGE = 56                                     # marges des pages plein écran
 HAUT_BARRE = 72                                # barre des boutons, en bas
 REPETITION = (.38, .075)                       # délai avant répétition, puis intervalle (s)
+DOUBLON = .25                                  # deux sources en moins de 0,25 s : le même appui, vu deux fois
 
 
 # ------------------------------------------------------------------ manette et clavier → actions
@@ -48,9 +49,12 @@ class Entree:
                         pygame.CONTROLLER_BUTTON_START: "start", pygame.CONTROLLER_BUTTON_BACK: "select",
                         pygame.CONTROLLER_BUTTON_DPAD_UP: "haut", pygame.CONTROLLER_BUTTON_DPAD_DOWN: "bas",
                         pygame.CONTROLLER_BUTTON_DPAD_LEFT: "gauche", pygame.CONTROLLER_BUTTON_DPAD_RIGHT: "droite"}
-        self.tenues = {}                           # direction -> (prochaine répétition)
-        self.stick = {"x": 0.0, "y": 0.0}
-        self.gachettes = {"lt": False, "rt": False}
+        self.tenues = {}                           # (source, direction) -> prochaine répétition
+        self.sticks, self.gachettes = {}, {}       # par manette
+        self.source, self.vue = None, 0.0          # manette active, et heure de sa dernière action
+        self.clavier_vu = -9.0
+        self.clavier_double = False                # Steam envoie aussi les boutons comme des touches (mode Bureau)
+        self.attente = []                          # touches retenues : (heure, événement)
         for i in range(controller.get_count()):
             self._brancher(i)
 
@@ -62,49 +66,105 @@ class Entree:
         except Exception:
             pass
 
+    # Un appui = une action (Jojo, 22/12/2026, Steam Deck : la croix sautait une case sur deux). En mode Bureau, Steam
+    # traduit les boutons en touches (croix = flèches, A = Entrée…) pendant que SDL lit aussi la manette ; une manette
+    # peut également être vue deux fois (la vraie et celle de Steam). Une seule source compte à la fois.
+    def _manette(self, source):
+        """Vrai si l'action de cette manette compte ; faux si c'est le double d'une autre source."""
+        maintenant = time.monotonic()
+        if source != self.source and (maintenant - self.vue < DOUBLON or any(c[0] == self.source for c in self.tenues)):
+            return False
+        self.source, self.vue = source, maintenant
+        self.attente.clear()                       # touches retenues : c'étaient bien des doubles
+        if maintenant - self.clavier_vu < DOUBLON:  # la touche est passée juste avant : le double est l'appui manette
+            self.clavier_double, self.clavier_vu = True, -9.0
+            for c in [c for c in self.tenues if c[0] == "clavier"]:
+                del self.tenues[c]
+            return None
+        return True
+
+    def retenir(self, e):
+        """Vrai si cet événement du clavier (ou de la souris) ne doit pas être traité maintenant."""
+        maintenant = time.monotonic()
+        recent = maintenant - self.vue < DOUBLON or any(c[0] != "clavier" for c in self.tenues)
+        if e.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP):         # gâchette = clic en mode Bureau
+            return any(v for g in self.gachettes.values() for v in g.values()) or \
+                maintenant - getattr(self, "gachette_vue", -9.0) < DOUBLON
+        if e.type != pygame.KEYDOWN:
+            return False
+        if recent:
+            self.clavier_double = True
+            return True
+        if self.clavier_double:                    # attend de voir si la manette dit la même chose
+            self.attente.append((maintenant, e))
+            return True
+        self.clavier_vu = maintenant
+        return False
+
+    def touches_liberees(self):
+        """Touches retenues que la manette n'a pas doublées : un vrai clavier, qui compte de nouveau."""
+        maintenant = time.monotonic()
+        libres = [e for quand, e in self.attente if maintenant - quand >= DOUBLON]
+        if libres:
+            self.attente = [x for x in self.attente if maintenant - x[0] < DOUBLON]
+            self.clavier_double = False
+        return libres
+
     def evenement(self, e):
         """Renvoie la liste des actions produites par l'événement."""
         actions = []
+        source = getattr(e, "instance_id", 0)
+
+        def agir(nom, repete, cle=None):
+            compte = self._manette(source)
+            if compte:
+                actions.append(nom)
+            if compte is not False and repete:
+                self.tenues[(source, cle or nom)] = time.monotonic() + REPETITION[0]
         if e.type == pygame.CONTROLLERDEVICEADDED:
             self._brancher(e.device_index)
+        elif e.type == pygame.CONTROLLERDEVICEREMOVED:      # débranchée en plein appui : rien ne reste tenu
+            for c in [c for c in self.tenues if c[0] == source]:
+                del self.tenues[c]
+            self.sticks.pop(source, None)
+            self.gachettes.pop(source, None)
         elif e.type == pygame.CONTROLLERBUTTONDOWN:
             nom = self.BOUTONS.get(e.button)
             if nom:
-                actions.append(nom)
-                if nom in ("haut", "bas", "gauche", "droite"):
-                    self.tenues[nom] = time.monotonic() + REPETITION[0]
+                agir(nom, nom in ("haut", "bas", "gauche", "droite"))
         elif e.type == pygame.CONTROLLERBUTTONUP:
-            self.tenues.pop(self.BOUTONS.get(e.button), None)
+            self.tenues.pop((source, self.BOUTONS.get(e.button)), None)
         elif e.type == pygame.CONTROLLERAXISMOTION:
             v = e.value / 32767
             if e.axis in (pygame.CONTROLLER_AXIS_TRIGGERLEFT, pygame.CONTROLLER_AXIS_TRIGGERRIGHT):
+                gachettes = self.gachettes.setdefault(source, {"lt": False, "rt": False})
                 nom = "lt" if e.axis == pygame.CONTROLLER_AXIS_TRIGGERLEFT else "rt"
-                enfoncee = v > .6
-                if enfoncee and not self.gachettes[nom]:
-                    actions.append(nom)
-                    self.tenues[nom] = time.monotonic() + REPETITION[0]
-                elif not enfoncee and self.gachettes[nom]:
-                    self.tenues.pop(nom, None)
-                self.gachettes[nom] = enfoncee if v > .6 or v < .3 else self.gachettes[nom]
+                if v > .6 and not gachettes[nom]:
+                    gachettes[nom] = True
+                    self.gachette_vue = time.monotonic()
+                    agir(nom, True)
+                elif v < .3 and gachettes[nom]:
+                    gachettes[nom] = False
+                    self.gachette_vue = time.monotonic()
+                    self.tenues.pop((source, nom), None)
             elif e.axis in (pygame.CONTROLLER_AXIS_LEFTX, pygame.CONTROLLER_AXIS_LEFTY):
+                stick = self.sticks.setdefault(source, {"x": 0.0, "y": 0.0})
                 axe = "x" if e.axis == pygame.CONTROLLER_AXIS_LEFTX else "y"
-                avant = self.stick[axe]
-                self.stick[axe] = v
+                avant = stick[axe]
+                stick[axe] = v
                 for signe, nom in ((-1, "gauche" if axe == "x" else "haut"), (1, "droite" if axe == "x" else "bas")):
-                    dedans, avant_dedans = v * signe > .55, avant * signe > .55
-                    if dedans and not avant_dedans:
-                        actions.append(nom)
-                        self.tenues["stick_" + nom] = time.monotonic() + REPETITION[0]
+                    if v * signe > .55 and not avant * signe > .55:
+                        agir(nom, True, "stick_" + nom)
                     elif v * signe < .35:
-                        self.tenues.pop("stick_" + nom, None)
+                        self.tenues.pop((source, "stick_" + nom), None)
         elif e.type == pygame.KEYDOWN:
             nom = self.TOUCHES.get(e.key)
             if nom:
                 actions.append(nom)
-                if nom in ("haut", "bas", "gauche", "droite", "lt", "rt"):
-                    self.tenues[nom] = time.monotonic() + REPETITION[0]
+                if nom in ("haut", "bas", "gauche", "droite", "lt", "rt") and pygame.key.get_pressed()[e.key]:
+                    self.tenues[("clavier", nom)] = time.monotonic() + REPETITION[0]
         elif e.type == pygame.KEYUP:
-            self.tenues.pop(self.TOUCHES.get(e.key), None)
+            self.tenues.pop(("clavier", self.TOUCHES.get(e.key)), None)
         return actions
 
     def repetitions(self):
@@ -112,7 +172,7 @@ class Entree:
         maintenant, actions = time.monotonic(), []
         for cle, quand in list(self.tenues.items()):
             if maintenant >= quand:
-                actions.append(cle.replace("stick_", ""))
+                actions.append(cle[1].replace("stick_", ""))
                 self.tenues[cle] = maintenant + REPETITION[1]
         return actions
 
@@ -179,7 +239,12 @@ class Page:
         nav = self.navigables()
         if not nav:
             return None
+        # une ligne apparue ou disparue au-dessus (état du jeu, mise à jour) ne change pas l'élément choisi
+        garde, place = getattr(self, "_garde", (None, -1))
+        if place == self.choix and garde in nav:
+            self.choix = nav.index(garde)
         self.choix = max(0, min(self.choix, len(nav) - 1))
+        self._garde = nav[self.choix], self.choix
         return nav[self.choix]
 
     def _disposition(self, largeur):
@@ -191,6 +256,7 @@ class Page:
         return rects, y
 
     def deplacer(self, sens):
+        self.element_choisi()
         nav = self.navigables()
         avant = self.choix
         self.choix = max(0, min(len(nav) - 1, self.choix + sens)) if nav else 0
@@ -300,11 +366,16 @@ def barre_aides(surface, aides, appli):
     pygame.draw.rect(surface, C.rail, (0, y0, LARGEUR, HAUT_BARRE))
     pygame.draw.line(surface, C.bord, (0, y0), (LARGEUR, y0), 1)
     cy, x = y0 + HAUT_BARRE // 2, LARGEUR - 48
+    appli.zones_aides = []                             # touchables : (zone, action)
     for bouton, texte in reversed(aides):
+        droite = x
         if texte:
             r = style.texte(surface, texte, (x, cy), 23, C.doux, False, "midright")
             x = r.x - 14
-        x -= style.glyphe(surface, bouton, (x - 20, cy), 40) + (30 if texte else 10)
+        x -= style.glyphe(surface, bouton, (x - 20, cy), 40)
+        if bouton in ("A", "B", "X", "Y", "START", "LB", "RB"):
+            appli.zones_aides.append((pygame.Rect(x - 12, y0, droite - x + 24, HAUT_BARRE), bouton.lower()))
+        x -= 30 if texte else 10
 
 
 class Dialogue(Page):
@@ -320,6 +391,15 @@ class Dialogue(Page):
         for texte, fonction, genre in self.boutons_d:
             self.elements.append(Action(texte, self._fermer_puis(fonction),
                                         genre={"primaire": "primaire", "danger": "danger"}.get(genre, "normal")))
+
+    def garder(self, secondes):
+        """Ignore les boutons pendant ce délai : un appui répété avant l'ouverture ne choisit rien par erreur."""
+        self.garde_jusqu_a = self.appli.temps + secondes
+
+    def recevoir(self, nom):
+        if self.appli.temps < getattr(self, "garde_jusqu_a", 0):
+            return True
+        return super().recevoir(nom)
 
     def _fermer_puis(self, fonction):
         def f():
@@ -356,8 +436,10 @@ class Dialogue(Page):
         if texte:
             style.paragraphe(surface, texte, (cadre.x + 44, cadre.y + 90), largeur - 88, 23, C.doux)
         y = cadre.y + 96 + h_texte
+        self.zones = []                                # pour l'écran tactile
         for i, e in enumerate(self.elements):
             r = pygame.Rect(cadre.x + 40, y, largeur - 80, 70)
+            self.zones.append(r)
             if i == self.choix:
                 style.boite(surface, r, C.survol, 16)
             e.dessiner(surface, r, i == self.choix)
@@ -414,8 +496,10 @@ class Grille(Page):
         cadre.center = (LARGEUR // 2, (HAUTEUR - HAUT_BARRE) // 2)
         style.boite(surface, cadre, C.panneau, 24, C.bord)
         style.texte(surface, val(self.titre_g), (cadre.x + 40, cadre.y + 30), 34, C.texte, True)
+        self.zones = []
         for i, (libelle, _) in enumerate(self.liste):
             r = pygame.Rect(cadre.x + 40 + (i % c) * (w + g), cadre.y + 100 + (i // c) * (h + 18), w, h)
+            self.zones.append(r)
             choisi = i == self.choix
             style.boite(surface, r, C.accent if choisi else C.carte, 16, BLANC if choisi else None, 3)
             style.texte(surface, val(libelle), r.center, 27, BLANC if choisi else C.texte, True, "center")
@@ -471,8 +555,8 @@ class Appli:
                 self.file.put((fin, r))
         threading.Thread(target=fil, daemon=True).start()
 
-    def toast(self, texte, ton="ok"):
-        self.toasts.append([texte, ton, 3.2])
+    def toast(self, texte, ton="ok", duree=3.2):
+        self.toasts.append([texte, ton, duree])
 
     def copier(self, texte):
         """Presse-papiers (SDL). Le texte appartient à cette appli : elle doit rester ouverte jusqu'au collage."""
@@ -537,7 +621,11 @@ class Appli:
         if systeme.jeu_lance():
             self.toast(self.t("jeu_deja_lance"), "alerte")
             return
-        systeme.ouvrir("steam://rungameid/" + qualite_vie.ID_STEAM)
+        try:
+            systeme.ouvrir("steam://rungameid/" + qualite_vie.ID_STEAM)
+        except OSError as e:
+            self.toast(str(e), "danger")
+            return
         self.toast(self.t("lancer_jeu") + "…")
 
     def rafraichir_etat(self, chercher=False):
@@ -568,20 +656,24 @@ class Appli:
             if self.temps >= prochain_etat:            # le jeu peut être lancé / fermé à tout moment
                 prochain_etat = self.temps + 4
                 self.rafraichir_etat()
-            for e in pygame.event.get():
+            tardives = self.entree.touches_liberees()
+            for e in tardives + pygame.event.get():
+                if e not in tardives and self.entree.retenir(e):
+                    continue
                 if e.type == pygame.QUIT:
                     self.en_marche = False
                 elif e.type == pygame.MOUSEBUTTONUP and e.button == 1:
                     self._toucher(e.pos)
-                elif e.type == pygame.MOUSEWHEEL and not self.dialogues:
-                    self.page().defilement_vise -= e.y * 60
+                elif e.type == pygame.MOUSEWHEEL:
+                    (self.dialogues[-1] if self.dialogues else self.page()).defilement_vise -= e.y * 60
                 haut = self.dialogues[-1] if self.dialogues else None
                 if haut is not None and hasattr(haut, "evenement_brut") and haut.evenement_brut(e):
                     continue                           # clavier à l'écran : texte tapé au vrai clavier
                 for nom in self.entree.evenement(e):
                     self.recevoir(nom)
             for nom in self.entree.repetitions():
-                self.recevoir(nom)
+                if self.dialogues or nom not in getattr(self.page(), "sans_repetition", ()):
+                    self.recevoir(nom)
             while not self.file.empty():
                 fin, r = self.file.get()
                 fin(r)
@@ -613,7 +705,7 @@ class Appli:
 
     def menu(self):
         """Menu Start : lancer le jeu, langue, quitter."""
-        self.dialogue(self.t("deck_menu"), f"{systeme.NOM_APPLI} v{systeme.VERSION}",
+        self.dialogue(self.t("deck_menu"), f"{systeme.NOM_APPLI}  {VERSION_AFFICHEE}",
                       [(self.t("lancer_jeu"), self.lancer_jeu, "primaire"),
                        (lambda: f"{self.t('deck_langue')} : {i18n.LANGUES.get(self.langue, self.langue)}",
                         self.choisir_langue, "normal"),
@@ -675,7 +767,7 @@ class Appli:
         y = HAUTEUR - HAUT_BARRE - 70
         x = 34 + style.glyphe(s, "LB", (34 + 29, y), 40)
         style.glyphe(s, "RB", (x + 46, y), 40)
-        style.texte(s, f"v{systeme.VERSION}", (36, y + 34), 17, C.discret)
+        style.texte(s, VERSION_AFFICHEE, (36, y + 34), 17, C.discret)
 
     def _dessiner_toasts(self, s):
         y = HAUTEUR - HAUT_BARRE - 24
@@ -696,16 +788,32 @@ class Appli:
             y = r.y - 12
 
     def _toucher(self, pos):
-        """Écran tactile / souris : barre latérale (pages) ou élément touché (choisi et activé)."""
-        if self.dialogues:
+        """Écran tactile / souris : boutons de la barre du bas, barre latérale (pages), ou élément touché (choisi et
+        activé), aussi dans les fenêtres et les pages plein écran."""
+        for zone, nom in getattr(self, "zones_aides", []):
+            if zone.collidepoint(pos):
+                self.recevoir(nom)
+                return
+        if pos[1] >= HAUTEUR - HAUT_BARRE:
             return
-        if pos[0] < RAIL:
+        haut = self.dialogues[-1] if self.dialogues else None
+        if haut is not None and hasattr(haut, "zones"):               # fenêtre ou grille
+            i = next((i for i, r in enumerate(haut.zones) if r.collidepoint(pos)), None)
+            if i is not None:
+                haut.choix = i
+                haut.recevoir("a")
+            return
+        if haut is None and pos[0] < RAIL:
             i = (pos[1] - 148) // 80
             if 0 <= i < len(self.pages) and pos[1] >= 148:
                 self.aller(i)
             return
-        page = self.page()
+        page = haut or self.page()
+        if hasattr(page, "toucher") and page.toucher(pos):              # onglets de la page Générer
+            return
         x0, largeur = page.colonne()
+        if pos[1] < page.haut_liste():
+            return
         rects, _ = page._disposition(largeur)
         ox, oy = x0, page.haut_liste() + 6 - round(page.defilement)
         nav = page.navigables()

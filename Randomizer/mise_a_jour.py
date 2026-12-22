@@ -89,10 +89,10 @@ def _ouvrir(url, delai):
     return urllib.request.urlopen(req, timeout=delai, context=contexte_ssl())
 
 
-def _info(rel):
+def _info(rel, suffixe=None):
     """Infos d'une version qui a une archive pour ce système, ou None."""
     for a in rel.get("assets", []):
-        if a.get("name", "").endswith(SUFFIXE):
+        if a.get("name", "").endswith(suffixe or SUFFIXE):
             digest = a.get("digest") or ""
             return {"version": rel["tag_name"].lstrip("v"), "page": rel.get("html_url"),
                     "url": a.get("browser_download_url"), "nom": a["name"], "taille": a.get("size"),
@@ -158,6 +158,43 @@ def chercher_tout(version_locale, delai=6):
     return resultat
 
 
+def version_deck(texte):
+    """Appli Steam Deck : « v0.9.13 » -> ((0, 9, 13), 0) ; « v0.9.13-deck-test3 » -> ((0, 9, 13), 3), plus récente que
+    la v0.9.13 et plus ancienne que la v0.9.14. Zéros de fin retirés. None si ce n'est pas une version."""
+    m = re.fullmatch(r"v?(\d+(?:\.\d+)*)(?:-deck-test(\d+))?", (texte or "").strip())
+    if not m:
+        return None
+    numeros = [int(x) for x in m.group(1).split(".")]
+    while numeros and not numeros[-1]:
+        numeros.pop()
+    return tuple(numeros), int(m.group(2) or 0)
+
+
+def chercher_deck(version_locale, delai=6):
+    """Comme chercher_tout, pour l'archive …-steamdeck.tar.gz : les versions propres au Deck (« -deck-testN »,
+    ignorées par l'appli ordinateur) comptent aussi. None (hors ligne…) ou {"stable": …, "test": …}."""
+    if os.environ.get("RANDOMIZER_SANS_MAJ"):
+        return None
+    global limite_jusqu_a
+    try:
+        with _ouvrir(API, delai) as r:
+            versions = json.load(r)
+    except Exception as e:
+        limite_jusqu_a = _heure_limite(e)
+        return None
+    limite_jusqu_a = 0.0
+    locale, resultat = version_deck(version_locale), {"stable": None, "test": None}
+    trouvees = [(version_deck(v.get("tag_name")), v) for v in versions if isinstance(v, dict) and not v.get("draft")]
+    for numero, rel in sorted((x for x in trouvees if x[0] and x[0] > locale), key=lambda x: x[0], reverse=True):
+        info = _info(rel, "-steamdeck.tar.gz")
+        if info:
+            resultat["test"] = resultat["test"] or info
+            if not info["test"]:
+                resultat["stable"] = info
+                break
+    return resultat
+
+
 def chercher(version_locale, delai=6, tests=True):
     """Infos de la mise à jour disponible, ou None (à jour, hors ligne, pas d'archive pour ce système…).
     tests : les versions de test (« pré-version ») comptent aussi."""
@@ -198,7 +235,7 @@ def telecharger(info, cible, progres=lambda fraction: None):
 NOMS_WINDOWS = ("Resident Evil HD Remaster Randomizer.exe", "ResidentEvilHDRemasterRandomizer.exe",
                 "RandomizerREHD.exe")
 NOMS_LINUX = ("Resident Evil HD Remaster Randomizer", "ResidentEvilHDRemasterRandomizer-linux",
-              "RandomizerREHD-linux")
+              "RandomizerREHD-linux", "Resident Evil HD Remaster Randomizer Deck")      # le dernier : appli Steam Deck
 
 
 def _extraire(archive):

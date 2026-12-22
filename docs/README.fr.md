@@ -34,7 +34,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 - **Chris et Jill** : Chris en Très facile, Facile et Normal, Jill en Très facile, Facile et Normal, en nouvelle partie et en
   *Une fois de plus* ; Expert pour les deux en *Une fois de plus* (le seul moyen que le jeu propose).
 - **Windows et Steam Deck** : application Windows, application Linux native, et une **application Steam Deck**
-  faite pour la manette et le mode Jeu (**en test**, pas encore stable).
+  faite pour la manette et le mode Jeu.
 - **9 langues** : français, anglais, allemand, italien, japonais, espagnol, portugais, russe et chinois (langue du système
   par défaut).
 - **Projet communautaire** : chaque joueur peut aider à relever les objets du jeu, grâce à un mode relevé
@@ -68,7 +68,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 </tr>
 </table>
 
-## État : version 0.9.13
+## État : version 0.9.13.1
 
 | Pris en charge | À venir |
 |---|---|
@@ -81,7 +81,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 | Onglet **Chaos**, en deux parties. **Fun** : **armes bonus** (Samurai Edge et lance-roquettes illimités, chacun à la place d'un objet au hasard). **Dangereux** : **capsule de carburant pleine au ramassage** (elle explose si on court, si on se fait attaquer ou si on tire !), objets importants dans la serre, **fusées de signalisation n'importe où**, **emblème doré mélangé**, **lance-flammes mélangé** (Chris : l'avoir sur soi avant de ramasser l'objet du passage du rocher, la porte se referme derrière soi), **pistolet d'autodéfense au départ possible** (avec l'arme garantie, le pistolet d'autodéfense, une seule balle, compte comme une arme de départ : il peut sortir comme une arme, mais jamais à la place du couteau ; s'il n'est pas tiré, il peut être n'importe où ailleurs, malle de départ comprise), **zombie très dangereux (Forest)** (le zombie bonus couvert de grenades : lui tirer dessus = game over immédiat ; retiré sinon, même si tu as débloqué le bonus), **fin garantie seulement** (seule la fin est vérifiée : des clés ou objets peuvent rester introuvables) et **sans logique** (hasard pur, la partie est presque toujours bloquée) | — |
 | Onglet **Indices** : où est chaque objet important (zone, puis pièce exacte) et si chaque pièce cache quelque chose, chaque indice caché jusqu'au clic, avec une barre de recherche. **Spoiler** avec un code couleur par type d'objet (clés, objets d'énigme, armes, soins, munitions, rubans), munitions des armes écrites en toutes lettres et inventaire de départ | — |
 | Onglet **Qualité de vie** : **saut des portes** (plus d'animation d'ouverture), **fenêtre sans bordure**, **90 / 120 images/s** (sans bordure ou fenêtré), **curseur de la souris caché**, **passer les logos et la vidéo de lancement** (écran titre direct), **passer l'introduction de début de partie** (Chris et Jill : plus de vidéo d'arrivée, plus de scènes dans le hall, plus de scène de Barry ; tu commences dans la salle à manger, prêt à jouer), et réglages d'affichage du jeu (résolution, fréquence de l'écran, synchronisation verticale) ; boutons **Lancer le jeu** et **Ajouter à Steam** (raccourci hors Steam avec ses propres images et, sur Steam Deck, ses propres contrôles : pad droit = souris, pad gauche = défilement) | — |
-| Windows et **Steam Deck** (testé en jeu sous Proton, carte SD comprise) ; Linux. **Application redessinée** (0.9.10) : barre latérale, tout sur une page, préréglages, démarrage rapide. **Application Steam Deck** (0.9.11, **en test**) : plein écran, faite pour la manette et le mode Jeu (voir [Application Steam Deck](#application-steam-deck-en-test)) | Application Steam Deck : tests sur de vrais Deck, puis version stable |
+| Windows et **Steam Deck** (testé en jeu sous Proton, carte SD comprise) ; Linux. **Application redessinée** (0.9.10) : barre latérale, tout sur une page, préréglages, démarrage rapide. **Application Steam Deck** : plein écran, faite pour la manette et le mode Jeu, se met à jour toute seule (voir [Application Steam Deck](#application-steam-deck)) | — |
 | **[Archipelago](#archipelago-bêta)** (bêta) : Chris (Très facile, Facile, Normal, Expert en *Une fois de plus*) et Jill (Très facile, Facile, Normal, Expert en *Une fois de plus*) ; le monde s'installe depuis l'appli (qui indique s'il est à jour), le `.yaml` reprend les options solo, le client démarre avec le jeu ; les objets des autres joueurs ont le logo Archipelago et leur vrai nom, les objets reçus vont dans une malle à distance ; objets examinés (emblèmes, hameçon, joyaux, emblème doré), insecticide et armes bonus mélangés aussi ; arrivées et départs des joueurs annoncés en jeu ; **DeathLink** avec des messages de mort au hasard | Objets donnés par des scènes (comme le lance-grenades de Barry) |
 
 **Version du jeu requise** : la version Steam actuelle de `bhd.exe` (9 640 360 octets, SHA-256
@@ -226,23 +226,27 @@ ferme proprement.
 > **Testé et confirmé sur Steam Deck** : la DLL fonctionne dans le jeu sous Proton (jeu installé sur la
 > carte SD). En cas de souci, le bouton **Ouvrir le journal** montre ce qui s'est passé.
 
-### Application Steam Deck (en test)
+### Application Steam Deck
 
-> ⚠ **En test, pas encore stable** : elle n'a pas encore été essayée sur assez de Steam Deck. Si quelque chose ne
-> marche pas, utilise l'application Linux ci-dessus (mode Bureau) et [signale le problème](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues).
+> Elle est récente et a été essayée sur peu de Steam Deck. Si quelque chose ne marche pas, utilise l'application
+> Linux ci-dessus (mode Bureau) et [signale le problème](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues).
 
 Une application à part, faite **uniquement pour la manette et le mode Jeu** : plein écran 1280 × 800, croix ou stick
-pour se déplacer, **A** pour valider, **B** pour revenir, **LB / RB** pour changer de page, **Start** pour le menu.
+pour se déplacer, **A** pour valider, **B** pour revenir, **LB / RB** pour changer de page, **LT / RT** pour changer d'onglet, **Start** pour
+le menu.
 Mêmes pages que l'application PC (Accueil, Générer, Ma seed, Qualité de vie, Archipelago) et mêmes seeds.
 
 1. En **mode Bureau**, télécharge `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` sur la
    [dernière version](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest) et extrais-le.
 2. Rends `Resident Evil HD Remaster Randomizer Deck` exécutable (clic droit → *Propriétés* → *Permissions*).
-3. Dans Steam : *Jeux → Ajouter un jeu non-Steam à ma bibliothèque* → choisis ce fichier.
+3. Ouvre-le, puis **Accueil → Ajouter à Steam** : l'application ferme Steam, s'ajoute à ta bibliothèque avec ses
+   images, puis rouvre Steam. Ne déplace plus le fichier ensuite.
 4. De retour en **mode Jeu**, lance-la depuis ta bibliothèque. Sur l'**Accueil**, installe la DLL et lis l'option
    de lancement à mettre une fois dans Steam (la même ligne que ci-dessus).
 
-Elle ne se met pas encore à jour toute seule : télécharge la nouvelle archive pour la mettre à jour.
+**Mises à jour** : l'Accueil prévient quand une nouvelle version existe ; **Mettre à jour** la télécharge et redémarre
+l'application. La v0.9.13 et les versions Deck test 1 et 2 n'ont pas ce bouton : remplace le fichier à la main une
+fois, au même endroit.
 
 ### Revenir au jeu d'origine
 
@@ -283,7 +287,7 @@ Les messages (seed générée, DLL installée…) s'affichent dans un bandeau en
 seul. L'application refuse d'écrire dans le dossier du jeu tant que le jeu est ouvert.
 
 **Manette** : l'application PC ne se pilote plus à la manette (souris et clavier). Une application à part, faite
-pour le Steam Deck, est disponible en test : voir [Application Steam Deck](#application-steam-deck-en-test).
+pour le Steam Deck, est disponible : voir [Application Steam Deck](#application-steam-deck).
 
 ### Compatibilité
 

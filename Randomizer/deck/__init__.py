@@ -8,3 +8,10 @@ Point d'entrée : Randomizer/lancer_deck.py.
   elements.py éléments navigables (bouton, interrupteur, sélecteur, carte d'état…)
   ecrans/     une page par onglet
 """
+from appli import systeme as _systeme
+
+# Version de l'appli Deck. TEST : numéro de la version de test propre au Deck (« v0.9.13-deck-test3 » sur GitHub), à
+# augmenter à chacune ; 0 pour une version normale, publiée avec celle de l'appli ordinateur.
+TEST = 0
+VERSION = _systeme.VERSION + (f"-deck-test{TEST}" if TEST else "")
+VERSION_AFFICHEE = f"v{_systeme.VERSION}" + (f"  ·  Deck test {TEST}" if TEST else "")

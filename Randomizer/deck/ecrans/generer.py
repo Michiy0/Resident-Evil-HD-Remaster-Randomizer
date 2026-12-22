@@ -1,16 +1,25 @@
-"""Générer une seed : personnage, partie, préréglage, options (comme l'appli ordinateur), graine, puis X pour
-générer et installer. Les sous-listes (armes, clés, objets d'énigme, armes bonus) s'ouvrent en plein écran."""
+"""Générer une seed, en onglets (Jojo, 22/12/2026) : LT / RT passent d'un onglet à l'autre. « Partie » : personnage,
+partie, préréglage, graine ; puis les options rangées comme dans l'appli ordinateur. X génère et installe depuis
+n'importe quel onglet. Les sous-listes (armes, clés, objets d'énigme, armes bonus) s'ouvrent en plein écran."""
+import pygame
+
 import textes as _textes
 
 from appli import systeme
 
 from .. import choix as ch
-from ..elements import Action, Element, Interrupteur, Section, Selecteur, Texte
-from ..moteur import Page
-from ..style import C
+from ..elements import BLANC, Action, Element, Interrupteur, Section, Selecteur, Texte
+from ..moteur import HAUT_BARRE, X0, X1, Page
+from ..style import C, HAUTEUR, LARGEUR
 from .. import style
 
-ORDRE_SECTIONS = ("carte_armes", "carte_cles", "carte_fous", "carte_fun", "carte_ennemis", "carte_portes")
+# (nom court de l'onglet, titre, sections de appli.modele) ; « Chaos » en réunit deux, comme l'appli ordinateur
+ONGLETS = (("deck_onglet_partie", "carte_partie", ()), ("carte_armes", "carte_armes_malle", ("carte_armes",)),
+           ("deck_onglet_cles", "carte_cles", ("carte_cles",)),
+           ("carte_chaos", "carte_chaos", ("carte_fous", "carte_fun")),
+           ("carte_ennemis", "carte_ennemis", ("carte_ennemis",)), ("carte_portes", "carte_portes", ("carte_portes",)))
+Y_ONGLETS, H_ONGLETS = 94, 50
+ALPHA = ("carte_ennemis", "carte_portes")
 COULEURS_DIFF = {"Très facile": "ok", "Facile": "lien", "Normal": "ambre", "Difficile": "danger"}
 
 
@@ -36,11 +45,57 @@ class Resume(Element):
         couleur = getattr(C, COULEURS_DIFF.get(diff, "texte"))
         style.texte(surface, f"{t('diff_' + diff)}  ·  {t('partie_ufp' if type_ == 'ufp' else 'partie_nouvelle')}",
                     (rect.x + 100, rect.y + 58), 22, couleur, True)
-        n = len(m.actives())
-        style.texte(surface, t("option_active" if n == 1 or (n == 0 and a.langue == "fr") else "options_actives", n=n),
+        style.texte(surface, self.page.texte_actives(len(m.actives())),
                     (rect.right - 28, rect.y + 18), 22, C.doux, False, "topright")
         style.texte(surface, f"{t('graine')} {m.graine.get()}", (rect.right - 28, rect.y + 54), 25, C.accent, True,
                     "topright")
+
+
+class Progression(Page):
+    """Fenêtre pendant la création de la seed (Jojo, 22/12/2026 : sans elle, on croyait que rien ne se passait et on
+    appuyait encore) : étape en cours et barre. Prend tous les boutons et le tactile sans rien en faire ; fermée par
+    fermer_apres, qui la laisse au moins le temps d'être vue."""
+    plein_ecran = True
+    VISIBLE = .8                                       # secondes, au moins
+
+    def construire(self):
+        self.etape, self.fraction, self.barre = "lecture", 0.0, 0.0
+        self.zones, self.debut = [], self.appli.temps
+
+    def avancer(self, etape, fraction):
+        """(fil de la génération) simples valeurs, relues à chaque image."""
+        self.etape, self.fraction = etape, fraction
+
+    def recevoir(self, nom):
+        return True
+
+    def aides_barre(self):
+        return []
+
+    def finie(self):
+        return self.appli.temps - self.debut >= self.VISIBLE and self.barre > .985
+
+    def dessiner(self, surface, dx=0):
+        t = self.appli.t
+        # la barre va vers l'étape atteinte, puis avance doucement pendant une étape longue (jamais jusqu'à la suivante)
+        plafond = {"lecture": self.fraction + .38, "melange": .96, "fin": 1.0}[self.etape]
+        vise = max(self.fraction, self.barre + (plafond - self.barre) * min(1, self.appli.dt * .8))
+        self.barre += (max(vise, self.barre) - self.barre) * min(1, self.appli.dt * 12)
+        if self.etape == "fin":
+            self.barre = min(1, self.barre + self.appli.dt * 2)
+        voile = pygame.Surface((LARGEUR, HAUTEUR), pygame.SRCALPHA)
+        voile.fill((0, 0, 0, 185))
+        surface.blit(voile, (0, 0))
+        cadre = pygame.Rect(0, 0, 760, 220)
+        cadre.center = (LARGEUR // 2, (HAUTEUR - HAUT_BARRE) // 2)
+        style.boite(surface, cadre, C.panneau, 24, C.bord)
+        style.texte(surface, t("generation"), (cadre.x + 44, cadre.y + 34), 34, C.texte, True)
+        style.texte(surface, t("deck_etape_" + self.etape), (cadre.x + 44, cadre.y + 94), 23, C.doux)
+        style.texte(surface, f"{round(self.barre * 100)} %", (cadre.right - 44, cadre.y + 94), 23, C.doux, True,
+                    "topright")
+        piste = pygame.Rect(cadre.x + 44, cadre.y + 146, cadre.width - 88, 18)
+        style.boite(surface, piste, C.carte, 9)
+        style.boite(surface, pygame.Rect(piste.x, piste.y, max(18, round(piste.width * self.barre)), 18), C.accent, 9)
 
 
 class Generer(Page):
@@ -50,17 +105,68 @@ class Generer(Page):
     def titre_affiche(self):
         return self.appli.t("deck_generer")
 
-    def dessiner_en_tete(self, surface, dx):
-        from ..moteur import X0
-        style.texte(surface, self.appli.t("deck_generer_titre"), (X0 + dx, 30), 44, C.texte, True)
-        style.texte(surface, self.appli.t("deck_generer_sous"), (X0 + dx, 90), 23, C.doux)
+    sans_repetition = ("lt", "rt")                 # gâchette tenue : un seul onglet à la fois
 
-    def sous_titre(self):
-        return self.appli.t("deck_generer_sous")
+    def dessiner_en_tete(self, surface, dx):
+        t = self.appli.t
+        style.texte(surface, t("deck_generer_titre"), (X0 + dx, 24), 42, C.texte, True)
+        self.zones_onglets = []
+        if self.m is None:
+            return
+        if self.ici:                                   # déjà écrit dans la carte de l'onglet « Partie »
+            style.texte(surface, self.texte_actives(len(self.m.actives())), (X1 + dx, 40), 23, C.doux, False, "topright")
+        cy = Y_ONGLETS + H_ONGLETS // 2
+        gauche = X0 + dx + style.glyphe(surface, "LT", (X0 + dx + 29, cy), 40) + 14
+        droite = X1 + dx - 58 - 14
+        style.glyphe(surface, "RT", (X1 + dx - 29, cy), 40)
+        noms, ecart = [t(o[0]) for o in ONGLETS], 6
+        taille = next((k for k in (23, 21, 19, 17) if sum(style.largeur_texte(n, k, True) for n in noms)
+                       + 24 * len(noms) + ecart * (len(noms) - 1) <= droite - gauche), 16)
+        larges = [style.largeur_texte(n, taille, True) for n in noms]
+        marge = (droite - gauche - ecart * (len(noms) - 1) - sum(larges)) / len(noms)     # la place en trop, partagée
+        x = gauche
+        for i, nom in enumerate(noms):
+            r = pygame.Rect(round(x), Y_ONGLETS, round(larges[i] + marge), H_ONGLETS)
+            choisi = i == self.ici
+            style.boite(surface, r, C.accent if choisi else C.carte, 14)
+            style.texte(surface, nom, r.center, taille, BLANC if choisi else C.doux, True, "center")
+            if not choisi and self.nombre_actives(i):                    # des options sont actives dans cet onglet
+                style.pastille(surface, (r.right - 11, r.y + 11), 4, C.accent)
+            self.zones_onglets.append(r)
+            x += larges[i] + marge + ecart
+
+    def haut_liste(self):
+        return Y_ONGLETS + H_ONGLETS + 12
+
+    def toucher(self, pos):
+        i = next((i for i, r in enumerate(self.zones_onglets) if r.collidepoint(pos)), None)
+        if i is None and abs(pos[1] - Y_ONGLETS - H_ONGLETS // 2) <= H_ONGLETS // 2 and self.zones_onglets:
+            i = self.ici + (-1 if pos[0] < self.zones_onglets[0].x else 1)                # LT ou RT touché
+        if i is None:
+            return False
+        self.aller_onglet(i)
+        return True
+
+    def aller_onglet(self, i):
+        if i == self.ici or not 0 <= i < len(ONGLETS):
+            self.appli.son("bord")
+            return
+        self.places[self.ici] = self.choix
+        self.ici = i
+        self.elements = self.contenus[i]
+        self.choix, self.defilement, self.defilement_vise, self.cadre = self.places.get(i, 0), 0.0, 0.0, None
+        self.appli.son("onglet")
+
+    def recevoir(self, nom):
+        if nom in ("lt", "rt") and self.m is not None:
+            self.aller_onglet(self.ici + (1 if nom == "rt" else -1))
+            return True
+        return super().recevoir(nom)
 
     def construire(self):
         self.m = None
         self.en_cours = False
+        self.ici, self.places, self.zones_onglets = 0, {}, []          # onglet, ligne choisie de chacun
         self.elements = [Texte(lambda: self.appli.t("recherche_jeu"), 24)]
 
     def montrer(self):
@@ -82,7 +188,12 @@ class Generer(Page):
               Section(lambda: t("carte_partie")),
               Selecteur(lambda: t("deck_personnage"), [("Chris", "Chris"), ("Jill", "Jill")], m.personnage.get,
                         m.personnage.set),
-              Selecteur(lambda: t("deck_partie"), self._parties, m.choix_partie.get, m.choix_partie.set,
+              Selecteur(lambda: t("deck_partie"),
+                        lambda: [(v, t("partie_" + v)) for v in ("nouvelle", "ufp") if self._difficultes(v)],
+                        lambda: self._partie()[0], self._ecrire_type,
+                        note=lambda: t("note_partie_ufp" if m.ufp else "deck_note_nouvelle")),
+              Selecteur(lambda: t("difficulte"), lambda: [(d, t("diff_" + d)) for d in self._difficultes()],
+                        lambda: m.difficulte, lambda d: m.choix_partie.set(f"{self._partie()[0]}:{d}"),
                         note=lambda: t("note_difficulte"), couleur=self._couleur_partie),
               Selecteur(lambda: t("prereglages"), self._presets, self._preset_lu, self._preset_ecrit)]
         for o in ch.SECTIONS["carte_partie"]:
@@ -90,23 +201,40 @@ class Generer(Page):
         el.append(Interrupteur(lambda: t("cle_placard"), m.cle_placard.get, m.cle_placard.set,
                                note=lambda: t("note_cle_placard_ufp" if m.ufp else "note_cle_placard"),
                                actif=lambda: not m.ufp))
-        for section in ORDRE_SECTIONS:
-            el.append(Section(lambda s=section: t(s)))
+        el.append(Section(lambda: t("graine")))
+        el.append(Action(lambda: t("deck_nouvelle_graine"), self.nouvelle_graine, valeur=lambda: m.graine.get(),
+                         note=lambda: t("deck_graine_note"), aide=lambda: t("au_hasard")))
+        self.contenus = [el] + [self.elements_onglet(i) for i in range(1, len(ONGLETS))]
+        self.elements = self.contenus[self.ici]
+
+    # --- onglets d'options
+    def texte_actives(self, n):
+        t = self.appli.t
+        return t("deck_aucune_option") if n == 0 else t("option_active" if n == 1 else "options_actives", n=n)
+
+    def nombre_actives(self, i):
+        actives = self.m.actives()
+        return sum(1 for s in ONGLETS[i][2] for o in ch.SECTIONS[s] if o.var in actives)
+
+    def elements_onglet(self, i):
+        m, t = self.m, self.appli.t
+        _, titre, sections = ONGLETS[i]
+        el = []
+        for section in sections:
+            cle = section if len(sections) > 1 else titre
+            el.append(Section(lambda c=cle: t(c) + ("  · ALPHA" if c in ALPHA else "")))
             for o in ch.SECTIONS[section]:
                 el.append(self._option(o))
                 if o.liste:
                     el.append(Action(lambda o=o: "      " + t(o.texte), lambda o=o: self.ouvrir_liste(o),
-                                     valeur=lambda o=o: self._compte_liste(o),
+                                     valeur=lambda o=o: self._compte_liste(o), aide=lambda: t("deck_ouvrir"),
                                      si=lambda o=o: m.vars[o.var].get() and m.disponible(o.var)))
-        el.append(Section(lambda: t("graine")))
-        el.append(Action(lambda: t("deck_nouvelle_graine"), self.nouvelle_graine, valeur=lambda: m.graine.get(),
-                         note=lambda: t("deck_graine_note"), aide=lambda: t("au_hasard")))
-        self.elements = el
+        return el
 
     def _option(self, o):
         m, t = self.m, self.appli.t
         note = (lambda: t("note_arme_depart_jill" if m.personnage.get() == "Jill" else "note_arme_depart")) \
-            if o.var == "arme_depart" else ((lambda: t(o.note)) if o.note else None)
+            if o.var == "arme_depart" else ((lambda: t(o.note)) if o.note and not o.a_venir else None)
         texte = (lambda: t(o.texte) + (f"  · {t('a_venir')}" if o.a_venir else ""))
         return Interrupteur(texte, m.vars[o.var].get, lambda v, n=o.var: self._regler(n, v), note=note,
                             actif=lambda: m.disponible(o.var), ton=o.ton,
@@ -116,15 +244,21 @@ class Generer(Page):
         self.m.vars[nom].set(valeur)
         self.m.preset_choisi = None
 
-    def _parties(self):
-        t, m = self.appli.t, self.m
-        valeurs = []
-        for type_ in ("nouvelle", "ufp"):
-            for nom, _ in ch.DIFFICULTES[type_]:
-                v = f"{type_}:{nom}"
-                if v in ch.DIFFICULTES_DISPO[m.personnage.get()]:
-                    valeurs.append((v, f"{t('diff_' + nom)} · {t('partie_ufp' if type_ == 'ufp' else 'partie_nouvelle')}"))
-        return valeurs
+    # Type de partie et difficulté : deux lignes (Jojo, 22/12/2026), une seule valeur « type:difficulté » dans le modèle
+    def _partie(self):
+        return self.m.choix_partie.get().split(":", 1)
+
+    def _difficultes(self, type_=None):
+        """Difficultés proposées pour ce type de partie (celui choisi par défaut) et ce personnage."""
+        type_ = type_ or self._partie()[0]
+        return [nom for nom, _ in ch.DIFFICULTES[type_]
+                if f"{type_}:{nom}" in ch.DIFFICULTES_DISPO[self.m.personnage.get()]]
+
+    def _ecrire_type(self, type_):
+        """Garde la difficulté si elle existe aussi dans ce type de partie ; sinon la plus haute (Difficile n'existe
+        qu'avec « Une fois de plus »)."""
+        noms = self._difficultes(type_)
+        self.m.choix_partie.set(f"{type_}:{self.m.difficulte if self.m.difficulte in noms else noms[-1]}")
 
     def _presets(self):
         t = self.appli.t
@@ -216,6 +350,11 @@ class Generer(Page):
                                       for texte, v, actif in self._cases(o.liste)]))
 
     # ------------------------------------------------------------------ génération
+    def tic(self, dt):
+        if getattr(self, "suite", None) and self.fenetre.finie():
+            suite, self.suite = self.suite, None
+            suite()
+
     def generer(self):
         a, t, m = self.appli, self.appli.t, self.m
         if self.en_cours:
@@ -250,6 +389,8 @@ class Generer(Page):
             a.toast(t("donnees_absentes", fichier=gen.FICHIER_PAR_DEFAUT), "danger")
             return
         self.en_cours = True
+        self.fenetre, self.suite = Progression(a), None
+        a.dialogues.append(self.fenetre)               # bloque tout, dès maintenant
         messages, spoiler = [], []
         if m.vars["armes"].get() and not m.armes_choisies():
             messages.append(_textes.Msg("aucune_arme"))
@@ -260,9 +401,15 @@ class Generer(Page):
         def travail():
             return gen.produire(graine, m.vars["armes"].get(), donnees, systeme.DOSSIER_SEEDS, installer,
                                 a.etat.dossier or None, messages.append, langue=a.langue,
-                                dire_spoiler=spoiler.append, messages_differes=True, **arguments)
+                                dire_spoiler=spoiler.append, messages_differes=True, avancer=self.fenetre.avancer,
+                                **arguments)
 
         def fin(ok):
+            self.fenetre.avancer("fin", 1.0)
+            self.suite = lambda: conclure(ok)          # la barre finit d'abord (tic)
+
+        def conclure(ok):
+            a.fermer_dialogue(self.fenetre)
             self.en_cours = False
             if isinstance(ok, Exception):
                 messages.append(_textes.Msg("erreur", e=ok))
@@ -274,7 +421,7 @@ class Generer(Page):
                                                           [_textes.rendre(x, a.langue) for x in messages[-3:]])
             boutons = [(t("nav_seed"), lambda: a.aller(2), "primaire"), ("OK", None, "normal")] if ok else \
                 [("OK", None, "normal")]
-            a.dialogue(t("deck_seed_prete") if ok else t("echec_generation"), texte, boutons)
+            a.dialogue(t("deck_seed_prete") if ok else t("echec_generation"), texte, boutons).garder(.6)
             a.son("ok" if ok else "refus")
             a.rafraichir_etat()
         a.executer(travail, fin)

@@ -36,7 +36,7 @@ oder Strategien zu vergleichen.
   **Spiel starten** und **Zu Steam hinzufügen**.
 - **Chris und Jill**: Chris in Sehr leicht, Leicht und Normal, Jill in Sehr leicht, Leicht und Normal, im neuen Spiel und in
   *Noch einmal*; Experte für beide in *Noch einmal* (nur dort bietet das Spiel ihn an).
-- **Windows und Steam Deck**: eine Windows-App und eine native Linux-App für das Steam Deck. Neu (0.9.11): eine **Steam-Deck-App** für Controller und Spielmodus (**im Test**, noch nicht stabil; Archiv `…-steamdeck.tar.gz`).
+- **Windows und Steam Deck**: eine Windows-App und eine native Linux-App für das Steam Deck. Dazu eine **Steam-Deck-App** für Controller und Spielmodus, die sich selbst aktualisiert (Archiv `…-steamdeck.tar.gz`).
 - **9 Sprachen**: Englisch, Französisch, Deutsch, Italienisch, Japanisch, Spanisch, Portugiesisch, Russisch
   und Chinesisch (standardmäßig die Systemsprache).
 - **Gemeinschaftsprojekt**: Jeder Spieler kann mit dem eingebauten Erfassungsmodus helfen, die Gegenstände
@@ -235,7 +235,7 @@ Meldungen (Seed erstellt, DLL installiert…) erscheinen in einem Band unten im 
 Die App schreibt nichts in den Spielordner, solange das Spiel läuft.
 
 **Controller**: Die App wird nicht mehr mit dem Controller bedient (Maus und Tastatur). Eine eigene App für das
-Steam Deck ist verfügbar, noch im Test (Archiv `…-steamdeck.tar.gz`).
+Steam Deck ist verfügbar (Archiv `…-steamdeck.tar.gz`).
 
 ### Kompatibilität
 

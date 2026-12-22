@@ -21,6 +21,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import time
 import zlib
 from pathlib import Path
 
@@ -92,12 +93,71 @@ def steam_lance():
             return "steam.exe" in sortie.lower()
         for proc in Path("/proc").glob("[0-9]*"):
             try:
-                if (proc / "comm").read_text().strip() in ("steam", "steamwebhelper"):
-                    return True
+                if (proc / "comm").read_text().strip() in ("steam", "steamwebhelper") and \
+                        (proc / "stat").read_text().rpartition(")")[2].split()[0] not in ("Z", "X"):
+                    return True               # Z : déjà terminé (notre propre « steam -shutdown »), ne compte pas
             except OSError:
                 pass
     except OSError:
         pass
+    return False
+
+
+def depuis_steam():
+    """Vrai si l'appli a été lancée PAR Steam (mode Jeu du Deck, ou bibliothèque) : fermer Steam la fermerait aussi."""
+    env = os.environ
+    return any(env.get(v) not in (None, "", "0") for v in ("SteamGameId", "SteamClientLaunch")) or \
+        env.get("XDG_CURRENT_DESKTOP", "").lower() == "gamescope"
+
+
+def _env_systeme():
+    """Environnement d'origine : l'exécutable PyInstaller met ses propres bibliothèques dans LD_LIBRARY_PATH, ce qui
+    peut empêcher un programme du système (Steam) de démarrer."""
+    env = dict(os.environ)
+    if getattr(sys, "frozen", False) and sys.platform != "win32":
+        origine = env.pop("LD_LIBRARY_PATH_ORIG", None)
+        env.pop("LD_LIBRARY_PATH", None)
+        if origine:
+            env["LD_LIBRARY_PATH"] = origine
+    return env
+
+
+def _commande_steam():
+    if sys.platform == "win32":
+        exe = next((r / "steam.exe" for r in racines_steam() if (r / "steam.exe").is_file()), None)
+        return [str(exe)] if exe else None
+    if shutil.which("steam"):
+        return ["steam"]
+    if shutil.which("flatpak") and (Path.home() / ".var" / "app" / "com.valvesoftware.Steam").is_dir():
+        return ["flatpak", "run", "com.valvesoftware.Steam"]
+    return None
+
+
+def lancer_steam(*options):
+    """Démarre Steam (ou lui passe une option, comme -shutdown) ; False si sa commande est introuvable."""
+    commande = _commande_steam()
+    if not commande:
+        return False
+    try:
+        subprocess.Popen(commande + list(options), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         env=_env_systeme(), start_new_session=sys.platform != "win32")
+    except OSError:
+        return False
+    return True
+
+
+def fermer_steam(attente=40):
+    """Demande à Steam de se fermer (comme Steam > Quitter) et attend qu'il soit vraiment parti. Vrai si c'est fait."""
+    if not steam_lance():
+        return True
+    if not lancer_steam("-shutdown"):
+        return False
+    limite, absent = time.monotonic() + attente, 0
+    while time.monotonic() < limite:
+        time.sleep(.5)
+        absent = 0 if steam_lance() else absent + 1
+        if absent >= 3:                              # 1,5 s sans lui : il a fini d'écrire ses fichiers
+            return True
     return False
 
 
@@ -224,12 +284,12 @@ def ecrire_vdf_texte(dico, niveau=0):
     return "\n".join(lignes)
 
 
-def regler_manette(racine, compte, config_deck=None):
+def regler_manette(racine, compte, config_deck=None, nom=NOM):
     """Donne au raccourci sa configuration manette du Steam Deck. config_deck : texte de manette_steam_deck.vdf
     (manette + pad droit souris + pad gauche molette), installé comme configuration personnelle (« autosave ») ;
     sans lui, le modèle « Mouse Only » de Steam. Renvoie la liste des fichiers écrits."""
     dossier = racine / "steamapps" / "common" / "Steam Controller Configs" / compte.name / "config"
-    cle = re.sub(r'[/\\?%*:|"<>.]', "", NOM.lower())
+    cle = re.sub(r'[/\\?%*:|"<>.]', "", nom.lower())
     modeles = racine / "controller_base" / "templates"
     ecrits = []
     for type_manette, modele in MODELES_MANETTE.items():
@@ -285,8 +345,9 @@ def commande_appli(script):
     return python, script.parent, f'"{script}"'
 
 
-def ajouter(script, trouver_image):
+def ajouter(script, trouver_image, nom=NOM):
     """Ajoute (ou met à jour) le raccourci. trouver_image(nom) -> chemin d'une image de l'appli, ou None.
+    nom : celui du raccourci (l'appli Steam Deck a le sien, à côté de l'appli ordinateur).
     Renvoie (compte, appid). Lève RuntimeError avec une clé de texte si c'est impossible."""
     racines = racines_steam()
     if not racines:
@@ -308,7 +369,7 @@ def ajouter(script, trouver_image):
 
     exe, depart, options = commande_appli(script)
     exe_vdf = f'"{exe}"'
-    appid = (zlib.crc32((exe_vdf + NOM).encode("utf-8")) & 0xFFFFFFFF) | 0x80000000
+    appid = (zlib.crc32((exe_vdf + nom).encode("utf-8")) & 0xFFFFFFFF) | 0x80000000
     grille = config / "grid"
     grille.mkdir(exist_ok=True)
     for source, suffixe in IMAGES:
@@ -323,7 +384,7 @@ def ajouter(script, trouver_image):
 
     entree = None
     for cle, valeur in raccourcis.items():
-        if isinstance(valeur, dict) and (valeur.get("AppName") or valeur.get("appname")) == NOM:
+        if isinstance(valeur, dict) and (valeur.get("AppName") or valeur.get("appname")) == nom:
             entree = valeur
             break
     if entree is None:
@@ -331,7 +392,7 @@ def ajouter(script, trouver_image):
         entree = raccourcis[index] = {}
     entree.update({
         "appid": struct.unpack("<i", struct.pack("<I", appid))[0],
-        "AppName": NOM,
+        "AppName": nom,
         "Exe": exe_vdf,
         "StartDir": f'"{depart}"',
         "icon": chemin_icone,
@@ -351,7 +412,8 @@ def ajouter(script, trouver_image):
     ecrire_vdf(fichier, racine)
     try:
         source = trouver_image("manette_steam_deck.vdf")
-        regler_manette(racines[0], compte, Path(source).read_text(encoding="utf-8") if source else None)
+        regler_manette(racines[0], compte, Path(source).read_text(encoding="utf-8") if source else None,
+                       nom)
     except (OSError, ValueError, IndexError, KeyError):
         pass                                                    # le raccourci est là ; la manette se règle à la main
     return compte, appid

@@ -36,7 +36,7 @@ tiempos o estrategias.
   juego** y **Añadir a Steam**.
 - **Chris y Jill**: Chris en Muy fácil, Fácil y Normal, Jill en Muy fácil, Fácil y Normal, en partida nueva y en
   *Una vez más*; Experto para los dos en *Una vez más* (la única forma en que el juego lo ofrece).
-- **Windows y Steam Deck**: una aplicación para Windows y una aplicación Linux nativa para la Steam Deck. Nuevo (0.9.11): una **app para Steam Deck** hecha para el mando y el modo Juego (**en pruebas**, aún no estable; archivo `…-steamdeck.tar.gz`).
+- **Windows y Steam Deck**: una aplicación para Windows y una aplicación Linux nativa para la Steam Deck. Además, una **app para Steam Deck** hecha para el mando y el modo Juego, que se actualiza sola (archivo `…-steamdeck.tar.gz`).
 - **9 idiomas**: inglés, francés, alemán, italiano, japonés, español, portugués, ruso y chino (por defecto,
   el idioma del sistema).
 - **Proyecto comunitario**: cualquier jugador puede ayudar a registrar los objetos del juego con el modo
@@ -232,7 +232,7 @@ Los mensajes (seed generada, DLL instalada…) aparecen en una franja abajo de l
 aplicación no escribe en la carpeta del juego mientras el juego está abierto.
 
 **Mando**: la aplicación ya no se maneja con mando (ratón y teclado). Hay una aplicación aparte, hecha
-para la Steam Deck, en pruebas (archivo `…-steamdeck.tar.gz`).
+para la Steam Deck (archivo `…-steamdeck.tar.gz`).
 
 ### Compatibilidad
 
