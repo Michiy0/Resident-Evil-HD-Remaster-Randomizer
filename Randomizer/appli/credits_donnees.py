@@ -9,6 +9,8 @@ GRANDS_TESTEURS = [("Nefer", "Quentin B", None, "role_nefer")]
 TESTEURS = [("Nico", "De Oliveira Gomes Nicolas", "Number One Chris Fan", "role_nico"),   # + relevés complets de
             # Chris (16/12/2026) et Jill (18/12/2026) en Expert
             ("Arver", "Arnaud L.", None, "role_arver")]   # test, relevés de Chris Très facile et Jill Facile
+# création du logo (Jojo, 22/12/2026) : (pseudo, rôle)
+LOGO = ("Bana Tarbiflette", "role_bana")
 # remerciements : (clé du texte, lien ou None)
 REMERCIEMENTS = [("info_bhdtool", "https://github.com/eleval/BhdTool"), ("info_fluffyquack", None),
                  ("info_archipelago", "https://archipelago.gg"),

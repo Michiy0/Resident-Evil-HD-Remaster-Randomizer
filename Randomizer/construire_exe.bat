@@ -19,6 +19,8 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed --name "Resident 
     --version-file "%TEMP%\rehdr_version_exe.txt" ^
     --paths "%RES%." --collect-submodules appli ^
     --icon "%RES%icone.ico" --add-data "%RES%icone.ico;." --add-data "%RES%logo_entete.png;." ^
+    --add-data "%RES%logo_entete_2.png;." --add-data "%RES%logo_credits.png;." ^
+    --add-data "%RES%logo_credits_2.png;." --add-data "%RES%icone_2.png;." --add-data "%RES%icone_2.ico;." ^
     --distpath "%ICI%dist" --workpath "%TEMP%\rehdr_appli_build" --specpath "%TEMP%\rehdr_appli_build" ^
     --add-data "%RES%..\donnees_randomizer_RE1.xlsx;." ^
     --add-data "%RES%..\DLL\xinput1_4.dll;." ^

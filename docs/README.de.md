@@ -286,6 +286,7 @@ Siehe die [englische Fassung](README.en.md#for-developers) (Funktionsweise, Inha
 - 🏅 **Top-Betatester**: **Nefer** (Quentin B) — Betatest und ein großer Teil der Erfassung der Gegenstände · vollständige Erfassung von Jill auf Sehr leicht und Normal sowie Chris auf Normal
 - **Tests und Erfassung der Gegenstände**: **Nico** (De Oliveira Gomes Nicolas) — „Number One Chris Fan“ 👊 · vollständige Erfassung von Chris und Jill auf Experte
 - **Tests und Erfassung der Gegenstände**: **Arver** (Arnaud L.) · vollständige Erfassung von Chris auf Sehr leicht und Jill auf Leicht
+- **Logo**: **Bana Tarbiflette**
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): Raumnamen und -verbindungen, das Türen-Überspringen im Tab *Komfort*, große Hilfe bei der Erfassung. Die Korrektur des Aufzuggeräuschs im Labor stammt aus FluffyQuacks Door-Skip-Mod.
 - **[Archipelago](https://archipelago.gg)**: der Multi-Game-Randomizer, der das Spielen in einer Multiworld ermöglicht. **ARCtool** (FluffyQuack) half beim Erkunden der Spielarchive.
 - Inspiriert von Community-Randomizern (BioRand, der frühere Randomizer von Benn Powell). Die Gegenstandsdaten von Benn Powell wurden mit unseren Erfassungen verglichen. Danke an ihn: Schau dir sein Spiel [DeadOS](https://store.steampowered.com/app/1590850/DeadOS/) auf Steam an.

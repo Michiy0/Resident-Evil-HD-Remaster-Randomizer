@@ -64,7 +64,7 @@ or strategies.
 </tr>
 </table>
 
-## Status: version 0.9.13.1
+## Status: version 0.9.13.2
 
 | Supported | Coming |
 |---|---|
@@ -401,6 +401,7 @@ The code, file names and command-line options are in French (the project's worki
 - 🏅 **Top beta tester**: **Nefer** (Quentin B) — beta testing and a big share of the item surveys · full surveys of Jill on Very Easy and Normal, and Chris on Normal
 - **Testing and item surveys**: **Nico** (De Oliveira Gomes Nicolas) — “Number One Chris Fan” 👊 · full surveys of Chris and Jill on Expert
 - **Testing and item surveys**: **Arver** (Arnaud L.) · full surveys of Chris on Very Easy and Jill on Easy
+- **Logo**: **Bana Tarbiflette**
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): its `rooms.json` provides the room names and connections,
   the door skip of the *Quality of Life* tab comes from it, and the tool is a great help for surveys (see
   [Help the project](#help-the-project)). The lab elevator sound fix of the door skip comes from FluffyQuack's

@@ -159,6 +159,12 @@ FICHIERS = {
     "Randomizer/creer_logo.py": "Randomizer/creer_logo.py",
     "Randomizer/logo.png": "Randomizer/logo.png",
     "Randomizer/logo_entete.png": "Randomizer/logo_entete.png",
+    "Randomizer/logo_bana.png": "Randomizer/logo_bana.png",
+    "Randomizer/logo_credits.png": "Randomizer/logo_credits.png",
+    "Randomizer/logo_entete_2.png": "Randomizer/logo_entete_2.png",
+    "Randomizer/logo_credits_2.png": "Randomizer/logo_credits_2.png",
+    "Randomizer/icone_2.png": "Randomizer/icone_2.png",
+    "Randomizer/icone_2.ico": "Randomizer/icone_2.ico",
 }
 ONGLETS_RETIRES = ["Vocabulaire Benn", "Portes"]   # Portes : reprend la table du trainer de Benn (18/12/2026)
 

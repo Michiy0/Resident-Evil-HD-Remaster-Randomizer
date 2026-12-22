@@ -13,7 +13,7 @@ from ..theme import C
 from ..widgets import Defilable, Texte
 from . import Page
 
-from ..credits_donnees import REMERCIEMENTS
+from ..credits_donnees import LOGO, REMERCIEMENTS
 
 
 def credits():
@@ -35,6 +35,13 @@ class Credits(Page):
 
         # --- bandeau du projet, l'auteur à droite
         b = self.carte(c, row=0, column=0, columnspan=2)
+        image = systeme.ressource_logo("logo_credits.png")
+        try:
+            self._logo = tk.PhotoImage(master=self, file=str(image)) if image else None
+        except tk.TclError:
+            self._logo = None
+        if self._logo:
+            tk.Label(b, image=self._logo, bg=C["panneau"], borderwidth=0).pack(side="left", padx=(0, 20))
         gauche = tk.Frame(b, bg=C["panneau"])
         gauche.pack(side="left", fill="both", expand=True)
         self.surtitre(gauche, t("carte_projet"))
@@ -54,6 +61,13 @@ class Credits(Page):
                                                                                                          pady=(2, 0))
             if url:
                 self.lien(auteur, t("lien_profil"), url, pady=(10, 0))
+        tk.Frame(b, bg=C["bord"], width=1).pack(side="left", fill="y", padx=28)
+        logo = tk.Frame(b, bg=C["panneau"])
+        logo.pack(side="left", fill="y", padx=(0, 12))
+        self.surtitre(logo, "Logo")
+        tk.Label(logo, text=LOGO[0], font=P(15, "bold", titre=True), fg=C["texte"], bg=C["panneau"],
+                 anchor="w").pack(fill="x")
+        tk.Label(logo, text=t(LOGO[1]), font=P(10), fg=C["doux"], bg=C["panneau"], anchor="w").pack(fill="x", pady=(2, 0))
 
         # --- testeurs : une tuile par personne
         gros = self.carte(c, row=1, column=0, bord=C["or"], pady=(14, 0), padx=(0, 7))

@@ -24,7 +24,7 @@ VENV="$HOME/.randomizer-deck-venv"
     --distpath "$RES/dist" --workpath /tmp/rehdr_deck_build --specpath /tmp/rehdr_deck_build \
     --add-data "$RES/../donnees_randomizer_RE1.xlsx:." \
     --add-data "$RES/../DLL/xinput1_4.dll:." \
-    --add-data "$RES/icone.png:." \
+    --add-data "$RES/icone.png:." --add-data "$RES/icone_2.png:." \
     --add-data "$RES/steam_jaquette.png:." --add-data "$RES/steam_banniere.png:." \
     --add-data "$RES/steam_fond.png:." --add-data "$RES/steam_logo.png:." \
     --add-data "$RES/manette_steam_deck.vdf:." \

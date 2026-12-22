@@ -284,6 +284,7 @@ Ver la [versión en inglés](README.en.md#for-developers) (funcionamiento, conte
 - 🏅 **Gran beta tester**: **Nefer** (Quentin B) — pruebas beta y gran parte del registro de objetos · registro completo de Jill en Muy fácil y Normal, y de Chris en Normal
 - **Pruebas y registro de objetos**: **Nico** (De Oliveira Gomes Nicolas) — «Number One Chris Fan» 👊 · registro completo de Chris y Jill en Experto
 - **Pruebas y registro de objetos**: **Arver** (Arnaud L.) · registro completo de Chris en Muy fácil y Jill en Fácil
+- **Logotipo**: **Bana Tarbiflette**
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nombres y conexiones de las salas, el salto de puertas de la pestaña *Calidad de vida*, gran ayuda para los registros. La corrección del sonido del ascensor del laboratorio viene del mod Door Skip de FluffyQuack.
 - **[Archipelago](https://archipelago.gg)**: el randomizer multijuego que permite jugar en multimundo. **ARCtool** (FluffyQuack) sirvió para explorar los archivos del juego.
 - Inspirado en randomizers de la comunidad (BioRand, el antiguo randomizer de Benn Powell). Los datos de objetos de Benn Powell se compararon con nuestros registros. Gracias a él: descubre su juego [DeadOS](https://store.steampowered.com/app/1590850/DeadOS/) en Steam.

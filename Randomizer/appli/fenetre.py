@@ -41,10 +41,11 @@ class Application(tk.Tk):
         # (Steam Deck 1280×800 : elle prend toute la largeur disponible)
         largeur, hauteur = min(1480, l - 40), min(820, h - 80)
         self.geometry(f"{largeur}x{hauteur}+{max(0, (l - largeur) // 2)}+{max(0, (h - hauteur) // 3)}")
-        icone_ico = systeme.ressource("icone.ico" if systeme.SOUS_WINDOWS else "icone.png")
+        icone_ico = systeme.ressource_logo("icone.ico" if systeme.SOUS_WINDOWS else "icone.png")
         try:
             if icone_ico and systeme.SOUS_WINDOWS:
                 self.iconbitmap(default=str(icone_ico))
+                self.after(50, lambda: self._icone_nette(icone_ico))
             elif icone_ico:
                 self.iconphoto(True, tk.PhotoImage(file=str(icone_ico)))
         except tk.TclError:
@@ -212,6 +213,26 @@ class Application(tk.Tk):
         self.zone.pack(fill="both", expand=True, padx=32, pady=(0, 24))
         self.bandeau = tk.Label(self.racine, font=self.P(10, "bold"), pady=8)
 
+    def _icone_nette(self, ico):
+        """Windows : donne à la barre des tâches l'icône à sa taille exacte (24 px à 100 %). Tk ne fournit que du
+        32 px, que Windows réduit en la rendant floue (Jojo, 22/12/2026)."""
+        try:
+            import ctypes
+            u = ctypes.windll.user32
+            u.LoadImageW.restype = u.GetAncestor.restype = u.SendMessageW.restype = ctypes.c_void_p
+            u.LoadImageW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p] + [ctypes.c_uint] * 4
+            u.GetAncestor.argtypes = [ctypes.c_void_p, ctypes.c_uint]
+            u.SendMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_void_p]
+            fenetre = u.GetAncestor(self.winfo_id(), 2)                         # 2 : la vraie fenêtre, avec son titre
+            echelle = self.winfo_fpixels("1i") / 96
+            for genre, taille in ((1, 24), (0, 16)):                            # 1 : barre des tâches, 0 : titre
+                n = round(taille * echelle)
+                icone = u.LoadImageW(None, str(ico), 1, n, n, 0x10)             # 1 : icône, 0x10 : depuis un fichier
+                if icone:
+                    u.SendMessageW(fenetre, 0x80, genre, icone)                 # WM_SETICON
+        except (OSError, AttributeError, tk.TclError):
+            pass                                                                # il reste l'icône de Tk
+
     def construire_rail(self):
         P = self.P
         rail = self.rail = tk.Frame(self.racine, bg=C["rail"], width=232)
@@ -228,7 +249,7 @@ class Application(tk.Tk):
         self.bouton_rail.bind("<Leave>", lambda _: self.bouton_rail.configure(bg=C["rail"], fg=C["doux"]))
         self.rail_marque = tk.Frame(haut, bg=C["rail"])
         self.rail_marque.pack(side="left", padx=(8, 0))
-        logo = systeme.ressource("logo_entete.png")
+        logo = systeme.ressource_logo("logo_entete.png")
         try:
             self._logo = tk.PhotoImage(file=str(logo)) if logo else None
         except tk.TclError:

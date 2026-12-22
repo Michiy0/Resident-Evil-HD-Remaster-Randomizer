@@ -283,6 +283,7 @@ Vedi la [versione inglese](README.en.md#for-developers) (funzionamento, contenut
 - 🏅 **Grande beta tester**: **Nefer** (Quentin B) — beta test e gran parte del rilevamento degli oggetti · rilevamenti completi di Jill in Molto facile e Normale, e di Chris in Normale
 - **Test e rilevamento degli oggetti**: **Nico** (De Oliveira Gomes Nicolas) — «Number One Chris Fan» 👊 · rilevamenti completi di Chris e Jill in Esperto
 - **Test e rilevamento degli oggetti**: **Arver** (Arnaud L.) · rilevamenti completi di Chris in Molto facile e Jill in Facile
+- **Logo**: **Bana Tarbiflette**
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nomi e collegamenti delle stanze, il salto delle porte della scheda *Qualità della vita*, un grande aiuto per i rilevamenti. La correzione del suono dell'ascensore del laboratorio viene dalla mod Door Skip di FluffyQuack.
 - **[Archipelago](https://archipelago.gg)**: il randomizer multigioco che permette di giocare in multimondo. **ARCtool** (FluffyQuack) è servito a esplorare gli archivi del gioco.
 - Ispirato ai randomizer della community (BioRand, il precedente randomizer di Benn Powell). I dati degli oggetti di Benn Powell sono stati confrontati con i nostri rilevamenti. Grazie a lui: scopri il suo gioco [DeadOS](https://store.steampowered.com/app/1590850/DeadOS/) su Steam.

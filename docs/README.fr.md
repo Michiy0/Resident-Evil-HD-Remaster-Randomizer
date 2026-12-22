@@ -68,7 +68,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 </tr>
 </table>
 
-## État : version 0.9.13.1
+## État : version 0.9.13.2
 
 | Pris en charge | À venir |
 |---|---|
@@ -419,6 +419,7 @@ preparer_publication.py       prépare le dépôt, le zip Windows, les archives 
 - 🏅 **Très gros bêta-testeur** : **Nefer** (Quentin B) — bêta-test et une grande partie des relevés des objets · relevés complets de Jill en Très facile et Normal, et de Chris en Normal
 - **Tests et relevés des objets** : **Nico** (De Oliveira Gomes Nicolas) — « Number One Chris Fan » 👊 · relevés complets de Chris et Jill en Expert
 - **Tests et relevés des objets** : **Arver** (Arnaud L.) · relevés complets de Chris en Très facile et Jill en Facile
+- **Logo** : **Bana Tarbiflette**
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3) : son `rooms.json` fournit les noms et liaisons des pièces,
   le saut des portes de l'onglet *Qualité de vie* vient de lui, et l'outil aide beaucoup pour les relevés (voir
   [Aider le projet](#aider-le-projet)). La correction du son de l'ascenseur du labo vient du mod Door Skip de

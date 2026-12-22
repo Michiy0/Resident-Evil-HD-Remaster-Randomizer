@@ -109,6 +109,8 @@ NOUVEAUX = {
                    "测试、物品记录及吉尔“非常简单”和“普通”、克里斯“普通”难度的完整记录",
                    "Betatest, Erfassung der Gegenstände und vollständige Erfassung von Jill auf Sehr leicht und Normal sowie Chris auf Normal",
                    "Beta test, rilevamento degli oggetti e rilevamenti completi di Jill in Molto facile e Normale, e di Chris in Normale"),
+    "role_bana": ("Création du logo", "Logo design", "ロゴ制作", "Creación del logotipo", "Criação do logotipo",
+                  "Создание логотипа", "标志设计", "Gestaltung des Logos", "Creazione del logo"),
     "role_arver": ("Test et relevés complets de Chris en Très facile et Jill en Facile", "Testing and full surveys of Chris on Very Easy and Jill on Easy",
                    "テスト、クリス（ベリーイージー）とジル（イージー）の全調査", "Pruebas y registro completo de Chris en Muy fácil y Jill en Fácil",
                    "Testes e levantamentos completos de Chris no Muito fácil e Jill no Fácil", "Тесты и полный обход за Криса на «Очень легко» и Джилл на «Легко»",

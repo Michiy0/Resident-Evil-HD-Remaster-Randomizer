@@ -21,7 +21,8 @@ VENV="$HOME/.randomizer-venv"
 
 "$VENV/bin/python" -m PyInstaller --noconfirm --clean --onefile --windowed --name "Resident Evil HD Remaster Randomizer" \
     --paths "$RES" --collect-submodules appli \
-    --add-data "$RES/logo_entete.png:." \
+    --add-data "$RES/logo_entete.png:." --add-data "$RES/logo_entete_2.png:." \
+    --add-data "$RES/logo_credits.png:." --add-data "$RES/logo_credits_2.png:." --add-data "$RES/icone_2.png:." \
     --distpath "$ICI/dist" --workpath /tmp/rehdr_appli_build --specpath /tmp/rehdr_appli_build \
     --add-data "$RES/../donnees_randomizer_RE1.xlsx:." \
     --add-data "$RES/../DLL/xinput1_4.dll:." \

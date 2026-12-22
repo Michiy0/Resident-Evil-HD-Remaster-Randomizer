@@ -239,6 +239,7 @@ Steam Deck 上玩同一局游戏，比较用时或打法。
 - 🏅 **核心测试玩家**：**Nefer**（Quentin B）— 测试游玩及大部分物品记录 · 吉尔非常简单和普通难度、克里斯普通难度的完整记录
 - **测试与物品记录**：**Nico**（De Oliveira Gomes Nicolas）— “Number One Chris Fan” 👊 · 克里斯和吉尔专家难度的完整记录
 - **测试与物品记录**：**Arver**（Arnaud L.） · 克里斯非常简单难度和吉尔简单难度的完整记录
+- **标志**：**Bana Tarbiflette**
 - **[BhdTool](https://github.com/eleval/BhdTool)**（eleval，GPLv3）：房间名称与连接、*便利设置*标签页中的跳过开门动画，对记录工作帮助很大。研究所电梯音效的修正来自 FluffyQuack 的 Door Skip 模组。
 - **[Archipelago](https://archipelago.gg)**：可进行多世界游戏的跨游戏随机器。**ARCtool**（FluffyQuack）帮助我们研究了游戏档案。
 - 灵感来自社区随机器（BioRand、Benn Powell 的旧版随机器）。Benn Powell 的物品数据已与我们的记录对照。 感谢他：欢迎在 Steam 上了解他的游戏 [DeadOS](https://store.steampowered.com/app/1590850/DeadOS/)。

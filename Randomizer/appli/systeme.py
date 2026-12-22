@@ -4,6 +4,7 @@ Les modules métier de l'appli (Randomizer/*.py) sont importés tels quels, en l
 (generateur_seed tire openpyxl : ~0,5 s) ne sont chargés qu'à la demande, dans un fil, jamais au démarrage."""
 import hashlib
 import os
+import random
 import shutil
 import subprocess
 import sys
@@ -47,6 +48,20 @@ def ressource(nom):
         if (dossier / nom).exists():
             return (dossier / nom).resolve()
     return None
+
+
+_logo = None
+
+
+def ressource_logo(nom):
+    """Image du logo (« icone.png », « logo_entete.png »…). Une ouverture sur mille, l'autre version du logo (« _2 »),
+    une petite surprise de Bana, qui l'a créé. Tiré une fois par lancement, à part : les seeds n'en dépendent pas."""
+    global _logo
+    if _logo is None:
+        force = os.environ.get("RANDOMIZER_LOGO")             # « 1 » ou « 2 » : pour les essais
+        _logo = "_2" if force == "2" or (not force and random.SystemRandom().randrange(1000) == 0) else ""
+    base, point, fin = nom.rpartition(".")
+    return (ressource(f"{base}{_logo}{point}{fin}") if _logo else None) or ressource(nom)
 
 
 # ---------------------------------------------------------------- préférences

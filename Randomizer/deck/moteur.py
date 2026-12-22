@@ -521,6 +521,12 @@ class Appli:
         drapeaux = pygame.SCALED | (pygame.FULLSCREEN if plein_ecran else 0)
         self.ecran = pygame.display.set_mode((LARGEUR, HAUTEUR), drapeaux, vsync=1)
         pygame.mouse.set_visible(not plein_ecran)
+        try:                                           # logo de Bana, en haut de la barre
+            image = pygame.image.load(str(systeme.ressource_logo("icone.png"))).convert_alpha()
+            self.logo = pygame.transform.smoothscale(image, (62, 62))
+            pygame.display.set_icon(image)
+        except (pygame.error, OSError, TypeError):
+            self.logo = None
         self.horloge = pygame.time.Clock()
         self.entree = Entree()
         self.prefs = systeme.Preferences()
@@ -746,8 +752,11 @@ class Appli:
     def _dessiner_rail(self, s):
         pygame.draw.rect(s, C.rail, (0, 0, RAIL, HAUTEUR))
         pygame.draw.line(s, C.bord, (RAIL, 0), (RAIL, HAUTEUR), 1)
-        style.texte(s, "RE HD REMASTER", (36, 32), 18, C.discret, True)
-        style.texte(s, "Randomizer", (36, 54), 34, C.texte, True)
+        if self.logo:
+            s.blit(self.logo, (26, 34))
+        x = 100 if self.logo else 36
+        style.texte(s, "RE HD REMASTER", (x, 40), 17, C.discret, True)
+        style.texte(s, "Randomizer", (x, 60), 28, C.texte, True)
         y0 = 148
         vise = y0 + self.onglet * 80
         if self.repere_rail is None:

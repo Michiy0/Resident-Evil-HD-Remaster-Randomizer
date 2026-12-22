@@ -1,6 +1,6 @@
 """
 Images Steam du raccourci « Resident Evil HD Remaster Randomizer » (bouton « Ajouter à Steam », 07/12/2026).
-Faites à partir de notre logo (creer_logo.py : le dé mordu), sans rien du jeu ni de son logo officiel :
+Faites à partir du logo de Bana (creer_logo.py : le dé mordu), sans rien du jeu ni de son logo officiel :
   steam_jaquette.png  600 × 900   (bibliothèque, « pochette »)
   steam_banniere.png  920 × 430   (bannière horizontale, récents)
   steam_fond.png      1920 × 620  (haut de la page du jeu, sous le logo)
