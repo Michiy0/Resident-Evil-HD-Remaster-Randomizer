@@ -266,6 +266,17 @@ static int lire_nombres(const char *ligne, DWORD *sortie, int max)
     return n;
 }
 
+/* Ennemis aléatoires (22/12/2026, première version) : lignes « ennemi = pièce, drapeau, ancien, type, variante, anim,
+ * octet » de la seed. L'ennemi de cette pièce qui porte ce numéro de drapeau ET ce type d'origine est remplacé juste
+ * avant sa création (voir remplacer_ennemi). octet = 256 : laissé tel quel. « sons = pièce, type » : banque de sons
+ * chargée dans la pièce. « reveil_crimson = N » : chance sur 100 qu'un corps couché se relève au passage du joueur. */
+#define MAX_ENNEMIS_SEED 256
+#define MAX_SONS_SEED 64
+typedef struct { DWORD piece, drapeau, ancien, type, variante, anim, octet; } EnnemiSeed;
+static EnnemiSeed g_ennemis_seed[MAX_ENNEMIS_SEED];
+static struct { DWORD piece, type; } g_sons_seed[MAX_SONS_SEED];
+static int g_nb_ennemis_seed, g_nb_sons_seed, g_seed_reveil;
+
 static int charger_seed(const char *chemin)
 {
     FILE *f = fopen(chemin, "rb");
@@ -282,6 +293,26 @@ static int charger_seed(const char *chemin)
             } else {
                 journal("Ligne de seed ignoree (format inattendu) : %.200s", ligne);
             }
+        } else if (strstr(ligne, "ennemi =")) {
+            DWORD v[8];
+            if (lire_nombres(ligne, v, 8) == 7 && g_nb_ennemis_seed < MAX_ENNEMIS_SEED && v[3] < 0x33 && v[5] < 32) {
+                EnnemiSeed *e = &g_ennemis_seed[g_nb_ennemis_seed++];
+                e->piece = v[0]; e->drapeau = v[1]; e->ancien = v[2]; e->type = v[3];
+                e->variante = v[4]; e->anim = v[5]; e->octet = v[6];
+            } else {
+                journal("Ligne de seed ignoree (format inattendu) : %.200s", ligne);
+            }
+        } else if (strstr(ligne, "sons =")) {
+            DWORD v[3];
+            if (lire_nombres(ligne, v, 3) == 2 && g_nb_sons_seed < MAX_SONS_SEED && v[1] < 0x33) {
+                g_sons_seed[g_nb_sons_seed].piece = v[0];
+                g_sons_seed[g_nb_sons_seed++].type = v[1];
+            } else {
+                journal("Ligne de seed ignoree (format inattendu) : %.200s", ligne);
+            }
+        } else if (strstr(ligne, "reveil_crimson =")) {
+            DWORD v[2];
+            if (lire_nombres(ligne, v, 2) == 1 && v[0] <= 100) g_seed_reveil = (int)v[0];
         } else if (strstr(ligne, "passer_intro =")) {
             DWORD v[2];
             if (lire_nombres(ligne, v, 2) == 1) g_seed_passer_intro = v[0] != 0;
@@ -4057,6 +4088,116 @@ static void photo_unites(void)
     avant = appui != 0;
 }
 
+/* Réveil d'un corps de Crimson couché (recette validée en jeu le 19/12/2026, touche Inser) : il se relève, on peut le
+ * viser, le blesser et le tuer. Renvoie 0 si l'unité n'est pas un corps en attente. */
+static int reveiller_corps(DWORD unite)
+{
+    DWORD *etat = (DWORD *)(unite + 0x1430);
+    if (!lisible(etat, 0x18, 1) || etat[0] != 1 || etat[1] != 7 || !(etat[5] & 0x2000)) return 0;
+    etat[2] = 0;
+    etat[3] = 0;
+    /* essai 1 (19/12) : état 8 seul -> se relève mais invincible, le drapeau 0x2000 restait ; l'essence l'efface tout
+     * de suite (photo 2 : 0x2010 -> 0x10) */
+    InterlockedAnd((LONG *)&etat[5], ~0x2000L);
+    /* essais 2 et 3 (19/12) : [+0x13B0] = mode de collision DEMANDÉ, [+0x13B8] = mode ACTUEL ; le jeu (bhd.exe+2815AA,
+     * 281C39) charge la collision (sous-objet [+0xFC8], visée et coups) quand ils diffèrent, puis recopie. Mettre les
+     * deux à 0 faisait croire au jeu que c'était déjà fait : plus jamais touchable. On ne change que le mode demandé,
+     * comme l'essence (0x80000000 -> 0). [+0x1684..+0x168C] : -1, 2, 1 en flottants -> 0, comme l'essence. */
+    if (lisible((void *)(unite + 0x13B0), 4, 1)) *(DWORD *)(unite + 0x13B0) = 0;
+    if (lisible((void *)(unite + 0x1684), 0x0C, 1)) memset((void *)(unite + 0x1684), 0, 0x0C);
+    InterlockedExchange((LONG *)&etat[1], 8);
+    return 1;
+}
+
+/* ReveilCrimson=N (22/12/2026) : les corps de Crimson couchés posés par le randomizer se relèvent quand le joueur passe
+ * près d'eux. N = chance sur 100, tirée à chaque visite de la pièce : un corps resté couché peut se relever la fois
+ * suivante. La distance et le petit délai sont tirés aussi, pour surprendre. Jamais pendant une porte, une scène ou un
+ * coup reçu (état du joueur différent de 1), ni dans les 1,5 s après l'arrivée. Le corps d'origine du Mirror Corridor
+ * (214) n'est pas touché : seuls comptent les corps notés par noter_corps_pose, reconnus à leur position. */
+#define MAX_CORPS_POSES 64
+typedef struct { DWORD piece; float pos[3]; int tire, actif, rayon; DWORD delai, declenche; } CorpsPose;
+static CorpsPose g_corps_poses[MAX_CORPS_POSES];
+static volatile LONG g_nb_corps_poses;
+static int g_reveil_crimson;
+
+static void noter_corps_pose(DWORD piece, const float *pos)      /* gestionnaire d'exceptions */
+{
+    LONG i, n = g_nb_corps_poses;
+    for (i = 0; i < n; i++)
+        if (g_corps_poses[i].piece == piece && !memcmp(g_corps_poses[i].pos, pos, sizeof g_corps_poses[i].pos)) return;
+    if (n >= MAX_CORPS_POSES) return;
+    memset(&g_corps_poses[n], 0, sizeof g_corps_poses[n]);
+    g_corps_poses[n].piece = piece;
+    memcpy(g_corps_poses[n].pos, pos, sizeof g_corps_poses[n].pos);
+    InterlockedExchange(&g_nb_corps_poses, n + 1);
+}
+
+static DWORD tirage(DWORD n)                          /* 0 à n - 1 */
+{
+    static DWORD x;
+    if (!x) { LARGE_INTEGER q; QueryPerformanceCounter(&q); x = q.LowPart | 1; }
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+    return x % n;
+}
+
+static void reveil_passage(void)
+{
+    static DWORD piece_vue = 0xFFFFFFFF, depuis;
+    static BYTE table[0x40 * 24];
+    DWORD piece, gest = 0, joueur, etat_j = 0, t = GetTickCount();
+    float pj[3];
+    int i, k, reste = 0;
+    if (!g_reveil_crimson || !piece_actuelle(&piece)) return;
+    if (piece != piece_vue) {                         /* nouvelle visite : nouveau tirage */
+        piece_vue = piece;
+        depuis = t;
+        for (k = 0; k < g_nb_corps_poses; k++) g_corps_poses[k].tire = 0, g_corps_poses[k].declenche = 0;
+        return;
+    }
+    for (k = 0; k < g_nb_corps_poses; k++) reste |= g_corps_poses[k].piece == piece;
+    if (!reste || t - depuis < 1500) return;
+    joueur = adresse_joueur();
+    if (!joueur || !copier(joueur + ETAT_PERSO, &etat_j, 4) || etat_j != 1 || !copier(joueur + 0x40, pj, sizeof pj)) return;
+    if (!copier(ADR_GEST_JOUEUR, &gest, 4) || !gest || !copier(gest + 0x8B0, table, sizeof table)) return;
+    for (i = 0; i < 0x40; i++) {
+        DWORD u = *(const DWORD *)(table + i * 24), etat[6];
+        LONG vie = 0;
+        float p[3], dx, dz;
+        if (!u || u == joueur || !copier(u + ETAT_PERSO, etat, sizeof etat) || etat[0] != 1 || etat[1] != 7 ||
+            !(etat[5] & 0x2000) || !copier(u + VIE_ACTUELLE, &vie, 4) || vie <= 0 || !copier(u + 0x40, p, sizeof p)) continue;
+        for (k = 0; k < g_nb_corps_poses; k++) {
+            CorpsPose *c = &g_corps_poses[k];
+            if (c->piece != piece) continue;
+            dx = p[0] - c->pos[0];
+            dz = p[2] - c->pos[2];
+            if (dx * dx + dz * dz > 50.0f * 50.0f) continue;     /* pas ce corps */
+            if (!c->tire) {
+                c->tire = 1;
+                c->actif = (int)tirage(100) < g_reveil_crimson;
+                c->rayon = 150 + (int)tirage(151);               /* 150 à 300 : le corps mesure environ 180 */
+                c->delai = tirage(1500);
+                journal("Crimson couche, piece %X : %s (distance %d, delai %lu ms).", (unsigned)piece,
+                        c->actif ? "se relevera au passage du joueur" : "reste couche cette fois", c->rayon,
+                        (unsigned long)c->delai);
+            }
+            if (!c->actif) break;
+            dx = pj[0] - p[0];
+            dz = pj[2] - p[2];
+            if (!c->declenche) {
+                float dy = pj[1] - p[1];
+                if (dx * dx + dz * dz > (float)c->rayon * (float)c->rayon || dy > 100.0f || dy < -100.0f) break;
+                c->declenche = t | 1;                            /* passé assez près : le délai commence */
+            }
+            if ((LONG)(t - c->declenche) < (LONG)c->delai) break;
+            if (reveiller_corps(u))
+                journal("Crimson couche, piece %X : reveille par le passage du joueur.", (unsigned)piece);
+            break;
+        }
+    }
+}
+
 /* Inser (TestEnnemis, 19/12/2026 ; d'abord F5, mais F5 ouvre le BhdTool) : réveille les corps de Crimson couchés de la pièce. Photos du corps de l'Elevator
  * Corridor (lot 7) : couché = état [+0x1430..] (1, 7, 1, 0) avec le drapeau 0x2000 de [+0x1444] ; à l'essence le jeu
  * le passe à (1, 8, 0, 0) (bhd.exe+179B15 : appel de « changer d'état » bhd.exe+281190) puis il se relève (le
@@ -4082,22 +4223,7 @@ static void reveil_touche(void)
             journal("Reveil : piece %X, case %d, etat %lX,%lX,%lX,%lX, drapeaux %08lX%s", (unsigned)piece, i,
                     (unsigned long)etat[0], (unsigned long)etat[1], (unsigned long)etat[2], (unsigned long)etat[3],
                     (unsigned long)etat[5], etat[0] == 1 && etat[1] == 7 && (etat[5] & 0x2000) ? " -> reveille" : "");
-            if (etat[0] == 1 && etat[1] == 7 && (etat[5] & 0x2000)) {
-                etat[2] = 0;
-                etat[3] = 0;
-                /* essai 1 (19/12) : état 8 seul -> se relève mais invincible, le drapeau 0x2000 restait ; l'essence
-                 * l'efface tout de suite (photo 2 : 0x2010 -> 0x10) */
-                InterlockedAnd((LONG *)&etat[5], ~0x2000L);
-                /* essai 2 (19/12) : relevé mais plus une cible. Photo après notre réveil comparée à celle de l'essence :
-                 * restaient « couchés » [+0x13B0] et [+0x13B8] (0x80000000 -> 0) et [+0x1684..+0x168C]
-                 * (-1, 2, 1 en flottants -> 0) ; le reste ne diffère que par les liens vers les flammes. */
-                /* essai 3 (19/12) : [+0x13B0] = mode de collision DEMANDÉ, [+0x13B8] = mode ACTUEL ; le jeu (bhd.exe+2815AA,
-                 * 281C39) charge la collision (sous-objet [+0xFC8], visée et coups) quand ils diffèrent, puis recopie.
-                 * Mettre les deux à 0 faisait croire au jeu que c'était déjà fait : plus jamais touchable. On ne change
-                 * que le mode demandé, comme l'essence (0x80000000 -> 0). */
-                if (lisible((void *)(c[0] + 0x13B0), 4, 1)) *(DWORD *)(c[0] + 0x13B0) = 0;
-                if (lisible((void *)(c[0] + 0x1684), 0x0C, 1)) memset((void *)(c[0] + 0x1684), 0, 0x0C);
-                InterlockedExchange((LONG *)&etat[1], 8);
+            if (reveiller_corps(c[0])) {
                 nb++;
             }
         }
@@ -4237,20 +4363,45 @@ static TestEnnemi g_test_ennemi[MAX_TEST_ENNEMIS];
 static int g_nb_test_ennemi;
 static volatile DWORD g_der_entree, g_der_indice, g_der_drapeau;   /* dernière entrée lue (juste avant la création) */
 
+/* Ennemi de la seed pour cette pièce, ce drapeau et ce type d'origine. Animation de départ ordinaire seulement (0 ou
+ * 3) : une autre vient d'une scène ou d'un Crimson Head du jeu. Celle qu'on a déjà écrite dans la fiche à une visite
+ * précédente compte aussi. Jamais pendant un relevé (il note les ennemis d'origine). */
+static int ennemi_de_la_seed(DWORD piece, DWORD type, DWORD anim, TestEnnemi *t)
+{
+    int k;
+    if (!g_nb_ennemis_seed || g_releve || g_coupe || !bonne_difficulte()) return 0;
+    for (k = 0; k < g_nb_ennemis_seed; k++) {
+        const EnnemiSeed *e = &g_ennemis_seed[k];
+        if (e->piece != piece || e->drapeau != g_der_drapeau || e->ancien != type) continue;
+        if (anim != 0 && anim != 3 && anim != e->anim) return 0;
+        memset(t, 0, sizeof *t);
+        t->type = e->type;
+        t->variante = e->variante;
+        t->anim = e->anim;
+        t->octet35 = e->octet > 0xFF ? SANS_OCTET : e->octet;
+        return 1;
+    }
+    return 0;
+}
+
 static DWORD remplacer_ennemi(CONTEXT *c)              /* gestionnaire d'exceptions ; renvoie l'ancien type */
 {
-    DWORD retour = 0, type = 0, piece = 0, entree;
-    int k;
-    if (!g_nb_test_ennemi || !copier(c->Esp, &retour, 4) || !copier(c->Esp + 4, &type, 4)) return 0xFFFFFFFFu;
+    DWORD retour = 0, type = 0, anim = 0, piece = 0, entree;
+    TestEnnemi de_seed;
+    int k, n;
+    if ((!g_nb_test_ennemi && !g_nb_ennemis_seed) || !copier(c->Esp + 0xC, &anim, 4) || !copier(c->Esp, &retour, 4) || !copier(c->Esp + 4, &type, 4)) return 0xFFFFFFFFu;
     entree = retour == BASE_JEU + 0x7F108u ? c->Esi : c->Edi;
     if (entree != g_der_entree || !piece_actuelle(&piece)) return 0xFFFFFFFFu;
-    for (k = 0; k < g_nb_test_ennemi; k++) {
-        const TestEnnemi *t = &g_test_ennemi[k];
+    n = ennemi_de_la_seed(piece, type, anim, &de_seed);
+    for (k = 0; k < g_nb_test_ennemi + n; k++) {       /* les essais de randomizer.ini passent avant la seed */
+        const TestEnnemi *t = k < g_nb_test_ennemi ? &g_test_ennemi[k] : &de_seed;
+        if (k >= g_nb_test_ennemi) goto trouve;
         if (!t->toutes_pieces && t->piece != piece) continue;
         if (!t->tous_numeros && t->indice != (t->par_drapeau ? g_der_drapeau : g_der_indice)) continue;
         /* même type : rien à faire, sauf si une animation est demandée (essai 20 du 19/12/2026 : zombie -> zombie qui
          * se relève, ignoré parce que le type ne changeait pas) */
         if (t->type == type && !t->anim && t->octet35 == SANS_OCTET) return 0xFFFFFFFFu;
+    trouve:
         *(DWORD *)(c->Esp + 4) = t->type;              /* type, variante, animation (arguments de +7EF00) */
         /* variante non donnée : on garde celle d'origine si le type ne change pas (essai 32 du 19/12/2026 : zombie
          * changé d'apparence parce que la variante passait à 0), sinon 0 */
@@ -4266,6 +4417,8 @@ static DWORD remplacer_ennemi(CONTEXT *c)              /* gestionnaire d'excepti
             }
         }
         if (t->avec_pos && lisible((void *)(entree + 0x10), 12, 1)) memcpy((void *)(entree + 0x10), t->pos, 12);
+        if (t->anim == 15 && t->octet35 == 0x20 && lisible((void *)(entree + 0x10), 12, 0))
+            noter_corps_pose(piece, (const float *)(entree + 0x10));
         if (retour == BASE_JEU + 0x7F108u) c->Edi = t->type; else c->Ebp = t->type;
         return type;
     }
@@ -4314,17 +4467,40 @@ static int sons_forces(DWORD *type)                  /* gestionnaire d'exception
 {
     DWORD piece;
     int k;
-    if (!g_nb_sons || !piece_actuelle(&piece)) return 0;
-    for (k = 0; k < g_nb_sons; k++)
-        if (g_sons_piece[k] == piece) {
-            g_sons_force_de = *type;
-            g_sons_force_vers = g_sons_type[k];
-            g_sons_force_piece = piece;
-            *type = g_sons_type[k];
-            InterlockedIncrement(&g_sons_force_n);
-            return 1;
-        }
+    if ((!g_nb_sons && !g_nb_sons_seed) || !piece_actuelle(&piece)) return 0;
+    for (k = 0; k < g_nb_sons + g_nb_sons_seed; k++) {
+        int essai = k < g_nb_sons, i = k - g_nb_sons;
+        DWORD vers = essai ? g_sons_type[k] : g_sons_seed[i].type;
+        if ((essai ? g_sons_piece[k] : g_sons_seed[i].piece) != piece) continue;
+        if (!essai && (g_releve || g_coupe || !bonne_difficulte())) return 0;
+        g_sons_force_de = *type;
+        g_sons_force_vers = vers;
+        g_sons_force_piece = piece;
+        *type = vers;
+        InterlockedIncrement(&g_sons_force_n);
+        return 1;
+    }
     return 0;
+}
+
+/* Fichiers des ennemis (bouton « Extraire » de l'application) : sans eux, une pièce qui charge un ennemi qui n'y est pas
+ * d'origine ferait planter le jeu. S'il en manque, les ennemis de la seed sont ignorés. */
+static void verifier_ennemis_seed(void)
+{
+    static const char *temoins[] = { "em00\\em00", "em01\\em01", "em06\\em06a", "em07\\em07", "em10\\em10",
+                                     "em15\\em15", "em20\\em20" };
+    char chemin[MAX_PATH + 64];
+    int i;
+    for (i = 0; i < (int)(sizeof temoins / sizeof temoins[0]); i++) {
+        _snprintf(chemin, sizeof chemin, "%snativePC\\model\\em\\%s.mod", g_dossier, temoins[i]);
+        if (GetFileAttributesA(chemin) == INVALID_FILE_ATTRIBUTES) {
+            journal("Ennemis aleatoires ignores : fichiers des ennemis absents du jeu (%s).", temoins[i]);
+            g_nb_ennemis_seed = g_nb_sons_seed = 0;
+            return;
+        }
+    }
+    journal("Ennemis aleatoires : %d ennemi(s) a remplacer, sons de %d piece(s), reveil des Crimson couches : %d sur 100.",
+            g_nb_ennemis_seed, g_nb_sons_seed, g_seed_reveil);
 }
 
 static void lire_test_sons(const char *texte)
@@ -4444,9 +4620,9 @@ static void ecrire_ennemis_vus(void)
             journal("Ennemi cree\tpiece=%X\tentree_adr=%08lX\ttype=%lX\tvariante=%lu\tanim=%lu\tetat=%lu\tappel=bhd.exe+%lX%s",
                     v->piece, (unsigned long)v->adr, (unsigned long)v->type, (unsigned long)v->variante,
                     (unsigned long)v->anim, (unsigned long)v->etat, (unsigned long)(v->retour - BASE_JEU),
-                    v->avant != 0xFFFFFFFFu ? "\tREMPLACE (TestEnnemi)" : "");
+                    v->avant != 0xFFFFFFFFu ? "\tREMPLACE" : "");
             if (v->avant != 0xFFFFFFFFu)
-                journal("TestEnnemi : piece %X, ennemi de type %lX remplace par le type %lX.", v->piece,
+                journal("Ennemi : piece %X, ennemi de type %lX remplace par le type %lX.", v->piece,
                         (unsigned long)v->avant, (unsigned long)v->type);
         }
         InterlockedIncrement(&g_ev_lu);
@@ -5564,7 +5740,7 @@ static DWORD WINAPI surveillance(LPVOID inutile)
     if (g_placard && poser_int3(ADR_PLACARD, g_placard_attendu, sizeof g_placard_attendu, &g_placard_pose, 1,
                                 "bhd.exe+A48FB"))
         journal("Cle du placard : point d'arret pose en bhd.exe+A48FB (porte de la salle des costumes).");
-    if (g_releve || g_test_ennemis || g_nb_test_ennemi) {
+    if (g_releve || g_test_ennemis || g_nb_test_ennemi || g_nb_ennemis_seed) {
         int n = poser_int3(ADR_ENNEMI_E1, g_ennemi_e1_attendu, sizeof g_ennemi_e1_attendu, &g_ennemi_e1_pose, 1,
                            "bhd.exe+7F056")
               + poser_int3(ADR_ENNEMI_E2, g_ennemi_e2_attendu, sizeof g_ennemi_e2_attendu, &g_ennemi_e2_pose, 1,
@@ -5573,10 +5749,9 @@ static DWORD WINAPI surveillance(LPVOID inutile)
                            "bhd.exe+7F3A4")
               + poser_int3(ADR_ENNEMI_CREE, g_ennemi_cree_attendu, sizeof g_ennemi_cree_attendu, &g_ennemi_cree_pose,
                            1, "bhd.exe+7EF00");
-        journal("Releve des ennemis : %d point(s) d'arret pose(s) sur 4 (bhd.exe+7F056, +7F206, +7F3A4, +7EF00 ; rien "
-                "n'est modifie).", n);
+        journal("Releve des ennemis : %d point(s) d'arret pose(s) sur 4 (bhd.exe+7F056, +7F206, +7F3A4, +7EF00).", n);
     }
-    if (g_nb_sons) {
+    if (g_nb_sons || g_nb_sons_seed) {
         int a, b;
         g_adr_sons_piece = chercher_code(g_sons_piece_motif, sizeof g_sons_piece_motif);
         g_adr_sons_type = chercher_code(g_sons_type_motif, sizeof g_sons_type_motif);
@@ -5651,17 +5826,18 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         if (g_malle_dev && !g_ap) malle_dev_tour();
         if (g_nb || g_ap) regler_forest();
         if (g_releve || g_test_ennemis || g_nb_test_porte) ecrire_portes_vues();
-        if (g_releve || g_test_ennemis || g_nb_test_ennemi) ecrire_ennemis_vus();
+        if (g_releve || g_test_ennemis || g_nb_test_ennemi || g_nb_ennemis_seed) ecrire_ennemis_vus();
         {
             static LONG vus;
             if (g_sons_force_n != vus) {
                 vus = g_sons_force_n;
-                journal("TestEnnemiSons : piece %lX, sons du type %lX charges a la place du type %lX.",
+                journal("Sons des ennemis : piece %lX, sons du type %lX charges a la place du type %lX.",
                         (unsigned long)g_sons_force_piece, (unsigned long)g_sons_force_vers,
                         (unsigned long)g_sons_force_de);
             }
         }
         if (g_releve || g_test_ennemis) releve_portes_tour();
+        reveil_passage();
         if (g_test_ennemis) { recherche_periodique(); photo_unites(); reveil_touche(); }
         /* Inventaire et malle de départ : vérifiés à chaque tour (4 fois par seconde), pour modifier la nouvelle partie
          * pendant son chargement, AVANT l'apparition du joueur (test du 21/11/2026 : après 4 s, Chris tenait déjà le
@@ -6118,6 +6294,7 @@ static void demarrer(void)
     g_releve = GetPrivateProfileIntA("Randomizer", "Releve", 0, ini);
     g_test_ennemis = GetPrivateProfileIntA("Randomizer", "TestEnnemis", 0, ini);
     g_malle_dev = GetPrivateProfileIntA("Randomizer", "MalleDev", 0, ini);
+    g_reveil_crimson = GetPrivateProfileIntA("Randomizer", "ReveilCrimson", -1, ini);
     /* PasserIntro=1 : option Qualité de vie de l'appli (18/12/2026) ; TestPasserIntro = ancien nom de l'essai */
     g_passer_intro = GetPrivateProfileIntA("Randomizer", "PasserIntro", 0, ini) ||
                      GetPrivateProfileIntA("Randomizer", "TestPasserIntro", 0, ini);
@@ -6191,9 +6368,11 @@ static void demarrer(void)
         if (g_difficulte >= 0)
             journal("Seed faite pour la difficulte %s (%ld) : elle ne s'applique que dans cette difficulte.",
                     g_noms_difficulte[g_difficulte], g_difficulte);
+        if (g_nb_ennemis_seed) verifier_ennemis_seed();
         if (g_seed_passer_intro)
             journal("Seed : introduction passee (portes aleatoires) dans les parties de la seed.");
     }
+    if (g_reveil_crimson < 0) g_reveil_crimson = g_nb_ennemis_seed ? g_seed_reveil : 0;   /* ReveilCrimson absent */
     if (g_nb == 0 && g_nb_examens == 0 && g_nb_malle == 0 && g_nb_inv == 0 && g_depart_id == 0 &&
         !g_diagnostic && !g_releve && !g_test_ennemis && !g_nb_test_ennemi && !g_nb_sons && !g_malle_dev && !g_nb_test_porte && !g_passer_intro && !g_passer_ouverture && !g_limite_images) return;
     /* Objets examinés : relevé (pour connaître leurs ids), diagnostic, ou seed qui en remplace. Examens=0 dans

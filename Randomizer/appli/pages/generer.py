@@ -66,7 +66,7 @@ class Generer(Page):
                 self._regrouper(cle)
                 continue
             if cle in ALPHA:                               # ennemis et portes : en alpha (Jojo, 18/12/2026)
-                Texte(carte.corps, P, t("note_alpha"), fg=C["danger"], taille=10, gras=True).pack(
+                Texte(carte.corps, P, t("note_alpha_ennemis" if cle == "carte_ennemis" else "note_alpha"), fg=C["danger"], taille=10, gras=True).pack(
                     fill="x", padx=18, pady=(10, 2))
             for i, o in enumerate(options):
                 self.ligne_option(carte.corps, o, premiere=i == 0)
@@ -346,6 +346,8 @@ class Generer(Page):
             Texte(cadre, P, t("note_armes_bonus"), fg=C["doux"], taille=10).pack(fill="x", pady=(4, 0))
         elif nom == "ennemis":
             Texte(cadre, P, t("note_ennemis_types"), fg=C["doux"], taille=10).pack(fill="x", pady=(4, 0))
+            Texte(cadre, P, t("note_ennemis_provisoire"), fg=C["ambre"], taille=10).pack(
+                fill="x", pady=(4, 0))
 
     @staticmethod
     def _deplier(sous, var):

@@ -46,6 +46,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))   # textes.py, même av
 from textes import tr, Msg, rendre  # noqa: E402
 from noms_objets import nom_officiel  # noqa: E402
 import logique_cles  # noqa: E402
+import melange_ennemis  # noqa: E402
 
 FICHIER_PAR_DEFAUT = "donnees_randomizer_RE1.xlsx"
 
@@ -82,10 +83,11 @@ IDS_ARMES = {i for _, i, _ in ARMES if i is not None}
 # (clé du nom dans textes.py, id, quantité) : Samurai Edge, lance-roquettes illimité
 ARMES_BONUS = [("arme_bonus_samurai", 5, 15), ("arme_bonus_roquettes", 14, 4)]
 IDS_ARMES_BONUS = {i for _, i, _ in ARMES_BONUS}
-# Ennemis aléatoires (à venir) : familles que le joueur choisit de mélanger (Jojo, 18/12/2026). Types du jeu (table
+# Ennemis aléatoires (melange_ennemis.py) : familles que le joueur choisit de mélanger (Jojo, 18/12/2026). Types du jeu (table
 # en 0xC2F17C, onglet « Types d'ennemis » du tableur). Les boss ne sont jamais mélangés ; Tyrant phase 1 (0x31) vérifié
 # comme ennemi ordinaire le 17/12/2026 (meurt aux armes normales).
-ENNEMIS_CHOIX = [("ennemi_zombies", "zombies", (0x14, 0x15, 0x16, 0x20)), ("ennemi_chiens", "chiens", (0x09,)),
+ENNEMIS_CHOIX = [("ennemi_zombies", "zombies", (0x14, 0x15, 0x16, 0x20)),
+                 ("ennemi_crimson", "crimson", (0x22,)), ("ennemi_chiens", "chiens", (0x09,)),
                  ("ennemi_corbeaux", "corbeaux", (0x0A,)), ("ennemi_hunters", "hunters", (0x0F,)),
                  ("ennemi_chimeres", "chimeres", (0x10,)), ("ennemi_araignees", "araignees", (0x18,)),
                  ("ennemi_requins", "requins", (0x1B, 0x1C)), ("ennemi_tyrant", "tyrant", (0x31,))]
@@ -691,7 +693,10 @@ def lignes_spoiler(sortie, langue="fr"):
              nom_objet(r["ancien"]["id"], langue) + _fois(r["ancien"], langue),
              nom_objet(r["nouveau"]["id"], langue) + _fois(r["nouveau"], langue),
              categorie_objet(r["nouveau"]["id"]))
-            for r in sorted(sortie["remplacements"], key=lambda x: (x["piece"], x.get("case", 0)))]
+            for r in sorted(sortie["remplacements"], key=lambda x: (x["piece"], x.get("case", 0)))] + [
+        (piece, nom, ", ".join(tr(f"ennemi_{f}", langue) + (f" x{n}" if n > 1 else "") for f, n in avant.items()),
+         tr(f"ennemi_{apres}", langue), "ennemi")
+        for piece, nom, avant, apres in melange_ennemis.resume_pieces(sortie.get("ennemis"))]
 
 
 # Indices (onglet « Indices », 27/11/2026, idée du joueur) : zones d'après le début du nom de la pièce
@@ -911,7 +916,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
              gourde_remplie=False, fusees_aleatoires=False, capsule_pleine=False, sans_logique=False, embleme_dore=False,
              fin_garantie=False, vieilles_choisies=None, bouteilles_aleatoires=False, bouteilles_avant_plante=False,
              lance_flammes_aleatoire=False, autodefense_depart=False, forest=False, passer_intro=False,
-             avancer=None):
+             avancer=None, ennemis=None):
     """Génère une seed et écrit ses fichiers. Partagé par la ligne de commande et l'application.
     Renvoie True si tout s'est bien passé. langue : langue des messages et du spoiler (textes.py).
     dire_spoiler : si donné, reçoit le contenu de la seed (dictionnaire du fichier .json, à afficher avec
@@ -949,6 +954,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     bouteilles_aleatoires / bouteilles_avant_plante (Jill, 04/12/2026) : les 4 bouteilles vides du V-JOLT (409) sont
     mélangées comme des objets ordinaires / placées par la logique sur des emplacements qu'on ramasse avant d'entrer
     dans la salle de la Plante 42 (40C). La seconde suffit (elle mélange aussi).
+    ennemis : familles d'ennemis à mélanger (ENNEMIS_CHOIX ; None ou vide = ennemis d'origine), en ALPHA.
     une_fois_de_plus : partie « Une fois de plus » (jeu déjà terminé) : le jeu met la clé du placard en case 1 de la
     malle, le contenu de départ est donc décalé d'une case (hypothèse du 22/11/2026, à confirmer en jeu)."""
     avancer = avancer or (lambda etape, fraction: None)   # suivi : (« lecture » | « melange » | « fin », 0 à 1)
@@ -1060,6 +1066,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     if capsule_pleine:
         remplir_capsule(resultat, emplacements)
 
+    tirage = melange_ennemis.tirer(fichier, personnage, difficulte, graine, ennemis) if ennemis else None
     sortie = {
         "version_jeu": {"taille_bhd_exe": 9640360,
                         "sha256": "39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A"},
@@ -1090,6 +1097,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
                                       "gourde_aleatoire": bool(gourde_aleatoire),
                                       "gourde_remplie": bool(gourde_remplie),
                                       "objets_logique": sorted(ids_logique)},
+        **({"ennemis": tirage} if tirage else {}),
         "depart": depart,
         "remplacements": resultat,
         "laisses": len(emplacements) - len(resultat),
@@ -1119,7 +1127,9 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
            # zombie Forest (bonus One Dangerous Zombie) : retiré par la DLL sauf « forest = 1 » (18/12/2026)
            f"  forest = {1 if forest else 0},",
            # introduction passée (scènes marquées comme vues) : imposé par les portes aléatoires (18/12/2026)
-           *([ "  passer_intro = 1,"] if passer_intro else []), "  remplacements = {"]
+           *([ "  passer_intro = 1,"] if passer_intro else []),
+           # ennemis aléatoires (22/12/2026) : lignes ignorées par les DLL plus anciennes
+           *melange_ennemis.lignes_lua(tirage), "  remplacements = {"]
     posees = [r for r in resultat if r["piece"] not in PIECES_SPECIALES and not r.get("examen")
               and not r.get("mobile")]
     inventaire = sorted((r for r in resultat if r["piece"] == PIECE_INVENTAIRE), key=lambda r: r["case"])

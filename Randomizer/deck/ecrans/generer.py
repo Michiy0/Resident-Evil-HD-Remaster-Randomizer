@@ -233,9 +233,10 @@ class Generer(Page):
 
     def _option(self, o):
         m, t = self.m, self.appli.t
+        a_venir = o.a_venir or o.fichiers_ennemis   # pas encore d'extraction des fichiers des ennemis ici
         note = (lambda: t("note_arme_depart_jill" if m.personnage.get() == "Jill" else "note_arme_depart")) \
-            if o.var == "arme_depart" else ((lambda: t(o.note)) if o.note and not o.a_venir else None)
-        texte = (lambda: t(o.texte) + (f"  · {t('a_venir')}" if o.a_venir else ""))
+            if o.var == "arme_depart" else ((lambda: t(o.note)) if o.note and not a_venir else None)
+        texte = (lambda: t(o.texte) + (f"  · {t('a_venir')}" if a_venir else ""))
         return Interrupteur(texte, m.vars[o.var].get, lambda v, n=o.var: self._regler(n, v), note=note,
                             actif=lambda: m.disponible(o.var), ton=o.ton,
                             si=lambda: not o.perso or o.perso == m.personnage.get())

@@ -115,6 +115,21 @@ T = {
     'qdv_note_passer_intro': ("Nouvelle partie, avec Chris comme avec Jill : les scènes de l'introduction dans le manoir (zombie du couloir, disparition de Wesker, et Barry pour Jill) sont considérées comme vues. Jill reçoit aussi son crochet. Les cinématiques d'arrivée se jouent encore. Toujours actif avec les portes aléatoires.", "New game, with Chris as well as Jill: the introduction scenes in the mansion (the corridor zombie, Wesker's disappearance, and Barry for Jill) count as already seen. Jill also gets her lock pick. The arrival cutscenes still play. Always on with random doors.", 'ニューゲーム時、クリスでもジルでも、洋館の導入シーン（廊下のゾンビ、ウェスカーの失踪、ジルの場合はバリー）を見たことになります。ジルはピッキングツールも受け取ります。到着時のムービーは再生されます。ランダムドアでは常に有効です。', 'Nueva partida, tanto con Chris como con Jill: las escenas de introducción de la mansión (el zombi del pasillo, la desaparición de Wesker y Barry en el caso de Jill) cuentan como vistas. Jill también recibe su ganzúa. Las cinemáticas de llegada se siguen reproduciendo. Siempre activo con las puertas aleatorias.', 'Novo jogo, tanto com Chris quanto com Jill: as cenas de introdução da mansão (o zumbi do corredor, o sumiço de Wesker e Barry no caso de Jill) contam como vistas. Jill também recebe sua gazua. As cinemáticas de chegada ainda são exibidas. Sempre ativo com as portas aleatórias.', 'Новая игра, как за Криса, так и за Джилл: вступительные сцены в особняке (зомби в коридоре, исчезновение Вескера и Барри у Джилл) считаются просмотренными. Джилл также получает отмычку. Ролики прибытия всё ещё показываются. Всегда включено при случайных дверях.', '新游戏时，无论克里斯还是吉尔：洋馆中的开场剧情（走廊里的丧尸、威斯克失踪，以及吉尔线的巴里）都视为已看过。吉尔还会获得开锁工具。抵达时的过场动画仍会播放。开启随机门时始终生效。'),
     'note_portes_intro': ("L'introduction est passée d'office : ses scènes bloquent les portes du hall, de la Dining Room et du couloir. Ainsi, ces portes peuvent être mélangées comme les autres.", 'The introduction is skipped automatically: its scenes lock the doors of the main hall, the dining room and the corridor. This way, those doors can be shuffled like the others.', 'イントロは自動でスキップされます。イントロのシーンはホール、食堂、廊下の扉をふさぐため、スキップすることでこれらの扉も他と同じように入れ替えられます。', 'La introducción se salta automáticamente: sus escenas bloquean las puertas del vestíbulo, del comedor y del pasillo. Así, esas puertas pueden mezclarse como las demás.', 'A introdução é pulada automaticamente: suas cenas bloqueiam as portas do saguão, da sala de jantar e do corredor. Assim, essas portas podem ser embaralhadas como as outras.', 'Вступление пропускается автоматически: его сцены блокируют двери холла, столовой и коридора. Так эти двери можно перемешивать, как и остальные.', '开场会自动跳过：开场剧情会锁住大厅、餐厅和走廊的门。跳过后，这些门就能和其他门一样被打乱。'),
     "ennemi_zombies": ('Zombies', 'Zombies', 'ゾンビ', 'Zombis', 'Zumbis', 'Зомби', '丧尸'),
+    "ennemi_crimson": ("Crimson Heads", "Crimson Heads", "クリムゾン・ヘッド", "Crimson Heads", "Crimson Heads",
+                       "Красноголовые", "血腥丧尸"),
+    "note_ennemis_provisoire": (
+        "Provisoire en Débutant (Chris et Jill), et en Facile et Expert avec Chris : les ennemis n'y sont pas "
+        "encore relevés, la seed suit le relevé d'une difficulté proche.",
+        "Provisional on Very Easy (Chris and Jill), and on Easy and Hard with Chris: enemies are not surveyed there yet, "
+        "so the seed uses the survey of a similar difficulty.",
+        "ベリーイージー（クリス・ジル）と、クリスのイージー・ハードは暫定版です。敵の調査がまだのため、近い難易度のデータを使います。",
+        "Provisional en Muy fácil (Chris y Jill), y en Fácil y Difícil con Chris: allí los enemigos aún no se han "
+        "registrado y la seed usa los datos de una dificultad parecida.",
+        "Provisório no Muito fácil (Chris e Jill) e no Fácil e Difícil com Chris: os inimigos ainda não foram "
+        "registrados ali, e a seed usa os dados de uma dificuldade parecida.",
+        "Временно на «Очень легко» (Крис и Джилл), а также на «Легко» и «Сложно» с Крисом: враги там ещё не записаны, "
+        "поэтому сид использует данные близкой сложности.",
+        "非常简单（克里斯和吉尔）以及克里斯的简单、困难为暂定版：这些难度的敌人尚未记录，种子使用相近难度的数据。"),
     "ennemi_chiens": ('Chiens (Cerberus)', 'Dogs (Cerberus)', 'ケルベロス', 'Perros (Cerberus)', 'Cães (Cerberus)', 'Собаки (Цербер)', '地狱犬'),
     "ennemi_corbeaux": ('Corbeaux', 'Crows', 'カラス', 'Cuervos', 'Corvos', 'Вороны', '乌鸦'),
     "ennemi_hunters": ('Hunters', 'Hunters', 'ハンター', 'Hunters', 'Hunters', 'Охотники', '猎杀者'),
@@ -1054,6 +1069,7 @@ T = {
                       "Красящие ленты", "色带"),
     "legende_defense": ("Objets de défense", "Defense items", "防御アイテム", "Objetos de defensa",
                         "Itens de defesa", "Предметы защиты", "防御道具"),
+    "legende_ennemi": ("Ennemis", "Enemies", "敵", "Enemigos", "Inimigos", "Враги", "敌人"),
     "legende_meme": ("Resté à sa place", "Left in place", "元の場所のまま", "Sin cambiar de sitio",
                      "Ficou no lugar", "Остался на месте", "未移动"),
     "gen_munition": ("({n} munition)", "({n} round)", "（弾数 {n}）", "({n} bala)", "({n} bala)",
@@ -1540,6 +1556,12 @@ ALLEMAND_ITALIEN = {
     'qdv_note_passer_intro': ('Neues Spiel, mit Chris wie mit Jill: Die Einleitungsszenen im Herrenhaus (der Zombie im Flur, Weskers Verschwinden und bei Jill Barry) gelten als gesehen. Jill erhält außerdem ihren Dietrich. Die Ankunftssequenzen laufen weiterhin. Mit zufälligen Türen immer aktiv.', 'Nuova partita, sia con Chris sia con Jill: le scene introduttive nella villa (lo zombi del corridoio, la scomparsa di Wesker e, per Jill, Barry) contano come già viste. Jill riceve anche il grimaldello. I filmati di arrivo vengono ancora riprodotti. Sempre attivo con le porte casuali.'),
     'note_portes_intro': ('Die Einleitung wird automatisch übersprungen: Ihre Szenen blockieren die Türen der Eingangshalle, des Speisesaals und des Flurs. So können diese Türen wie die anderen gemischt werden.', "L'introduzione viene saltata automaticamente: le sue scene bloccano le porte dell'atrio, della sala da pranzo e del corridoio. Così queste porte possono essere mescolate come le altre."),
     'ennemi_zombies': ('Zombies', 'Zombi'),
+    'ennemi_crimson': ('Crimson Heads', 'Crimson Heads'),
+    'note_ennemis_provisoire': (
+        'Vorläufig auf Sehr leicht (Chris und Jill) sowie auf Leicht und Schwer mit Chris: Die Gegner sind dort noch '
+        'nicht erfasst, der Seed nutzt die Daten eines ähnlichen Schwierigkeitsgrads.',
+        'Provvisorio a Molto facile (Chris e Jill) e a Facile e Difficile con Chris: lì i nemici non sono ancora stati '
+        'rilevati, il seed usa i dati di una difficoltà simile.'),
     'ennemi_chiens': ('Hunde (Cerberus)', 'Cani (Cerberus)'),
     'ennemi_corbeaux': ('Krähen', 'Corvi'),
     'ennemi_hunters': ('Hunter', 'Hunter'),
@@ -2121,6 +2143,7 @@ ALLEMAND_ITALIEN.update({
     "legende_munitions": ("Munition", "Munizioni"),
     "legende_ruban": ("Farbbänder", "Nastri inchiostrati"),
     "legende_defense": ("Verteidigungsgegenstände", "Oggetti di difesa"),
+    "legende_ennemi": ("Gegner", "Nemici"),
     "legende_meme": ("Am Platz geblieben", "Rimasto al suo posto"),
     "gen_munition": ("({n} Schuss)", "({n} colpo)"),
     "gen_munitions": ("({n} Schuss)", "({n} colpi)"),
@@ -4056,6 +4079,14 @@ ALLEMAND_ITALIEN.update({
 })
 # ennemis et portes en alpha (18/12/2026)
 T.update({
+    "note_alpha_ennemis": (
+        "ALPHA : première version, à tester. Fais une nouvelle partie et garde plusieurs sauvegardes.",
+        "ALPHA: first version, for testing. Start a new game and keep several saves.",
+        "アルファ版：最初のテスト版です。ニューゲームで始め、セーブデータを複数残してください。",
+        "ALFA: primera versión, para probar. Empieza una partida nueva y guarda en varias ranuras.",
+        "ALFA: primeira versão, para testes. Comece um novo jogo e mantenha vários saves.",
+        "АЛЬФА: первая версия для проверки. Начните новую игру и храните несколько сохранений.",
+        "ALPHA：首个测试版本。请开始新游戏并保留多个存档。"),
     "note_alpha": ("ALPHA : en cours de développement, pas stable, pas jouable pour l'instant.",
                    "ALPHA: in development, not stable, not playable for now.",
                    "アルファ版：開発中のため不安定で、現時点ではプレイできません。",
@@ -4065,6 +4096,9 @@ T.update({
                    "ALPHA：开发中，不稳定，暂时无法游玩。"),
 })
 ALLEMAND_ITALIEN.update({
+    "note_alpha_ennemis": (
+        "ALPHA: erste Version zum Testen. Starte ein neues Spiel und behalte mehrere Spielstände.",
+        "ALPHA: prima versione, da provare. Inizia una nuova partita e tieni più salvataggi."),
     "note_alpha": ("ALPHA: in Entwicklung, nicht stabil, vorerst nicht spielbar.",
                    "ALPHA: in sviluppo, non stabile, per ora non giocabile."),
 })

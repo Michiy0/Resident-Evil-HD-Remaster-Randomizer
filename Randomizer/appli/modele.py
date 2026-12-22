@@ -81,7 +81,7 @@ SECTIONS = {
         Option("capsule", "capsule_pleine", "note_capsule_pleine", "danger", yaml="full_capsule")],
     "carte_fun": [
         Option("armes_bonus", "armes_bonus", "note_armes_bonus_fun", liste="bonus")],
-    "carte_ennemis": [Option("ennemis", "ennemis_aleatoires", "note_ennemis_fichiers", a_venir=True,
+    "carte_ennemis": [Option("ennemis", "ennemis_aleatoires", "note_ennemis_fichiers",
                              fichiers_ennemis=True, liste="ennemis")],
     "carte_portes": [Option("portes", "portes_aleatoires", "note_portes", a_venir=True)],
 }
@@ -244,7 +244,9 @@ class Modele:
                  vieilles_choisies={p for p, b in self.vieilles_cochees.items() if b.get()},
                  enigmes_choisies=self.enigmes_choisies(),
                  armes_bonus={i for i, b in self.bonus_coches.items() if b.get()}
-                 if self.vars["armes_bonus"].get() else set())
+                 if self.vars["armes_bonus"].get() else set(),
+                 ennemis={i for i, b in self.ennemis_coches.items() if b.get()}
+                 if self.vars["ennemis"].get() and self.disponible("ennemis") else None)
         return a
 
     def probleme_archipelago(self):
