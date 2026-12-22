@@ -11,7 +11,12 @@ Règles (essais en jeu du 17 au 22/12/2026) :
 - pièce qui garde des ennemis d'origine : elle ne reçoit que des familles qui y sont déjà (ou des Crimson Heads à la
   place de ses zombies) ;
 - Crimson Heads : debout (animation 10) ou couchés (animation 15 + octet 0x20), réveillés au passage du joueur ;
-- chimères : seulement dans des pièces de plain-pied ; Tyrant : une pièce avec un seul ennemi."""
+- chimères : seulement dans des pièces de plain-pied ; araignées : pas dans les pièces trop petites ; Tyrant : une pièce avec un seul ennemi ;
+- serpents et abeilles : seulement placés, ceux d'origine restent ;
+- Lisa : invincible, à esquiver ; très rare, une seule par seed, dans une pièce avec un seul ennemi ; celles des
+  scènes restent à leur place ;
+- zombies : une apparence par pièce (manoir, cimetière, labo), aussi pour les zombies d'origine quand toute la pièce
+  peut changer ; Forest rare, un seul par seed, seul dans sa pièce, jamais sur le balcon."""
 import random
 
 from openpyxl import load_workbook
@@ -27,7 +32,15 @@ FAMILLES = {
     "araignees": ((0x18,), 0x18, (0,), 2, 0x18),
     "requins": ((0x1B, 0x1C), 0x1B, (0,), .5, None),
     "tyrant": ((0x31,), 0x31, (0,), .5, None),
+    "serpents": ((0x0B,), 0x0B, (0, 1), 2, 0x0B),
+    "abeilles": ((0x0C,), 0x0C, (0,), 1.5, 0x0C),
+    "lisa": ((0x13,), 0x13, (0,), 0, 0x13),                             # poids 0 : tirée à part (CHANCE_LISA)
 }
+# Apparences des zombies posés : (type, variantes, sons), poids. Toutes essayées en jeu le 19/12/2026.
+APPARENCES = [((0x14, (0, 1, 2), 0x14), 4), ((0x15, (9,), 0x15), 2), ((0x16, (7,), 0x16), 1), ((0x1F, (8,), 0x1F), 1)]
+FOREST = (0x21, (3,), 0x21)    # version normale, pas celle du bonus
+CHANCE_FOREST, SANS_FOREST = .1, {"203"}            # par pièce à un seul ennemi qui reçoit des zombies
+CHANCE_LISA = .25              # par seed
 FAMILLE_DU_TYPE = {t: f for f, v in FAMILLES.items() for t in v[0]}
 SOURCES = ("zombies", "chiens", "hunters", "chimeres", "araignees")      # familles qui peuvent être remplacées
 PERSONNAGES = {0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x30}                      # pas des ennemis
@@ -42,8 +55,15 @@ RELEVE_PROVISOIRE = {("Chris", "Très facile"): "Normal", ("Chris", "Facile"): "
 PIECES_EXCLUES = {"103", "106", "107", "114", "30C"}
 # Pièces de plain-pied, plafond ordinaire : chimères possibles
 PIECES_PLATES = {"204", "20D", "20E", "20F", "213", "21B", "401", "406"}
+# Trop petites pour une araignée : coincée entre les murs dans la 406 (Nefer, 22/12/2026) ; 401 aussi petite.
+# La 111 est assez grande (Jojo, 23/12/2026)
+PIECES_ETROITES = {"401", "406"}
 # Fausse porte : on entend un Crimson Head debout avant d'entrer ; seulement couchés
 PIECES_SANS_DEBOUT = {"111"}
+# Un zombie d'origine arrive par la porte quand on allume la lumière (événement absent des relevés, Jojo, 22/12/2026) :
+# c'est celui de la 20E, qui est alors vide.
+RESTENT_AUSSI = {"20F": "zombies"}
+SANS_LISA = {"20E"}
 REVEIL_CRIMSON = 75            # chance sur 100, à chaque visite, qu'un corps couché se relève au passage du joueur
 PART_COUCHES = .6              # Crimson Heads couchés ; les autres sont debout
 PART_ANCIEN = .12
@@ -99,18 +119,29 @@ def tirer(chemin, personnage, difficulte, graine, choisis=None):
             p["melanges"].append((drapeau, type_, famille))
         elif not (famille == "zombies" and anims <= {9, 14}):       # cadavre inerte : sans effet sur la pièce
             p["restent"].add(famille or "autre")
+    for piece, famille in RESTENT_AUSSI.items():
+        if piece in pieces:
+            pieces[piece]["restent"].add(famille)
     hasard = random.Random(f"{graine}-ennemis")
     ennemis, sons = [], []
+    lisa, forest_place = None, False
+    if "lisa" in choisis:
+        seules = [k for k, p in sorted(pieces.items()) if len(p["melanges"]) == 1 and not p["restent"]
+                 and k not in SANS_LISA]
+        if seules and hasard.random() < CHANCE_LISA:
+            lisa = hasard.choice(seules)
     for piece, p in sorted(pieces.items()):
         if not p["melanges"]:
             continue
         natives, libre = {f for *_, f in p["melanges"]}, not p["restent"]
         possibles = []
         for famille in FAMILLES:
-            if famille not in choisis:
+            if famille not in choisis or famille == "lisa":
                 continue
             if libre:
                 if famille == "chimeres" and piece not in PIECES_PLATES:
+                    continue
+                if famille == "araignees" and piece in PIECES_ETROITES:
                     continue
                 if famille == "tyrant" and len(p["melanges"]) > 1:
                     continue
@@ -120,17 +151,28 @@ def tirer(chemin, personnage, difficulte, graine, choisis=None):
             elif famille not in natives | p["restent"] or famille not in ("zombies", "hunters"):
                 continue
             possibles.append(famille)
+        if piece == lisa:
+            possibles = ["lisa"]
         if not possibles:
             continue
-        famille = hasard.choices(possibles, [FAMILLES[f][3] for f in possibles])[0]
+        famille = hasard.choices(possibles, [FAMILLES[f][3] or 1 for f in possibles])[0]
         _, type_pose, variantes, _, banque = FAMILLES[famille]
         # sons partagés avec un ennemi qui reste (chiens, corbeaux…) : on ne change que les zombies d'origine
         partage = bool(p["restent"] - {"zombies", "hunters"})
-        if famille == "zombies" and any(t == 0x20 for _, t, _ in p["melanges"]):
-            type_pose, variantes, banque = 0x20, (0, 1, 5), 0x20    # comme les zombies déjà dans la pièce
+        ordinaire = True                                     # les zombies d'origine restent comme ils sont
+        if famille == "zombies":
+            if any(t == 0x20 for _, t, _ in p["melanges"]):
+                type_pose, variantes, banque = 0x20, (0, 1, 5), 0x20    # comme les zombies déjà dans la pièce
+            if libre:
+                apparence = hasard.choices(*zip(*APPARENCES))[0]
+                if (not forest_place and len(p["melanges"]) == 1 and piece not in SANS_FOREST
+                        and hasard.random() < CHANCE_FOREST):
+                    apparence, forest_place = FOREST, True
+                if apparence[0] != 0x14:
+                    (type_pose, variantes, banque), ordinaire = apparence, False
         ancien_place, change = False, False
         for drapeau, type_, origine in p["melanges"]:
-            if origine == famille or (partage and famille in ("zombies", "crimson") and origine != "zombies"):
+            if (origine == famille and ordinaire) or (partage and famille in ("zombies", "crimson") and origine != "zombies"):
                 continue
             e = {"piece": piece, "nom": p["nom"], "drapeau": drapeau, "ancien": type_, "type": type_pose,
                  "variante": hasard.choice(variantes), "anim": 0, "octet": None, "avant": origine, "apres": famille}
@@ -168,4 +210,5 @@ def resume_pieces(tirage):
     for e in (tirage or {}).get("ennemis", ()):
         r = pieces.setdefault(e["piece"], (e["piece"], e["nom"], {}, e["apres"]))
         r[2][e["avant"]] = r[2].get(e["avant"], 0) + 1
-    return [pieces[k] for k in sorted(pieces)]
+    # zombies qui ne changent que d'apparence : rien à annoncer
+    return [pieces[k] for k in sorted(pieces) if set(pieces[k][2]) != {pieces[k][3]}]

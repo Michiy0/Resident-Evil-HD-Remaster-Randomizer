@@ -170,7 +170,7 @@ Percentage of rooms surveyed in a **new game**, for each character and difficult
 | Jill | Normal | 118/118 (100%) | 0 | 258 |
 | Jill | Hard | 118/118 (100%) | 0 | 263 |
 
-Bonus weapons: 2/2 identified. Updated 2026-12-22.
+Bonus weapons: 2/2 identified. Updated 2026-12-23.
 
 </details>
 

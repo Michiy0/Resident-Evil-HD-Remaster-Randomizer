@@ -4457,6 +4457,21 @@ static DWORD chercher_code(const BYTE *motif, DWORD n)   /* première occurrence
     return 0;
 }
 static volatile LONG g_sons_piece_pose, g_sons_type_pose;
+
+/* Forest muet (essai de Jojo, Small Dinning Room, 22/12/2026). Pour un zombie, le jeu (bhd.exe+4E0E7A du vidage) prend
+ * le cri n° N ou N + 0x40 selon que le numéro de l'ennemi [+0x156C] est pair ou impair : deux jeux de cris. La banque
+ * de Forest (em17, type 0x21) n'a que le premier : un Forest sur deux était muet. L'instruction (test octet [edi+0x156C],1)
+ * est refaite avec « pair » quand la banque chargée ([ecx+0x5C700]) est celle de Forest. */
+static const BYTE g_sons_cri_motif[18] = { 0x83, 0xB9, 0x00, 0xC7, 0x05, 0x00, 0x17, 0x74, 0x09, 0xF6, 0x87, 0x6C, 0x15, 0x00,
+                                           0x00, 0x01, 0xEB, 0x18 };
+static const BYTE g_sons_cri_attendu[7] = { 0xF6, 0x87, 0x6C, 0x15, 0x00, 0x00, 0x01 };
+static DWORD g_adr_sons_cri;
+static volatile LONG g_sons_cri_pose;
+
+static int cri_impair(DWORD gestion, DWORD ennemi)     /* gestionnaire d'exceptions */
+{
+    return *(DWORD *)(gestion + 0x5C700) != 0x21 && (*(BYTE *)(ennemi + 0x156C) & 1);
+}
 #define MAX_TEST_SONS 24
 static DWORD g_sons_piece[MAX_TEST_SONS], g_sons_type[MAX_TEST_SONS];
 static int g_nb_sons;
@@ -4488,7 +4503,8 @@ static int sons_forces(DWORD *type)                  /* gestionnaire d'exception
 static void verifier_ennemis_seed(void)
 {
     static const char *temoins[] = { "em00\\em00", "em01\\em01", "em06\\em06a", "em07\\em07", "em10\\em10",
-                                     "em15\\em15", "em20\\em20" };
+                                     "em15\\em15", "em20\\em20", "em02\\em02a", "em03\\em03", "em0a\\em0a", "em11\\em11",
+                                     "em16\\em16", "em17\\em17" };
     char chemin[MAX_PATH + 64];
     int i;
     for (i = 0; i < (int)(sizeof temoins / sizeof temoins[0]); i++) {
@@ -5295,6 +5311,13 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
         c->Eip = ADR_SONS_TYPE + 4;
         return EXCEPTION_CONTINUE_EXECUTION;
     }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT && g_adr_sons_cri &&
+        (DWORD)ep->ExceptionRecord->ExceptionAddress == g_adr_sons_cri) {
+        c->EFlags &= ~0x8C5u;                    /* l'instruction remplacée : test (OF, SF, ZF, PF, CF ; seul ZF est lu) */
+        if (!cri_impair(c->Ecx, c->Edi)) c->EFlags |= 0x44u;
+        c->Eip = g_adr_sons_cri + 7;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
     if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
         (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_PORTE_COPIE) {
         if (g_porte_copie_pose) porte_copiee(c);
@@ -5764,6 +5787,16 @@ static DWORD WINAPI surveillance(LPVOID inutile)
                            "bhd.exe+4E2E70");
         journal("TestEnnemiSons : point d'arret bhd.exe+4E2F3A %s, bhd.exe+4E2E70 %s.", a ? "pose" : "NON pose",
                 b ? "pose" : "NON pose");
+        for (a = 0, b = 0; a < g_nb_sons; a++) b |= g_sons_type[a] == 0x21;
+        for (a = 0; a < g_nb_sons_seed; a++) b |= g_sons_seed[a].type == 0x21;
+        if (b) {                                       /* seulement si Forest est dans la seed ou dans un essai */
+            DWORD m = chercher_code(g_sons_cri_motif, sizeof g_sons_cri_motif);
+            g_adr_sons_cri = m ? m + 9 : 0;
+            a = m && poser_int3(g_adr_sons_cri, g_sons_cri_attendu, sizeof g_sons_cri_attendu, &g_sons_cri_pose, 1,
+                                "bhd.exe+4E0E7A");
+            journal("Cris de Forest : point d'arret bhd.exe+%lX %s.", (unsigned long)(m ? g_adr_sons_cri - BASE_JEU : 0),
+                    a ? "pose" : "NON pose");
+        }
     }
     if ((g_releve || g_test_ennemis || g_nb_test_porte) &&
         poser_int3(ADR_PORTE_COPIE, g_porte_copie_attendu, sizeof g_porte_copie_attendu, &g_porte_copie_pose, 1,
@@ -5790,6 +5823,8 @@ static DWORD WINAPI surveillance(LPVOID inutile)
                 poser_int3(ADR_SONS_PIECE, g_sons_piece_attendu, sizeof g_sons_piece_attendu, &g_sons_piece_pose, 0, "");
             if (g_sons_type_pose)
                 poser_int3(ADR_SONS_TYPE, g_sons_type_attendu, sizeof g_sons_type_attendu, &g_sons_type_pose, 0, "");
+            if (g_sons_cri_pose)
+                poser_int3(g_adr_sons_cri, g_sons_cri_attendu, sizeof g_sons_cri_attendu, &g_sons_cri_pose, 0, "");
             if (g_ennemi_e1_pose)
                 poser_int3(ADR_ENNEMI_E1, g_ennemi_e1_attendu, sizeof g_ennemi_e1_attendu, &g_ennemi_e1_pose, 0, "");
             if (g_ennemi_e2_pose)

@@ -137,7 +137,13 @@ T = {
     "ennemi_araignees": ('Araignées', 'Spiders', '毒グモ', 'Arañas', 'Aranhas', 'Пауки', '毒蜘蛛'),
     "ennemi_requins": ('Requins', 'Sharks', 'サメ', 'Tiburones', 'Tubarões', 'Акулы', '鲨鱼'),
     "ennemi_tyrant": ('Tyrant (1re forme)', 'Tyrant (first form)', 'タイラント（第1形態）', 'Tyrant (primera forma)', 'Tyrant (primeira forma)', 'Тиран (первая форма)', '暴君（第一形态）'),
-    "note_ennemis_types": ("Coché : ce type d'ennemi est mélangé (il peut être remplacé et en remplacer un autre). Décoché : il reste à sa place. Les boss ne sont jamais mélangés.", 'Checked: this enemy type is shuffled (it can be replaced and can replace another). Unchecked: it stays in place. Bosses are never shuffled.', 'チェックした敵は入れ替えの対象になります（置き換えられ、他の敵の代わりにもなります）。チェックなしの敵はそのままです。ボスは入れ替わりません。', 'Marcado: este tipo de enemigo se mezcla (puede ser sustituido y sustituir a otro). Sin marcar: se queda en su sitio. Los jefes nunca se mezclan.', 'Marcado: este tipo de inimigo é embaralhado (pode ser substituído e substituir outro). Desmarcado: fica no lugar. Os chefes nunca são embaralhados.', 'Отмечено: этот тип врагов перемешивается (его могут заменить, и он может заменить другого). Не отмечено: остаётся на месте. Боссы никогда не перемешиваются.', '勾选：该类敌人会被打乱（可被替换，也可替换其他敌人）。不勾选：保持原位。头目永远不会被打乱。'),
+    "ennemi_serpents": ("Serpents", "Snakes", "ヘビ", "Serpientes", "Cobras", "Змеи", "毒蛇"),
+    "ennemi_abeilles": ("Abeilles", "Bees", "ハチ", "Abejas", "Abelhas", "Пчёлы", "蜜蜂"),
+    "ennemi_lisa": ("Lisa Trevor (très rare)", "Lisa Trevor (very rare)",
+                    "リサ・トレヴァー（ごくまれ）", "Lisa Trevor (muy rara)",
+                    "Lisa Trevor (muito rara)", "Лиза Тревор (очень редко)",
+                    "丽莎·特雷沃（极罕见）"),
+    "note_ennemis_types": ("Coché : ce type d'ennemi est mélangé (il peut être remplacé et en remplacer un autre). Décoché : il reste à sa place. Les boss du jeu restent à leur place.", 'Checked: this enemy type is shuffled (it can be replaced and can replace another). Unchecked: it stays in place. The bosses of the game stay in place.', 'チェックした敵は入れ替えの対象になります（置き換えられ、他の敵の代わりにもなります）。チェックなしの敵はそのままです。ゲーム本来のボスはそのままです。', 'Marcado: este tipo de enemigo se mezcla (puede ser sustituido y sustituir a otro). Sin marcar: se queda en su sitio. Los jefes del juego se quedan en su sitio.', 'Marcado: este tipo de inimigo é embaralhado (pode ser substituído e substituir outro). Desmarcado: fica no lugar. Os chefes do jogo ficam no lugar.', 'Отмечено: этот тип врагов перемешивается (его могут заменить, и он может заменить другого). Не отмечено: остаётся на месте. Боссы игры остаются на своих местах.', '勾选：该类敌人会被打乱（可被替换，也可替换其他敌人）。不勾选：保持原位。游戏原有的头目保持原位。'),
     "col_lieu": ("Lieu", "Location", "場所", "Lugar", "Local", "Место", "地点"),
     "alerte_proton": (
         "Tu utilises la version Windows avec Proton. Sur Steam Deck (ou Linux), télécharge plutôt la version Linux "
@@ -1569,7 +1575,10 @@ ALLEMAND_ITALIEN = {
     'ennemi_araignees': ('Spinnen', 'Ragni'),
     'ennemi_requins': ('Haie', 'Squali'),
     'ennemi_tyrant': ('Tyrant (erste Form)', 'Tyrant (prima forma)'),
-    'note_ennemis_types': ('Angehakt: Dieser Gegnertyp wird gemischt (er kann ersetzt werden und einen anderen ersetzen). Nicht angehakt: Er bleibt an seinem Platz. Bosse werden nie gemischt.', 'Spuntato: questo tipo di nemico viene mescolato (può essere sostituito e sostituirne un altro). Non spuntato: resta al suo posto. I boss non vengono mai mescolati.'),
+    'ennemi_serpents': ('Schlangen', 'Serpenti'),
+    'ennemi_abeilles': ('Bienen', 'Api'),
+    'ennemi_lisa': ('Lisa Trevor (sehr selten)', 'Lisa Trevor (molto rara)'),
+    'note_ennemis_types': ('Angehakt: Dieser Gegnertyp wird gemischt (er kann ersetzt werden und einen anderen ersetzen). Nicht angehakt: Er bleibt an seinem Platz. Die Bosse des Spiels bleiben an ihrem Platz.', 'Spuntato: questo tipo di nemico viene mescolato (può essere sostituito e sostituirne un altro). Non spuntato: resta al suo posto. I boss del gioco restano al loro posto.'),
     'alerte_proton': ('Du verwendest die Windows-Version mit Proton. Lade auf dem Steam Deck (oder unter Linux) lieber '
                       'die Linux-Version herunter (Datei …-linux.tar.gz): Sie ist dafür gemacht.',
                       'Stai usando la versione Windows con Proton. Su Steam Deck (o Linux), scarica invece la versione '

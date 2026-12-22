@@ -90,7 +90,9 @@ ENNEMIS_CHOIX = [("ennemi_zombies", "zombies", (0x14, 0x15, 0x16, 0x20)),
                  ("ennemi_crimson", "crimson", (0x22,)), ("ennemi_chiens", "chiens", (0x09,)),
                  ("ennemi_corbeaux", "corbeaux", (0x0A,)), ("ennemi_hunters", "hunters", (0x0F,)),
                  ("ennemi_chimeres", "chimeres", (0x10,)), ("ennemi_araignees", "araignees", (0x18,)),
-                 ("ennemi_requins", "requins", (0x1B, 0x1C)), ("ennemi_tyrant", "tyrant", (0x31,))]
+                 ("ennemi_requins", "requins", (0x1B, 0x1C)), ("ennemi_tyrant", "tyrant", (0x31,)),
+                 ("ennemi_serpents", "serpents", (0x0B,)), ("ennemi_abeilles", "abeilles", (0x0C,)),
+                 ("ennemi_lisa", "lisa", (0x13,))]
 
 # Emplacements « dans un mécanisme » : le jeu y place l'objet à un point caché dans le décor, seul le modèle d'origine
 # dépasse. Le nouvel objet visible par terre est remonté de y (cm). (pièce, id d'origine) -> y. Réglé en jeu :
@@ -695,7 +697,8 @@ def lignes_spoiler(sortie, langue="fr"):
              categorie_objet(r["nouveau"]["id"]))
             for r in sorted(sortie["remplacements"], key=lambda x: (x["piece"], x.get("case", 0)))] + [
         (piece, nom, ", ".join(tr(f"ennemi_{f}", langue) + (f" x{n}" if n > 1 else "") for f, n in avant.items()),
-         tr(f"ennemi_{apres}", langue), "ennemi")
+         tr(f"ennemi_{apres}", langue).split(" (")[0].split("（")[0] if apres == "lisa"
+         else tr(f"ennemi_{apres}", langue), "ennemi")
         for piece, nom, avant, apres in melange_ennemis.resume_pieces(sortie.get("ennemis"))]
 
 
