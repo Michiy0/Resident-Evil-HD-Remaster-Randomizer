@@ -1,5 +1,5 @@
-"""Aider le projet : le mode relevé, puis l'avancement des relevés en dessous, sur toute la largeur. Les crédits ont leur propre
-page (credits.py)."""
+"""Aider le projet : le mode relevé et les liens. Les barres d'avancement ont été retirées (Jojo, 22/12/2026 : tous les
+relevés d'objets sont faits) ; le mode relevé reste, il peut encore servir. Les crédits ont leur propre page (credits.py)."""
 import tkinter as tk
 import webbrowser
 
@@ -39,7 +39,7 @@ class Projet(Page):
         self.note_seed.pack_forget()
         self._apres_ligne = ligne
         Texte(r.corps, P, t("releve_prevention"), fg=C["ambre"], taille=9).pack(fill="x")
-        for etape in ("etape1", "etape2", "etape3", "etape4", "releve_saccade"):
+        for etape in ("etape1", "etape2", "etape3", "etape4", "etape5", "releve_saccade"):
             Texte(r.corps, P, t(etape), fg=C["discret"], taille=9).pack(fill="x", pady=1)
         b = Flux(r.corps)
         b.pack(fill="x", pady=(12, 0))
@@ -50,20 +50,6 @@ class Projet(Page):
         # page de dons (Jojo, 18/12/2026)
         Bouton(b, P, t("soutenir_kofi"), lambda: webbrowser.open(systeme.URL_KOFI), icone_="cafe")
         b.placer()
-
-        droite = tk.Frame(c, bg=C["fond"])
-        droite.grid(row=1, column=0, sticky="nsew", pady=(16, 0))      # sous le mode relevé (Jojo, 12/12/2026)
-        a = Carte(droite, P, t("carte_avancement"))
-        a.pack(fill="x")
-        self.toile = tk.Canvas(a.corps, bg=C["panneau"], highlightthickness=0, height=300)
-        self.toile.pack(fill="x")
-        self.note_av = Texte(a.corps, P, "", fg=C["discret"], taille=9)
-        self.note_av.pack(fill="x", pady=(6, 0))
-        self.avancement = getattr(self.app, "_avancement", None)
-        self.toile.bind("<Configure>", lambda _: self.dessiner())
-        if self.avancement is None:
-            self.app.executer(self.calculer, self.calcule)
-
 
     # ------------------------------------------------------------------ relevé
     def etat_change(self, e):
@@ -108,61 +94,6 @@ class Projet(Page):
         if not j.exists():
             return self.app.toast(self.t("pas_de_journal"), "alerte")
         systeme.montrer_fichier(j) if emplacement else systeme.ouvrir(j)
-
-    # ------------------------------------------------------------------ avancement
-    @staticmethod
-    def calculer():
-        import progression
-        return progression.calculer(systeme.ressource("donnees_randomizer_RE1.xlsx"))
-
-    def calcule(self, r):
-        if isinstance(r, Exception):
-            self.note_av.configure(text=self.t("avancement_indispo", e=r))
-            return
-        self.avancement = self.app._avancement = r
-        self.dessiner()
-
-    def dessiner(self):
-        t, P, toile, res = self.t, self.P, self.toile, self.avancement
-        toile.delete("all")
-        if not res:
-            toile.create_text(0, 14, text=self.t("recherche_jeu"), anchor="w", fill=C["discret"], font=P(9))
-            return
-        larg = max(toile.winfo_width(), 400)
-        xb, xp = 170, larg - 120
-        lb = max(xp - xb - 16, 60)
-        total, y = res["total_pieces"] or 1, 12
-
-        def barre(y, plein, pale):
-            toile.create_rectangle(xb, y - 4, xb + lb, y + 4, fill=C["carte"], outline="")
-            if pale > 0:
-                toile.create_rectangle(xb, y - 4, xb + max(round(lb * (plein + pale)), 4), y + 4,
-                                       fill=C["accent_fond"], outline="")
-            if plein > 0:
-                toile.create_rectangle(xb, y - 4, xb + max(round(lb * plein), 4), y + 4, fill=C["accent"], outline="")
-        avant = None
-        for (perso, diff), s in res["scenarios"].items():
-            if avant and perso != avant:
-                y += 6
-            if perso != avant:
-                toile.create_text(0, y, text=perso, anchor="w", fill=C["texte"], font=P(10, "bold"))
-            avant = perso
-            toile.create_text(62, y, text=t(f"diff_{diff}"), anchor="w", fill=C["doux"], font=P(9))
-            barre(y, s["completes"] / total, s["visitees"] / total)
-            toile.create_text(xp, y, text=f"{round(100 * s['completes'] / total)} %", anchor="w", fill=C["texte"],
-                              font=P(10, "bold"))
-            toile.create_text(xp + 46, y, text=f"{s['completes']}/{res['total_pieces']}", anchor="w",
-                              fill=C["discret"], font=P(8))
-            y += 22                     # lignes resserrées : la page tient sans défiler en 1480×820
-        y += 4
-        toile.create_text(0, y, text=t("armes_bonus"), anchor="w", fill=C["texte"], font=P(10, "bold"))
-        if res["bonus_total"]:
-            barre(y, res["bonus_connus"] / res["bonus_total"], 0)
-            toile.create_text(xp, y, text=f"{res['bonus_connus']}/{res['bonus_total']}", anchor="w",
-                              fill=C["texte"], font=P(10, "bold"))
-        toile.configure(height=y + 10)
-        self.note_av.configure(text=t("note_avancement", total=res["total_pieces"], version=systeme.VERSION))
-
 
 
 PAGE = Projet

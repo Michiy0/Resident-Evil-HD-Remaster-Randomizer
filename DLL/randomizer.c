@@ -157,6 +157,7 @@ static DWORD g_fenetre_debut, g_fenetre_compte, g_messages;
 /* Messages affichés par-dessus l'image du jeu (messages_jeu.c, Archipelago, 07/12/2026). */
 typedef void (*FonctionJournal)(const char *fmt, ...);
 int  messages_demarrer(const char *dossier, FonctionJournal noter);
+void messages_limiter_images(int ips);
 void messages_ajouter(const char *utf8);
 /* Messages en jeu de la DLL traduits (09/12/2026) : randomizer_ap_textes.txt, écrit par le client Archipelago dans la
  * langue de l'application (« clé<TAB>texte », UTF-8) ; à défaut, le texte français. */
@@ -183,6 +184,7 @@ static const char *texte_jeu(const char *cle, const char *defaut)
 void messages_lire_fichier(void);
 void messages_bilan(LONG *present, LONG *present_chaine, LONG *fin_scene);
 static int g_messages_jeu;               /* MessagesJeu=1 dans randomizer.ini */
+static int g_limite_images;              /* LimiteImages=90 : images par seconde au plus (0 = pas de limite) */
 
 /* ------------------------------------------------------------------ journal */
 
@@ -779,8 +781,7 @@ static void traiter_objet(DWORD structure)
             if (g_ap && !e->id && g_id_modele[i]) return;
             if (lisible((void *)(structure + 0x34), 4, 1)) {
                 *(volatile DWORD *)(structure + 0x34) = (e->id << 16) | (e->qte & 0xFFFF);
-                if (g_messages < 500) {
-                    g_messages++;
+                {   /* toujours noté (22/12/2026) : la limite commune de 500 cachait les ramassages d'une longue partie */
                     journal("Piece %X : objet remplace par id %lu (quantite %lu)",
                             piece, (unsigned long)e->id, (unsigned long)e->qte);
                 }
@@ -1376,6 +1377,51 @@ static void noter_modele_remplace(DWORD modele)
             g_taille_adr[k] = modele;
             return;
         }
+}
+
+/* Tombe de droite (Small Headstone Area 312 ; Nefer, 28/11 et 22/12/2026) : les objets mis à la place des symboles de
+ * la lune, du soleil et de l'étoile restaient affichés une fois ramassés (impossibles à reprendre), jusqu'à la sortie de
+ * la pièce. Leur modèle est noté à sa création (bhd.exe+81A89) ; dès que le jeu note l'objet comme pris (drapeau
+ * (3, 0x6E à 0x70)), son affichage est coupé : bit 8 de [modèle+0x10], celui que le jeu éteint lui-même
+ * (bhd.exe+76149) pour cacher le personnage pendant un gros plan. Rien n'est détruit. */
+#define PIECE_TOMBE 0x312
+typedef struct { volatile DWORD modele; DWORD obj, id, evt; int note; } ModeleTombe;
+static ModeleTombe g_tombe[3];
+
+static void noter_modele_tombe(DWORD modele, DWORD id, DWORD obj, DWORD evt)     /* gestionnaire d'exceptions */
+{
+    ModeleTombe *t;
+    if (obj < 0x6E || obj > 0x70) return;
+    t = &g_tombe[obj - 0x6E];
+    t->modele = 0;
+    t->obj = obj; t->id = id; t->evt = evt; t->note = 0;
+    t->modele = modele;
+}
+
+static void cacher_modeles_tombe(DWORD piece, DWORD scene)
+{
+    DWORD g3;
+    int k;
+    if (piece != PIECE_TOMBE) { for (k = 0; k < 3; k++) g_tombe[k].modele = 0; return; }
+    if (!scene || !lisible((void *)(scene + 0x1F8 + 0xF0), 4, 0)) return;
+    g3 = *(DWORD *)(scene + 0x1F8 + 0xF0);                   /* drapeaux (3, 0x60) à (3, 0x7F) */
+    for (k = 0; k < 3; k++) {
+        ModeleTombe *t = &g_tombe[k];
+        DWORD m = t->modele;
+        if (!m || !(g3 & (1u << (t->obj & 31)))) continue;
+        /* toujours ce modèle-là ? (mémoire rendue ou réutilisée : on l'oublie) */
+        if (!lisible((void *)m, 0x14C0, 1) || *(DWORD *)(m + 0x14B0) != t->id || *(DWORD *)(m + 0x14B8) != t->obj) {
+            t->modele = 0;
+            continue;
+        }
+        if (!(*(volatile DWORD *)(m + 0x10) & 8u)) continue;
+        *(volatile DWORD *)(m + 0x10) &= ~8u;
+        if (!t->note) {
+            t->note = 1;
+            journal("Piece 312 : modele de l'objet pris (evenement %lu, id %lu) encore la, cache (etat %lX).",
+                    (unsigned long)t->evt, (unsigned long)t->id, (unsigned long)*(DWORD *)(m + 0x0C));
+        }
+    }
 }
 
 static void remettre_tailles(void)
@@ -3589,6 +3635,29 @@ static volatile LONG g_np_armes_jill_pose;
 static const BYTE g_nouvelle_partie_attendu[7] = { 0x53, 0x8B, 0x1D, 0x90, 0x91, 0xC1, 0x00 };
 static volatile LONG g_nouvelle_partie_pose, g_nouvelle_partie_vue;
 
+/* Cachette du bar (10F, emblème doré ; Nefer, 22/12/2026, seed 553174) : poser l'emblème doré sur la cheminée de la
+ * salle à manger (105) allume le drapeau (1, 0x40) (bhd.exe+1FB0B9), et l'événement de la cachette (bhd.exe+20B780)
+ * ne fait alors plus rien : l'énigme est finie. Emblème doré mélangé : on peut l'avoir trouvé ailleurs et posé AVANT
+ * d'ouvrir la cachette, dont l'objet restait visible mais impossible à prendre. Point d'arrêt sur le test du drapeau
+ * (bhd.exe+20B798 : test al,al ; je +20B7A4) : ignoré tant que la cachette n'est pas finie, c'est-à-dire tant que
+ * l'objet n'est pas pris (3, 0x87) ou que l'emblème n'y est pas posé ((3, 0x86) éteint = posé). Sans ce 2e cas, on
+ * serait enfermé : la pose de l'emblème, qui rouvre le mur, passe par le même test. */
+#define ADR_CACHETTE       (BASE_JEU + 0x20B798u)
+#define ADR_CACHETTE_FINIE (BASE_JEU + 0x20B79Cu)
+#define ADR_CACHETTE_SUITE (BASE_JEU + 0x20B7A4u)
+static const BYTE g_cachette_attendu[8] = { 0x84, 0xC0, 0x74, 0x08, 0x8B, 0x06, 0x8B, 0xCE };
+static volatile LONG g_cachette_pose, g_cachette_vue;
+
+static int cachette_a_finir(void)
+{
+    DWORD scene, g3;
+    if (!lisible((void *)ADR_SCENE, 4, 0) || !(scene = *(DWORD *)ADR_SCENE)) return 0;
+    if (!lisible((void *)(scene + 0x1F8 + 0xF4), 4, 0)) return 0;
+    g3 = *(DWORD *)(scene + 0x1F8 + 0xF4);                   /* drapeaux (3, 0x80) à (3, 0x9F) */
+    return !(g3 & 0x80u) || (g3 & 0x40u);
+}
+
+static const Examen *chercher_examen(DWORD piece, DWORD id);
 static int poser_examen(int poser)
 {
     int ok = poser_int3(ADR_EXAMEN, g_examen_attendu, sizeof g_examen_attendu, &g_examen_pose, poser,
@@ -3596,6 +3665,9 @@ static int poser_examen(int poser)
     /* l'aperçu ne sert qu'aux remplacements : inutile en simple relevé */
     if (!poser || (ok && g_nb_examens > 0))
         poser_int3(ADR_APERCU, g_apercu_attendu, sizeof g_apercu_attendu, &g_apercu_pose, poser, "bhd.exe+148ECC");
+    if (!poser || (ok && chercher_examen(0x10F, 70)))
+        poser_int3(ADR_CACHETTE, g_cachette_attendu, sizeof g_cachette_attendu, &g_cachette_pose, poser,
+                   "bhd.exe+20B798");
     return ok;
 }
 
@@ -4019,10 +4091,11 @@ static void reveil_touche(void)
                 /* essai 2 (19/12) : relevé mais plus une cible. Photo après notre réveil comparée à celle de l'essence :
                  * restaient « couchés » [+0x13B0] et [+0x13B8] (0x80000000 -> 0) et [+0x1684..+0x168C]
                  * (-1, 2, 1 en flottants -> 0) ; le reste ne diffère que par les liens vers les flammes. */
-                if (lisible((void *)(c[0] + 0x13B0), 0x0C, 1)) {
-                    *(DWORD *)(c[0] + 0x13B0) = 0;
-                    *(DWORD *)(c[0] + 0x13B8) = 0;
-                }
+                /* essai 3 (19/12) : [+0x13B0] = mode de collision DEMANDÉ, [+0x13B8] = mode ACTUEL ; le jeu (bhd.exe+2815AA,
+                 * 281C39) charge la collision (sous-objet [+0xFC8], visée et coups) quand ils diffèrent, puis recopie.
+                 * Mettre les deux à 0 faisait croire au jeu que c'était déjà fait : plus jamais touchable. On ne change
+                 * que le mode demandé, comme l'essence (0x80000000 -> 0). */
+                if (lisible((void *)(c[0] + 0x13B0), 4, 1)) *(DWORD *)(c[0] + 0x13B0) = 0;
                 if (lisible((void *)(c[0] + 0x1684), 0x0C, 1)) memset((void *)(c[0] + 0x1684), 0, 0x0C);
                 InterlockedExchange((LONG *)&etat[1], 8);
                 nb++;
@@ -5077,6 +5150,11 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
     if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
         (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_SPAWN_OBJ) {
         if (g_spawn_obj_pose && c->Eax && InterlockedExchange(&g_placement_remplace, 0)) noter_modele_remplace(c->Eax);
+        if (g_spawn_obj_pose && c->Eax && lisible((void *)(c->Ebp + 0x18), 8, 0)) {   /* tombe de droite (312) */
+            DWORD piece = 0;
+            if (piece_actuelle(&piece) && piece == PIECE_TOMBE)
+                noter_modele_tombe(c->Eax, c->Edi, *(DWORD *)(c->Ebp + 0x18), *(DWORD *)(c->Ebp + 0x1C));
+        }
         {
             /* Objets qui tournaient comme les logos (plante verte, gourde : Jojo, partie AP du 13/12/2026) : tout modèle
              * créé dans les 5 s près d'un logo était candidat. Ici (bhd.exe+81A89, dans SpawnItem), EDI = id de
@@ -5146,6 +5224,17 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
         c->Esp -= 4;                           /* l'instruction remplacée : push esi */
         *(DWORD *)c->Esp = c->Esi;
         c->Eip = ADR_MALLE_OBJET + 1;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
+        (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_CACHETTE) {
+        int finie = (c->Eax & 0xFF) != 0;      /* les instructions remplacées : test al,al ; je bhd.exe+20B7A4 */
+        if (finie && !g_coupe && bonne_difficulte() && cachette_a_finir()) {
+            finie = 0;
+            if (InterlockedExchange(&g_cachette_vue, 1) == 0)
+                journal("Cachette du bar : embleme dore deja pose sur la cheminee, la cachette reste utilisable.");
+        }
+        c->Eip = finie ? ADR_CACHETTE_FINIE : ADR_CACHETTE_SUITE;
         return EXCEPTION_CONTINUE_EXECUTION;
     }
     if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
@@ -5722,6 +5811,10 @@ static DWORD WINAPI surveillance(LPVOID inutile)
             poser_int3(ADR_SPAWN_OBJ, g_spawn_obj_attendu, sizeof g_spawn_obj_attendu, &g_spawn_obj_pose, 1,
                        "bhd.exe+81A89");
         if (g_visible) remettre_tailles();
+        if (g_visible) {                                    /* tombe de droite (312) : objets pris encore affichés */
+            DWORD piece = 0, scene = lisible((void *)ADR_SCENE, 4, 0) ? *(DWORD *)ADR_SCENE : 0;
+            if (piece_actuelle(&piece)) cacher_modeles_tombe(piece, scene);
+        }
         if (g_test_placement) copier_modeles_notes();
         if (g_visible && !g_coupe && bonne_difficulte()) mettre_a_jour_evenements();
         if (g_messages_jeu) {
@@ -5979,7 +6072,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.12.6 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.13 : demarrage");
     AddVectoredExceptionHandler(0, noter_plantage);  /* en dernier : nos points d'arrêt passent avant */
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,
@@ -6050,6 +6143,14 @@ static void demarrer(void)
      * MessagesJeu=0 pour les couper */
     g_messages_jeu = GetPrivateProfileIntA("Randomizer", "MessagesJeu", 1, ini);
     if (g_messages_jeu) journal("MessagesJeu actif : messages lus dans randomizer_messages.txt.");
+    /* Limite d'images par seconde (onglet Qualité de vie) : passe par le même branchement que les messages */
+    g_limite_images = GetPrivateProfileIntA("Randomizer", "LimiteImages", 0, ini);
+    if (g_limite_images < 20 || g_limite_images > 500) g_limite_images = 0;
+    if (g_limite_images) {
+        g_messages_jeu = 1;
+        messages_limiter_images(g_limite_images);
+        journal("LimiteImages actif : %d images par seconde au plus.", g_limite_images);
+    }
     g_test_malle = GetPrivateProfileIntA("Randomizer", "TestMalle", 0, ini);
     if (g_test_malle) journal("TestMalle : la structure de partie sera copiee au debut de la partie.");
     g_test_marque = GetPrivateProfileIntA("Randomizer", "TestMarque", 0, ini);
@@ -6082,7 +6183,7 @@ static void demarrer(void)
     if (!charger_seed(chemin_seed)) {
         journal("Seed introuvable : %s. Le jeu tourne sans randomizer%s.", chemin_seed,
                 g_diagnostic || g_releve ? " (releve ou diagnostic seul)" : "");
-        if (!g_diagnostic && !g_releve && !g_test_ennemis && !g_nb_test_ennemi && !g_nb_sons && !g_malle_dev && !g_nb_test_porte && !g_passer_intro && !g_passer_ouverture) return;
+        if (!g_diagnostic && !g_releve && !g_test_ennemis && !g_nb_test_ennemi && !g_nb_sons && !g_malle_dev && !g_nb_test_porte && !g_passer_intro && !g_passer_ouverture && !g_limite_images) return;
     } else {
         journal("Seed %ld chargee : %d emplacements, %d objet(s) examine(s), %d case(s) de malle, armes aleatoires : %s. "
                 "Fichier : %s", g_graine, g_nb, g_nb_examens, g_nb_malle,
@@ -6094,7 +6195,7 @@ static void demarrer(void)
             journal("Seed : introduction passee (portes aleatoires) dans les parties de la seed.");
     }
     if (g_nb == 0 && g_nb_examens == 0 && g_nb_malle == 0 && g_nb_inv == 0 && g_depart_id == 0 &&
-        !g_diagnostic && !g_releve && !g_test_ennemis && !g_nb_test_ennemi && !g_nb_sons && !g_malle_dev && !g_nb_test_porte && !g_passer_intro && !g_passer_ouverture) return;
+        !g_diagnostic && !g_releve && !g_test_ennemis && !g_nb_test_ennemi && !g_nb_sons && !g_malle_dev && !g_nb_test_porte && !g_passer_intro && !g_passer_ouverture && !g_limite_images) return;
     /* Objets examinés : relevé (pour connaître leurs ids), diagnostic, ou seed qui en remplace. Examens=0 dans
      * randomizer.ini désactive ce point d'arrêt. */
     g_examens_voulus = GetPrivateProfileIntA("Randomizer", "Examens", 1, ini)

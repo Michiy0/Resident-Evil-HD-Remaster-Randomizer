@@ -22,6 +22,8 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
@@ -99,6 +101,28 @@ def _info(rel):
     return None
 
 
+# GitHub accepte 60 demandes par heure et par connexion : au-delà, il refuse (403 ou 429) jusqu'à une heure donnée.
+# Ce n'est pas une panne de connexion (Jojo, 22/12/2026) : heure du prochain essai possible, 0 sinon.
+limite_jusqu_a = 0.0
+
+
+def _heure_limite(e):
+    """Heure (time.time) à laquelle GitHub acceptera de nouveau, ou 0 si l'erreur n'est pas cette limite."""
+    if not isinstance(e, urllib.error.HTTPError) or e.code not in (403, 429):
+        return 0.0
+    maintenant = time.time()
+    try:
+        if e.headers.get("Retry-After"):
+            fin = maintenant + int(e.headers["Retry-After"])
+        elif e.headers.get("X-RateLimit-Remaining") == "0":
+            fin = float(e.headers["X-RateLimit-Reset"])
+        else:
+            return 0.0
+    except (KeyError, TypeError, ValueError):
+        return 0.0
+    return min(max(fin, maintenant + 60), maintenant + 3700)      # horloge du PC fausse : au plus une heure
+
+
 def chercher_tout(version_locale, delai=6):
     """(Jojo, 06/12/2026) Une seule demande à GitHub. Renvoie None (hors ligne…) ou
     {"stable": infos de la version stable plus récente ou None, "test": infos de la version la plus récente,
@@ -106,11 +130,14 @@ def chercher_tout(version_locale, delai=6):
     test}. Les brouillons sont toujours ignorés."""
     if os.environ.get("RANDOMIZER_SANS_MAJ"):
         return None
+    global limite_jusqu_a
     try:
         with _ouvrir(API, delai) as r:
             versions = json.load(r)
-    except Exception:
+    except Exception as e:
+        limite_jusqu_a = _heure_limite(e)
         return None
+    limite_jusqu_a = 0.0
     versions = [v for v in versions if isinstance(v, dict) and not v.get("draft")
                 and version_vers_tuple(v.get("tag_name"))]
     locale = version_vers_tuple(version_locale)

@@ -3,7 +3,7 @@
 # pour la NOUVELLE appli (point d'entrée : lancer.pyw, paquet appli/). Équivalent de Randomizer/construire_linux.sh.
 # Prérequis une seule fois (Ubuntu / WSL) :
 #   sudo apt install python3 python3-venv python3-tk gcc-mingw-w64-i686
-# Le script crée son propre environnement Python (openpyxl, pyinstaller) dans ~/.randomizer-venv.
+# Le script crée son propre environnement Python (openpyxl, pyinstaller, numpy) dans ~/.randomizer-venv.
 # Fonctionne là où il est posé : dans prototype_appli/ (fichiers de Randomizer/ à côté) ou dans Randomizer/.
 set -e
 cd "$(dirname "$0")"
@@ -14,10 +14,10 @@ if [ -f ../Randomizer/generateur_seed.py ]; then RES="$(cd ../Randomizer && pwd)
 [ -f "$RES/icone.png" ] || python3 "$RES/creer_icone.py"
 
 VENV="$HOME/.randomizer-venv"
-if [ ! -x "$VENV/bin/python" ]; then
-    python3 -m venv "$VENV"
-    "$VENV/bin/pip" install --quiet openpyxl pyinstaller
-fi
+[ -x "$VENV/bin/python" ] || python3 -m venv "$VENV"
+# toujours vérifié, même si l'environnement existe déjà ; numpy : modèle au sol Archipelago (modele_archipelago.py)
+"$VENV/bin/pip" install --quiet openpyxl pyinstaller numpy
+"$VENV/bin/python" -c "import numpy, openpyxl"
 
 "$VENV/bin/python" -m PyInstaller --noconfirm --clean --onefile --windowed --name "Resident Evil HD Remaster Randomizer" \
     --paths "$RES" --collect-submodules appli \

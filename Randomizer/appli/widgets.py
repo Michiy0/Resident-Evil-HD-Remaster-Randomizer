@@ -309,30 +309,60 @@ def image_case(taille, fond, etat):
     return img
 
 
+def image_rond(taille, fond, couleur, plein):
+    """Rond de choix dessiné et lissé (Jojo, 22/12/2026 : les ◉ / ○ de la police étaient crénelés et mal remplis) :
+    disque entièrement plein (choisi) ou simple cercle."""
+    cle = ("rond", taille, fond, couleur, plein)
+    if cle in _images:
+        return _images[cle]
+    demi, trait = taille / 2, max(1.2, taille * 0.09)
+    img = tk.PhotoImage(width=taille, height=taille)
+    lignes = []
+    for y in range(taille):
+        ligne = []
+        for x in range(taille):
+            d = ((x + .5 - demi) ** 2 + (y + .5 - demi) ** 2) ** .5 - (demi - .5)       # < 0 : dans le disque
+            dessin = d if plein else abs(d + trait / 2) - trait / 2
+            ligne.append(melange(fond, couleur, min(max(.5 - dessin, 0), 1)))
+        lignes.append("{" + " ".join(ligne) + "}")
+    img.put(" ".join(lignes))
+    _images[cle] = img
+    return img
+
+
 # ---------------------------------------------------------------- conteneurs
 class Carte(tk.Frame):
-    """Carte : fond « panneau », fin contour, titre et sous-titre facultatifs ; le contenu va dans .corps."""
+    """Carte : fond « panneau », fin contour, titre et sous-titre facultatifs ; le contenu va dans .corps.
+    bandeau : titre plus grand sur une bande plus claire, toute la largeur (onglets de Générer ; Jojo, 22/12/2026)."""
 
-    def __init__(self, parent, P, titre=None, sous=None, ton=None, padding=18, contour_ton=True):
+    def __init__(self, parent, P, titre=None, sous=None, ton=None, padding=18, contour_ton=True, bandeau=False):
         bord = TONS.get(ton, C["bord"]) if ton and contour_ton else C["bord"]   # contour_ton : bord coloré ou non
         super().__init__(parent, bg=C["panneau"], highlightthickness=1, highlightbackground=bord,
                          highlightcolor=bord)
-        if titre:
-            tk.Label(self, text=titre, bg=C["panneau"], fg=TONS.get(ton, C["texte"]) if ton else C["texte"],
+        couleur = TONS.get(ton, C["texte"]) if ton else C["texte"]
+        if titre and bandeau:
+            tk.Label(self, text=titre, bg=C["carte"], fg=couleur, font=P(14, "bold", titre=True), anchor="w",
+                     padx=18, pady=11).pack(fill="x")
+            tk.Frame(self, bg=C["bord"], height=1).pack(fill="x")
+        elif titre:
+            tk.Label(self, text=titre, bg=C["panneau"], fg=couleur,
                      font=P(12, "bold", titre=True), anchor="w").pack(fill="x", padx=18, pady=(16, 0))
         if sous:
             Texte(self, P, sous, fg=C["discret"], bg=C["panneau"]).pack(fill="x", padx=18, pady=(2, 0))
         self.corps = tk.Frame(self, bg=C["panneau"])
-        self.corps.pack(fill="both", expand=True, padx=padding, pady=((10 if padding else 4) if titre else padding,
-                                                                      padding))
+        haut = (10 if padding else 4) + (4 if bandeau else 0) if titre else padding
+        self.corps.pack(fill="both", expand=True, padx=padding, pady=(haut, padding))
 
 
 class Texte(tk.Label):
-    """Texte qui passe à la ligne selon la largeur disponible (plus de wraplength fixe à régler à la main)."""
+    """Texte qui passe à la ligne selon la largeur disponible (plus de wraplength fixe à régler à la main).
+    À placer avec fill="x" (ou sticky "we") : il ne demande aucune largeur (width=1). Sinon sa demande suivait la
+    largeur qu'on venait de lui donner, et deux colonnes se renvoyaient un pixel sans fin (Crédits en portugais, 22/12/2026)."""
 
     def __init__(self, parent, P, texte, taille=10, fg=None, bg=None, gras=False, **kw):
         kw.setdefault("justify", "left")
         kw.setdefault("anchor", "w")
+        kw.setdefault("width", 1)
         super().__init__(parent, text=texte, bg=bg or parent["bg"], fg=fg or C["doux"],
                          font=P(taille, "bold") if gras else P(taille), **kw)
         self.bind("<Configure>", lambda e: self.configure(wraplength=max(e.width - 4, 60)))
@@ -365,13 +395,19 @@ class Flux(tk.Frame):
 
 
 class Defilable(tk.Frame):
-    """Zone qui défile verticalement ; la barre n'apparaît que si elle sert. Contenu dans .interieur."""
+    """Zone qui défile verticalement ; la barre n'apparaît que si elle sert. Contenu dans .interieur.
+    La barre est posée dans la marge à droite de la page (32 px), HORS de la zone : elle ne change jamais la largeur du
+    contenu. Avant (Jojo, 22/12/2026, en russe), elle la rétrécissait : les textes changeaient de hauteur, la barre
+    n'était plus utile, disparaissait, et ainsi de suite sans fin : clignotement violent, puis appli figée."""
 
     def __init__(self, parent, bg=None):
         bg = bg or parent["bg"]
         super().__init__(parent, bg=bg)
         self.toile = tk.Canvas(self, bg=bg, highlightthickness=0, borderwidth=0, yscrollincrement=20)
-        self.barre = ttk.Scrollbar(self, orient="vertical", style="Fin.Vertical.TScrollbar", command=self.toile.yview)
+        self.barre = ttk.Scrollbar(self.winfo_toplevel(), orient="vertical", style="Fin.Vertical.TScrollbar",
+                                   command=self.toile.yview)
+        self.barre_visible = False
+        self.bind("<Destroy>", lambda e: e.widget is self and self.barre.destroy())
         self.interieur = tk.Frame(self.toile, bg=bg)
         fenetre = self.toile.create_window(0, 0, window=self.interieur, anchor="nw")
         self.toile.configure(yscrollcommand=self._barre)
@@ -384,11 +420,13 @@ class Defilable(tk.Frame):
         for f in getattr(self, "au_defilement", ()):    # ex. : raccourci de la section visible (Générer)
             f()
         utile = float(debut) > 0 or float(fin) < 1
-        if utile != bool(self.barre.winfo_ismapped()):
+        if utile != self.barre_visible:
+            self.barre_visible = utile
             if utile:
-                self.barre.pack(side="right", fill="y", padx=(6, 0), before=self.toile)
+                self.barre.place(in_=self, relx=1, x=8, y=0, relheight=1, anchor="nw")
+                self.barre.lift()
             else:
-                self.barre.pack_forget()
+                self.barre.place_forget()
 
     def defiler(self, pas):
         if self.toile.yview() != (0.0, 1.0):
@@ -400,6 +438,28 @@ class Defilable(tk.Frame):
         y = widget.winfo_rooty() - self.interieur.winfo_rooty()
         hauteur = max(self.interieur.winfo_height(), 1)
         self.toile.yview_moveto(max(0, y - 8) / hauteur)
+
+    def montrer(self, haut, bas):
+        """Glisse vers le bas juste assez pour voir tout « bas » (une liste qui vient de s'ouvrir), sans jamais faire
+        sortir « haut » (la ligne cliquée) par le haut (Jojo, 22/12/2026). Rien si tout est déjà visible."""
+        def aller(etape):
+            if not (self.winfo_exists() and haut.winfo_exists() and bas.winfo_exists()):
+                return
+            self.update_idletasks()
+            if not bas.winfo_ismapped():                    # liste pas encore dessinée : on attend un peu
+                if etape:
+                    self.after(20, aller, etape - 1)
+                return
+            base, pas = self.interieur.winfo_rooty(), 20                       # 20 = yscrollincrement
+            fin = bas.winfo_rooty() + bas.winfo_height() - base + 14
+            # en crans entiers : au-dessus pour voir la fin, en dessous pour garder la ligne
+            but = min(-(-(fin - self.toile.winfo_height()) // pas), (haut.winfo_rooty() - base - 4) // pas)
+            ici = int(self.toile.canvasy(0)) // pas
+            if etape and but > ici:
+                self.toile.yview_scroll(min(but - ici, 2), "units")
+                if int(self.toile.canvasy(0)) // pas > ici:                    # pas encore tout en bas
+                    self.after(12, aller, etape - 1)
+        self.after(40, aller, 60)               # le temps que la liste prenne sa place
 
 
 # ---------------------------------------------------------------- boutons
@@ -488,9 +548,9 @@ class Interrupteur(tk.Label):
     """Interrupteur (glissière) lissé, lié à une BooleanVar."""
     L, H = 40, 22
 
-    def __init__(self, parent, variable, actif=True):
+    def __init__(self, parent, variable, actif=True, commande=None):
         super().__init__(parent, bg=parent["bg"], borderwidth=0, cursor="hand2", takefocus=1)
-        self.variable, self._actif = variable, actif
+        self.variable, self._actif, self.commande = variable, actif, commande
         self.bind("<ButtonRelease-1>", lambda _: self.basculer())
         self.bind("<space>", lambda _: self.basculer())
         self.bind("<Return>", lambda _: self.basculer())
@@ -507,6 +567,8 @@ class Interrupteur(tk.Label):
     def basculer(self):
         if self._actif:
             self.variable.set(not self.variable.get())
+            if self.commande:
+                self.commande()
 
     def actif(self, oui):
         self._actif = oui

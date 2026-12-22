@@ -13,9 +13,10 @@ import logique_cles
 # Jill Normal : relevé complet de Nefer (17/12/2026)
 # Jill Expert (« Une fois de plus » seulement, comme Chris) : relevé complet de Nico (18/12/2026)
 # Chris Normal : relevé complet de Nefer (19/12/2026)
+# Jill Facile : relevé complet d'Arver (19/12/2026)
 DIFFICULTES_DISPO = {"Chris": ("nouvelle:Très facile", "ufp:Très facile", "nouvelle:Facile", "ufp:Facile",
                                "nouvelle:Normal", "ufp:Normal", "ufp:Difficile"),
-                     "Jill": ("nouvelle:Très facile", "ufp:Très facile", "nouvelle:Normal", "ufp:Normal",
+                     "Jill": ("nouvelle:Très facile", "ufp:Très facile", "nouvelle:Facile", "ufp:Facile", "nouvelle:Normal", "ufp:Normal",
                               "ufp:Difficile")}
 DIFFICULTES = {"nouvelle": (("Très facile", "III. Casual"), ("Facile", "II. Gamer"), ("Normal", "I. Old school")),
                "ufp": (("Très facile", None), ("Facile", None), ("Normal", None), ("Difficile", None))}
@@ -62,7 +63,8 @@ SECTIONS = {
                exclut="bouteilles_avant", yaml="random_bottles"),
         Option("bouteilles_avant", "bouteilles_avant_plante", "note_bouteilles_avant_plante", perso="Jill",
                exclut="bouteilles", yaml="bottles_before_plant")],
-    "carte_fous": [                                # toutes les notes en rouge : options dangereuses (Jojo, 13/12/2026)
+    # onglet « Chaos » (Jojo, 22/12/2026) : « Dangereux » (carte_fous) puis « Fun » (carte_fun), voir pages/generer.py
+    "carte_fous": [                                # options dangereuses, signalées en rouge (Jojo, 13/12/2026)
         Option("fin_garantie", "fin_garantie", "note_fin_garantie", "danger", requiert=("cles|enigmes",),
                exclut="sans_logique"),
         Option("sans_logique", "sans_logique", "note_sans_logique", "danger", requiert=("cles|enigmes",),
@@ -74,10 +76,11 @@ SECTIONS = {
                yaml="random_flamethrower"),
         Option("autodefense", "autodefense_depart", "note_autodefense_depart", "danger",
                requiert=("armes", "arme_depart"), yaml="self_defense_start"),
-        Option("forest", "forest_dangereux", "note_forest_dangereux", "danger", yaml="dangerous_zombie")],
+        Option("forest", "forest_dangereux", "note_forest_dangereux", "danger", yaml="dangerous_zombie"),
+        # explose : avec les options dangereuses
+        Option("capsule", "capsule_pleine", "note_capsule_pleine", "danger", yaml="full_capsule")],
     "carte_fun": [
-        Option("armes_bonus", "armes_bonus", "note_armes_bonus_fun", liste="bonus"),
-        Option("capsule", "capsule_pleine", "note_capsule_pleine", "danger", yaml="full_capsule")],    # explose : en rouge (Jojo)
+        Option("armes_bonus", "armes_bonus", "note_armes_bonus_fun", liste="bonus")],
     "carte_ennemis": [Option("ennemis", "ennemis_aleatoires", "note_ennemis_fichiers", a_venir=True,
                              fichiers_ennemis=True, liste="ennemis")],
     "carte_portes": [Option("portes", "portes_aleatoires", "note_portes", a_venir=True)],

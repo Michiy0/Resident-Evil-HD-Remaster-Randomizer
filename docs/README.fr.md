@@ -27,13 +27,12 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
   c'est prêt. Un clic suffit pour revenir au jeu d'origine.
 - **Rien d'autre à installer** : une petite DLL se charge avec le jeu et fait le travail. Aucun fichier du jeu
   n'est modifié.
-- **Qualité de vie** : saut des portes, fenêtre sans bordure, 120 images/s, curseur de la souris caché et
+- **Qualité de vie** : saut des portes, fenêtre sans bordure, 90 / 120 images/s, curseur de la souris caché et
   réglages d'affichage du jeu, intégrés ; **passer les logos et la vidéo de lancement** et **passer l'introduction
   de début de partie** (tu commences dans la salle à manger, prêt à jouer, en quelques secondes) ; plus des boutons
   **Lancer le jeu** et **Ajouter à Steam**.
-- **Chris et Jill** : Chris en Très facile, Facile et Normal, Jill en Très facile et Normal, en nouvelle partie et en
-  *Une fois de plus* ; Expert pour les deux en *Une fois de plus* (le seul moyen que le jeu propose). Jill en Facile
-  arrivera après son relevé.
+- **Chris et Jill** : Chris en Très facile, Facile et Normal, Jill en Très facile, Facile et Normal, en nouvelle partie et en
+  *Une fois de plus* ; Expert pour les deux en *Une fois de plus* (le seul moyen que le jeu propose).
 - **Windows et Steam Deck** : application Windows, application Linux native, et une **application Steam Deck**
   faite pour la manette et le mode Jeu (**en test**, pas encore stable).
 - **9 langues** : français, anglais, allemand, italien, japonais, espagnol, portugais, russe et chinois (langue du système
@@ -57,7 +56,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 <td align="center"><img src="../images/appli_spoiler_fr.png" alt="Spoiler : la liste complète des changements" width="420"><br><sub>Spoiler : la liste complète des changements</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="../images/appli_fous_fr.png" alt="Pour les fous : chaque option avec son niveau de risque" width="420"><br><sub>Pour les fous : chaque option avec son niveau de risque</sub></td>
+<td align="center"><img src="../images/appli_chaos_fr.png" alt="Chaos : les options dangereuses, risques expliqués, puis le fun" width="420"><br><sub>Chaos : les options dangereuses, risques expliqués, puis le fun</sub></td>
 <td align="center"><img src="../images/appli_indices_fr.png" alt="Indices : un indice à la fois" width="420"><br><sub>Indices : un indice à la fois</sub></td>
 </tr>
 <tr>
@@ -69,21 +68,21 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 </tr>
 </table>
 
-## État : version 0.9.12
+## État : version 0.9.13
 
 | Pris en charge | À venir |
 |---|---|
-| **Chris, Très facile, Facile et Normal** (tout le jeu relevé, laboratoire compris ; Très facile par Arver, Normal par Nefer) ; **Chris, Expert** (*Une fois de plus* seulement, tout le jeu relevé par Nico) ; **Jill, Très facile et Normal** (tout le jeu relevé par Nefer ; logique des clés adaptée : crochet, briquet, lance-grenades ; option bouteilles vides du V-JOLT, aléatoires ou toujours avant la Plante 42) ; **Jill, Expert** (*Une fois de plus* seulement, tout le jeu relevé par Nico). Nouvelle partie et *Une fois de plus* | Jill en Facile (à relever) |
+| **Chris, Très facile, Facile et Normal** (tout le jeu relevé, laboratoire compris ; Très facile par Arver, Normal par Nefer) ; **Chris, Expert** (*Une fois de plus* seulement, tout le jeu relevé par Nico) ; **Jill, Très facile et Normal** (tout le jeu relevé par Nefer ; logique des clés adaptée : crochet, briquet, lance-grenades ; option bouteilles vides du V-JOLT, aléatoires ou toujours avant la Plante 42) ; **Jill, Facile** (tout le jeu relevé par Arver) ; **Jill, Expert** (*Une fois de plus* seulement, tout le jeu relevé par Nico). Nouvelle partie et *Une fois de plus* | — |
 | 164 emplacements d'objets posés : munitions (pistolet, fusil et Magnum), herbes vertes, rouges et bleues, rubans encreurs, poignards, grenades aveuglantes, pistolet d'autodéfense, sprays et trousses de premiers secours | — |
 | Options **clés aléatoires** et **objets d'énigme aléatoires**, **avec logique** : la partie reste toujours finissable (une clé ne se retrouve jamais derrière la porte qu'elle ouvre). Chaque clé et chaque objet d'énigme se coche ou se décoche ; les 3 disques MO se choisissent un par un. Manoir, cour, résidence et laboratoire, énigmes comprises (statue du tigre, collier du chien, symboles de la tombe, aquarium, insecticide, filtre à diapos, terminaux MO, fusibles, capsule de carburant…) | Le spécimen d'abeille et le leurre sans hameçon de l'énigme de l'aquarium (l'énigme se bloque s'ils sont déplacés : ils restent à leur place) |
 | **Objets visibles par terre** : le nouvel objet s'affiche dans le décor et dans l'aperçu avant ramassage, y compris les objets lâchés ou révélés pendant la partie (collier du chien, symboles de la tombe), les objets obtenus en examinant quelque chose (emblème de la cheminée, hameçon) et ceux pris pendant une petite scène (machine de la capsule, salle d'Enrico) ; option **malle de départ aléatoire** (aussi en *Une fois de plus*) ; option **clé du placard dès le départ** | — |
 | Option **armes aléatoires**, avec le choix des armes à mélanger (pistolet, fusil, fusil d'assaut, Magnum ; lance-grenades avec Jill) et option **arme garantie au départ** (donnée dans l'inventaire au début, avec ses munitions ; avec Jill, elle remplace le pistolet de départ) ; option **couteau de départ aléatoire** (on peut commencer sans arme !) ; vrais modèles au sol (avec Chris et Jill) pour le couteau (celui de Jill avec Jill), le Samurai Edge illimité et le lance-roquettes illimité | Le lance-flammes comme arme ordinaire, ennemis aléatoires, portes aléatoires |
 | **Gourde** : gourde aléatoire (toujours trouvable) et gourde remplie au ramassage (2 charges) | — |
-| Section **Fun** : **armes bonus** (Samurai Edge et lance-roquettes illimités, chacun à la place d'un objet au hasard) et **capsule de carburant pleine au ramassage** (elle explose si on court, si on se fait attaquer ou si on tire !). **Pour les fous** : objets importants dans la serre, **fusées de signalisation n'importe où**, **emblème doré mélangé**, **lance-flammes mélangé** (Chris : l'avoir sur soi avant de ramasser l'objet du passage du rocher, la porte se referme derrière soi), **pistolet d'autodéfense au départ possible** (avec l'arme garantie, le pistolet d'autodéfense, une seule balle, compte comme une arme de départ : il peut sortir comme une arme, mais jamais à la place du couteau ; s'il n'est pas tiré, il peut être n'importe où ailleurs, malle de départ comprise), **zombie très dangereux (Forest)** (le zombie bonus couvert de grenades : lui tirer dessus = game over immédiat ; retiré sinon, même si tu as débloqué le bonus), **fin garantie seulement** (seule la fin est vérifiée : des clés ou objets peuvent rester introuvables) et **sans logique** (hasard pur, la partie est presque toujours bloquée) | — |
+| Onglet **Chaos**, en deux parties. **Fun** : **armes bonus** (Samurai Edge et lance-roquettes illimités, chacun à la place d'un objet au hasard). **Dangereux** : **capsule de carburant pleine au ramassage** (elle explose si on court, si on se fait attaquer ou si on tire !), objets importants dans la serre, **fusées de signalisation n'importe où**, **emblème doré mélangé**, **lance-flammes mélangé** (Chris : l'avoir sur soi avant de ramasser l'objet du passage du rocher, la porte se referme derrière soi), **pistolet d'autodéfense au départ possible** (avec l'arme garantie, le pistolet d'autodéfense, une seule balle, compte comme une arme de départ : il peut sortir comme une arme, mais jamais à la place du couteau ; s'il n'est pas tiré, il peut être n'importe où ailleurs, malle de départ comprise), **zombie très dangereux (Forest)** (le zombie bonus couvert de grenades : lui tirer dessus = game over immédiat ; retiré sinon, même si tu as débloqué le bonus), **fin garantie seulement** (seule la fin est vérifiée : des clés ou objets peuvent rester introuvables) et **sans logique** (hasard pur, la partie est presque toujours bloquée) | — |
 | Onglet **Indices** : où est chaque objet important (zone, puis pièce exacte) et si chaque pièce cache quelque chose, chaque indice caché jusqu'au clic, avec une barre de recherche. **Spoiler** avec un code couleur par type d'objet (clés, objets d'énigme, armes, soins, munitions, rubans), munitions des armes écrites en toutes lettres et inventaire de départ | — |
-| Onglet **Qualité de vie** : **saut des portes** (plus d'animation d'ouverture), **fenêtre sans bordure**, **120 images/s** (sans bordure ou fenêtré), **curseur de la souris caché**, **passer les logos et la vidéo de lancement** (écran titre direct), **passer l'introduction de début de partie** (Chris et Jill : plus de vidéo d'arrivée, plus de scènes dans le hall, plus de scène de Barry ; tu commences dans la salle à manger, prêt à jouer), et réglages d'affichage du jeu (résolution, fréquence de l'écran, synchronisation verticale) ; boutons **Lancer le jeu** et **Ajouter à Steam** (raccourci hors Steam avec ses propres images et, sur Steam Deck, ses propres contrôles : pad droit = souris, pad gauche = défilement) | — |
+| Onglet **Qualité de vie** : **saut des portes** (plus d'animation d'ouverture), **fenêtre sans bordure**, **90 / 120 images/s** (sans bordure ou fenêtré), **curseur de la souris caché**, **passer les logos et la vidéo de lancement** (écran titre direct), **passer l'introduction de début de partie** (Chris et Jill : plus de vidéo d'arrivée, plus de scènes dans le hall, plus de scène de Barry ; tu commences dans la salle à manger, prêt à jouer), et réglages d'affichage du jeu (résolution, fréquence de l'écran, synchronisation verticale) ; boutons **Lancer le jeu** et **Ajouter à Steam** (raccourci hors Steam avec ses propres images et, sur Steam Deck, ses propres contrôles : pad droit = souris, pad gauche = défilement) | — |
 | Windows et **Steam Deck** (testé en jeu sous Proton, carte SD comprise) ; Linux. **Application redessinée** (0.9.10) : barre latérale, tout sur une page, préréglages, démarrage rapide. **Application Steam Deck** (0.9.11, **en test**) : plein écran, faite pour la manette et le mode Jeu (voir [Application Steam Deck](#application-steam-deck-en-test)) | Application Steam Deck : tests sur de vrais Deck, puis version stable |
-| **[Archipelago](#archipelago-bêta)** (bêta) : Chris (Très facile, Facile, Normal, Expert en *Une fois de plus*) et Jill (Très facile, Normal, Expert en *Une fois de plus*) ; le monde s'installe depuis l'appli (qui indique s'il est à jour), le `.yaml` reprend les options solo, le client démarre avec le jeu ; les objets des autres joueurs ont le logo Archipelago et leur vrai nom, les objets reçus vont dans une malle à distance ; objets examinés (emblèmes, hameçon, joyaux, emblème doré), insecticide et armes bonus mélangés aussi ; arrivées et départs des joueurs annoncés en jeu ; **DeathLink** avec des messages de mort au hasard | Objets donnés par des scènes (comme le lance-grenades de Barry) |
+| **[Archipelago](#archipelago-bêta)** (bêta) : Chris (Très facile, Facile, Normal, Expert en *Une fois de plus*) et Jill (Très facile, Facile, Normal, Expert en *Une fois de plus*) ; le monde s'installe depuis l'appli (qui indique s'il est à jour), le `.yaml` reprend les options solo, le client démarre avec le jeu ; les objets des autres joueurs ont le logo Archipelago et leur vrai nom, les objets reçus vont dans une malle à distance ; objets examinés (emblèmes, hameçon, joyaux, emblème doré), insecticide et armes bonus mélangés aussi ; arrivées et départs des joueurs annoncés en jeu ; **DeathLink** avec des messages de mort au hasard | Objets donnés par des scènes (comme le lance-grenades de Barry) |
 
 **Version du jeu requise** : la version Steam actuelle de `bhd.exe` (9 640 360 octets, SHA-256
 `39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A`). L'application le vérifie ; sur une
@@ -93,12 +92,11 @@ autre version, le randomizer se met en veille et le jeu reste intact.
 
 Le randomizer est déjà jouable, mais il reste beaucoup de choses prévues. À peu près dans l'ordre :
 
-1. **Jill en Facile** : la dernière difficulté à relever (nouvelle partie, *II. Gamer*).
-2. **[Archipelago](#archipelago-bêta)** (bêta) : une vraie partie à plusieurs, et les objets donnés par des
+1. **[Archipelago](#archipelago-bêta)** (bêta) : une vraie partie à plusieurs, et les objets donnés par des
    scènes.
-3. **Le lance-flammes** (Chris seulement) : tester en jeu l'option *Pour les fous*.
-4. **Ennemis aléatoires** : mélanger les ennemis de chaque pièce.
-5. **Portes aléatoires** : chaque porte mène vers une autre pièce que d'habitude.
+2. **Le lance-flammes** (Chris seulement) : tester en jeu l'option de l'onglet *Chaos*.
+3. **Ennemis aléatoires** : mélanger les ennemis de chaque pièce.
+4. **Portes aléatoires** : chaque porte mène vers une autre pièce que d'habitude.
 
 Tu peux aider dès maintenant en relevant les emplacements d'objets : voir [Aider le projet](#aider-le-projet).
 
@@ -147,8 +145,8 @@ l'application du randomizer.
 
 ### Limites de la bêta
 
-- **Chris** : Très facile, Facile, Normal et Expert (*Une fois de plus*) ; **Jill** : Très facile, Normal et Expert
-  (*Une fois de plus*) ; son Facile n'est pas encore relevé.
+- **Chris** : Très facile, Facile, Normal et Expert (*Une fois de plus*) ; **Jill** : Très facile, Facile, Normal et Expert
+  (*Une fois de plus*).
 - L'option **Sans logique** ne fait pas partie d'Archipelago.
 
 ## Avancement des relevés
@@ -169,11 +167,11 @@ Pourcentage de pièces relevées en **nouvelle partie** pour chaque personnage e
 | Chris | Normal | 118/118 (100 %) | 0 | 257 |
 | Chris | Difficile | 118/118 (100 %) | 0 | 255 |
 | Jill | Très facile | 118/118 (100 %) | 0 | 258 |
-| Jill | Facile | 0/118 (0 %) | 0 | 0 |
+| Jill | Facile | 118/118 (100 %) | 0 | 258 |
 | Jill | Normal | 118/118 (100 %) | 0 | 258 |
 | Jill | Difficile | 118/118 (100 %) | 0 | 263 |
 
-Armes bonus : 2/2 identifiées. Mis à jour le 19/12/2026.
+Armes bonus : 2/2 identifiées. Mis à jour le 22/12/2026.
 
 </details>
 
@@ -262,11 +260,10 @@ et le bouton **Lancer le jeu**.
   (installer, mettre à jour, désinstaller ; sous Linux / Steam Deck, l'option de lancement à copier dans Steam) et
   la **seed installée**.
 - **Générer une seed** — débloquée une fois la DLL en place. Une rangée d'onglets en haut : *Personnage et
-  difficulté*, *Armes & Malle*, *Clés et objets d'énigme*, *Pour les fous*, *Fun*, *Ennemis* et *Portes* (ces deux
+  difficulté*, *Armes & Malle*, *Clés et objets d'énigme*, *Chaos*, *Ennemis* et *Portes* (ces deux
   derniers à venir). Chaque option est une ligne avec son interrupteur et une explication, colorée selon le risque
   (gris : info, ambre : attention, rouge : peut rendre la partie impossible) ; les listes (armes, clés, objets
-  d'énigme…) se déplient sous leur option. Chris et Jill sont deux grandes cartes ; les difficultés pas encore
-  relevées sont grisées. En bas, la tuile **Votre seed** reste visible : personnage et difficulté, nombre d'options
+  d'énigme…) se déplient sous leur option. Chris et Jill sont deux grandes cartes. En bas, la tuile **Votre seed** reste visible : personnage et difficulté, nombre d'options
   actives, **préréglages** (Découverte, Classique, Chaos, ou les tiens, enregistrés sous un nom), la graine (le dé
   en tire une au hasard) et **Générer la seed** — même graine + mêmes options = même résultat. Laisse cochée
   *Installer la seed dans le jeu* pour l'installer directement (jeu fermé).
@@ -274,12 +271,12 @@ et le bouton **Lancer le jeu**.
   chaque indice caché jusqu'au clic) et **Spoiler** (inventaire de départ, puis tous les changements, en couleur par
   type d'objet, avec recherche et tri ; caché derrière un voile tant qu'on ne clique pas *Afficher le spoiler*).
 - **Qualité de vie** — les réglages d'affichage du jeu (résolution, fréquence, plein écran / fenêtré / sans
-  bordure, 30 / 60 / 120 images/s, synchronisation verticale), le saut des portes, le curseur caché, passer les logos et la vidéo de lancement, et passer
+  bordure, 30 / 60 / 90 / 120 images/s, synchronisation verticale), le saut des portes, le curseur caché, passer les logos et la vidéo de lancement, et passer
   l'introduction de début de partie. Pris en
   compte au prochain lancement du jeu.
 - **Archipelago** (bêta) — quatre sous-pages : *Jouer* (connexion, DeathLink), *Préparer apworld / yaml*, *En jeu*
   (la malle à distance et ses touches) et *Journal* (voir [Archipelago](#archipelago-bêta)).
-- **Aider le projet** — le mode relevé et les barres d'avancement (voir plus bas).
+- **Aider le projet** — le mode relevé (voir plus bas).
 - **Crédits** — auteur, testeurs, remerciements.
 
 Les messages (seed générée, DLL installée…) s'affichent dans un bandeau en bas de la fenêtre, qui disparaît tout
@@ -298,7 +295,7 @@ pour le Steam Deck, est disponible en test : voir [Application Steam Deck](#appl
 
 Des mods facultatifs qui rendent le jeu plus agréable avec le randomizer. Aucun n'est obligatoire.
 
-Le saut des portes, la fenêtre sans bordure, les 120 images/s et le curseur caché sont maintenant intégrés au
+Le saut des portes, la fenêtre sans bordure, les 90 / 120 images/s et le curseur caché sont maintenant intégrés au
 randomizer (onglet **Qualité de vie**) : plus besoin d'un mod de confort à part.
 
 ### RESCALE 2.0
@@ -310,13 +307,18 @@ dossier du jeu en remplaçant les fichiers.
 
 ## Aider le projet
 
-Le randomizer ne mélange que les objets déjà **relevés**. Tout le monde peut aider en jouant :
+Les objets sont maintenant relevés dans toutes les difficultés ; il reste des **ennemis** à relever dans certaines
+(les ennemis aléatoires se préparent). Tout le monde peut aider en jouant :
 
-1. Onglet **Aider le projet** → coche **Mode relevé** (DLL installée).
-2. Lance une **nouvelle partie** : les objets déjà ramassés n'existent plus en mémoire.
-3. Visite les pièces sans rien ramasser ; reste environ 2 secondes dans chacune. La DLL note les objets
-   présents dans le journal du jeu (petite saccade d'environ 0,3 s à l'entrée d'une pièce).
-4. Ouvre le journal (bouton **Ouvrir le journal**) et joins-le à une
+1. Mets à jour la DLL et retire la seed installée (page **Accueil**), puis coche **Mode relevé** (page **Aider le
+   projet**). Les objets, les ennemis et les portes sont relevés en même temps.
+2. Lance une NOUVELLE partie : dans une partie déjà commencée, il manquerait les objets ramassés et les ennemis
+   tués.
+3. Passe dans toutes les pièces. En entrant, attends environ 2 secondes avant de ramasser ou de tirer, puis joue
+   normalement.
+4. Repasse plus tard dans les pièces déjà vues : les ennemis changent au fil de l'histoire (par exemple, les
+   Hunters arrivent après la Plante 42).
+5. Ouvre le journal (bouton **Ouvrir le journal**) et joins-le à une
    [issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues), en précisant le personnage et la difficulté.
 
 **Astuce : [BhdTool](https://github.com/eleval/BhdTool) fait gagner beaucoup de temps.** Cet outil d'eleval, fait pour l'entraînement
@@ -410,9 +412,9 @@ preparer_publication.py       prépare le dépôt, le zip Windows, les archives 
 ## Crédits
 
 - **Auteur** : **Jojo / Michiyo** (Delage Jordan) — [profil GitHub](https://github.com/Michiy0).
-- 🏅 **Très gros bêta-testeur** : **Nefer** (Quentin B) — bêta-test et une grande partie des relevés des objets · relevés complets de Jill et Chris en Normal
+- 🏅 **Très gros bêta-testeur** : **Nefer** (Quentin B) — bêta-test et une grande partie des relevés des objets · relevés complets de Jill en Très facile et Normal, et de Chris en Normal
 - **Tests et relevés des objets** : **Nico** (De Oliveira Gomes Nicolas) — « Number One Chris Fan » 👊 · relevés complets de Chris et Jill en Expert
-- **Tests et relevés des objets** : **Arver** (Arnaud L.)
+- **Tests et relevés des objets** : **Arver** (Arnaud L.) · relevés complets de Chris en Très facile et Jill en Facile
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3) : son `rooms.json` fournit les noms et liaisons des pièces,
   le saut des portes de l'onglet *Qualité de vie* vient de lui, et l'outil aide beaucoup pour les relevés (voir
   [Aider le projet](#aider-le-projet)). La correction du son de l'ascenseur du labo vient du mod Door Skip de

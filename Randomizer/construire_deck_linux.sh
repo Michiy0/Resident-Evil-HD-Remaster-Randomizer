@@ -4,7 +4,7 @@
 # Avec --archipelago, ce même fichier est le client Archipelago invisible (option de lancement du jeu).
 # Prérequis une seule fois (Ubuntu / WSL) :
 #   sudo apt install python3 python3-venv python3-tk gcc-mingw-w64-i686
-# Le script crée son propre environnement Python (openpyxl, pyinstaller, pygame-ce) dans ~/.randomizer-deck-venv.
+# Le script crée son propre environnement Python (openpyxl, pyinstaller, pygame-ce, numpy) dans ~/.randomizer-deck-venv.
 set -e
 cd "$(dirname "$0")"
 RES="$(pwd)"
@@ -13,10 +13,10 @@ RES="$(pwd)"
 [ -f "$RES/icone.png" ] || python3 "$RES/creer_icone.py"
 
 VENV="$HOME/.randomizer-deck-venv"
-if [ ! -x "$VENV/bin/python" ]; then
-    python3 -m venv "$VENV"
-    "$VENV/bin/pip" install --quiet openpyxl pyinstaller pygame-ce
-fi
+[ -x "$VENV/bin/python" ] || python3 -m venv "$VENV"
+# toujours vérifié, même si l'environnement existe déjà ; numpy : modèle au sol Archipelago (modele_archipelago.py)
+"$VENV/bin/pip" install --quiet openpyxl pyinstaller pygame-ce numpy
+"$VENV/bin/python" -c "import numpy, openpyxl, pygame"
 
 "$VENV/bin/python" -m PyInstaller --noconfirm --clean --onefile --windowed \
     --name "Resident Evil HD Remaster Randomizer Deck" \

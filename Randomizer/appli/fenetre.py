@@ -74,6 +74,14 @@ class Application(tk.Tk):
         self.executer(self._charger_metier, self._metier_pret)
         self.executer(self._chercher_maj, self._maj_recue)
         self.after(VERIF_MAJ_MS, self._verif_reguliere)
+        # la molette ne change jamais le choix d'un menu déroulant fermé (Jojo, 22/12/2026 : langue changée par erreur) ;
+        # elle fait défiler la page, comme partout ailleurs
+        for evenement in ("<MouseWheel>", "<Shift-MouseWheel>", "<Button-4>", "<Button-5>", "<Shift-Button-4>",
+                          "<Shift-Button-5>", "<TouchpadScroll>"):
+            try:
+                self.unbind_class("TCombobox", evenement)
+            except tk.TclError:             # évènement inconnu de cette version de Tk
+                pass
         self.bind_all("<MouseWheel>", lambda e: self._molette(e, -1 if e.delta > 0 else 1))
         self.bind_all("<Button-4>", lambda e: self._molette(e, -1))
         self.bind_all("<Button-5>", lambda e: self._molette(e, 1))
@@ -128,9 +136,12 @@ class Application(tk.Tk):
         self._toast = self.after(4500, lambda: bandeau.winfo_exists() and bandeau.place_forget())
 
     def _molette(self, e, sens):
-        w = self.winfo_containing(e.x_root, e.y_root)
+        try:
+            w = self.winfo_containing(e.x_root, e.y_root)
+        except KeyError:                    # liste ouverte d'un menu déroulant : elle défile toute seule
+            return
         while w is not None:
-            if isinstance(w, (tk.Text, ttk.Treeview, ttk.Combobox)):
+            if isinstance(w, (tk.Text, ttk.Treeview)):
                 return
             if isinstance(w, Defilable):
                 w.defiler(3 * sens)
@@ -592,9 +603,55 @@ class Application(tk.Tk):
         self.puce_dll.pack(side="left")
         self.puce_seed = Pastille(etat, P)
         self.puce_seed.pack(side="left", padx=(16, 0))
+        # tuile à part : partie Archipelago activée ou non (Jojo, 22/12/2026) ; clic : page Archipelago
+        self.tuile_ap = tk.Frame(droite, bg=C["panneau"], padx=14, pady=7, highlightthickness=1, cursor="hand2",
+                                 highlightbackground=C["bord"], highlightcolor=C["bord"])
+        self.tuile_ap.pack(side="left", fill="y", padx=(0, 12))
+        self.puce_ap = Pastille(self.tuile_ap, P)
+        self.puce_ap.pack(side="left")
+        self.bulle_ap = Infobulle(self.tuile_ap, P, "")
+        for w in (self.tuile_ap, self.puce_ap, self.puce_ap.point, self.puce_ap.texte_):
+            w.bind("<ButtonRelease-1>", lambda _: self.afficher("archipelago"))
         self.bouton_jouer = Bouton(droite, P, self.t("lancer_jeu"), self.lancer_jeu, genre="primaire",
                                    icone_="jouer")
         self.bouton_jouer.pack(side="left", fill="y")      # même hauteur que la carte d'état
+        self.entete, self.entete_droite, self.tuile_etat = e, droite, etat
+        e.bind("<Configure>", lambda _: self.peindre_archipelago())
+        self.peindre_archipelago()
+
+    def peindre_archipelago(self):
+        """Tuile Archipelago de l'en-tête (rappelée par la page Archipelago à chaque changement)."""
+        ap = vars(self).get("ap") or {}                 # créé seulement quand la page Archipelago a été ouverte
+        en_cours, actif = ap.get("client") is not None, self.prefs.get("ap_auto") == "1"
+        cle, ton = ("ap_etat_connexion", "alerte") if en_cours else ("ap_tuile_active", "ok") if actif else (
+            "ap_tuile_inactive", "neutre")
+        complet = f"Archipelago : {self.t(cle)}" if en_cours else self.t(cle)
+        niveau = self._ap_niveau = self._niveau_entete(complet)
+        self.puce_ap.regler((complet, "Archipelago", icone(self.P, "archipelago"), "Archipelago")[niveau], ton)
+        self.puce_ap.texte_.configure(font=self.P.icone(12) if niveau == 2 else self.P(10, "bold"))
+        joueur = f"{self.prefs.get('ap_joueur') or ''}  ·  {self.prefs.get('ap_serveur') or ''}" if actif else ""
+        self.bulle_ap.texte = "\n".join(x for x in (complet if niveau else "", joueur) if x)
+        # très étroit : les tuiles et le bouton passent sur leur propre ligne, au-dessus du titre
+        if (niveau == 3) != (self.entete_droite.pack_info()["side"] == "top"):
+            self.entete_droite.pack_configure(side="top" if niveau == 3 else "right", anchor="e" if niveau == 3 else "n",
+                                              pady=(0, 10) if niveau == 3 else 0)
+
+    def _niveau_entete(self, complet):
+        """Place de la tuile Archipelago, selon la largeur : 0 texte entier, 1 « Archipelago », 2 icône seule,
+        3 rien ne tient à côté du titre. Calculé sur le titre le plus long : rien ne bouge d'une page à l'autre."""
+        from tkinter import font as tkfont
+        largeur = self.entete.winfo_width()
+        if largeur <= 1:                                       # pas encore affiché
+            return 0
+        titre = tkfont.Font(font=self.titre.cget("font"))
+        gras = tkfont.Font(font=self.P(10, "bold"))
+        reste = largeur - 56 - 20 - max(titre.measure(self.t(c)) for c in TITRES.values()) - 8
+        reste -= self.tuile_etat.winfo_reqwidth() + self.bouton_jouer.winfo_reqwidth() + 24
+        cadre = 30 + self.puce_ap.point.winfo_reqwidth() + 10
+        for n, w in enumerate((gras.measure(complet), gras.measure("Archipelago"), 24)):
+            if cadre + w <= reste:
+                return n
+        return 3
 
     # ------------------------------------------------------------------ navigation
     def _clic_version(self):
@@ -679,6 +736,7 @@ class Application(tk.Tk):
         else:
             self.bouton_jouer.texte(self.t("lancer_jeu"))
             self.bouton_jouer.actif(e.trouve)
+        self.peindre_archipelago()                       # la place restante dépend des textes ci-dessus
 
     # ------------------------------------------------------------------ langue
     def _langue_systeme(self):
@@ -761,9 +819,15 @@ class Application(tk.Tk):
             return                                   # téléchargement en cours : on ne touche pas au bouton
         if isinstance(r, Exception) or r is None:
             self.maj_hors_ligne = True
+            minutes = self._attente_github()
+            if minutes and not getattr(self, "_maj_reprise", None):       # nouvel essai dès que GitHub l'accepte
+                def reprendre():
+                    self._maj_reprise = None
+                    self.executer(self._chercher_maj, self._maj_recue)
+                self._maj_reprise = self.after(minutes * 60000, reprendre)
             self._afficher_maj()
             if manuelle:
-                self.toast(self.t("maj_hors_ligne"), "alerte")
+                self.toast(self.t("maj_limite_note", n=minutes) if minutes else self.t("maj_hors_ligne"), "alerte")
             return
         self.maj_hors_ligne = False
         self.resultat_maj = r
@@ -773,6 +837,15 @@ class Application(tk.Tk):
         self._afficher_maj()
         if manuelle and not self._maj_courante():
             self.toast(self.t("maj_a_jour"), "ok")
+
+    @staticmethod
+    def _attente_github():
+        """Minutes à attendre quand GitHub a refusé (trop de demandes dans l'heure), 0 sinon."""
+        import time
+
+        import mise_a_jour
+        reste = mise_a_jour.limite_jusqu_a - time.time()
+        return int(reste // 60) + 1 if reste > 0 else 0
 
     def _verif_reguliere(self):
         if not getattr(self, "telechargement", False):
@@ -809,7 +882,9 @@ class Application(tk.Tk):
             self.maj_point.pack(after=self.maj_case_reduit, pady=(0, 6))
         else:
             if getattr(self, "maj_hors_ligne", False) and not self.resultat_maj:
-                icone_, texte, couleur = "alerte", self.t("maj_hors_ligne"), C["ambre"]
+                attente = self._attente_github()
+                icone_, texte, couleur = (("rafraichir", self.t("maj_limite"), C["ambre"]) if attente else
+                                          ("alerte", self.t("maj_hors_ligne"), C["ambre"]))
             elif self.resultat_maj:
                 icone_, texte, couleur = "ok", self.t("maj_a_jour"), C["ok"]
             else:

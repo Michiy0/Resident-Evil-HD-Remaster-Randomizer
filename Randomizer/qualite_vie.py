@@ -18,6 +18,24 @@ ID_STEAM = "304240"
 DOSSIER_CAPCOM = "Resident Evil - biohazard@HD REMASTER"
 SECTION = "DISPLAY"
 FREQUENCES_IMAGES = ("60FPS", "30FPS", "VARIABLE")
+# 90 images/s (Jojo, 22/12/2026 : écran 90 Hz du Steam Deck OLED) : le jeu ne le connaît pas. config.ini est mis en
+# VARIABLE et la DLL limite (LimiteImages=90 dans randomizer.ini)
+LIMITE_90 = "90FPS"
+
+
+def images_lues(frame_rate, limite):
+    """Choix à montrer d'après FrameRate (config.ini) et LimiteImages (randomizer.ini)."""
+    f = (frame_rate or "60FPS").upper()
+    if f == "VARIABLE" and limite == "90":
+        return LIMITE_90
+    return f if f in FREQUENCES_IMAGES else "60FPS"
+
+
+def images_a_ecrire(choix):
+    """(FrameRate pour config.ini, LimiteImages pour randomizer.ini ou None pour la retirer)."""
+    return ("VARIABLE", "90") if choix == LIMITE_90 else (choix, None)
+
+
 RESOLUTIONS_COURANTES = ("3840x2160", "2560x1440", "1920x1200", "1920x1080", "1680x1050", "1600x900", "1366x768",
                          "1280x800", "1280x720")
 
@@ -186,6 +204,7 @@ def modes_ecran():
             modes = {}
     if not modes:
         modes = {r: ["60.00Hz"] for r in RESOLUTIONS_COURANTES}
+        modes["1280x800"] = ["90.00Hz", "60.00Hz"]              # écran du Steam Deck OLED : 90 Hz
     for cle in modes:
         modes[cle].sort(key=lambda f: -float(f[:-2]))
     return dict(sorted(modes.items(), key=lambda kv: [-int(x) for x in kv[0].split("x")]))

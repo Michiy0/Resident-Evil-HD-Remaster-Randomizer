@@ -30,13 +30,12 @@ oder Strategien zu vergleichen.
   das Originalspiel zurück.
 - **Sonst nichts zu installieren**: Eine kleine DLL wird mit dem Spiel geladen und erledigt die Arbeit. Keine
   Spieldatei wird verändert.
-- **Komfort**: Türen überspringen, randloses Fenster, 120 FPS, ausgeblendeter Mauszeiger und die
+- **Komfort**: Türen überspringen, randloses Fenster, 90 / 120 FPS, ausgeblendeter Mauszeiger und die
   Anzeigeeinstellungen des Spiels, alles eingebaut; **Logos und Startvideo überspringen** und **Einleitung zu
   Spielbeginn überspringen** (du startest in wenigen Sekunden spielbereit im Speisesaal); dazu die Knöpfe
   **Spiel starten** und **Zu Steam hinzufügen**.
-- **Chris und Jill**: Chris in Sehr leicht, Leicht und Normal, Jill in Sehr leicht und Normal, im neuen Spiel und in
-  *Noch einmal*; Experte für beide in *Noch einmal* (nur dort bietet das Spiel ihn an). Jill in Leicht kommt nach
-  ihrer Erfassung.
+- **Chris und Jill**: Chris in Sehr leicht, Leicht und Normal, Jill in Sehr leicht, Leicht und Normal, im neuen Spiel und in
+  *Noch einmal*; Experte für beide in *Noch einmal* (nur dort bietet das Spiel ihn an).
 - **Windows und Steam Deck**: eine Windows-App und eine native Linux-App für das Steam Deck. Neu (0.9.11): eine **Steam-Deck-App** für Controller und Spielmodus (**im Test**, noch nicht stabil; Archiv `…-steamdeck.tar.gz`).
 - **9 Sprachen**: Englisch, Französisch, Deutsch, Italienisch, Japanisch, Spanisch, Portugiesisch, Russisch
   und Chinesisch (standardmäßig die Systemsprache).
@@ -59,7 +58,7 @@ oder Strategien zu vergleichen.
 <td align="center"><img src="../images/appli_spoiler_en.png" alt="Spoiler: die vollständige Liste der Änderungen, farbig nach Art des Gegenstands" width="420"><br><sub>Spoiler: die vollständige Liste der Änderungen, farbig nach Art des Gegenstands</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="../images/appli_fous_en.png" alt="Für die Verrückten: jede Option mit ihrem Risiko" width="420"><br><sub>Für die Verrückten: jede Option mit ihrem Risiko</sub></td>
+<td align="center"><img src="../images/appli_chaos_en.png" alt="Chaos: die gefährlichen Optionen mit ihren Risiken, dann der Spaß" width="420"><br><sub>Chaos: die gefährlichen Optionen mit ihren Risiken, dann der Spaß</sub></td>
 <td align="center"><img src="../images/appli_indices_en.png" alt="Hinweise: einer nach dem anderen" width="420"><br><sub>Hinweise: einer nach dem anderen</sub></td>
 </tr>
 <tr>
@@ -75,17 +74,17 @@ oder Strategien zu vergleichen.
 
 | Unterstützt | Demnächst |
 |---|---|
-| **Chris, Sehr leicht, Leicht und Normal** (ganzes Spiel erfasst, Labor inklusive; Sehr leicht von Arver, Normal von Nefer); **Chris, Experte** (nur *Noch einmal*, ganzes Spiel von Nico erfasst); **Jill, Sehr leicht und Normal** (ganzes Spiel von Nefer erfasst; Schlüssellogik angepasst: Dietrich, Feuerzeug, Granatwerfer; Option leere V-JOLT-Flaschen, zufällig oder immer vor Pflanze 42); **Jill, Experte** (nur *Noch einmal*, ganzes Spiel von Nico erfasst). Neues Spiel und *Noch einmal* | Jill in Leicht (muss erfasst werden) |
+| **Chris, Sehr leicht, Leicht und Normal** (ganzes Spiel erfasst, Labor inklusive; Sehr leicht von Arver, Normal von Nefer); **Chris, Experte** (nur *Noch einmal*, ganzes Spiel von Nico erfasst); **Jill, Sehr leicht und Normal** (ganzes Spiel von Nefer erfasst; Schlüssellogik angepasst: Dietrich, Feuerzeug, Granatwerfer; Option leere V-JOLT-Flaschen, zufällig oder immer vor Pflanze 42); **Jill, Leicht** (ganzes Spiel von Arver erfasst); **Jill, Experte** (nur *Noch einmal*, ganzes Spiel von Nico erfasst). Neues Spiel und *Noch einmal* | — |
 | 164 Fundorte: Munition (Pistole, Gewehr, Magnum), grüne, rote und blaue Kräuter, Farbbänder, Dolche, Blendgranaten, Selbstverteidigungspistole, Erste-Hilfe-Sprays und -Kästen | — |
 | Optionen **Zufällige Schlüssel** und **Zufällige Rätselgegenstände**, **mit Logik**: Das Spiel bleibt immer schaffbar (ein Schlüssel landet nie hinter der Tür, die er öffnet). Jeder Gegenstand lässt sich an- oder abwählen, die 3 MO-Disks einzeln. Villa, Hof, Wohnheim und Labor, Rätsel inklusive | Bienenpräparat und Köder ohne Haken (das Aquariumrätsel blockiert, wenn sie verschoben werden) |
 | **Gegenstände am Boden sichtbar**: Der neue Gegenstand erscheint im Raum und in der Vorschau, auch fallengelassene oder enthüllte Gegenstände (Hundehalsband, Grabsymbole), untersuchte Gegenstände (Emblem am Kamin, Angelhaken) und in kurzen Szenen erhaltene; Option **Zufällige Kiste am Start** (auch in *Noch einmal*); Option **Schrankschlüssel von Anfang an** | — |
 | Option **Zufällige Waffen**, mit Auswahl der Waffen (Pistole, Gewehr, Kampfgewehr, Magnum; Granatwerfer mit Jill) und Option **Garantierte Startwaffe** (zu Spielbeginn ins Inventar, mit Munition; mit Jill ersetzt sie die Startpistole); Option **Zufälliges Startmesser** (du kannst ohne Waffe beginnen!); echte Bodenmodelle für das Messer (mit Jill ihr eigenes), Samurai Edge und Raketenwerfer mit unendlicher Munition | Der Flammenwerfer als normale Waffe, zufällige Gegner, zufällige Türen |
 | **Feldflasche**: zufällige Feldflasche (immer auffindbar) und schon gefüllte Feldflasche (2 Ladungen) | — |
-| Bereich **Spaß**: **Bonuswaffen** (Samurai Edge und Raketenwerfer mit unendlicher Munition, jeweils anstelle eines zufälligen Gegenstands) und **schon volle Treibstoffkapsel** (sie explodiert, wenn du rennst, getroffen wirst oder schießt!). **Für Verrückte**: wichtige Gegenstände im Gewächshaus, **Signalraketen überall**, **goldenes Emblem gemischt**, **Flammenwerfer gemischt** (Chris: vor dem Aufheben des Gegenstands im Felsgang mitnehmen, die Tür schließt sich hinter dir), **Selbstverteidigungspistole zu Beginn möglich** (mit der garantierten Startwaffe zählt die Selbstverteidigungspistole mit nur einer Kugel als Startwaffe: Sie kann wie jede Waffe gezogen werden, landet aber nie an der Stelle des Messers; wird sie nicht gezogen, kann sie überall sonst sein, auch in der Startkiste), **nur das Ende garantiert** und **ohne Logik** (reines Chaos, das Spiel ist fast immer blockiert); **ein sehr gefährlicher Zombie (Forest)** (der Bonus-Zombie voller Granaten: auf ihn schießen = sofort Game Over; sonst entfernt, auch wenn der Bonus freigeschaltet ist) | — |
+| Tab **Chaos**, in zwei Teilen. **Spaß**: **Bonuswaffen** (Samurai Edge und Raketenwerfer mit unendlicher Munition, jeweils anstelle eines zufälligen Gegenstands). **Gefährlich**: **schon volle Treibstoffkapsel** (sie explodiert, wenn du rennst, getroffen wirst oder schießt!), wichtige Gegenstände im Gewächshaus, **Signalraketen überall**, **goldenes Emblem gemischt**, **Flammenwerfer gemischt** (Chris: vor dem Aufheben des Gegenstands im Felsgang mitnehmen, die Tür schließt sich hinter dir), **Selbstverteidigungspistole zu Beginn möglich** (mit der garantierten Startwaffe zählt die Selbstverteidigungspistole mit nur einer Kugel als Startwaffe: Sie kann wie jede Waffe gezogen werden, landet aber nie an der Stelle des Messers; wird sie nicht gezogen, kann sie überall sonst sein, auch in der Startkiste), **nur das Ende garantiert** und **ohne Logik** (reines Chaos, das Spiel ist fast immer blockiert); **ein sehr gefährlicher Zombie (Forest)** (der Bonus-Zombie voller Granaten: auf ihn schießen = sofort Game Over; sonst entfernt, auch wenn der Bonus freigeschaltet ist) | — |
 | Tab **Hinweise**: wo jeder wichtige Gegenstand ist (Bereich, dann genauer Raum) und ob ein Raum etwas verbirgt, jeder Hinweis bis zum Klick verborgen, mit Suchleiste. **Spoiler** mit Farbcode nach Art des Gegenstands (Schlüssel, Rätselgegenstände, Waffen, Heilung, Munition, Farbbänder, Verteidigungsgegenstände), Munition der Waffen ausgeschrieben und Startinventar | — |
-| Tab **Komfort**: **Türen überspringen** (keine Türanimationen mehr), **randloses Fenster**, **120 FPS** (randlos oder im Fenster), **ausgeblendeter Mauszeiger** und die Anzeigeeinstellungen des Spiels (Auflösung, Bildwiederholrate, vertikale Synchronisation); Knöpfe **Spiel starten** und **Zu Steam hinzufügen** (Nicht-Steam-Verknüpfung mit eigenen Bildern und, auf dem Steam Deck, eigener Steuerung: rechtes Trackpad = Maus, linkes Trackpad = Scrollen); **Logos und Startvideo überspringen** (direkt zum Titelbildschirm), **Einleitung zu Spielbeginn überspringen** (Chris und Jill: kein Ankunftsvideo, keine Szenen in der Eingangshalle, keine Barry-Szene; Start spielbereit im Speisesaal) | — |
+| Tab **Komfort**: **Türen überspringen** (keine Türanimationen mehr), **randloses Fenster**, **90 / 120 FPS** (randlos oder im Fenster), **ausgeblendeter Mauszeiger** und die Anzeigeeinstellungen des Spiels (Auflösung, Bildwiederholrate, vertikale Synchronisation); Knöpfe **Spiel starten** und **Zu Steam hinzufügen** (Nicht-Steam-Verknüpfung mit eigenen Bildern und, auf dem Steam Deck, eigener Steuerung: rechtes Trackpad = Maus, linkes Trackpad = Scrollen); **Logos und Startvideo überspringen** (direkt zum Titelbildschirm), **Einleitung zu Spielbeginn überspringen** (Chris und Jill: kein Ankunftsvideo, keine Szenen in der Eingangshalle, keine Barry-Szene; Start spielbereit im Speisesaal) | — |
 | Windows und **Steam Deck** (im Spiel unter Proton getestet, auch SD-Karte); Linux. **Neu gestaltete App** (0.9.10): Seitenleiste, alles auf einer Seite, Voreinstellungen, schneller Start | — |
-| **[Archipelago](#archipelago-beta)** (Beta): Chris (Sehr leicht, Leicht, Normal, Experte in *Noch einmal*) und Jill (Sehr leicht, Normal, Experte in *Noch einmal*); die Welt wird aus der App installiert, die `.yaml` übernimmt die Solo-Optionen, der Client startet mit dem Spiel; Gegenstände anderer Spieler zeigen das Archipelago-Logo und ihren echten Namen, erhaltene Gegenstände landen in einer Kiste aus der Ferne; **DeathLink** | Durch Szenen erhaltene Gegenstände (wie Barrys Granatwerfer) |
+| **[Archipelago](#archipelago-beta)** (Beta): Chris (Sehr leicht, Leicht, Normal, Experte in *Noch einmal*) und Jill (Sehr leicht, Leicht, Normal, Experte in *Noch einmal*); die Welt wird aus der App installiert, die `.yaml` übernimmt die Solo-Optionen, der Client startet mit dem Spiel; Gegenstände anderer Spieler zeigen das Archipelago-Logo und ihren echten Namen, erhaltene Gegenstände landen in einer Kiste aus der Ferne; **DeathLink** | Durch Szenen erhaltene Gegenstände (wie Barrys Granatwerfer) |
 
 **Benötigte Spielversion**: die aktuelle Steam-`bhd.exe` (9.640.360 Bytes). Die App prüft das; bei jeder
 anderen Version bleibt der Randomizer inaktiv und das Spiel unverändert.
@@ -94,12 +93,11 @@ anderen Version bleibt der Randomizer inaktiv und das Spiel unverändert.
 
 Der Randomizer ist schon spielbar, aber vieles ist noch geplant, ungefähr in dieser Reihenfolge:
 
-1. **Jill in Leicht**: der letzte Schwierigkeitsgrad, der noch erfasst werden muss (neues Spiel, *II. Gamer*).
-2. **[Archipelago](#archipelago-beta)** (Beta): ein echtes Spiel mit mehreren Spielern und die durch
+1. **[Archipelago](#archipelago-beta)** (Beta): ein echtes Spiel mit mehreren Spielern und die durch
    Szenen erhaltenen Gegenstände.
-3. **Der Flammenwerfer** (nur Chris): die Option *Für Verrückte* im Spiel testen.
-4. **Zufällige Gegner**: die Gegner jedes Raums mischen.
-5. **Zufällige Türen**: jede Tür führt in einen anderen Raum.
+2. **Der Flammenwerfer** (nur Chris): die Option im Tab *Chaos* im Spiel testen.
+3. **Zufällige Gegner**: die Gegner jedes Raums mischen.
+4. **Zufällige Türen**: jede Tür führt in einen anderen Raum.
 
 ## Archipelago (Beta)
 
@@ -147,8 +145,8 @@ Randomizer-App.
 
 ### Grenzen der Beta
 
-- **Chris**: Sehr leicht, Leicht, Normal und Experte (*Noch einmal*); **Jill**: Sehr leicht, Normal und Experte
-  (*Noch einmal*); ihr Leicht ist noch nicht erfasst.
+- **Chris**: Sehr leicht, Leicht, Normal und Experte (*Noch einmal*); **Jill**: Sehr leicht, Leicht, Normal und Experte
+  (*Noch einmal*).
 - Die Option **Ohne Logik** gehört nicht zu Archipelago.
 
 ## Fortschritt der Erfassung
@@ -213,11 +211,10 @@ installiert) und der Knopf **Spiel starten**.
   (installieren, aktualisieren, deinstallieren; unter Linux / Steam Deck die Startoption zum Kopieren in Steam) und
   der **installierte Seed**.
 - **Seed erstellen** — freigeschaltet, sobald die DLL installiert ist. Oben eine Reihe von Tabs: *Charakter und
-  Schwierigkeit*, *Waffen & Kiste*, *Schlüssel und Rätselgegenstände*, *Für die Verrückten*, *Spaß*, *Gegner* und *Türen*
+  Schwierigkeit*, *Waffen & Kiste*, *Schlüssel und Rätselgegenstände*, *Chaos*, *Gegner* und *Türen*
   (die letzten beiden folgen noch). Jede Option ist eine Zeile mit Schalter und Erklärung, gefärbt nach Risiko
   (grau: Info, bernstein: Vorsicht, rot: kann das Spiel unschaffbar machen); Listen (Waffen, Schlüssel,
-  Rätselgegenstände…) klappen unter ihrer Option auf. Chris und Jill sind zwei große Karten; noch nicht erfasste
-  Schwierigkeitsgrade sind ausgegraut. Unten bleibt die Kachel **Dein Seed** sichtbar: Charakter und Schwierigkeit,
+  Rätselgegenstände…) klappen unter ihrer Option auf. Chris und Jill sind zwei große Karten. Unten bleibt die Kachel **Dein Seed** sichtbar: Charakter und Schwierigkeit,
   Zahl der aktiven Optionen, **Voreinstellungen** (Entdeckung, Klassisch, Chaos oder deine eigenen, unter einem
   Namen gespeichert), die Seed-Nummer (der Würfel wählt eine zufällig) und **Seed erstellen** — gleiche Nummer +
   gleiche Optionen = gleiches Ergebnis. Lass *Seed im Spiel installieren* angehakt, um ihn direkt zu installieren
@@ -227,18 +224,18 @@ installiert) und der Knopf **Spiel starten**.
   Änderungen, nach Gegenstandsart gefärbt, mit Suche und Sortierung; hinter einem Schleier, bis du auf *Spoiler
   anzeigen* klickst).
 - **Komfort** — die Anzeigeeinstellungen des Spiels (Auflösung, Bildwiederholrate, Vollbild / Fenster / randlos,
-  30 / 60 / 120 FPS, vertikale Synchronisation), Türen überspringen und versteckter Mauszeiger. Gilt ab dem
+  30 / 60 / 90 / 120 FPS, vertikale Synchronisation), Türen überspringen und versteckter Mauszeiger. Gilt ab dem
   nächsten Spielstart.
 - **Archipelago** (Beta) — vier Unterseiten: *Spielen* (Verbindung, DeathLink), *apworld / yaml vorbereiten*,
   *Im Spiel* (die Kiste aus der Ferne und ihre Tasten) und *Protokoll* (siehe [Archipelago](#archipelago-beta)).
-- **Projekt unterstützen** — Erfassungsmodus und Fortschrittsbalken (siehe unten).
+- **Projekt unterstützen** — Erfassungsmodus (siehe unten).
 - **Mitwirkende** — Autor, Tester, Danksagungen.
 
 Meldungen (Seed erstellt, DLL installiert…) erscheinen in einem Band unten im Fenster, das von selbst verschwindet.
 Die App schreibt nichts in den Spielordner, solange das Spiel läuft.
 
 **Controller**: Die App wird nicht mehr mit dem Controller bedient (Maus und Tastatur). Eine eigene App für das
-Steam Deck ist geplant.
+Steam Deck ist verfügbar, noch im Test (Archiv `…-steamdeck.tar.gz`).
 
 ### Kompatibilität
 
@@ -247,7 +244,7 @@ Steam Deck ist geplant.
 
 ## Empfohlene Mods
 
-Türen überspringen, randloses Fenster, 120 FPS und ausgeblendeter Mauszeiger sind jetzt im Randomizer
+Türen überspringen, randloses Fenster, 90 / 120 FPS und ausgeblendeter Mauszeiger sind jetzt im Randomizer
 eingebaut (Tab **Komfort**): Ein eigener Komfort-Mod ist nicht mehr nötig.
 
 ### RESCALE 2.0
@@ -259,12 +256,17 @@ kopieren und die Dateien ersetzen.
 
 ## Projekt unterstützen
 
-Der Randomizer mischt nur bereits **erfasste** Gegenstände. Jeder kann durch Spielen helfen:
+Die Gegenstände sind jetzt in allen Schwierigkeitsgraden erfasst; in einigen fehlen noch die **Gegner** (zufällige
+Gegner sind in Vorbereitung). Jeder kann durch Spielen helfen:
 
-1. Tab **Projekt unterstützen** → **Erfassungsmodus** anhaken (DLL installiert).
-2. Ein **neues Spiel** starten.
-3. Räume besuchen, ohne etwas aufzuheben; etwa 2 Sekunden in jedem bleiben.
-4. Das Protokoll öffnen (Knopf **Protokoll öffnen**) und an ein
+1. Aktualisiere die DLL und entferne den installierten Seed (Seite **Start**), dann **Erfassungsmodus** anhaken (Seite
+   **Projekt unterstützen**). Gegenstände, Gegner und Türen werden gleichzeitig erfasst.
+2. Starte ein NEUES Spiel: In einem laufenden Spiel würden aufgehobene Gegenstände und getötete Gegner fehlen.
+3. Gehe durch alle Räume. Warte beim Betreten etwa 2 Sekunden, bevor du etwas aufhebst oder schießt, und spiele
+   dann normal.
+4. Kehre später in bereits gesehene Räume zurück: Die Gegner ändern sich im Lauf der Geschichte (zum Beispiel
+   kommen die Hunter nach Pflanze 42).
+5. Das Protokoll öffnen (Knopf **Protokoll öffnen**) und an ein
    [Issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues) anhängen, mit Charakter und Schwierigkeit.
 
 **Tipp: [BhdTool](https://github.com/eleval/BhdTool) spart viel Zeit** (Sprung in jeden Raum; Menü mit **F5**).
@@ -281,9 +283,9 @@ Siehe die [englische Fassung](README.en.md#for-developers) (Funktionsweise, Inha
 ## Mitwirkende
 
 - **Autor**: **Jojo / Michiyo** (Delage Jordan) — [GitHub-Profil](https://github.com/Michiy0).
-- 🏅 **Top-Betatester**: **Nefer** (Quentin B) — Betatest und ein großer Teil der Erfassung der Gegenstände · vollständige Erfassung von Jill und Chris auf Normal
+- 🏅 **Top-Betatester**: **Nefer** (Quentin B) — Betatest und ein großer Teil der Erfassung der Gegenstände · vollständige Erfassung von Jill auf Sehr leicht und Normal sowie Chris auf Normal
 - **Tests und Erfassung der Gegenstände**: **Nico** (De Oliveira Gomes Nicolas) — „Number One Chris Fan“ 👊 · vollständige Erfassung von Chris und Jill auf Experte
-- **Tests und Erfassung der Gegenstände**: **Arver** (Arnaud L.)
+- **Tests und Erfassung der Gegenstände**: **Arver** (Arnaud L.) · vollständige Erfassung von Chris auf Sehr leicht und Jill auf Leicht
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): Raumnamen und -verbindungen, das Türen-Überspringen im Tab *Komfort*, große Hilfe bei der Erfassung. Die Korrektur des Aufzuggeräuschs im Labor stammt aus FluffyQuacks Door-Skip-Mod.
 - **[Archipelago](https://archipelago.gg)**: der Multi-Game-Randomizer, der das Spielen in einer Multiworld ermöglicht. **ARCtool** (FluffyQuack) half beim Erkunden der Spielarchive.
 - Inspiriert von Community-Randomizern (BioRand, der frühere Randomizer von Benn Powell). Die Gegenstandsdaten von Benn Powell wurden mit unseren Erfassungen verglichen. Danke an ihn: Schau dir sein Spiel [DeadOS](https://store.steampowered.com/app/1590850/DeadOS/) auf Steam an.

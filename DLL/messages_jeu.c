@@ -528,6 +528,44 @@ static TableAppareil *table_de(void *objet)
     return g_nb_tables ? &g_tables[0] : NULL;
 }
 
+/* Limite d'images par seconde (LimiteImages dans randomizer.ini, 22/12/2026 : 90 pour l'écran du Steam Deck OLED). Le jeu
+ * ne connaît que 30, 60 et « variable » (120 au plus) : en « variable », on attend ici, juste avant chaque Present, l'heure
+ * de l'image suivante. Attente en deux temps : Sleep tant qu'il reste plus de 2 ms, puis boucle courte (Sleep seul
+ * n'est pas assez précis). Un retard de plus d'une image n'est jamais rattrapé (pas de rafale après un chargement). */
+static volatile LONG g_limite_ips;
+
+static void attendre_image(void)
+{
+    static LARGE_INTEGER freq;
+    static LONGLONG prochaine;
+    LARGE_INTEGER t;
+    LONGLONG duree;
+    LONG ips = g_limite_ips;
+    if (ips <= 0) return;
+    if (!freq.QuadPart) QueryPerformanceFrequency(&freq);
+    duree = freq.QuadPart / ips;
+    QueryPerformanceCounter(&t);
+    if (!prochaine || t.QuadPart - prochaine > duree || prochaine - t.QuadPart > 2 * duree) prochaine = t.QuadPart;
+    while (t.QuadPart < prochaine) {
+        LONGLONG ms = (prochaine - t.QuadPart) * 1000 / freq.QuadPart;
+        if (ms > 2) Sleep((DWORD)(ms - 2));
+        else YieldProcessor();
+        QueryPerformanceCounter(&t);
+    }
+    prochaine += duree;
+}
+
+/* ips : 0 = pas de limite. À appeler une fois, avant messages_demarrer. */
+void messages_limiter_images(int ips)
+{
+    HMODULE winmm = ips > 0 ? LoadLibraryA("winmm.dll") : NULL;
+    if (winmm) {                                    /* Sleep précis à 1 ms (15 ms sinon) */
+        UINT (WINAPI *debut)(UINT) = (UINT (WINAPI *)(UINT))GetProcAddress(winmm, "timeBeginPeriod");
+        if (debut) debut(1);
+    }
+    g_limite_ips = ips;
+}
+
 static HRESULT WINAPI __attribute__((used, noinline)) mon_present(IDirect3DDevice9 *dev, const RECT *a, const RECT *b, HWND c, const RGNDATA *d)
 {
     TableAppareil *t = table_de(dev);
@@ -548,6 +586,7 @@ static HRESULT WINAPI __attribute__((used, noinline)) mon_present(IDirect3DDevic
             IDirect3DSurface9_Release(arriere);
         }
         dessiner(dev);                               /* le modèle branché sert aussi aux autres appareils : pas chez eux */
+        attendre_image();
     }
     r = t->present(dev, a, b, c, d);
     return r;

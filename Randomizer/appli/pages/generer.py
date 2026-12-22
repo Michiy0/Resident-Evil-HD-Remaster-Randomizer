@@ -10,18 +10,20 @@ from .. import systeme
 from .. import modele
 from ..modele import DIFFICULTES, DIFFICULTES_DISPO, PRESETS, SECTIONS, TOUTES, VIEILLES_CLES
 from ..theme import C, DIFFICULTE_COULEURS, TONS, melange
-from ..widgets import (Bouton, Carte, Case, Defilable, Flux, Infobulle, Interrupteur, Pastille, Texte, demander_texte,
-                       dialogue, ecrire, journal)
+from ..widgets import (Bouton, Carte, Case, Defilable, EtiquetteIcone, Flux, Infobulle, Interrupteur, Pastille, Texte,
+                       demander_texte, dialogue, ecrire, image_rond, journal)
 from . import Page
 
 
 # titre affiché d'une section quand il diffère de sa clé (Jojo, 12/12/2026)
 TITRES_SECTIONS = {"carte_armes": "carte_armes_malle"}
+# onglet « Chaos » : deux sections dans la même carte, les dangereuses d'abord (Jojo, 22/12/2026)
+CHAOS = ("carte_fous", "carte_fun")
 ALPHA = ("carte_ennemis", "carte_portes")          # sections en alpha : pas stables, pas jouables (Jojo, 18/12/2026)
 
 
 # sections sans liste dépliante, présentées sur deux colonnes pour tenir sans défiler (Jojo, 12/12/2026)
-DEUX_COLONNES = set()                   # « Pour les fous » remis sur une colonne (Jojo : pavés trop compacts)
+DEUX_COLONNES = set()                   # plus aucune : pavés trop compacts (Jojo)
 COLONNES_LISTES = 5                     # listes d'armes, de clés, d'objets d'énigme : 5 colonnes au lieu de 2
 
 
@@ -52,9 +54,11 @@ class Generer(Page):
         for cle, options in SECTIONS.items():
             if cle == "carte_partie":                       # dans la carte Personnage et difficulté (section_partie)
                 continue
-            # « Pour les fous » : titre rouge, mais plus de contour rouge (Jojo, 12/12/2026)
-            carte = Carte(c, P, t(TITRES_SECTIONS.get(cle, cle)), ton="danger" if cle == "carte_fous" else None,
-                          padding=0, contour_ton=False)
+            if cle in CHAOS:
+                if "carte_chaos" not in self.sections:
+                    self.section_chaos(c)
+                continue
+            carte = Carte(c, P, t(TITRES_SECTIONS.get(cle, cle)), padding=0, contour_ton=False, bandeau=True)
             self.sections[cle] = carte
             if cle in DEUX_COLONNES:
                 carte.corps.columnconfigure((0, 1), weight=1, uniform=cle)
@@ -62,14 +66,14 @@ class Generer(Page):
                 self._regrouper(cle)
                 continue
             if cle in ALPHA:                               # ennemis et portes : en alpha (Jojo, 18/12/2026)
-                Texte(carte.corps, P, t("note_alpha"), fg=C["danger"], taille=9, gras=True).pack(
+                Texte(carte.corps, P, t("note_alpha"), fg=C["danger"], taille=10, gras=True).pack(
                     fill="x", padx=18, pady=(10, 2))
             for i, o in enumerate(options):
                 self.ligne_option(carte.corps, o, premiere=i == 0)
             if cle == "carte_ennemis":
                 self._fichiers_ennemis(carte.corps)
             elif cle == "carte_portes":                    # l'intro est passée d'office (Jojo, 18/12/2026)
-                Texte(carte.corps, P, t("note_portes_intro"), fg=C["discret"], taille=9).pack(
+                Texte(carte.corps, P, t("note_portes_intro"), fg=C["doux"], taille=10).pack(
                     fill="x", padx=18, pady=(0, 12))
         self.onglets_sections = {}
         for cle in ["carte_partie"] + [k for k in self.sections if k != "carte_partie"]:
@@ -96,17 +100,36 @@ class Generer(Page):
             ecrire(self.journal, t("pret"), effacer=True)
             self._statut(t("pret"))
 
+    # ------------------------------------------------------------------ chaos : dangereux, puis fun
+    def section_chaos(self, parent):
+        P, t = self.P, self.t
+        carte = Carte(parent, P, t("carte_chaos"), padding=0, contour_ton=False, bandeau=True)
+        self.sections["carte_chaos"] = carte
+        for cle in CHAOS:
+            danger = cle == "carte_fous"
+            titre = tk.Frame(carte.corps, bg=C["panneau"])
+            titre.pack(fill="x", padx=18, pady=(2 if danger else 22, 2 if danger else 0))
+            tk.Label(titre, text=t(cle).upper(), font=P(12, "bold", titre=True), bg=C["panneau"], anchor="w",
+                     fg=C["danger"] if danger else C["texte"]).pack(side="left")
+            tk.Frame(titre, bg=C["bord"], height=1).pack(side="left", fill="x", expand=True, padx=(12, 0))
+            if danger:                                     # pourquoi c'est dangereux (Jojo, 22/12/2026)
+                Texte(carte.corps, P, t("note_fous").replace(" :", "\u00a0:"), fg=C["danger"], taille=11,
+                      gras=True).pack(fill="x", padx=18, pady=(2, 10))
+            for i, o in enumerate(SECTIONS[cle]):
+                self.ligne_option(carte.corps, o, premiere=i == 0)
+
     # ------------------------------------------------------------------ personnage et difficulté
     def section_partie(self, parent):
         P, t, m = self.P, self.t, self.m
-        carte = Carte(parent, P, t("carte_partie"))
+        carte = Carte(parent, P, t("carte_partie"), bandeau=True)
+        carte.corps.pack_configure(pady=(14, 4))         # tient sans barre de défilement
         self.sections["carte_partie"] = carte
         persos = tk.Frame(carte.corps, bg=C["panneau"])
         persos.pack(fill="x")
         persos.columnconfigure((0, 1), weight=1, uniform="perso")
         self.cartes_perso = {}
         for i, nom in enumerate(("Chris", "Jill")):
-            f = tk.Frame(persos, bg=C["carte"], cursor="hand2", highlightthickness=2, padx=14, pady=10)
+            f = tk.Frame(persos, bg=C["carte"], cursor="hand2", highlightthickness=2, padx=14, pady=6)
             f.grid(row=0, column=i, sticky="ew", padx=(0, 6) if i == 0 else (6, 0))
             # portrait (tête de l'écran de sélection du jeu), posé quand il est prêt (fabriqué dans un fil)
             portrait = tk.Label(f, bg=C["carte"], borderwidth=0)
@@ -124,15 +147,15 @@ class Generer(Page):
         self.images_portraits = {}
         self._charger_portraits()
         cols = tk.Frame(carte.corps, bg=C["panneau"])
-        cols.pack(fill="x", pady=(16, 0))
+        cols.pack(fill="x", pady=(12, 0))
         cols.columnconfigure((0, 1), weight=1, uniform="diff")
         self.radios = {}
         for j, (type_, titre, note) in enumerate((("nouvelle", "partie_nouvelle", "note_partie_nouvelle"),
                                                   ("ufp", "partie_ufp", "note_partie_ufp"))):
             col = tk.Frame(cols, bg=C["panneau"])
             col.grid(row=0, column=j, sticky="nwe", padx=(0, 12) if j == 0 else (12, 0))
-            tk.Label(col, text=t(titre), font=P(10, "bold"), fg=C["texte"], bg=C["panneau"]).pack(anchor="w")
-            Texte(col, P, t(note), fg=C["discret"], taille=9).pack(fill="x", pady=(0, 6))
+            tk.Label(col, text=t(titre), font=P(11, "bold"), fg=C["texte"], bg=C["panneau"]).pack(anchor="w")
+            Texte(col, P, t(note), fg=C["doux"], taille=10).pack(fill="x", pady=(0, 6))
             for nom, reponse in DIFFICULTES[type_]:
                 valeur = f"{type_}:{nom}"
                 texte = t(f"diff_{nom}") if reponse is None else f"{reponse}  ({t(f'diff_{nom}')})"
@@ -143,7 +166,7 @@ class Generer(Page):
 
         def valeur_dispo(v):
             return v in DIFFICULTES_DISPO[m.personnage.get()]
-        Texte(carte.corps, P, t("note_difficulte"), fg=C["ambre"], taille=9).pack(fill="x", pady=(10, 0))
+        Texte(carte.corps, P, t("note_difficulte"), fg=C["ambre"], taille=10).pack(fill="x", pady=(8, 10))
         for o in SECTIONS["carte_partie"]:                  # objets visibles par terre, puis la clé du placard
             self.ligne_option(carte.corps, o, premiere=False, marge=0)
         self.ligne_option(carte.corps, None, var=m.cle_placard, texte="cle_placard", note="note_cle_placard",
@@ -187,21 +210,49 @@ class Generer(Page):
             ligne.separateur.pack(fill="x", padx=marge)
         dedans = tk.Frame(ligne, bg=C["panneau"])
         dedans.pack(fill="x", padx=marge, pady=9)
-        inter = Interrupteur(dedans, var)
+        # une option qui ouvre une liste : la page glisse pour la montrer (au clic seulement, pas par un préréglage)
+        inter = Interrupteur(dedans, var, commande=lambda: sous and var.get() and self.zone.montrer(ligne, sous))
         inter.pack(side="right", padx=(16, 0), anchor="n")      # d'abord : la sous-liste ne le pousse jamais
+        # option dangereuse (Jojo, 22/12/2026 : la description en rouge vif écrasait le titre et fatiguait les yeux) :
+        # le rouge passe dans un trait et un symbole d'alerte, qui s'allument quand on l'active (_peindre_danger)
+        danger = bool(o and o.ton == "danger")
+        if danger:
+            ligne.trait = tk.Frame(dedans, width=3)
+            ligne.trait.pack(side="left", fill="y", padx=(0, 14))
         textes_ = tk.Frame(dedans, bg=C["panneau"])
         textes_.pack(side="left", fill="x", expand=True)
         libelle = t(texte or o.texte) + (f"  · {t('a_venir')}" if o and o.a_venir else "")
-        titre = tk.Label(textes_, text=libelle, font=P(10, "bold"), bg=C["panneau"], anchor="w", cursor="hand2")
+        haut = tk.Frame(textes_, bg=C["panneau"]) if danger else textes_
+        if danger:
+            haut.pack(fill="x")
+            ligne.alerte = EtiquetteIcone(haut, P, "alerte", 12, bg=C["panneau"])
+            ligne.alerte.pack(side="left", padx=(0, 8))
+        titre = tk.Label(haut, text=libelle, font=P(11, "bold"), bg=C["panneau"], anchor="w",
+                         cursor="hand2")
         titre.pack(fill="x")
         n = note or (o.note if o else None)
-        etiquette = Texte(textes_, P, t(n), fg=TONS[o.ton if o else "note"], taille=9) if n else None
+        # descriptions plus claires et plus grandes (Jojo, 22/12/2026) ; couleur réglée dans rafraichir (_peindre_note)
+        etiquette = Texte(textes_, P, t(n).replace(" :", "\u00a0:"), taille=10) if n else None
         if etiquette:
             etiquette.pack(fill="x", pady=(2, 0))
         titre.bind("<ButtonRelease-1>", lambda _: inter.basculer())
         sous = tk.Frame(textes_, bg=C["panneau"]) if o and o.liste else None
         self.lignes[cle] = (ligne, titre, etiquette, inter, sous)
         return ligne
+
+    @staticmethod
+    def _peindre_note(note, ton, dispo):
+        """Description d'une option : claire (ambre pour une alerte, un peu rosée pour un danger), éteinte si
+        l'option n'est pas disponible."""
+        couleur = {"alerte": C["ambre"], "danger": melange(C["doux"], C["danger"], 0.2)}.get(ton, C["doux"])
+        note.configure(fg=couleur if dispo else C["discret"])
+
+    @staticmethod
+    def _peindre_danger(ligne, dispo, active):
+        """Option dangereuse : rouge sourd tant qu'elle est éteinte, rouge vif activée, grise si indisponible."""
+        rouge = C["grise"] if not dispo else C["danger"] if active else melange(C["panneau"], C["danger"], 0.6)
+        ligne.trait.configure(bg=rouge)
+        ligne.alerte.configure(fg=rouge)
 
     def _regrouper(self, section):
         """Section sur deux colonnes : place les lignes visibles à la suite (une option d'un seul personnage ne
@@ -278,10 +329,12 @@ class Generer(Page):
             contenu = tk.Frame(sous, bg=C["carte"], padx=14, pady=8)
             contenu.pack(side="left", fill="both", expand=True)
             contenu.columnconfigure((0, 1, 2), weight=1, uniform="sous")
-            Case(entete, P, texte, var).pack(side="left")
+            montrer = lambda b=bloc, s=sous, v=var: v.get() and self.zone.montrer(b, s)      # noqa: E731
+            case = Case(entete, P, texte, var, commande=montrer)
+            case.pack(side="left")
             sous.fleche = tk.Label(entete, font=P(12), fg=C["doux"], bg=C["panneau"], cursor="hand2")
             sous.fleche.pack(side="left", padx=(8, 0))
-            sous.fleche.bind("<ButtonRelease-1>", lambda _, v=var: v.set(not v.get()))
+            sous.fleche.bind("<ButtonRelease-1>", lambda _, c=case: c.basculer())
             # l'encadré suit la case même quand elle change sans clic (préréglage, préréglage personnel)
             suivi = var.trace_add("write", lambda *_, s=sous, v=var: s.winfo_exists() and self._deplier(s, v))
             sous.bind("<Destroy>", lambda _, v=var, n=suivi: v.trace_remove("write", n), add="+")
@@ -290,9 +343,9 @@ class Generer(Page):
                 Case(contenu, P, tt, vv).grid(row=k % par_col, column=k // par_col, sticky="w", padx=(0, 16), pady=1)
             self._deplier(sous, var)
         if nom == "bonus":
-            Texte(cadre, P, t("note_armes_bonus"), fg=C["discret"], taille=9).pack(fill="x", pady=(4, 0))
+            Texte(cadre, P, t("note_armes_bonus"), fg=C["doux"], taille=10).pack(fill="x", pady=(4, 0))
         elif nom == "ennemis":
-            Texte(cadre, P, t("note_ennemis_types"), fg=C["discret"], taille=9).pack(fill="x", pady=(4, 0))
+            Texte(cadre, P, t("note_ennemis_types"), fg=C["doux"], taille=10).pack(fill="x", pady=(4, 0))
 
     @staticmethod
     def _deplier(sous, var):
@@ -479,9 +532,11 @@ class Generer(Page):
             dispo = valeur in DIFFICULTES_DISPO[perso]
             choisi = valeur == m.choix_partie.get()
             couleur = DIFFICULTE_COULEURS.get(valeur.split(":", 1)[1], C["texte"])
-            r.configure(text=("◉  " if choisi else "○  ") + texte + ("" if dispo else f"  · {t('a_venir')}"),
-                        # pas encore dispo : sa couleur, grisée (Jojo, 13/12/2026)
-                        fg=couleur if dispo else melange(couleur, C["panneau"], 0.6),
+            if not dispo:                    # pas encore dispo : sa couleur, grisée (Jojo, 13/12/2026)
+                couleur = melange(couleur, C["panneau"], 0.6)
+            taille = round(15 * float(self.tk.call("tk", "scaling")) / 1.333)       # comme les cases à cocher
+            r.configure(image=image_rond(taille, C["panneau"], couleur, choisi), compound="left",
+                        text="  " + texte + ("" if dispo else f"  · {t('a_venir')}"), fg=couleur,
                         font=self.P(10, "bold" if choisi else "normal"),
                         cursor="hand2" if dispo else "arrow")
         for nom, (ligne, titre, note, inter, sous) in self.lignes.items():
@@ -506,6 +561,10 @@ class Generer(Page):
                     note.configure(text=t("note_arme_depart_jill" if perso == "Jill" else "note_arme_depart"))
             inter.actif(dispo)
             titre.configure(fg=C["texte"] if dispo else C["grise"])
+            if note:
+                self._peindre_note(note, o.ton if o else "note", dispo)
+            if hasattr(ligne, "trait"):
+                self._peindre_danger(ligne, dispo, m.vars[nom].get())
             if sous is not None:
                 apercu = o.a_venir                  # option à venir : sa liste se voit, grisée (Jojo, 18/12/2026)
                 if (m.vars[nom].get() and dispo) or apercu:
@@ -561,11 +620,11 @@ class Generer(Page):
         P, t = self.P, self.t
         cadre = tk.Frame(parent, bg=C["panneau"])
         cadre.pack(fill="x", padx=18, pady=(4, 16))
-        tk.Label(cadre, text=t("ennemis_fichiers_titre"), font=P(10, "bold"), bg=C["panneau"], fg=C["texte"],
+        tk.Label(cadre, text=t("ennemis_fichiers_titre"), font=P(11, "bold"), bg=C["panneau"], fg=C["texte"],
                  anchor="w").pack(fill="x")
         self.pastille_ennemis = Pastille(cadre, P, t("ennemis_etat_absent"), "neutre")
         self.pastille_ennemis.pack(anchor="w", pady=(6, 0))
-        Texte(cadre, P, t("ennemis_fichiers_note"), fg=C["discret"], taille=9).pack(fill="x", pady=(8, 0))
+        Texte(cadre, P, t("ennemis_fichiers_note"), fg=C["doux"], taille=10).pack(fill="x", pady=(8, 0))
         ligne = tk.Frame(cadre, bg=C["panneau"])
         ligne.pack(fill="x", pady=(10, 0))
         self.b_ennemis = Bouton(ligne, P, t("ennemis_extraire"), self.extraire_ennemis)

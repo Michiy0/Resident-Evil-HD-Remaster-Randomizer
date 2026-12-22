@@ -21,7 +21,7 @@ INSTALL (once, in Desktop mode)
 
 FIRST TIME IN THE APP
 1. Home page: install the DLL (the game is found automatically, otherwise pick its folder).
-2. Still on Home, "Steam launch option": type this line in
+2. Still on Home, "Steam launch option" > "Copy", then paste the line in
    Resident Evil HD > Properties > Launch options (only once).
 3. Generate page: pick your options, then X to generate and install the seed.
 4. Start the game: NEW GAME, with the seed's character and difficulty.

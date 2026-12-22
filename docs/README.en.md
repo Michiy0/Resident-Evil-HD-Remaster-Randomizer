@@ -25,12 +25,11 @@ or strategies.
 - **A simple app**: install the randomizer, choose your options, generate a seed, and you're ready. One
   click brings back the original game.
 - **Nothing else to install**: a small DLL loads with the game and does the work. No game file is modified.
-- **Quality of Life**: door skip, borderless window, 120 FPS, hidden mouse cursor and the game's display
+- **Quality of Life**: door skip, borderless window, 90 / 120 FPS, hidden mouse cursor and the game's display
   settings, built in; **skip the logos and the startup video** and **skip the new game introduction** (you start
   in the dining room, ready to play, in a few seconds); plus **Launch the game** and **Add to Steam** buttons.
-- **Chris and Jill**: Chris in Very Easy, Easy and Normal, Jill in Very Easy and Normal, in a new game and in
-  *Once Again*; Expert for both in *Once Again* (the only way the game offers it). Jill in Easy will come after
-  its survey.
+- **Chris and Jill**: Chris in Very Easy, Easy and Normal, Jill in Very Easy, Easy and Normal, in a new game and in
+  *Once Again*; Expert for both in *Once Again* (the only way the game offers it).
 - **Windows and Steam Deck**: a Windows app, a native Linux app, and a **Steam Deck app** made for the controller
   and Game mode (**in testing**, not stable yet).
 - **9 languages**: English, French, German, Italian, Japanese, Spanish, Portuguese, Russian and Chinese (system language
@@ -53,7 +52,7 @@ or strategies.
 <td align="center"><img src="../images/appli_spoiler_en.png" alt="Spoiler: the full list of changes" width="420"><br><sub>Spoiler: the full list of changes</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="../images/appli_fous_en.png" alt="For the crazy ones: each option with its risk level" width="420"><br><sub>For the crazy ones: each option with its risk level</sub></td>
+<td align="center"><img src="../images/appli_chaos_en.png" alt="Chaos: dangerous options with their risks explained, then the fun ones" width="420"><br><sub>Chaos: dangerous options with their risks explained, then the fun ones</sub></td>
 <td align="center"><img src="../images/appli_indices_en.png" alt="Hints: reveal one clue at a time" width="420"><br><sub>Hints: reveal one clue at a time</sub></td>
 </tr>
 <tr>
@@ -65,21 +64,21 @@ or strategies.
 </tr>
 </table>
 
-## Status: version 0.9.12
+## Status: version 0.9.13
 
 | Supported | Coming |
 |---|---|
-| **Chris, Very Easy, Easy and Normal** (whole game surveyed, laboratory included; Very Easy by Arver, Normal by Nefer); **Chris, Expert** (*Once Again* only, whole game surveyed by Nico); **Jill, Very Easy and Normal** (whole game surveyed by Nefer; keys logic adapted: lock pick, lighter, grenade launcher; empty V-JOLT bottles option, random or always before Plant 42); **Jill, Expert** (*Once Again* only, whole game surveyed by Nico). New game and *Once Again* | Jill in Easy (needs a survey) |
+| **Chris, Very Easy, Easy and Normal** (whole game surveyed, laboratory included; Very Easy by Arver, Normal by Nefer); **Chris, Expert** (*Once Again* only, whole game surveyed by Nico); **Jill, Very Easy and Normal** (whole game surveyed by Nefer; keys logic adapted: lock pick, lighter, grenade launcher; empty V-JOLT bottles option, random or always before Plant 42); **Jill, Easy** (whole game surveyed by Arver); **Jill, Expert** (*Once Again* only, whole game surveyed by Nico). New game and *Once Again* | — |
 | 164 placed-item locations: ammo (handgun, shotgun and magnum), green, red and blue herbs, ink ribbons, daggers, flash grenades, self-defense gun, first aid sprays and boxes | — |
 | **Random keys** and **random puzzle items** options, **with logic**: the game always stays completable (a key never ends up behind the door it opens). Each key and puzzle item can be ticked or unticked; the 3 MO disks can be chosen one by one. Mansion, courtyard, residence and laboratory, including puzzles (tiger statue, dog collar, grave crests, fish tank, insecticide, slide filter, MO terminals, fuse, fuel capsule…) | The bee specimen and the hookless lure of the fish tank puzzle (the puzzle locks up if they are moved, so they stay in place) |
 | **Items visible on the ground**: the new item appears in the room and in the preview before pickup, including items dropped or revealed during the game (dog collar, grave crests), items obtained by examining something (fireplace emblem, fish hook) and items taken during a short scene (fuel capsule machine, Enrico's room); **random starting item box** option (also in *Once Again*); **Closet Key from the start** option | — |
 | **Random weapons** option, with a choice of which weapons to shuffle (handgun, shotgun, assault shotgun, magnum; grenade launcher with Jill) and a **guaranteed starting weapon** option (given in the inventory at the start, with its ammo; with Jill, it replaces the starting handgun); **random starting knife** option (you may start with no weapon!); real ground models for the knife (Jill's own knife with Jill), the unlimited Samurai Edge and the unlimited rocket launcher (with Chris and Jill) | The flamethrower as an ordinary weapon, random enemies, random doors |
 | **Fuel canteen**: random canteen (always findable) and canteen already filled (2 charges) | — |
-| **Fun** section: **bonus weapons** (unlimited Samurai Edge and rocket launcher, each replacing a random item) and **fuel capsule already full** (it explodes if you run, get hit or shoot!). **For the crazy ones**: important items in the greenhouse, **signal rockets anywhere**, **golden emblem shuffled**, **flamethrower shuffled** (Chris: have it on you before picking up the item in the boulder passage, the door closes behind you), **self-defense gun possible at the start** (with the guaranteed starting weapon, the one-bullet self-defense gun counts as a starting weapon: it can be drawn like any weapon, but never lands in place of the knife; if it is not drawn, it can be anywhere else, starting item box included), **One Dangerous Zombie (Forest)** (the bonus zombie covered in grenades: shoot him and it is instant game over; removed otherwise, even if you unlocked the bonus), **ending guaranteed only** (only the ending is checked: some keys or items may never be found) and **no logic** (pure chaos, the game is almost always blocked) | — |
+| **Chaos** tab, in two parts. **Fun**: **bonus weapons** (unlimited Samurai Edge and rocket launcher, each replacing a random item). **Dangerous**: **fuel capsule already full** (it explodes if you run, get hit or shoot!), important items in the greenhouse, **signal rockets anywhere**, **golden emblem shuffled**, **flamethrower shuffled** (Chris: have it on you before picking up the item in the boulder passage, the door closes behind you), **self-defense gun possible at the start** (with the guaranteed starting weapon, the one-bullet self-defense gun counts as a starting weapon: it can be drawn like any weapon, but never lands in place of the knife; if it is not drawn, it can be anywhere else, starting item box included), **One Dangerous Zombie (Forest)** (the bonus zombie covered in grenades: shoot him and it is instant game over; removed otherwise, even if you unlocked the bonus), **ending guaranteed only** (only the ending is checked: some keys or items may never be found) and **no logic** (pure chaos, the game is almost always blocked) | — |
 | **Hints** tab: where is each important item (area, then exact room) and does each room hide something, every hint hidden until you click it, with a search bar. **Spoiler** with a colour code by kind of item (keys, puzzle items, weapons, healing, ammo, ink ribbons), weapon ammo spelled out and the starting inventory | — |
-| **Quality of Life** tab: **door skip** (no door-opening animations), **borderless window**, **120 FPS** (borderless or windowed), **hidden mouse cursor**, **skip the logos and the startup video** (straight to the title screen), **skip the new game introduction** (Chris and Jill: no arrival video, no scenes in the main hall, no Barry scene; you start in the dining room, ready to play), and the game's display settings (resolution, refresh rate, vertical sync); **Launch the game** and **Add to Steam** buttons (non-Steam shortcut with its own artwork and, on Steam Deck, its own controls: right trackpad = mouse, left trackpad = scroll) | — |
+| **Quality of Life** tab: **door skip** (no door-opening animations), **borderless window**, **90 / 120 FPS** (borderless or windowed), **hidden mouse cursor**, **skip the logos and the startup video** (straight to the title screen), **skip the new game introduction** (Chris and Jill: no arrival video, no scenes in the main hall, no Barry scene; you start in the dining room, ready to play), and the game's display settings (resolution, refresh rate, vertical sync); **Launch the game** and **Add to Steam** buttons (non-Steam shortcut with its own artwork and, on Steam Deck, its own controls: right trackpad = mouse, left trackpad = scroll) | — |
 | Windows and **Steam Deck** (tested in game under Proton, SD card included); Linux. A **redesigned app** (0.9.10): sidebar, everything on one page, presets, fast start. **Steam Deck app** (0.9.11, **in testing**): full screen, made for the controller and Game mode (see [Steam Deck app](#steam-deck-app-in-testing)) | Steam Deck app: tests on real Decks, then stable |
-| **[Archipelago](#archipelago-beta)** (beta): Chris (Very Easy, Easy, Normal, Expert in *Once Again*) and Jill (Very Easy, Normal, Expert in *Once Again*); the world installs from the app (the app shows whether it is up to date), the `.yaml` uses the solo options, the client starts with the game; other players' items show the Archipelago logo and their real name, received items go to a remote item box; examined items (emblems, fish hook, jewels, golden emblem), insecticide and bonus weapons are shuffled too; players joining and leaving are announced in game; **DeathLink** with random death messages | Items given by scenes (such as Barry's grenade launcher) |
+| **[Archipelago](#archipelago-beta)** (beta): Chris (Very Easy, Easy, Normal, Expert in *Once Again*) and Jill (Very Easy, Easy, Normal, Expert in *Once Again*); the world installs from the app (the app shows whether it is up to date), the `.yaml` uses the solo options, the client starts with the game; other players' items show the Archipelago logo and their real name, received items go to a remote item box; examined items (emblems, fish hook, jewels, golden emblem), insecticide and bonus weapons are shuffled too; players joining and leaving are announced in game; **DeathLink** with random death messages | Items given by scenes (such as Barry's grenade launcher) |
 
 **Required game version**: the current Steam `bhd.exe` (9,640,360 bytes, SHA-256
 `39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A`). The app checks it; on any other
@@ -89,12 +88,11 @@ version the randomizer stays inactive and the game is untouched.
 
 The randomizer is already playable, but a lot is still planned. Roughly in order:
 
-1. **Jill in Easy**: the last difficulty to survey (new game, *II. Gamer*).
-2. **[Archipelago](#archipelago-beta)** (beta): a real game with several players, and the items given by
+1. **[Archipelago](#archipelago-beta)** (beta): a real game with several players, and the items given by
    scenes.
-3. **The flamethrower** (Chris only): test the *For the crazy ones* option in game.
-4. **Random enemies**: shuffle which enemies appear in each room.
-5. **Random doors**: each door leads to a different room than usual.
+2. **The flamethrower** (Chris only): test the option of the *Chaos* tab in game.
+3. **Random enemies**: shuffle which enemies appear in each room.
+4. **Random doors**: each door leads to a different room than usual.
 
 You can help right now by surveying item locations: see [Help the project](#help-the-project).
 
@@ -146,8 +144,8 @@ randomizer app.
 
 ### Limits of the beta
 
-- **Chris**: Very Easy, Easy, Normal and Expert (*Once Again*); **Jill**: Very Easy, Normal and Expert (*Once Again*);
-  her Easy is not surveyed yet.
+- **Chris**: Very Easy, Easy, Normal and Expert (*Once Again*); **Jill**: Very Easy, Easy, Normal and Expert
+  (*Once Again*).
 - The **No logic** option is not part of Archipelago.
 
 ## Survey progress
@@ -168,11 +166,11 @@ Percentage of rooms surveyed in a **new game**, for each character and difficult
 | Chris | Normal | 118/118 (100%) | 0 | 257 |
 | Chris | Hard | 118/118 (100%) | 0 | 255 |
 | Jill | Very Easy | 118/118 (100%) | 0 | 258 |
-| Jill | Easy | 0/118 (0%) | 0 | 0 |
+| Jill | Easy | 118/118 (100%) | 0 | 258 |
 | Jill | Normal | 118/118 (100%) | 0 | 258 |
 | Jill | Hard | 118/118 (100%) | 0 | 263 |
 
-Bonus weapons: 2/2 identified. Updated 2026-12-19.
+Bonus weapons: 2/2 identified. Updated 2026-12-22.
 
 </details>
 
@@ -235,8 +233,8 @@ A separate app made **only for the controller and Game Mode**: full screen 1280 
    [latest release](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest) and extract it.
 2. Make `Resident Evil HD Remaster Randomizer Deck` executable (right-click → *Properties* → *Permissions*).
 3. In Steam: *Games → Add a Non-Steam Game to My Library* → pick that file.
-4. Back in **Game Mode**, start it from your library. On **Home**, install the DLL and read the launch option to
-   put once in Steam (same line as above).
+4. Back in **Game Mode**, start it from your library. On **Home**, install the DLL, then **Copy** the launch
+   option and paste it once in Steam (same line as above; keep the app open until it is pasted).
 
 It does not update itself yet: download the new archive to update it.
 
@@ -247,16 +245,16 @@ option). “Remove the installed seed” only removes the seed: without a seed, 
 
 The app has a **sidebar** on the left with seven pages. At the bottom of the sidebar: **Add to Steam**, updates
 (**Stable** or **Test** channel) and the language (“Automatic” = system language, English otherwise). The ☰ button
-shrinks the sidebar to its icons. At the top of every page: the game status (randomizer installed, seed installed)
-and the **Launch the game** button.
+shrinks the sidebar to its icons. At the top of every page: the game status (randomizer installed, seed installed),
+whether Archipelago is enabled, and the **Launch the game** button.
 
 - **Home** — three steps, each with a ✓ once it is done: the **game folder**, the **randomizer DLL** (install,
   update, uninstall; on Linux / Steam Deck, the launch option to copy into Steam) and the **installed seed**.
 - **Generate a seed** — unlocked once the DLL is in place. A row of tabs at the top: *Character and difficulty*,
-  *Weapons & item box*, *Keys and puzzle items*, *For the crazy ones*, *Fun*, *Enemies* and *Doors* (the last two coming
+  *Weapons & item box*, *Keys and puzzle items*, *Chaos*, *Enemies* and *Doors* (the last two coming
   soon). Every option is a line with its switch and an explanation, coloured by risk (grey: info, amber: careful,
   red: can make the game impossible); lists (weapons, keys, puzzle items…) unfold under their option. Chris and
-  Jill are two big cards; difficulties not surveyed yet are greyed out. At the bottom, the **Your seed** tile stays
+  Jill are two big cards. At the bottom, the **Your seed** tile stays
   visible: character and difficulty, number of active options, **presets** (Discovery, Classic, Chaos, or your own,
   saved under a name), the seed number (the die draws one at random) and **Generate seed** — same seed + same
   options = same result. Keep *Install the seed in the game* ticked to install it right away (game closed).
@@ -264,11 +262,11 @@ and the **Launch the game** button.
   hidden until you click it) and **Spoiler** (starting inventory, then every change, coloured by item type, with
   search and sorting; hidden behind a veil until you click *Show the spoiler*).
 - **Quality of Life** — the game's display settings (resolution, refresh rate, fullscreen / windowed / borderless,
-  30 / 60 / 120 FPS, vertical sync), door skip, hidden cursor, skip the logos and the startup video, and skip the new
+  30 / 60 / 90 / 120 FPS, vertical sync), door skip, hidden cursor, skip the logos and the startup video, and skip the new
   game introduction. Applied at the next game launch.
 - **Archipelago** (beta) — four sub-pages: *Play* (connect, DeathLink), *Prepare apworld / yaml*, *In game* (the
   remote item box and its keys) and *Log* (see [Archipelago](#archipelago-beta)).
-- **Help the project** — survey mode and progress bars (see below).
+- **Help the project** — survey mode (see below).
 - **Credits** — author, testers, thanks.
 
 Messages (seed generated, DLL installed…) appear in a banner at the bottom of the window that fades on its own. The
@@ -286,7 +284,7 @@ Steam Deck is available, in testing: see [Steam Deck app](#steam-deck-app-in-tes
 
 Optional mods that make the game nicer to play with the randomizer. None of them is required.
 
-Door skip, borderless window, 120 FPS and hidden cursor are now built into the randomizer (**Quality of
+Door skip, borderless window, 90 / 120 FPS and hidden cursor are now built into the randomizer (**Quality of
 Life** tab): no need for a separate comfort mod anymore.
 
 ### RESCALE 2.0
@@ -298,13 +296,17 @@ and overwrite the files.
 
 ## Help the project
 
-The randomizer only shuffles items that have already been **surveyed**. Anyone can help by playing:
+The items are now surveyed on every difficulty; the **enemies** still need to be surveyed on some of them (random
+enemies are being prepared). Anyone can help by playing:
 
-1. **Help the project** tab → tick **Survey mode** (DLL installed).
-2. Start a **new game**: items already picked up no longer exist in memory.
-3. Visit rooms without picking anything up; stay about 2 seconds in each. The DLL records the items in
-   the game log (small stutter of about 0.3 s when entering a room).
-4. Open the log (**Open the log** button) and attach it to an
+1. Update the DLL and remove the installed seed (**Home** page), then tick **Survey mode** (**Help the project** page).
+   Items, enemies and doors are all surveyed at the same time.
+2. Start a NEW game: in a game already in progress, picked-up items and killed enemies would be missing.
+3. Go through every room. When you enter, wait about 2 seconds before picking anything up or shooting, then play
+   normally.
+4. Come back later to rooms you have already seen: enemies change as the story goes on (for example, Hunters
+   arrive after Plant 42).
+5. Open the log (**Open the log** button) and attach it to an
    [issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues), stating your character and difficulty.
 
 **Tip: [BhdTool](https://github.com/eleval/BhdTool) saves a lot of time.** This tool by eleval, made for speedrun practice, is
@@ -394,9 +396,9 @@ The code, file names and command-line options are in French (the project's worki
 ## Credits
 
 - **Author**: **Jojo / Michiyo** (Delage Jordan) — [GitHub profile](https://github.com/Michiy0).
-- 🏅 **Top beta tester**: **Nefer** (Quentin B) — beta testing and a big share of the item surveys · full surveys of Jill and Chris on Normal
+- 🏅 **Top beta tester**: **Nefer** (Quentin B) — beta testing and a big share of the item surveys · full surveys of Jill on Very Easy and Normal, and Chris on Normal
 - **Testing and item surveys**: **Nico** (De Oliveira Gomes Nicolas) — “Number One Chris Fan” 👊 · full surveys of Chris and Jill on Expert
-- **Testing and item surveys**: **Arver** (Arnaud L.)
+- **Testing and item surveys**: **Arver** (Arnaud L.) · full surveys of Chris on Very Easy and Jill on Easy
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): its `rooms.json` provides the room names and connections,
   the door skip of the *Quality of Life* tab comes from it, and the tool is a great help for surveys (see
   [Help the project](#help-the-project)). The lab elevator sound fix of the door skip comes from FluffyQuack's

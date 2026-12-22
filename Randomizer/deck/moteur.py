@@ -474,6 +474,15 @@ class Appli:
     def toast(self, texte, ton="ok"):
         self.toasts.append([texte, ton, 3.2])
 
+    def copier(self, texte):
+        """Presse-papiers (SDL). Le texte appartient à cette appli : elle doit rester ouverte jusqu'au collage."""
+        try:
+            pygame.scrap.put_text(texte)
+            reussi = pygame.scrap.get_text() == texte
+        except (pygame.error, AttributeError):
+            reussi = False
+        self.toast(self.t("deck_copie_ok" if reussi else "deck_copie_rate"), "ok" if reussi else "danger")
+
     def dialogue(self, titre, texte, boutons, fermer_par_b=True):
         d = Dialogue(self, titre, texte, boutons, fermer_par_b)
         self.dialogues.append(d)

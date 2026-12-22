@@ -115,9 +115,9 @@ class Archipelago(Page):
         ]
 
     def montrer_option(self):
-        a = self.appli
-        a.dialogue(a.t("deck_option_lancement"), a.t("deck_ap_option_note") + "\n\n" + self.option_lancement(),
-                   [("OK", None, "normal")])
+        a, option = self.appli, self.option_lancement()
+        a.dialogue(a.t("deck_option_lancement"), a.t("deck_ap_option_note") + "\n\n" + option,
+                   [(a.t("copier"), lambda: a.copier(option), "primaire"), (a.t("deck_fermer"), None, "normal")])
 
     # ------------------------------------------------------------------ état
     def actif(self):

@@ -12,7 +12,7 @@ INSTALLER (une seule fois)
 4. Double-clique sur Resident Evil HD Remaster Randomizer.
    Le jeu est trouvé automatiquement dans ta bibliothèque Steam (sinon « Parcourir… »).
 5. Clique « Installer la DLL ».
-6. Clique « Copier » à côté de l'option de lancement, puis dans Steam :
+6. Clique « Copier l'option de lancement » (Accueil), puis dans Steam :
    Resident Evil → Propriétés → Options de lancement → colle :
        WINEDLLOVERRIDES="xinput1_4=n,b" %command%
    Avec BhdTool (ou un autre mod en dinput8.dll) : coche « Ajouter dinput8.dll » avant de

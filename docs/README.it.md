@@ -30,13 +30,12 @@ tempi o strategie.
   il gioco originale.
 - **Nient'altro da installare**: una piccola DLL si carica con il gioco e fa il lavoro. Nessun file del gioco
   viene modificato.
-- **Qualità della vita**: salto delle porte, finestra senza bordi, 120 FPS, cursore del mouse nascosto e le
+- **Qualità della vita**: salto delle porte, finestra senza bordi, 90 / 120 FPS, cursore del mouse nascosto e le
   impostazioni di visualizzazione del gioco, integrati; **salta i loghi e il video iniziale** e **salta
   l'introduzione a inizio partita** (inizi nella sala da pranzo, pronto a giocare, in pochi secondi); in più i
   pulsanti **Avvia il gioco** e **Aggiungi a Steam**.
-- **Chris e Jill**: Chris in Molto facile, Facile e Normale, Jill in Molto facile e Normale, in nuova partita e in
-  *Ancora una volta*; Esperto per entrambi in *Ancora una volta* (l'unico modo in cui il gioco lo propone). Jill in
-  Facile arriverà dopo il suo rilevamento.
+- **Chris e Jill**: Chris in Molto facile, Facile e Normale, Jill in Molto facile, Facile e Normale, in nuova partita e in
+  *Ancora una volta*; Esperto per entrambi in *Ancora una volta* (l'unico modo in cui il gioco lo propone).
 - **Windows e Steam Deck**: un'app per Windows e un'app Linux nativa per Steam Deck. Novità (0.9.11): un'**app per Steam Deck** pensata per il controller e la modalità Gioco (**in prova**, non ancora stabile; archivio `…-steamdeck.tar.gz`).
 - **9 lingue**: inglese, francese, tedesco, italiano, giapponese, spagnolo, portoghese, russo e cinese (per
   impostazione predefinita, la lingua del sistema).
@@ -59,7 +58,7 @@ tempi o strategie.
 <td align="center"><img src="../images/appli_spoiler_en.png" alt="Spoiler: l'elenco completo delle modifiche, colorato per tipo di oggetto" width="420"><br><sub>Spoiler: l'elenco completo delle modifiche, colorato per tipo di oggetto</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="../images/appli_fous_en.png" alt="Per i folli: ogni opzione con il suo livello di rischio" width="420"><br><sub>Per i folli: ogni opzione con il suo livello di rischio</sub></td>
+<td align="center"><img src="../images/appli_chaos_en.png" alt="Caos: le opzioni pericolose con i loro rischi, poi il divertimento" width="420"><br><sub>Caos: le opzioni pericolose con i loro rischi, poi il divertimento</sub></td>
 <td align="center"><img src="../images/appli_indices_en.png" alt="Indizi: uno alla volta" width="420"><br><sub>Indizi: uno alla volta</sub></td>
 </tr>
 <tr>
@@ -75,17 +74,17 @@ tempi o strategie.
 
 | Disponibile | In arrivo |
 |---|---|
-| **Chris, Molto facile, Facile e Normale** (tutto il gioco rilevato, laboratorio compreso; Molto facile da Arver, Normale da Nefer); **Chris, Esperto** (solo *Ancora una volta*, tutto il gioco rilevato da Nico); **Jill, Molto facile e Normale** (tutto il gioco rilevato da Nefer; logica delle chiavi adattata: grimaldello, accendino, lanciagranate; opzione bottiglie vuote del V-JOLT, casuali o sempre prima della Pianta 42); **Jill, Esperto** (solo *Ancora una volta*, tutto il gioco rilevato da Nico). Nuova partita e *Ancora una volta* | Jill in Facile (da rilevare) |
+| **Chris, Molto facile, Facile e Normale** (tutto il gioco rilevato, laboratorio compreso; Molto facile da Arver, Normale da Nefer); **Chris, Esperto** (solo *Ancora una volta*, tutto il gioco rilevato da Nico); **Jill, Molto facile e Normale** (tutto il gioco rilevato da Nefer; logica delle chiavi adattata: grimaldello, accendino, lanciagranate; opzione bottiglie vuote del V-JOLT, casuali o sempre prima della Pianta 42); **Jill, Facile** (tutto il gioco rilevato da Arver); **Jill, Esperto** (solo *Ancora una volta*, tutto il gioco rilevato da Nico). Nuova partita e *Ancora una volta* | — |
 | 164 posizioni: munizioni (pistola, fucile e magnum), erbe verdi, rosse e blu, nastri, pugnali, granate accecanti, pistola di autodifesa, spray e kit di pronto soccorso | — |
 | Opzioni **Chiavi casuali** e **Oggetti degli enigmi casuali**, **con logica**: la partita resta sempre completabile (una chiave non finisce mai dietro la porta che apre). Ogni oggetto si può spuntare o togliere; i 3 dischi MO uno per uno. Villa, cortile, residenza e laboratorio, enigmi compresi | Il campione d'ape e l'esca senza amo (l'enigma dell'acquario si blocca se vengono spostati) |
 | **Oggetti visibili a terra**: il nuovo oggetto appare nella stanza e nell'anteprima, anche gli oggetti lasciati cadere o rivelati durante la partita (collare del cane, stemmi della tomba), quelli ottenuti esaminando qualcosa (emblema del camino, amo) e quelli presi durante una breve scena; opzione **Baule iniziale casuale** (anche in *Ancora una volta*); opzione **Chiave dell'armadio fin dall'inizio** | — |
 | Opzione **Armi casuali**, scegliendo quali armi mescolare (pistola, fucile, fucile d'assalto, magnum; lanciagranate con Jill) e **Arma garantita all'inizio** (nell'inventario all'avvio, con le munizioni; con Jill sostituisce la pistola iniziale); opzione **Coltello iniziale casuale** (puoi iniziare senza armi!); veri modelli a terra per il coltello (con Jill il suo), la Samurai Edge e il lanciarazzi illimitati | Il lanciafiamme come arma normale, nemici casuali, porte casuali |
 | **Borraccia**: borraccia casuale (sempre trovabile) e borraccia già piena (2 cariche) | — |
-| Sezione **Divertimento**: **armi bonus** (Samurai Edge e lanciarazzi con munizioni illimitate, ognuna al posto di un oggetto a caso) e **capsula di carburante già piena** (esplode se corri, vieni colpito o spari!). **Per i pazzi**: oggetti importanti nella serra, **razzi di segnalazione ovunque**, **emblema dorato mescolato**, **lanciafiamme mescolato** (Chris: tienilo con te prima di raccogliere l'oggetto del corridoio del masso, la porta si chiude dietro di te), **pistola di autodifesa possibile all'inizio** (con l'arma garantita, la pistola di autodifesa, con un solo colpo, conta come arma iniziale: può uscire come qualsiasi arma, ma mai al posto del coltello; se non esce, può trovarsi ovunque, baule iniziale compreso), **solo il finale garantito** e **senza logica** (caos puro, la partita è quasi sempre bloccata); **zombi molto pericoloso (Forest)** (lo zombi bonus coperto di granate: sparargli = game over immediato; altrimenti rimosso, anche se hai sbloccato il bonus) | — |
+| Scheda **Caos**, in due parti. **Divertimento**: **armi bonus** (Samurai Edge e lanciarazzi con munizioni illimitate, ognuna al posto di un oggetto a caso). **Pericoloso**: **capsula di carburante già piena** (esplode se corri, vieni colpito o spari!), oggetti importanti nella serra, **razzi di segnalazione ovunque**, **emblema dorato mescolato**, **lanciafiamme mescolato** (Chris: tienilo con te prima di raccogliere l'oggetto del corridoio del masso, la porta si chiude dietro di te), **pistola di autodifesa possibile all'inizio** (con l'arma garantita, la pistola di autodifesa, con un solo colpo, conta come arma iniziale: può uscire come qualsiasi arma, ma mai al posto del coltello; se non esce, può trovarsi ovunque, baule iniziale compreso), **solo il finale garantito** e **senza logica** (caos puro, la partita è quasi sempre bloccata); **zombi molto pericoloso (Forest)** (lo zombi bonus coperto di granate: sparargli = game over immediato; altrimenti rimosso, anche se hai sbloccato il bonus) | — |
 | Scheda **Indizi**: dove si trova ogni oggetto importante (zona, poi stanza esatta) e se ogni stanza nasconde qualcosa, ogni indizio nascosto fino al clic, con barra di ricerca. **Spoiler** con un codice colore per tipo di oggetto (chiavi, oggetti degli enigmi, armi, cure, munizioni, nastri, oggetti di difesa), munizioni delle armi scritte per esteso e inventario iniziale | — |
-| Scheda **Qualità della vita**: **salto delle porte** (niente animazione di apertura), **finestra senza bordi**, **120 FPS** (senza bordi o in finestra), **cursore del mouse nascosto** e le impostazioni dello schermo del gioco (risoluzione, frequenza dello schermo, sincronizzazione verticale); pulsanti **Avvia il gioco** e **Aggiungi a Steam** (collegamento non Steam con le sue immagini e, su Steam Deck, i suoi comandi: trackpad destro = mouse, trackpad sinistro = scorrimento); **salta i loghi e il video iniziale** (subito alla schermata del titolo), **salta l'introduzione a inizio partita** (Chris e Jill: niente video di arrivo, niente scene nell'atrio, niente scena di Barry; inizi nella sala da pranzo, pronto a giocare) | — |
+| Scheda **Qualità della vita**: **salto delle porte** (niente animazione di apertura), **finestra senza bordi**, **90 / 120 FPS** (senza bordi o in finestra), **cursore del mouse nascosto** e le impostazioni dello schermo del gioco (risoluzione, frequenza dello schermo, sincronizzazione verticale); pulsanti **Avvia il gioco** e **Aggiungi a Steam** (collegamento non Steam con le sue immagini e, su Steam Deck, i suoi comandi: trackpad destro = mouse, trackpad sinistro = scorrimento); **salta i loghi e il video iniziale** (subito alla schermata del titolo), **salta l'introduzione a inizio partita** (Chris e Jill: niente video di arrivo, niente scene nell'atrio, niente scena di Barry; inizi nella sala da pranzo, pronto a giocare) | — |
 | Windows e **Steam Deck** (testato in gioco con Proton, anche su scheda SD); Linux. **App ridisegnata** (0.9.10): barra laterale, tutto in una pagina, preimpostazioni, avvio rapido | — |
-| **[Archipelago](#archipelago-beta)** (beta): Chris (Molto facile, Facile, Normale, Esperto in *Ancora una volta*) e Jill (Molto facile, Normale, Esperto in *Ancora una volta*); il mondo si installa dall'app, il `.yaml` riprende le opzioni della modalità singola, il client si avvia con il gioco; gli oggetti degli altri giocatori mostrano il logo Archipelago e il loro vero nome, gli oggetti ricevuti vanno in un baule a distanza; **DeathLink** | Oggetti dati da una scena (come il lanciagranate di Barry) |
+| **[Archipelago](#archipelago-beta)** (beta): Chris (Molto facile, Facile, Normale, Esperto in *Ancora una volta*) e Jill (Molto facile, Facile, Normale, Esperto in *Ancora una volta*); il mondo si installa dall'app, il `.yaml` riprende le opzioni della modalità singola, il client si avvia con il gioco; gli oggetti degli altri giocatori mostrano il logo Archipelago e il loro vero nome, gli oggetti ricevuti vanno in un baule a distanza; **DeathLink** | Oggetti dati da una scena (come il lanciagranate di Barry) |
 
 **Versione del gioco richiesta**: il `bhd.exe` attuale di Steam (9.640.360 byte). L'app lo controlla; con
 qualsiasi altra versione il randomizer resta inattivo e il gioco non viene toccato.
@@ -94,12 +93,11 @@ qualsiasi altra versione il randomizer resta inattivo e il gioco non viene tocca
 
 Il randomizer è già giocabile, ma c'è ancora molto in programma, più o meno in quest'ordine:
 
-1. **Jill in Facile**: l'ultima difficoltà da rilevare (nuova partita, *II. Gamer*).
-2. **[Archipelago](#archipelago-beta)** (beta): una vera partita con più giocatori e gli oggetti dati da
+1. **[Archipelago](#archipelago-beta)** (beta): una vera partita con più giocatori e gli oggetti dati da
    una scena.
-3. **Il lanciafiamme** (solo Chris): provare in gioco l'opzione *Per i pazzi*.
-4. **Nemici casuali**: mescolare i nemici di ogni stanza.
-5. **Porte casuali**: ogni porta porta a un'altra stanza.
+2. **Il lanciafiamme** (solo Chris): provare in gioco l'opzione della scheda *Caos*.
+3. **Nemici casuali**: mescolare i nemici di ogni stanza.
+4. **Porte casuali**: ogni porta porta a un'altra stanza.
 
 ## Archipelago (beta)
 
@@ -146,8 +144,8 @@ randomizer.
 
 ### Limiti della beta
 
-- **Chris**: Molto facile, Facile, Normale ed Esperto (*Ancora una volta*); **Jill**: Molto facile, Normale ed
-  Esperto (*Ancora una volta*); il suo Facile non è ancora rilevato.
+- **Chris**: Molto facile, Facile, Normale ed Esperto (*Ancora una volta*); **Jill**: Molto facile, Facile, Normale ed
+  Esperto (*Ancora una volta*).
 - L'opzione **Senza logica** non fa parte di Archipelago.
 
 ## Avanzamento dei rilevamenti
@@ -210,11 +208,10 @@ seed installato) e il pulsante **Avvia il gioco**.
   (installare, aggiornare, disinstallare; su Linux / Steam Deck, l'opzione di avvio da copiare in Steam) e il
   **seed installato**.
 - **Genera un seed** — si sblocca con la DLL installata. Una fila di schede in alto: *Personaggio e difficoltà*,
-  *Armi e baule*, *Chiavi e oggetti degli enigmi*, *Per i folli*, *Divertimento*, *Nemici* e *Porte* (queste due in
+  *Armi e baule*, *Chiavi e oggetti degli enigmi*, *Caos*, *Nemici* e *Porte* (queste due in
   arrivo). Ogni opzione è una riga con il suo interruttore e una spiegazione, colorata secondo il rischio (grigio:
   info, ambra: attenzione, rosso: può rendere la partita impossibile); gli elenchi (armi, chiavi, oggetti degli
-  enigmi…) si aprono sotto la loro opzione. Chris e Jill sono due grandi schede; le difficoltà non ancora rilevate
-  sono in grigio. In basso resta visibile il riquadro **Il tuo seed**: personaggio e difficoltà, numero di opzioni
+  enigmi…) si aprono sotto la loro opzione. Chris e Jill sono due grandi schede. In basso resta visibile il riquadro **Il tuo seed**: personaggio e difficoltà, numero di opzioni
   attive, **preimpostazioni** (Scoperta, Classico, Caos, o le tue, salvate con un nome), il seed (il dado ne
   sceglie uno a caso) e **Genera il seed** — stesso seed + stesse opzioni = stesso risultato. Lascia spuntata
   *Installa il seed nel gioco* per installarlo subito (gioco chiuso).
@@ -223,18 +220,18 @@ seed installato) e il pulsante **Avvia il gioco**.
   colori per tipo di oggetto, con ricerca e ordinamento; nascosto dietro un velo finché non clicchi *Mostra lo
   spoiler*).
 - **Qualità della vita** — le impostazioni video del gioco (risoluzione, frequenza, schermo intero / finestra /
-  senza bordi, 30 / 60 / 120 FPS, sincronizzazione verticale), salto delle porte e cursore nascosto. Applicate al
+  senza bordi, 30 / 60 / 90 / 120 FPS, sincronizzazione verticale), salto delle porte e cursore nascosto. Applicate al
   prossimo avvio del gioco.
 - **Archipelago** (beta) — quattro sottopagine: *Gioca* (connessione, DeathLink), *Prepara apworld / yaml*, *In
   gioco* (il baule a distanza e i suoi tasti) e *Registro* (vedi [Archipelago](#archipelago-beta)).
-- **Aiuta il progetto** — la modalità rilevamento e le barre di avanzamento (vedi sotto).
+- **Aiuta il progetto** — la modalità rilevamento (vedi sotto).
 - **Crediti** — autore, tester, ringraziamenti.
 
 I messaggi (seed generato, DLL installata…) compaiono in una fascia in fondo alla finestra che sparisce da sola.
 L'app non scrive nella cartella del gioco mentre il gioco è aperto.
 
-**Controller**: l'app non si usa più con il controller (mouse e tastiera). È prevista un'app a parte, fatta per
-Steam Deck.
+**Controller**: l'app non si usa più con il controller (mouse e tastiera). È disponibile, in test, un'app a parte fatta per
+Steam Deck (archivio `…-steamdeck.tar.gz`).
 
 ### Compatibilità
 
@@ -243,7 +240,7 @@ Steam Deck.
 
 ## Mod consigliate
 
-Salto delle porte, finestra senza bordi, 120 FPS e cursore nascosto ora sono integrati nel randomizer (scheda
+Salto delle porte, finestra senza bordi, 90 / 120 FPS e cursore nascosto ora sono integrati nel randomizer (scheda
 **Qualità della vita**): non serve più una mod di comodità a parte.
 
 ### RESCALE 2.0
@@ -255,12 +252,17 @@ nella cartella del gioco sostituendo i file.
 
 ## Aiuta il progetto
 
-Il randomizer mescola solo gli oggetti già **rilevati**. Chiunque può aiutare giocando:
+Gli oggetti sono ora rilevati in tutte le difficoltà; in alcune mancano ancora i **nemici** (i nemici casuali sono in
+preparazione). Chiunque può aiutare giocando:
 
-1. Scheda **Aiuta il progetto** → spunta la **modalità rilevamento** (DLL installata).
-2. Inizia una **nuova partita**.
-3. Visita le stanze senza raccogliere nulla; resta circa 2 secondi in ognuna.
-4. Apri il registro (pulsante **Apri il registro**) e allegalo a un
+1. Aggiorna la DLL e rimuovi il seed installato (pagina **Home**), poi spunta la **modalità rilevamento** (pagina **Aiuta
+   il progetto**). Oggetti, nemici e porte vengono rilevati insieme.
+2. Inizia una NUOVA partita: in una già iniziata mancherebbero gli oggetti raccolti e i nemici uccisi.
+3. Passa in tutte le stanze. Entrando, aspetta circa 2 secondi prima di raccogliere o sparare, poi gioca
+   normalmente.
+4. Torna più tardi nelle stanze già viste: i nemici cambiano nel corso della storia (per esempio, gli Hunter
+   arrivano dopo la Pianta 42).
+5. Apri il registro (pulsante **Apri il registro**) e allegalo a un
    [issue](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues), indicando personaggio e difficoltà.
 
 **Consiglio: [BhdTool](https://github.com/eleval/BhdTool) fa risparmiare molto tempo** (salto in qualsiasi
@@ -278,9 +280,9 @@ Vedi la [versione inglese](README.en.md#for-developers) (funzionamento, contenut
 ## Ringraziamenti
 
 - **Autore**: **Jojo / Michiyo** (Delage Jordan) — [profilo GitHub](https://github.com/Michiy0).
-- 🏅 **Grande beta tester**: **Nefer** (Quentin B) — beta test e gran parte del rilevamento degli oggetti · rilevamenti completi di Jill e Chris in Normale
+- 🏅 **Grande beta tester**: **Nefer** (Quentin B) — beta test e gran parte del rilevamento degli oggetti · rilevamenti completi di Jill in Molto facile e Normale, e di Chris in Normale
 - **Test e rilevamento degli oggetti**: **Nico** (De Oliveira Gomes Nicolas) — «Number One Chris Fan» 👊 · rilevamenti completi di Chris e Jill in Esperto
-- **Test e rilevamento degli oggetti**: **Arver** (Arnaud L.)
+- **Test e rilevamento degli oggetti**: **Arver** (Arnaud L.) · rilevamenti completi di Chris in Molto facile e Jill in Facile
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nomi e collegamenti delle stanze, il salto delle porte della scheda *Qualità della vita*, un grande aiuto per i rilevamenti. La correzione del suono dell'ascensore del laboratorio viene dalla mod Door Skip di FluffyQuack.
 - **[Archipelago](https://archipelago.gg)**: il randomizer multigioco che permette di giocare in multimondo. **ARCtool** (FluffyQuack) è servito a esplorare gli archivi del gioco.
 - Ispirato ai randomizer della community (BioRand, il precedente randomizer di Benn Powell). I dati degli oggetti di Benn Powell sono stati confrontati con i nostri rilevamenti. Grazie a lui: scopri il suo gioco [DeadOS](https://store.steampowered.com/app/1590850/DeadOS/) su Steam.

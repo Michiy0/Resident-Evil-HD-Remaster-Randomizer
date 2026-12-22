@@ -21,38 +21,50 @@ class Qualite(Page):
         zone = Defilable(self)
         zone.pack(fill="both", expand=True)
         c = zone.interieur
-        aff = Carte(c, P, t("carte_qdv_affichage"))
-        aff.pack(fill="x")
-        g = tk.Frame(aff.corps, bg=C["panneau"])
-        g.pack(fill="x")
-        g.columnconfigure(1, weight=1)
+        # deux tuiles côte à côte, pour tout voir sans défiler à la taille de base de l'appli (Jojo, 22/12/2026) ;
+        # l'une sous l'autre si la fenêtre est trop étroite (_disposer)
+        self.gauche, self.droite = tk.Frame(c, bg=C["fond"]), tk.Frame(c, bg=C["fond"])
+        self.colonnes = None
+        c.bind("<Configure>", lambda e: self._disposer(c, e.width), add="+")
+        aff = Carte(self.gauche, P, t("carte_qdv_affichage"))
+        aff.pack(fill="both", expand=True)
 
-        def ligne(n, cle):
-            tk.Label(g, text=t(cle), font=P(10, "bold"), fg=C["texte"], bg=C["panneau"]).grid(
-                row=n, column=0, sticky="w", pady=5, padx=(0, 24))
-            f = tk.Frame(g, bg=C["panneau"])
-            f.grid(row=n, column=1, sticky="w", pady=5)
-            return f
-        self.choix_res = ttk.Combobox(ligne(0, "qdv_resolution"), textvariable=self.resolution, state="readonly",
-                                      width=16, font=P(10))
-        self.choix_res.pack(side="left")
+        def reglage(parent, cle, mention=False):
+            """Libellé (et mention éventuelle à sa droite), le réglage dessous."""
+            f = tk.Frame(parent, bg=C["panneau"])
+            haut = tk.Frame(f, bg=C["panneau"])
+            haut.pack(fill="x", pady=(0, 4))
+            tk.Label(haut, text=t(cle), font=P(10, "bold"), fg=C["texte"], bg=C["panneau"]).pack(side="left")
+            if not mention:
+                return f
+            m = tk.Label(haut, font=P(9), fg=C["discret"], bg=C["panneau"])
+            m.pack(side="left", padx=(8, 0))
+            return f, m
+        ecran = tk.Frame(aff.corps, bg=C["panneau"])
+        ecran.pack(fill="x")
+        f = reglage(ecran, "qdv_resolution")
+        f.pack(side="left", anchor="n")
+        self.choix_res = ttk.Combobox(f, textvariable=self.resolution, state="readonly", width=16, font=P(10))
+        self.choix_res.pack(anchor="w")
         self.choix_res.bind("<<ComboboxSelected>>", lambda _: self.frequences())
-        f = ligne(1, "qdv_frequence")
+        f, self.mention_freq = reglage(ecran, "qdv_frequence", True)
+        f.pack(side="left", anchor="n", padx=(24, 0))
         self.choix_freq = ttk.Combobox(f, textvariable=self.frequence, state="readonly", width=16, font=P(10))
-        self.choix_freq.pack(side="left")
-        self.mention_freq = tk.Label(f, font=P(9), fg=C["discret"], bg=C["panneau"])
-        self.mention_freq.pack(side="left", padx=10)
-        Segment(ligne(2, "qdv_mode"), P, (("ON", t("qdv_plein_ecran")), ("OFF", t("qdv_fenetre")),
-                                          ("SANS", t("qdv_sans_bordure"))), self.mode, self.mode_change).pack()
-        f = ligne(3, "qdv_images")
-        Segment(f, P, (("30FPS", t("qdv_30")), ("60FPS", t("qdv_60")), ("VARIABLE", t("qdv_variable"))),
-                self.images, self.mode_change).pack(side="left")
-        self.mention_120 = tk.Label(f, font=P(9), fg=C["discret"], bg=C["panneau"])
-        self.mention_120.pack(side="left", padx=10)
-        f = ligne(4, "qdv_vsync")
-        Interrupteur(f, self.vsync).pack(side="left")
-        Texte(aff.corps, P, t("qdv_note_sans_bordure"), fg=C["discret"], taille=9).pack(fill="x", pady=(8, 0))
-        Texte(aff.corps, P, t("qdv_note_images"), fg=C["discret"], taille=9).pack(fill="x", pady=(4, 0))
+        self.choix_freq.pack(anchor="w")
+        f = reglage(aff.corps, "qdv_mode")
+        f.pack(fill="x", pady=(12, 0))
+        Segment(f, P, (("ON", t("qdv_plein_ecran")), ("OFF", t("qdv_fenetre")), ("SANS", t("qdv_sans_bordure"))),
+                self.mode, self.mode_change).pack(anchor="w")
+        f, self.mention_120 = reglage(aff.corps, "qdv_images", True)
+        f.pack(fill="x", pady=(12, 0))
+        Segment(f, P, (("30FPS", t("qdv_30")), ("60FPS", t("qdv_60")), ("90FPS", t("qdv_90")),
+                       ("VARIABLE", t("qdv_variable"))), self.images, self.mode_change).pack(anchor="w")
+        f = tk.Frame(aff.corps, bg=C["panneau"])
+        f.pack(fill="x", pady=(14, 0))
+        tk.Label(f, text=t("qdv_vsync"), font=P(10, "bold"), fg=C["texte"], bg=C["panneau"]).pack(side="left")
+        Interrupteur(f, self.vsync).pack(side="left", padx=(16, 0))
+        Texte(aff.corps, P, t("qdv_note_sans_bordure"), taille=9).pack(fill="x", pady=(12, 0))
+        Texte(aff.corps, P, t("qdv_note_images"), taille=9).pack(fill="x", pady=(4, 0))
         bas = tk.Frame(aff.corps, bg=C["panneau"])
         bas.pack(fill="x", pady=(12, 0))
         self.b_appliquer = Bouton(bas, P, t("qdv_appliquer"), self.appliquer, genre="primaire")
@@ -61,8 +73,8 @@ class Qualite(Page):
         self.etat = Texte(bas, P, "", fg=C["discret"], taille=9)
         self.etat.pack(side="left", fill="x", expand=True, padx=(16, 0))
 
-        confort = Carte(c, P, t("carte_qdv_confort"))
-        confort.pack(fill="x", pady=(12, 0))
+        confort = Carte(self.droite, P, t("carte_qdv_confort"))
+        confort.pack(fill="both", expand=True)
         self.options = {}
         for i, (option, cle, note) in enumerate((("DoorSkip", "qdv_door_skip", "qdv_note_door_skip"),
                                                  ("CurseurCache", "qdv_curseur", "qdv_note_curseur"),
@@ -79,14 +91,14 @@ class Qualite(Page):
             txt = tk.Frame(l, bg=C["panneau"])
             txt.pack(side="left", fill="x", expand=True)
             tk.Label(txt, text=t(cle), font=P(10, "bold"), fg=C["texte"], bg=C["panneau"], anchor="w").pack(fill="x")
-            Texte(txt, P, t(note), fg=C["discret"], taille=9).pack(fill="x")
+            Texte(txt, P, t(note), taille=9).pack(fill="x")
             var.trace_add("write", lambda *_, o=option: self.basculer(o))
             self.options[option] = var
         self.etat_confort = Texte(confort.corps, P, t("qdv_note_confort"), fg=C["discret"], taille=9)
         self.etat_confort.pack(fill="x", pady=(6, 0))
 
         # options de test (cachées)
-        self.carte_dev = Carte(c, P, t("dev_titre"), ton="alerte")
+        self.carte_dev = Carte(c, P, t("dev_titre"), ton="alerte")       # sous les deux tuiles, toute la largeur (Jojo)
         l = tk.Frame(self.carte_dev.corps, bg=C["panneau"])
         l.pack(fill="x", pady=7)
         var = tk.BooleanVar(self)
@@ -101,12 +113,23 @@ class Qualite(Page):
         self.afficher_mode_dev()
         self._chargement = False
 
+    def _disposer(self, c, largeur):
+        colonnes = 2 if largeur >= 1000 * float(self.tk.call("tk", "scaling")) / 1.333 else 1
+        if colonnes == self.colonnes:
+            return
+        self.colonnes = colonnes
+        c.columnconfigure(0, weight=1, uniform="qdv" if colonnes == 2 else "")
+        c.columnconfigure(1, weight=1 if colonnes == 2 else 0, uniform="qdv" if colonnes == 2 else "")
+        self.gauche.grid(row=0, column=0, sticky="nsew", padx=(0, 6) if colonnes == 2 else 0, pady=0)
+        self.droite.grid(row=0 if colonnes == 2 else 1, column=colonnes - 1, sticky="nsew",
+                         padx=(6, 0) if colonnes == 2 else 0, pady=0 if colonnes == 2 else (12, 0))
+
     def afficher_mode_dev(self):
         if self.app.prefs.get("mode_dev") == "1":
             if not self.carte_dev.winfo_manager():
-                self.carte_dev.pack(fill="x", pady=(12, 0))
+                self.carte_dev.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(12, 0))
         else:
-            self.carte_dev.pack_forget()
+            self.carte_dev.grid_forget()
 
     def a_l_affichage(self):
         """Relit config.ini à chaque visite (le jeu réécrit ses réglages en quittant)."""
@@ -146,8 +169,8 @@ class Qualite(Page):
         sans_bordure = bool(dossier) and systeme.lire_ini(dossier, "SansBordure") == "1"
         self.mode.set(("SANS" if sans_bordure else "OFF") if v.get("FullScreen", "ON").upper() == "OFF" else "ON")
         self.vsync.set(v.get("VSYNC", "ON").upper() != "OFF")
-        images = v.get("FrameRate", "60FPS").upper()
-        self.images.set(images if images in ("30FPS", "60FPS", "VARIABLE") else "60FPS")
+        self.images.set(qualite_vie.images_lues(v.get("FrameRate"),
+                                                systeme.lire_ini(dossier, "LimiteImages") if dossier else None))
         self.mode_change()
         self.etat.configure(text=self.t("qdv_fichier", chemin=str(self.chemin)), fg=C["discret"])
 
@@ -162,7 +185,7 @@ class Qualite(Page):
         if self.mode.get() == "SANS" and getattr(self, "bureau", None) in self.modes:
             self.resolution.set(self.bureau)
             self.frequences()
-        if plein and self.images.get() == "VARIABLE":
+        if plein and self.images.get() in ("90FPS", "VARIABLE"):
             self.images.set("60FPS")
         if self.chemin:
             self.choix_freq.state(["!disabled", "readonly"] if plein else ["disabled"])
@@ -175,13 +198,15 @@ class Qualite(Page):
             self.etat.configure(text=self.t("qdv_jeu_lance"), fg=C["ambre"])
             return
         mode, dossier = self.mode.get(), self.app.dossier_jeu.get()
+        images, limite = qualite_vie.images_a_ecrire(self.images.get())
         try:
             qualite_vie.ecrire(self.chemin, {"Resolution": self.resolution.get(), "RefreshRate": self.frequence.get(),
                                              "FullScreen": "ON" if mode == "ON" else "OFF",
                                              "VSYNC": "ON" if self.vsync.get() else "OFF",
-                                             "FrameRate": self.images.get()})
+                                             "FrameRate": images})
             if dossier:
                 systeme.ecrire_ini(dossier, "SansBordure", "1" if mode == "SANS" else None)
+                systeme.ecrire_ini(dossier, "LimiteImages", limite)
         except (OSError, systeme.JeuLance) as e:
             self.etat.configure(text=self.t("qdv_erreur", erreur=str(e)), fg=C["danger"])
             return

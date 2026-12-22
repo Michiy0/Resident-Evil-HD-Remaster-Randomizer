@@ -187,6 +187,10 @@ CONDITIONS_EMPLACEMENT = {
     # emblème doré mélangé (option « Pour les fous », generateur_seed.EXAMEN_EMBLEME_DORE) : remplace le don de 10F
     ("10f", 70): (69, 32, 129),
     ("217", 46): ("fausse_cle",),       # clé de l'armure : sur la dalle (échange avec la fausse clé)
+    # Aqua Ring, entrée (Nefer, 22/12/2026, seed 553174 bloquée) : 40D contient aussi la SORTIE, derrière une porte qui ne
+    # s'ouvre que de l'autre côté ; son objet (munitions de Magnum, 25) se prend en revenant de la réserve (410), donc après la
+    # salle de contrôle. L'autre objet (herbe, 34) est du côté de l'entrée : libre.
+    ("40d", 25): (110,),
     ("412", 30): (110,),                # clé de la galerie : bassin du requin (prudence : salle de contrôle)
     # Crypte (enregistrée comme le cimetière, 10B ; joueur, 18 et 25/11/2026) : ouverte avec la pointe de la flèche
     # dorée (flèche 21 examinée) ; le Grimoire y est posé dès la première visite ; les 4 masques libèrent un boss qui
@@ -273,7 +277,7 @@ PIECES_INTERDITES_OBJET[ID_FUSEES] = PIECES_INTERDITES_OBJET[93] - {"501", "303"
 # unité de fusibles : peut rester dans le passage vers l'héliport (501), où elle sert
 PIECES_INTERDITES_OBJET[97] = PIECES_INTERDITES_OBJET[93] - {"501"}
 # Bouteilles vides (80, Jill, x4 en 409 : V-JOLT contre la Plante 42 ; option « avant la Plante 42 », 04/12/2026) :
-# placées par la logique sur des emplacements qu'on peut ramasser sans être entré dans la salle de la Plante 42 (40C)
+# placées par la logique sur des emplacements déjà à portée quand la salle de la Plante 42 (40C) s'ouvre
 ID_BOUTEILLE = 80
 PIECE_PLANTE_42 = "40c"
 PIECES_INTERDITES_OBJET[ID_BOUTEILLE] = set(PIECES_FIN) | {PIECE_PLANTE_42}
@@ -488,11 +492,51 @@ def parcourir(emplacements, contenu, depart_possede=(), sans_vieilles=False, blo
             return pieces, ramasses, possede
 
 
+def ramassables_avant_plante(emplacements, contenu):
+    """Index des emplacements déjà à portée au moment où la salle de la Plante 42 s'ouvre, en jouant par étapes (à
+    chaque étape, on prend tout ce que les objets de l'étape d'avant permettent d'atteindre). Le laboratoire compte
+    s'il se fait avant sur la route (Jojo et Nefer, 22/12/2026, seed 553174 : la salle s'ouvrait alors que 2 bouteilles
+    demandaient encore tout le laboratoire). Si elle ne s'ouvre jamais, tout ce qu'on peut atteindre."""
+    _, total, _ = parcourir(emplacements, contenu, bloquees={PIECE_PLANTE_42})
+    possede, pris, dons = Counter(), set(), set()
+    if ("10f", 70) in emplacements:                     # mêmes dons remplacés que dans parcourir
+        dons |= {k for k, (p, o, _) in enumerate(DONS) if (p, o) == ("10f", 70)}
+    inutile = ("216", 52) if ("216", 92) in emplacements else (None, 52)
+    dons |= {k for k, (p, o, _) in enumerate(DONS) if (p, o) == inutile}
+    while True:
+        pieces, avance = {DEPART} | PIECES_DE_DEPART, True
+        while avance:                                   # toutes les portes que les objets actuels ouvrent
+            avance = False
+            for a, b, c in ARETES:
+                if a in pieces and b not in pieces and c != "vieille" and _ouvre(c, possede, 0):
+                    pieces.add(b); avance = True
+        ouverte = PIECE_PLANTE_42 in pieces
+        # dans la salle : ni ses objets, ni ceux qu'elle fait apparaître ailleurs
+        nouveaux = [i for i, (p, o) in enumerate(emplacements)
+                    if i in total and i not in pris and piece_logique(p, o) in pieces
+                    and (p not in PIECES_APRES or PIECES_APRES[p] in pieces - {PIECE_PLANTE_42})
+                    and all(_possede(possede, x) for x in CONDITIONS.get((p, o), ()) + CONDITIONS_APRES.get(p, ()))]
+        pris.update(nouveaux)
+        if ouverte:
+            return pris
+        for i in nouveaux:
+            possede[_id(contenu[i])] += 1
+        gagnes = 0
+        encore = True
+        while encore:                                   # examiner et combiner ne demande aucun trajet
+            encore = False
+            for k, (p, objet, besoin) in enumerate(DONS):
+                if k not in dons and (p is None or p in pieces) and all(possede[x] >= 1 for x in besoin):
+                    dons.add(k); possede[objet] += 1; gagnes += 1; encore = True
+        if not nouveaux and not gagnes:
+            return total
+
+
 def avant_plante_ok(emplacements, contenu, avant):
-    """Les objets « avant » (ids, ex. bouteilles vides) se ramassent tous sans entrer dans la salle de la Plante 42."""
+    """Les objets « avant » (ids, ex. bouteilles vides) sont tous à portée quand la salle de la Plante 42 s'ouvre."""
     if not avant:
         return True
-    _, ramasses, _ = parcourir(emplacements, contenu, bloquees={PIECE_PLANTE_42})
+    ramasses = ramassables_avant_plante(emplacements, contenu)
     return all(i in ramasses for i, objet in enumerate(contenu) if _id(objet) in avant)
 
 
@@ -584,9 +628,8 @@ def placer_cles(emplacements, contenu, graine, interdits=(), essais=2000, ids=No
             pieces, ramasses, _ = parcourir(emplacements, hypo, depart_possede=[_id(x) for x in a_placer],
                                             sans_vieilles=vieille)
             exclus = hors_piece.get(_id(cle), hors_piece[None])
-            if _id(cle) in avant:           # seulement ce qu'on ramasse sans entrer chez la Plante 42
-                _, ramasses, _ = parcourir(emplacements, hypo, depart_possede=[_id(x) for x in a_placer],
-                                           bloquees={PIECE_PLANTE_42})
+            if _id(cle) in avant:           # placés en dernier : seulement ce qui est à portée quand 40C s'ouvre
+                ramasses = ramassables_avant_plante(emplacements, hypo)
             candidats = [i for i in ramasses if i not in interdits and i not in exclus
                          and (essai[i] is None or i in libres)
                          and (essai[i] is None or _id(essai[i]) not in ids)]

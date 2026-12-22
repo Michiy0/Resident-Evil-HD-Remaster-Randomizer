@@ -246,17 +246,28 @@ def installer_dll(dossier):
     """Copie la DLL et fabrique les modèles faits maison (comme l'appli). Refuse si le jeu tourne."""
     if jeu_lance():
         raise JeuLance()
-    import icones_jeu
-    import modele_archipelago
-    import modeles_sol
+    import importlib
     cible = Path(dossier) / "xinput1_4.dll"
     shutil.copyfile(ressource("xinput1_4.dll"), cible)
-    for fabrique in (modeles_sol.fabriquer, modele_archipelago.fabriquer, icones_jeu.fabriquer):
+    # chaque module est chargé DANS le try : un module qui manque (numpy absent des versions Linux et Deck, Jojo,
+    # 22/12/2026) ne doit jamais empêcher la copie de la DLL
+    for module in ("modeles_sol", "modele_archipelago", "icones_jeu"):
         try:
-            fabrique(dossier)
-        except Exception:
-            pass                  # sans eux, le jeu marche : la DLL garde les modèles du jeu
+            importlib.import_module(module).fabriquer(dossier)
+        except Exception as e:    # sans eux, le jeu marche : la DLL garde les modèles du jeu
+            print(f"{module} : {type(e).__name__} {e}", file=sys.stderr)
     return cible
+
+
+def _modules_embarques():         # jamais appelée : montre à PyInstaller les modules chargés par leur nom ci-dessus
+    import icones_jeu, modele_archipelago, modeles_sol  # noqa: E401, F401
+
+
+def copier_texte(fenetre, texte):
+    """Presse-papiers (Tk). update : sous Linux, la copie n'est annoncée aux autres programmes qu'à ce moment-là."""
+    fenetre.clipboard_clear()
+    fenetre.clipboard_append(texte)
+    fenetre.update()
 
 
 def retirer_dll(dossier):

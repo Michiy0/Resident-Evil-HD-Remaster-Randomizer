@@ -192,8 +192,8 @@ T = {
     "resultats_recherche": ("{n} ligne(s) trouvée(s)", "{n} line(s) found", "{n} 行見つかりました",
                             "{n} línea(s) encontrada(s)", "{n} linha(s) encontrada(s)", "Найдено строк: {n}",
                             "找到 {n} 行"),
-    "carte_fous": ("Pour les fous", "For the crazy ones", "命知らず向け", "Para los locos", "Para os loucos",
-                   "Для безумцев", "疯狂玩家专用"),
+    "carte_fous": ("Dangereux", "Dangerous", "危険", "Peligroso", "Perigoso", "Опасное", "危险"),
+    "carte_chaos": ("Chaos", "Chaos", "カオス", "Caos", "Caos", "Хаос", "混乱"),       # onglet : Dangereux + Fun
     "carte_ennemis": ("Ennemis", "Enemies", "敵", "Enemigos", "Inimigos", "Враги", "敌人"),
     "carte_portes": ("Portes", "Doors", "ドア", "Puertas", "Portas", "Двери", "门"),
     "carte_spoiler": ("Spoiler", "Spoiler", "ネタバレ", "Spoiler", "Spoiler", "Спойлер", "剧透"),
@@ -265,6 +265,17 @@ T = {
     "maj_a_jour": ("À jour", "Up to date", "最新です", "Al día", "Atualizado", "Последняя версия", "已是最新"),
     "maj_hors_ligne": ("Pas de connexion", "No connection", "接続できません", "Sin conexión", "Sem conexão",
                        "Нет соединения", "无法连接"),
+    # GitHub refuse après 60 demandes par heure : pas une panne (22/12/2026)
+    "maj_limite": ("Attente de GitHub", "Waiting for GitHub", "GitHub待機中", "Esperando a GitHub",
+                   "Aguardando GitHub", "Ожидание GitHub", "等待 GitHub"),
+    "maj_limite_note": (
+        "GitHub limite le nombre de vérifications par heure. Nouvel essai automatique dans {n} min.",
+        "GitHub limits the number of checks per hour. Next automatic try in {n} min.",
+        "GitHubの1時間あたりの確認回数の上限に達しました。{n}分後に自動で再確認します。",
+        "GitHub limita el número de comprobaciones por hora. Nuevo intento automático en {n} min.",
+        "O GitHub limita o número de verificações por hora. Nova tentativa automática em {n} min.",
+        "GitHub ограничивает число проверок в час. Автоматическая повторная проверка через {n} мин.",
+        "GitHub 限制了每小时的检查次数。将在 {n} 分钟后自动重试。"),
     "maj_disponible": ("Mise à jour v{version}", "Update v{version}", "アップデート v{version}",
                        "Actualización v{version}", "Atualização v{version}", "Обновление v{version}",
                        "更新 v{version}"),
@@ -347,6 +358,9 @@ T = {
                        "  · detectado en la carpeta del juego", "  · detectado na pasta do jogo",
                        "  · найден в папке игры", "  · 已在游戏文件夹中检测到"),
     "copier": ("Copier", "Copy", "コピー", "Copiar", "Copiar", "Копировать", "复制"),
+    "copier_option": ("Copier l'option de lancement", "Copy launch option", "起動オプションをコピー",
+                      "Copiar opción de lanzamiento", "Copiar opção de inicialização", "Копировать параметр запуска",
+                      "复制启动选项"),
     "copie_ok": ("Option de lancement copiée : colle-la dans Steam, Propriétés du jeu → Options de lancement.",
                  "Launch option copied: paste it in Steam, game Properties → Launch Options.",
                  "起動オプションをコピーしました：Steam のゲームのプロパティ → 起動オプションに貼り付けてください。",
@@ -1108,33 +1122,27 @@ T = {
                        "{titre}：剧透已隐藏。勾选即可查看哪件物品替换了哪件。"),
 
     # ------------------------------------------------------------ onglet Aider le projet
-    "releve_intro": ("Le randomizer ne mélange que les objets déjà relevés. Tu peux aider à compléter la liste en "
-                     "jouant : la DLL note les objets de chaque pièce visitée, sans rien changer à ta partie.",
-                     "The randomizer only shuffles items that have already been surveyed. You can help complete "
-                     "the list by playing: the DLL records the items of every room you visit, without changing "
-                     "your game.",
-                     "ランダマイザーは調査済みのアイテムだけをシャッフルします。プレイするだけでリスト作りに協力できます："
-                     "DLL が訪れた部屋のアイテムを記録します（ゲームには何も影響しません）。",
-                     "El randomizer solo mezcla objetos ya registrados. Puedes ayudar a completar la lista "
-                     "jugando: la DLL anota los objetos de cada sala que visitas, sin cambiar nada de tu partida.",
-                     "O randomizer só embaralha itens já levantados. Você pode ajudar a completar a lista "
-                     "jogando: a DLL anota os itens de cada sala visitada, sem alterar nada na sua partida.",
-                     "Рандомайзер перемешивает только уже собранные предметы. Вы можете помочь дополнить список, "
-                     "просто играя: DLL записывает предметы каждой посещённой комнаты, не меняя вашу игру.",
-                     "随机器只会打乱已记录的物品。你可以边玩边帮忙完善列表：DLL 会记录你进入的每个房间里的物品，"
-                     "不会改变你的游戏。"),
+    "releve_intro": (
+        "Tous les relevés d'objets sont terminés : merci à ceux qui ont aidé ! Il reste des relevés d'ennemis à faire. Pendant que tu joues, la DLL note les objets, les ennemis et les portes de chaque pièce visitée, sans rien changer à ta partie.",
+        "All item surveys are complete: thanks to everyone who helped! Some enemy surveys are still missing. While you play, the DLL records the items, enemies and doors of every room you visit, without changing your game.",
+        "アイテムの調査はすべて完了しました。協力してくださった皆さん、ありがとうございます！敵の調査はまだ残っています。プレイ中、DLL が訪れた部屋のアイテム・敵・ドアを記録します（ゲームには何も影響しません）。",
+        "Todos los registros de objetos están terminados: ¡gracias a quienes ayudaron! Aún faltan registros de enemigos. Mientras juegas, la DLL anota los objetos, los enemigos y las puertas de cada sala que visitas, sin cambiar nada de tu partida.",
+        "Todos os levantamentos de itens estão concluídos: obrigado a quem ajudou! Ainda faltam levantamentos de inimigos. Enquanto você joga, a DLL anota os itens, os inimigos e as portas de cada sala visitada, sem alterar nada na sua partida.",
+        "Сбор данных о предметах полностью завершён: спасибо всем, кто помогал! Данные о врагах собраны ещё не все. Пока вы играете, DLL записывает предметы, врагов и двери каждой посещённой комнаты, не меняя вашу игру.",
+        "所有物品记录均已完成：感谢所有帮助过的人！敌人的记录还有一些未完成。在你游玩时，DLL 会记录你进入的每个房间里的物品、敌人和门，不会改变你的游戏。"),
     "releve_case": ("Activer le mode relevé (au prochain lancement du jeu)",
                     "Enable survey mode (next time the game starts)", "調査モードを有効にする（次回のゲーム起動時）",
                     "Activar el modo registro (en el próximo inicio del juego)",
                     "Ativar o modo levantamento (no próximo início do jogo)",
                     "Включить режим сбора (при следующем запуске игры)", "启用记录模式（下次启动游戏时生效）"),
-    "etape1": ("1.  Installe la DLL (page Accueil) et coche la case ci-dessus.",
-               "1.  Install the DLL (Home page) and tick the box above.",
-               "1.  DLL をインストールし（「ホーム」ページ）、上のボックスにチェックを入れます。",
-               "1.  Instala la DLL (página Inicio) y marca la casilla de arriba.",
-               "1.  Instale a DLL (página Início) e marque a caixa acima.",
-               "1.  Установите DLL (страница «Главная») и отметьте флажок выше.",
-               "1.  安装 DLL（主页）并勾选上方的复选框。"),
+    "etape1": (
+        "1.  Mets à jour la DLL et retire la seed installée (page Accueil), puis coche la case ci-dessus. Les objets, les ennemis et les portes sont relevés en même temps.",
+        "1.  Update the DLL and remove the installed seed (Home page), then tick the box above. Items, enemies and doors are all surveyed at the same time.",
+        "1.  DLL を更新し、インストール済みのシードを削除してから（「ホーム」ページ）、上のボックスにチェックを入れます。アイテム・敵・ドアは同時に調査されます。",
+        "1.  Actualiza la DLL y borra la seed instalada (página Inicio), luego marca la casilla de arriba. Los objetos, los enemigos y las puertas se registran a la vez.",
+        "1.  Atualize a DLL e remova a seed instalada (página Início), depois marque a caixa acima. Itens, inimigos e portas são levantados ao mesmo tempo.",
+        "1.  Обновите DLL и удалите установленный сид (страница «Главная»), затем отметьте флажок выше. Предметы, враги и двери записываются одновременно.",
+        "1.  更新 DLL 并删除已安装的种子（主页），然后勾选上方的复选框。物品、敌人和门会同时记录。"),
     "releve_prevention": (
         "⚠  Pendant le mode relevé, les objets visibles par terre et leur aperçu sont désactivés. Pour jouer avec "
         "une seed, décoche cette case puis relance le jeu. Pour relever, supprime d'abord la seed installée.",
@@ -1184,27 +1192,38 @@ T = {
                            "Modo levantamento desativado: reinicie o jogo para ver os itens no chão.",
                            "Режим сбора данных отключён: перезапустите игру, чтобы видеть предметы на полу.",
                            "记录模式已关闭：重启游戏即可看到地上的物品。"),
-    "etape2": ("2.  Lance une NOUVELLE partie : les objets déjà ramassés n'existent plus en mémoire.",
-               "2.  Start a NEW game: items already picked up no longer exist in memory.",
-               "2.  ニューゲームで始めます：拾ったアイテムはメモリから消えています。",
-               "2.  Empieza una partida NUEVA: los objetos ya recogidos ya no existen en memoria.",
-               "2.  Comece um jogo NOVO: itens já pegos não existem mais na memória.",
-               "2.  Начните НОВУЮ игру: подобранные предметы исчезают из памяти.",
-               "2.  开始新游戏：已拾取的物品不再存在于内存中。"),
-    "etape3": ("3.  Visite les pièces sans rien ramasser ; reste environ 2 secondes dans chacune.",
-               "3.  Visit rooms without picking anything up; stay about 2 seconds in each.",
-               "3.  何も拾わずに部屋を回り、各部屋に約2秒とどまります。",
-               "3.  Visita las salas sin recoger nada; quédate unos 2 segundos en cada una.",
-               "3.  Visite as salas sem pegar nada; fique cerca de 2 segundos em cada uma.",
-               "3.  Обходите комнаты, ничего не подбирая; задерживайтесь в каждой примерно на 2 секунды.",
-               "3.  进入各个房间但不要拾取任何物品；在每个房间停留约 2 秒。"),
-    "etape4": ("4.  Envoie le journal du jeu (bouton ci-dessous) en précisant le personnage et la difficulté.",
-               "4.  Send the game log (button below), stating the character and difficulty.",
-               "4.  ゲームのログ（下のボタン）を、キャラクターと難易度を添えて送ってください。",
-               "4.  Envía el registro del juego (botón de abajo) indicando el personaje y la dificultad.",
-               "4.  Envie o registro do jogo (botão abaixo) informando o personagem e a dificuldade.",
-               "4.  Отправьте журнал игры (кнопка ниже), указав персонажа и сложность.",
-               "4.  发送游戏日志（下方按钮），并注明角色和难度。"),
+    "etape2": (
+        "2.  Lance une NOUVELLE partie : dans une partie déjà commencée, il manquerait les objets ramassés et les ennemis tués.",
+        "2.  Start a NEW game: in a game already in progress, picked-up items and killed enemies would be missing.",
+        "2.  「ニューゲーム」で始めます：途中のゲームでは、拾ったアイテムや倒した敵が記録から抜けてしまいます。",
+        "2.  Empieza una partida NUEVA: en una ya empezada faltarían los objetos recogidos y los enemigos eliminados.",
+        "2.  Comece um jogo NOVO: em uma partida já iniciada, faltariam os itens pegos e os inimigos mortos.",
+        "2.  Начните НОВУЮ игру: в уже начатой не хватало бы подобранных предметов и убитых врагов.",
+        "2.  开始新游戏：在已进行的存档中，会缺少已拾取的物品和已击杀的敌人。"),
+    "etape3": (
+        "3.  Passe dans toutes les pièces. En entrant, attends environ 2 secondes avant de ramasser ou de tirer, puis joue normalement.",
+        "3.  Go through every room. When you enter, wait about 2 seconds before picking anything up or shooting, then play normally.",
+        "3.  すべての部屋を回ります。部屋に入ったら、拾ったり撃ったりする前に約2秒待ち、その後は普通にプレイしてください。",
+        "3.  Pasa por todas las salas. Al entrar, espera unos 2 segundos antes de recoger o disparar, y luego juega con normalidad.",
+        "3.  Passe por todas as salas. Ao entrar, espere cerca de 2 segundos antes de pegar algo ou atirar, depois jogue normalmente.",
+        "3.  Пройдите через все комнаты. Войдя, подождите около 2 секунд, прежде чем подбирать предметы или стрелять, затем играйте как обычно.",
+        "3.  走遍所有房间。进入后先等约 2 秒再拾取或开枪，然后正常游玩。"),
+    "etape4": (
+        "4.  Repasse plus tard dans les pièces déjà vues : les ennemis changent au fil de l'histoire (par exemple, les Hunters arrivent après la Plante 42).",
+        "4.  Come back later to rooms you have already seen: enemies change as the story goes on (for example, Hunters arrive after Plant 42).",
+        "4.  一度見た部屋にも後で戻ってください：敵は物語の進行で変わります（例：植物42の後にハンターが現れます）。",
+        "4.  Vuelve más tarde a las salas ya vistas: los enemigos cambian a lo largo de la historia (por ejemplo, los Hunters llegan después de la Planta 42).",
+        "4.  Volte mais tarde às salas já vistas: os inimigos mudam ao longo da história (por exemplo, os Hunters chegam depois da Planta 42).",
+        "4.  Позже вернитесь в уже посещённые комнаты: враги меняются по ходу сюжета (например, Охотники появляются после Растения 42).",
+        "4.  之后再回到去过的房间：敌人会随剧情变化（例如，击败植物42后会出现猎杀者）。"),
+    "etape5": (
+        "5.  Envoie le journal du jeu (boutons ci-dessous) en précisant le personnage et la difficulté.",
+        "5.  Send the game log (buttons below), stating your character and difficulty.",
+        "5.  ゲームのログ（下のボタン）を、キャラクターと難易度を書き添えて送ってください。",
+        "5.  Envía el registro del juego (botones de abajo) indicando el personaje y la dificultad.",
+        "5.  Envie o registro do jogo (botões abaixo) informando o personagem e a dificuldade.",
+        "5.  Отправьте журнал игры (кнопки ниже), указав персонажа и сложность.",
+        "5.  发送游戏日志（下方按钮），并注明角色和难度。"),
     "releve_saccade": ("Petite saccade (~0,3 s) en entrant dans une pièce : décoche la case pour jouer normalement.",
                        "Small stutter (~0.3 s) when entering a room: untick the box to play normally.",
                        "部屋に入るときに少しカクつきます（約0.3秒）：普通に遊ぶときはチェックを外してください。",
@@ -1568,8 +1587,8 @@ ALLEMAND_ITALIEN = {
                           'Cancella'),
     'resultats_recherche': ('{n} Zeile(n) gefunden',
                             '{n} riga/e trovate'),
-    'carte_fous': ('Für die Verrückten',
-                   'Per i folli'),
+    'carte_fous': ('Gefährlich', 'Pericoloso'),
+    'carte_chaos': ('Chaos', 'Caos'),
     'carte_ennemis': ('Gegner',
                       'Nemici'),
     'carte_portes': ('Türen', 'Porte'),
@@ -1726,6 +1745,10 @@ ALLEMAND_ITALIEN = {
     'seg_test': ('Test', 'Test'),
     'maj_aucune': ('Kein Update', 'Nessun aggiornamento'),
     'maj_a_jour': ('Aktuell', 'Aggiornato'),
+    'maj_limite': ('Warten auf GitHub', 'In attesa di GitHub'),
+    'maj_limite_note': (
+        'GitHub begrenzt die Anzahl der Prüfungen pro Stunde. Nächster automatischer Versuch in {n} Min.',
+        'GitHub limita il numero di verifiche all\'ora. Nuovo tentativo automatico tra {n} min.'),
     'maj_hors_ligne': ('Keine Verbindung', 'Nessuna connessione'),
     'maj_disponible': ('Update v{version}',
                        'Aggiornamento v{version}'),
@@ -1945,12 +1968,14 @@ ALLEMAND_ITALIEN = {
                          'Seed installato nel gioco'),
     'spoiler_masque': ('{titre}: Spoiler ausgeblendet. Setze den Haken, um zu sehen, welcher Gegenstand welchen ersetzt.',
                        '{titre}: spoiler nascosto. Spunta la casella per vedere quale oggetto sostituisce quale.'),
-    'releve_intro': ('Der Randomizer mischt nur bereits erfasste Gegenstände. Du kannst beim Vervollständigen der Liste helfen, indem du spielst: Die DLL notiert die Gegenstände jedes besuchten Raums, ohne dein Spiel zu verändern.',
-                     "Il randomizer mescola solo gli oggetti già rilevati. Puoi aiutare a completare l'elenco giocando: la DLL registra gli oggetti di ogni stanza visitata, senza modificare la tua partita."),
+    'releve_intro': (
+        "Alle Gegenstände sind erfasst: Danke an alle, die geholfen haben! Bei den Gegnern fehlen noch Daten. Während du spielst, notiert die DLL Gegenstände, Gegner und Türen jedes besuchten Raums, ohne dein Spiel zu verändern.",
+        "Tutti i rilevamenti degli oggetti sono completi: grazie a chi ha aiutato! Mancano ancora alcuni rilevamenti dei nemici. Mentre giochi, la DLL annota oggetti, nemici e porte di ogni stanza visitata, senza cambiare nulla nella tua partita."),
     'releve_case': ('Erfassungsmodus aktivieren (beim nächsten Spielstart)',
                     'Attiva la modalità rilevamento (al prossimo avvio del gioco)'),
-    'etape1': ('1.  Installiere die DLL (Seite Start) und setze oben den Haken.',
-               '1.  Installa la DLL (pagina Home) e spunta la casella qui sopra.'),
+    'etape1': (
+        "1.  Aktualisiere die DLL und entferne den installierten Seed (Seite Start), setze dann oben den Haken. Gegenstände, Gegner und Türen werden gleichzeitig erfasst.",
+        "1.  Aggiorna la DLL e rimuovi il seed installato (pagina Home), poi spunta la casella qui sopra. Oggetti, nemici e porte vengono rilevati insieme."),
     'releve_prevention': ('⚠  Im Erfassungsmodus sind die am Boden sichtbaren Gegenstände und ihre Vorschau deaktiviert. Um mit einem Seed zu spielen, entferne diesen Haken und starte das Spiel neu. Zum Erfassen entferne zuerst den installierten Seed.',
                           '⚠  Con la modalità rilevamento attiva, gli oggetti visibili a terra e la loro anteprima sono disattivati. Per giocare con un seed, togli questa spunta e riavvia il gioco. Per rilevare, rimuovi prima il seed installato.'),
     'alerte_releve_titre': ('Erfassungsmodus ist aktiv',
@@ -1963,12 +1988,18 @@ ALLEMAND_ITALIEN = {
                              'Mantieni la modalità rilevamento'),
     'alerte_releve_fait': ('Erfassungsmodus deaktiviert: Starte das Spiel neu, um die Gegenstände am Boden zu sehen.',
                            'Modalità rilevamento disattivata: riavvia il gioco per vedere gli oggetti a terra.'),
-    'etape2': ('2.  Starte ein NEUES Spiel: Bereits aufgehobene Gegenstände existieren nicht mehr im Speicher.',
-               '2.  Inizia una NUOVA partita: gli oggetti già raccolti non esistono più in memoria.'),
-    'etape3': ('3.  Besuche Räume, ohne etwas aufzuheben; bleib in jedem etwa 2 Sekunden.',
-               '3.  Visita le stanze senza raccogliere nulla; resta circa 2 secondi in ognuna.'),
-    'etape4': ('4.  Schicke das Spielprotokoll (Knopf unten) und gib Charakter und Schwierigkeit an.',
-               '4.  Invia il registro del gioco (pulsante qui sotto), indicando personaggio e difficoltà.'),
+    'etape2': (
+        "2.  Starte ein NEUES Spiel: In einem laufenden Spiel würden aufgehobene Gegenstände und getötete Gegner fehlen.",
+        "2.  Inizia una NUOVA partita: in una già iniziata mancherebbero gli oggetti raccolti e i nemici uccisi."),
+    'etape3': (
+        "3.  Gehe durch alle Räume. Warte beim Betreten etwa 2 Sekunden, bevor du etwas aufhebst oder schießt, und spiele dann normal.",
+        "3.  Passa in tutte le stanze. Entrando, aspetta circa 2 secondi prima di raccogliere o sparare, poi gioca normalmente."),
+    'etape4': (
+        "4.  Kehre später in bereits gesehene Räume zurück: Die Gegner ändern sich im Lauf der Geschichte (zum Beispiel kommen die Hunter nach Pflanze 42).",
+        "4.  Torna più tardi nelle stanze già viste: i nemici cambiano nel corso della storia (per esempio, gli Hunter arrivano dopo la Pianta 42)."),
+    'etape5': (
+        "5.  Schicke das Spielprotokoll (Knöpfe unten) und gib Charakter und Schwierigkeit an.",
+        "5.  Invia il registro del gioco (pulsanti qui sotto), indicando personaggio e difficoltà."),
     'releve_saccade': ('Kleines Ruckeln (~0,3 s) beim Betreten eines Raums: Haken entfernen, um normal zu spielen.',
                        'Piccolo scatto (~0,3 s) entrando in una stanza: togli la spunta per giocare normalmente.'),
     'journal_du_jeu': ('Protokoll öffnen',
@@ -2148,23 +2179,28 @@ T.update({
                    "Quadros por segundo", "Частота кадров", "帧率"),
     "qdv_60": ("60 images/s", "60 FPS", "60 FPS", "60 FPS", "60 FPS", "60 к/с", "60 帧"),
     "qdv_30": ("30 images/s", "30 FPS", "30 FPS", "30 FPS", "30 FPS", "30 к/с", "30 帧"),
+    "qdv_90": ("90 images/s", "90 FPS", "90 FPS", "90 FPS", "90 FPS", "90 к/с", "90 帧"),
     "qdv_variable": ("120 images/s", "120 FPS", "120 FPS", "120 FPS", "120 FPS", "120 к/с", "120 帧"),
     "qdv_note_images": (
-        "120 images/s : seulement en fenêtre sans bordure ou en mode fenêtré. En plein écran, le jeu reste à 60 "
+        "90 et 120 images/s : seulement en fenêtre sans bordure ou en mode fenêtré. En plein écran, le jeu reste à 60 "
         "images/s, avec ou sans synchronisation verticale. Avec la synchronisation verticale, il ne dépasse pas la "
-        "fréquence de l'écran.",
-        "120 FPS: only in borderless window or windowed mode. In full screen, the game stays at 60 FPS, with or "
-        "without vertical sync. With vertical sync, it does not go above the screen's refresh rate.",
-        "120 FPS：ボーダーレスウィンドウかウィンドウモードのときだけです。フルスクリーンでは、垂直同期の有無にかかわらず 60 FPS "
-        "のままです。垂直同期がオンだと、画面のリフレッシュレートを超えません。",
-        "120 FPS: solo en ventana sin bordes o en modo ventana. En pantalla completa, el juego se queda en 60 FPS, con "
-        "o sin sincronización vertical. Con la sincronización vertical, no supera la frecuencia de la pantalla.",
-        "120 FPS: só em janela sem bordas ou no modo janela. Em tela cheia, o jogo fica em 60 FPS, com ou sem "
-        "sincronização vertical. Com a sincronização vertical, não passa da taxa de atualização da tela.",
-        "120 к/с: только в окне без рамки или в оконном режиме. В полноэкранном режиме игра остаётся на 60 к/с, с "
-        "вертикальной синхронизацией или без неё. С синхронизацией частота не превышает частоту экрана.",
-        "120 帧：仅限无边框窗口或窗口模式。全屏时，无论是否开启垂直同步，游戏都保持 60 帧。开启垂直同步时，帧率不会超过"
-        "屏幕刷新率。"),
+        "fréquence de l'écran. 90 convient à l'écran 90 Hz du Steam Deck OLED.",
+        "90 and 120 FPS: only in borderless window or windowed mode. In full screen, the game stays at 60 FPS, with or "
+        "without vertical sync. With vertical sync, it does not go above the screen's refresh rate. "
+        "90 suits the 90 Hz screen of the Steam Deck OLED.",
+        "90 / 120 FPS：ボーダーレスウィンドウかウィンドウモードのときだけです。フルスクリーンでは、垂直同期の有無にかかわらず 60 FPS "
+        "のままです。垂直同期がオンだと、画面のリフレッシュレートを超えません。90 は Steam Deck OLED の 90 Hz 画面向けです。",
+        "90 y 120 FPS: solo en ventana sin bordes o en modo ventana. En pantalla completa, el juego se queda en 60 FPS, con "
+        "o sin sincronización vertical. Con la sincronización vertical, no supera la frecuencia de la pantalla. "
+        "90 va bien con la pantalla de 90 Hz de la Steam Deck OLED.",
+        "90 e 120 FPS: só em janela sem bordas ou no modo janela. Em tela cheia, o jogo fica em 60 FPS, com ou sem "
+        "sincronização vertical. Com a sincronização vertical, não passa da taxa de atualização da tela. "
+        "90 combina com a tela de 90 Hz do Steam Deck OLED.",
+        "90 и 120 к/с: только в окне без рамки или в оконном режиме. В полноэкранном режиме игра остаётся на 60 к/с, с "
+        "вертикальной синхронизацией или без неё. С синхронизацией частота не превышает частоту экрана. "
+        "90 подходит для экрана 90 Гц Steam Deck OLED.",
+        "90 / 120 帧：仅限无边框窗口或窗口模式。全屏时，无论是否开启垂直同步，游戏都保持 60 帧。开启垂直同步时，帧率不会超过"
+        "屏幕刷新率。90 适合 Steam Deck OLED 的 90 Hz 屏幕。"),
     "qdv_seulement_plein_ecran": ("plein écran seulement", "full screen only", "フルスクリーンのみ",
                                   "solo pantalla completa", "só tela cheia", "только полный экран", "仅限全屏"),
     "qdv_pas_plein_ecran": ("(pas en plein écran)", "(not in full screen)", "（フルスクリーンでは不可）",
@@ -2399,13 +2435,15 @@ ALLEMAND_ITALIEN.update({
     "qdv_images": ("Bilder pro Sekunde", "Fotogrammi al secondo"),
     "qdv_60": ("60 FPS", "60 FPS"),
     "qdv_30": ("30 FPS", "30 FPS"),
+    "qdv_90": ("90 FPS", "90 FPS"),
     "qdv_variable": ("120 FPS", "120 FPS"),
     "qdv_note_images": (
-        "120 FPS: nur im randlosen Fenster oder im Fenstermodus. Im Vollbild bleibt das Spiel bei 60 FPS, mit oder "
+        "90 und 120 FPS: nur im randlosen Fenster oder im Fenstermodus. Im Vollbild bleibt das Spiel bei 60 FPS, mit oder "
         "ohne vertikale Synchronisation. Mit vertikaler Synchronisation übersteigt es die Bildwiederholrate des "
-        "Bildschirms nicht.",
-        "120 FPS: solo in finestra senza bordi o in modalità finestra. A schermo intero il gioco resta a 60 FPS, con o "
-        "senza sincronizzazione verticale. Con la sincronizzazione verticale non supera la frequenza dello schermo."),
+        "Bildschirms nicht. 90 passt zum 90-Hz-Bildschirm des Steam Deck OLED.",
+        "90 e 120 FPS: solo in finestra senza bordi o in modalità finestra. A schermo intero il gioco resta a 60 FPS, con o "
+        "senza sincronizzazione verticale. Con la sincronizzazione verticale non supera la frequenza dello schermo. "
+        "90 è adatto allo schermo a 90 Hz dello Steam Deck OLED."),
     "qdv_seulement_plein_ecran": ("nur im Vollbild", "solo schermo intero"),
     "qdv_pas_plein_ecran": ("(nicht im Vollbild)", "(non a schermo intero)"),
     "qdv_alerte_120": (
@@ -2866,6 +2904,7 @@ ALLEMAND_ITALIEN.update({
         "Allgemein), anstelle der Randomizer-Option. Sie startet den Client mit dem Spiel.",
         "Linux / Steam Deck: incolla questa riga nelle opzioni di avvio del gioco su Steam (Proprietà → Generale), "
         "al posto dell'opzione del randomizer. Avvia il client con il gioco."),
+    "copier_option": ("Startoption kopieren", "Copia opzione di avvio"),
     "ap_option_copiee": ("Startoption kopiert.", "Opzione di avvio copiata."),
     "ap_desactive": ("Deaktiviert: Der Client startet nicht mehr mit dem Spiel.",
                      "Disattivato: il client non si avvierà più con il gioco."),
@@ -3368,19 +3407,19 @@ T.update({
         "игры.",
         "FluffyQuack：跳过开门动画所用的实验室电梯音效（Door Skip 模组），以及用来研究游戏档案的 ARCtool。"),
     "info_inspiration": (
-        "Inspiré des randomizers de la communauté : BioRand et l'ancien randomizer de Benn Powell, dont les données "
-        "d'objets servent aux difficultés provisoires. Merci à lui : découvre DeadOS, son jeu sur Steam.",
-        "Inspired by community randomizers: BioRand and Benn Powell's former randomizer, whose item data is used "
-        "for the provisional difficulties. Thanks to him: check out DeadOS, his game on Steam.",
-        "コミュニティのランダマイザーに着想を得ています：BioRand と Benn Powell の旧ランダマイザー（そのアイテム"
-        "データを暫定の難易度に使用）。感謝を込めて：彼のゲーム DeadOS（Steam）もぜひ。",
-        "Inspirado en los randomizers de la comunidad: BioRand y el antiguo randomizer de Benn Powell, cuyos datos "
-        "de objetos sirven para las dificultades provisionales. Gracias a él: descubre DeadOS, su juego en Steam.",
-        "Inspirado nos randomizers da comunidade: BioRand e o antigo randomizer de Benn Powell, cujos dados de "
-        "itens servem para as dificuldades provisórias. Obrigado a ele: conheça DeadOS, o jogo dele na Steam.",
-        "Вдохновлено рандомайзерами сообщества: BioRand и прежним рандомайзером Benn Powell, чьи данные о "
-        "предметах используются для временных уровней сложности. Спасибо ему: загляните в DeadOS, его игру в Steam.",
-        "灵感来自社区的随机器：BioRand 以及 Benn Powell 以前的随机器，其物品数据用于暂定的难度。感谢他：欢迎了解他在 Steam 上的游戏 DeadOS。"),
+        "Inspiré des randomizers de la communauté : BioRand et l'ancien randomizer de Benn Powell. "
+        "Merci à lui : découvre DeadOS, son jeu sur Steam.",
+        "Inspired by community randomizers: BioRand and Benn Powell's former randomizer. "
+        "Thanks to him: check out DeadOS, his game on Steam.",
+        "コミュニティのランダマイザーに着想を得ています：BioRand と Benn Powell の旧ランダマイザー。"
+        "感謝を込めて：彼のゲーム DeadOS（Steam）もぜひ。",
+        "Inspirado en los randomizers de la comunidad: BioRand y el antiguo randomizer de Benn Powell. "
+        "Gracias a él: descubre DeadOS, su juego en Steam.",
+        "Inspirado nos randomizers da comunidade: BioRand e o antigo randomizer de Benn Powell. "
+        "Obrigado a ele: conheça DeadOS, o jogo dele na Steam.",
+        "Вдохновлено рандомайзерами сообщества: BioRand и прежним рандомайзером Benn Powell. "
+        "Спасибо ему: загляните в DeadOS, его игру в Steam.",
+        "灵感来自社区的随机器：BioRand 以及 Benn Powell 以前的随机器。感谢他：欢迎了解他在 Steam 上的游戏 DeadOS。"),
     "info_archipelago": (
         "Archipelago : le randomizer multi-jeux qui permet de jouer en multi-mondes avec d'autres jeux.",
         "Archipelago: the multi-game randomizer that lets you play in a multiworld with other games.",
@@ -3402,11 +3441,11 @@ ALLEMAND_ITALIEN.update({
         "FluffyQuack: il suono dell'ascensore del laboratorio per il salto delle porte (mod Door Skip), e ARCtool "
         "per esplorare gli archivi del gioco."),
     "info_inspiration": (
-        "Inspiriert von Randomizern der Community: BioRand und der frühere Randomizer von Benn Powell, dessen "
-        "Gegenstandsdaten für die vorläufigen Schwierigkeitsgrade dienen. Danke an ihn: Schau dir DeadOS an, sein Spiel "
+        "Inspiriert von Randomizern der Community: BioRand und der frühere Randomizer von Benn Powell. "
+        "Danke an ihn: Schau dir DeadOS an, sein Spiel "
         "auf Steam.",
-        "Ispirato ai randomizer della community: BioRand e il vecchio randomizer di Benn Powell, i cui dati sugli "
-        "oggetti servono per le difficoltà provvisorie. Grazie a lui: scopri DeadOS, il suo gioco su Steam."),
+        "Ispirato ai randomizer della community: BioRand e il vecchio randomizer di Benn Powell. "
+        "Grazie a lui: scopri DeadOS, il suo gioco su Steam."),
     "info_archipelago": (
         "Archipelago: der Multi-Game-Randomizer, mit dem man in einer Multiworld mit anderen Spielen spielt.",
         "Archipelago: il randomizer multigioco che permette di giocare in multimondo con altri giochi."),
@@ -4070,6 +4109,22 @@ ALLEMAND_ITALIEN.update({
     "note_forest_dangereux": (
         "Forest, mit Granaten behängt, kann an 6 Stellen der Villa auftauchen (Bonus „One Dangerous Zombie“). Schießt du auf ihn, explodiert er: sofortiges Game Over. Ohne diese Option wird er entfernt, auch wenn der Bonus in deinem Spiel freigeschaltet ist.",
         "Forest, coperto di granate, può comparire in 6 punti della villa (bonus «One Dangerous Zombie»). Se gli spari, esplode: game over immediato. Senza questa opzione viene rimosso, anche se il bonus è sbloccato nel tuo gioco."),
+})
+# « Pour les fous » : pourquoi ces options sont dangereuses (Jojo, 22/12/2026)
+T.update({
+    "note_fous": (
+        "Ces options retirent des sécurités du randomizer : tu peux rester enfermé, perdre un objet important, mourir d'un coup ou te retrouver avec une partie impossible à finir. Lis bien chaque description avant d'activer, et garde plusieurs sauvegardes.",
+        "These options remove some of the randomizer's safeguards: you can get locked in, lose an important item, die instantly or end up with a game that cannot be finished. Read each description carefully before turning one on, and keep several saves.",
+        "これらのオプションは、ランダマイザーの安全対策の一部を外します。閉じ込められる、重要なアイテムを失う、即死する、クリア不可能になるといったことが起こり得ます。有効にする前に各説明をよく読み、セーブデータは複数残しておいてください。",
+        "Estas opciones quitan protecciones del randomizer: puedes quedarte encerrado, perder un objeto importante, morir al instante o acabar con una partida imposible de terminar. Lee bien cada descripción antes de activarla y guarda varias partidas.",
+        "Estas opções retiram proteções do randomizer: você pode ficar preso, perder um item importante, morrer na hora ou acabar com um jogo impossível de terminar. Leia bem cada descrição antes de ativar e mantenha vários saves.",
+        "Эти опции снимают часть защит рандомайзера: можно оказаться взаперти, потерять важный предмет, мгновенно погибнуть или получить игру, которую невозможно пройти. Внимательно читай каждое описание перед включением и храни несколько сохранений.",
+        "这些选项会取消随机器的部分保护：你可能被困住、丢失重要物品、瞬间死亡，甚至导致游戏无法通关。启用前请仔细阅读每条说明，并保留多个存档。"),
+})
+ALLEMAND_ITALIEN.update({
+    "note_fous": (
+        "Diese Optionen heben Schutzmaßnahmen des Randomizers auf: Du kannst eingesperrt werden, einen wichtigen Gegenstand verlieren, sofort sterben oder ein Spiel haben, das sich nicht beenden lässt. Lies jede Beschreibung genau, bevor du sie aktivierst, und behalte mehrere Spielstände.",
+        "Queste opzioni tolgono alcune protezioni del randomizer: puoi restare chiuso dentro, perdere un oggetto importante, morire all'istante o ritrovarti con una partita impossibile da finire. Leggi bene ogni descrizione prima di attivarla e conserva più salvataggi."),
 })
 for _cle, _traductions in ALLEMAND_ITALIEN.items():
     T[_cle] = T[_cle] + _traductions

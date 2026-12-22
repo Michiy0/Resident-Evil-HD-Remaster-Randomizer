@@ -243,9 +243,6 @@ class Archipelago(Page):
             tk.Label(f, text=titre if suite else "", font=P(10, "bold"), fg=C["texte"], bg=C["panneau"],
                      anchor="w").pack(fill="x")
             Texte(f, P, (suite[:1].upper() + suite[1:]) if suite else titre, fg=C["doux"], taille=9).pack(fill="x")
-        lim = Carte(c, P, t("ap_carte_limites"), ton="alerte")
-        lim.pack(fill="x", pady=(14, 0))
-        Texte(lim.corps, P, t("ap_limites"), fg=C["ambre"]).pack(fill="x")
 
     def changer_vue(self):
         for v in self.vues.values():
@@ -273,6 +270,7 @@ class Archipelago(Page):
             self.note_nom.grid()
         else:
             self.note_nom.grid_remove()
+        self.app.peindre_archipelago()                         # tuile de l'en-tête
         dossier = self.dossier_yaml()
         self.b_yaml.actif(dossier.is_dir() and any(dossier.glob("*.yaml")))
         self.afficher_choix_yaml()
@@ -363,8 +361,7 @@ class Archipelago(Page):
         self.message(textes.Msg("ap_active_windows" if systeme.SOUS_WINDOWS else "ap_active_linux"), "ok")
 
     def copier_linux(self):
-        self.app.clipboard_clear()
-        self.app.clipboard_append(self.option_linux.get())
+        systeme.copier_texte(self.app, self.option_linux.get())
         self.message(textes.Msg("ap_option_copiee"), "ok")
 
     # ------------------------------------------------------------------ préparer

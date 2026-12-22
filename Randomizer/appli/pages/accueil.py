@@ -57,6 +57,8 @@ class Accueil(Page):
         self.b_retirer.pack(side="left", padx=(8, 0))
         Infobulle(self.b_retirer, P, t("desinstaller_dll"))
         Bouton(actions, P, t("journal_du_jeu"), self.ouvrir_journal_jeu).pack(side="left", padx=(8, 0))
+        if systeme.SOUS_LINUX:           # aussi ici, visible sans défiler (Jojo, 22/12/2026 : introuvable sur le Deck)
+            Bouton(actions, P, t("copier_option"), self.copier_proton, icone_="copier").pack(side="left", padx=(8, 0))
         # 3. Seed
         _, _, _, corps, actions = self.cartes["seed"]
         self.texte_seed = Texte(corps, P, "", fg=C["discret"], taille=9)
@@ -185,8 +187,7 @@ class Accueil(Page):
             self.app.toast(self.t("pas_de_journal"), "alerte")
 
     def copier_proton(self):
-        self.app.clipboard_clear()
-        self.app.clipboard_append(self.option_proton.get())
+        systeme.copier_texte(self.app, self.option_proton.get())
         self.app.toast(self.t("copie_ok"), "ok")
 
 

@@ -102,7 +102,7 @@ class Accueil(Page):
         if isinstance(r, systeme.JeuLance):
             a.toast(a.t("install_jeu_lance"), "alerte")
         elif isinstance(r, Exception):
-            a.toast(str(r), "danger")
+            a.toast(a.t("deck_err_dll", e=r), "danger")
         else:
             a.toast(a.t("dll_installee"))
         a.rafraichir_etat()
@@ -133,7 +133,8 @@ class Accueil(Page):
     def option_lancement(self):
         a = self.appli
         option = systeme.OPTION_PROTON_DINPUT8 if a.etat.dinput8 else systeme.OPTION_PROTON
-        a.dialogue(a.t("deck_option_lancement"), a.t("deck_proton_note") + "\n\n" + option, [("OK", None, "normal")])
+        a.dialogue(a.t("deck_option_lancement"), a.t("deck_proton_note") + "\n\n" + option,
+                   [(a.t("copier"), lambda: a.copier(option), "primaire"), (a.t("deck_fermer"), None, "normal")])
 
     def choisir_dossier(self):
         from .dossier import Navigateur
