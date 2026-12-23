@@ -416,10 +416,10 @@ class Application(tk.Tk):
             Bouton(bas, P, self.t("quitter"), self.destroy, genre="danger").pack(fill="x", pady=(10, 0))
         self._afficher_maj()
         self._appliquer_rail()
-        if self.theme != "aucun":                    # araignée (Halloween) ou traîneau (Noël) dans la place libre
-            from .decor import Araignee, Neige, Traineau
+        if self.theme != "aucun":                    # danseur (Halloween) ou traîneau (Noël) dans la place libre
+            from .decor import Danseur, Neige, Traineau
             if self.theme == "halloween":
-                Araignee(rail).pack(fill="both", expand=True, pady=(0, 8))
+                Danseur(rail).pack(fill="both", expand=True)      # il danse sur le trait de séparation
             elif self._effet_actif() and (not systeme.SOUS_WINDOWS or systeme.SOUS_WINE):   # ailleurs : dans la barre
                 Neige(rail).pack(fill="both", expand=True, pady=(8, 8))
             else:

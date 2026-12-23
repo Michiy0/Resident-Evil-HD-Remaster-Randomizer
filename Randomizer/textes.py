@@ -130,6 +130,8 @@ T = {
         "Временно на «Очень легко» (Крис и Джилл), а также на «Легко» и «Сложно» с Крисом: враги там ещё не записаны, "
         "поэтому сид использует данные близкой сложности.",
         "非常简单（克里斯和吉尔）以及克里斯的简单、困难为暂定版：这些难度的敌人尚未记录，种子使用相近难度的数据。"),
+    "ennemi_ancien": ("Crimson ancien", "Crimson Elder", "クリムゾン・プロトタイプ1", "Crimson anciano",
+                      "Crimson ancião", "Древний красноголовый", "初代血腥丧尸"),
     "ennemi_chiens": ('Chiens (Cerberus)', 'Dogs (Cerberus)', 'ケルベロス', 'Perros (Cerberus)', 'Cães (Cerberus)', 'Собаки (Цербер)', '地狱犬'),
     "ennemi_corbeaux": ('Corbeaux', 'Crows', 'カラス', 'Cuervos', 'Corvos', 'Вороны', '乌鸦'),
     "ennemi_hunters": ('Hunters', 'Hunters', 'ハンター', 'Hunters', 'Hunters', 'Охотники', '猎杀者'),
@@ -139,11 +141,50 @@ T = {
     "ennemi_tyrant": ('Tyrant (1re forme)', 'Tyrant (first form)', 'タイラント（第1形態）', 'Tyrant (primera forma)', 'Tyrant (primeira forma)', 'Тиран (первая форма)', '暴君（第一形态）'),
     "ennemi_serpents": ("Serpents", "Snakes", "ヘビ", "Serpientes", "Cobras", "Змеи", "毒蛇"),
     "ennemi_abeilles": ("Abeilles", "Bees", "ハチ", "Abejas", "Abelhas", "Пчёлы", "蜜蜂"),
-    "ennemi_lisa": ("Lisa Trevor (très rare)", "Lisa Trevor (very rare)",
-                    "リサ・トレヴァー（ごくまれ）", "Lisa Trevor (muy rara)",
-                    "Lisa Trevor (muito rara)", "Лиза Тревор (очень редко)",
-                    "丽莎·特雷沃（极罕见）"),
-    "note_ennemis_types": ("Coché : ce type d'ennemi est mélangé (il peut être remplacé et en remplacer un autre). Décoché : il reste à sa place. Les boss du jeu restent à leur place.", 'Checked: this enemy type is shuffled (it can be replaced and can replace another). Unchecked: it stays in place. The bosses of the game stay in place.', 'チェックした敵は入れ替えの対象になります（置き換えられ、他の敵の代わりにもなります）。チェックなしの敵はそのままです。ゲーム本来のボスはそのままです。', 'Marcado: este tipo de enemigo se mezcla (puede ser sustituido y sustituir a otro). Sin marcar: se queda en su sitio. Los jefes del juego se quedan en su sitio.', 'Marcado: este tipo de inimigo é embaralhado (pode ser substituído e substituir outro). Desmarcado: fica no lugar. Os chefes do jogo ficam no lugar.', 'Отмечено: этот тип врагов перемешивается (его могут заменить, и он может заменить другого). Не отмечено: остаётся на месте. Боссы игры остаются на своих местах.', '勾选：该类敌人会被打乱（可被替换，也可替换其他敌人）。不勾选：保持原位。游戏原有的头目保持原位。'),
+    "ennemi_lisa": ("Lisa Trevor", "Lisa Trevor", "リサ・トレヴァー", "Lisa Trevor", "Lisa Trevor", "Лиза Тревор",
+                    "丽莎·特雷沃"),
+    "note_ennemis_types": (
+        "Barre : la fréquence de cet ennemi par rapport aux autres ; à 0 %, il n'est jamais ajouté. Case décochée : les "
+        "ennemis de ce type restent à leur place. Les boss du jeu restent aussi à leur place.",
+        "Bar: how often this enemy appears compared to the others; at 0 %, it is never added. Unchecked: enemies of this "
+        "type stay in place. The bosses of the game stay in place too.",
+        "バー：他の敵と比べた出現頻度です。0 %にすると追加されません。チェックなし：その種類の敵はそのままです。"
+        "ゲーム本来のボスもそのままです。",
+        "Barra: la frecuencia de este enemigo respecto a los demás; al 0 %, nunca se añade. Sin marcar: los enemigos de "
+        "este tipo se quedan en su sitio. Los jefes del juego también se quedan en su sitio.",
+        "Barra: a frequência deste inimigo em relação aos outros; em 0 %, ele nunca é adicionado. Desmarcado: os inimigos "
+        "deste tipo ficam no lugar. Os chefes do jogo também ficam no lugar.",
+        "Ползунок: как часто этот враг встречается по сравнению с другими; при 0 % он не добавляется. Не отмечено: враги "
+        "этого типа остаются на месте. Боссы игры тоже остаются на своих местах.",
+        "滑块：该敌人相对于其他敌人的出现频率；为 0 % 时不会添加。不勾选：该类敌人保持原位。游戏原有的头目也保持原位。"),
+    "note_ennemis_nombres": (
+        "Lisa Trevor et Tyrant : combien il y en a dans la seed, un seul par pièce, dans des pièces au hasard. S'il n'y a "
+        "pas assez de pièces adaptées, il y en a moins.",
+        "Lisa Trevor and Tyrant: how many there are in the seed, one per room at most, in random rooms. If there are not "
+        "enough suitable rooms, there are fewer.",
+        "リサ・トレヴァーとタイラント：シードに登場する数です。1部屋に1体まで、部屋はランダムです。"
+        "適した部屋が足りない場合は少なくなります。",
+        "Lisa Trevor y Tyrant: cuántos hay en la seed, uno por sala como máximo, en salas al azar. Si no hay suficientes "
+        "salas adecuadas, habrá menos.",
+        "Lisa Trevor e Tyrant: quantos há na seed, no máximo um por sala, em salas aleatórias. Se não houver salas "
+        "adequadas suficientes, haverá menos.",
+        "Лиза Тревор и Тиран: сколько их в сиде, не больше одного на комнату, в случайных комнатах. Если подходящих "
+        "комнат не хватает, их будет меньше.",
+        "丽莎·特雷沃和暴君：种子中的数量，每个房间最多一个，房间随机。如果合适的房间不够，数量会减少。"),
+    "ennemis_hasard": ("Au hasard", "Random", "ランダム", "Al azar", "Aleatório", "Случайно", "随机"),
+    "ennemis_de": (
+        "Pourcentage au hasard, tenu secret jusque dans le jeu. Clique encore pour annuler.",
+        "Random percentage, kept secret until you play. Click again to cancel.",
+        "割合をランダムにします。値はゲームを始めても秘密です。もう一度クリックすると元に戻ります。",
+        "Porcentaje al azar, secreto hasta que juegues. Haz clic otra vez para cancelar.",
+        "Porcentagem aleatória, em segredo até você jogar. Clique de novo para cancelar.",
+        "Случайный процент, который остаётся в секрете до игры. Нажмите ещё раз, чтобы отменить.",
+        "随机百分比，进入游戏前保密。再次点击可取消。"),
+    "ennemis_depart": ("Remettre les valeurs de départ", "Restore default values", "初期値に戻す",
+                       "Restaurar los valores iniciales", "Restaurar os valores iniciais", "Вернуть исходные значения",
+                       "恢复默认值"),
+    "gen_ennemis_reglages": ("Ennemis : {liste}.", "Enemies: {liste}.", "敵：{liste}。", "Enemigos: {liste}.",
+                             "Inimigos: {liste}.", "Враги: {liste}.", "敌人：{liste}。"),
     "col_lieu": ("Lieu", "Location", "場所", "Lugar", "Local", "Место", "地点"),
     "alerte_proton": (
         "Tu utilises la version Windows avec Proton. Sur Steam Deck (ou Linux), télécharge plutôt la version Linux "
@@ -1568,6 +1609,7 @@ ALLEMAND_ITALIEN = {
         'nicht erfasst, der Seed nutzt die Daten eines ähnlichen Schwierigkeitsgrads.',
         'Provvisorio a Molto facile (Chris e Jill) e a Facile e Difficile con Chris: lì i nemici non sono ancora stati '
         'rilevati, il seed usa i dati di una difficoltà simile.'),
+    'ennemi_ancien': ('Crimson-Ältester', 'Crimson anziano'),
     'ennemi_chiens': ('Hunde (Cerberus)', 'Cani (Cerberus)'),
     'ennemi_corbeaux': ('Krähen', 'Corvi'),
     'ennemi_hunters': ('Hunter', 'Hunter'),
@@ -1577,8 +1619,23 @@ ALLEMAND_ITALIEN = {
     'ennemi_tyrant': ('Tyrant (erste Form)', 'Tyrant (prima forma)'),
     'ennemi_serpents': ('Schlangen', 'Serpenti'),
     'ennemi_abeilles': ('Bienen', 'Api'),
-    'ennemi_lisa': ('Lisa Trevor (sehr selten)', 'Lisa Trevor (molto rara)'),
-    'note_ennemis_types': ('Angehakt: Dieser Gegnertyp wird gemischt (er kann ersetzt werden und einen anderen ersetzen). Nicht angehakt: Er bleibt an seinem Platz. Die Bosse des Spiels bleiben an ihrem Platz.', 'Spuntato: questo tipo di nemico viene mescolato (può essere sostituito e sostituirne un altro). Non spuntato: resta al suo posto. I boss del gioco restano al loro posto.'),
+    'ennemi_lisa': ('Lisa Trevor', 'Lisa Trevor'),
+    'note_ennemis_types': (
+        'Regler: wie oft dieser Gegner im Vergleich zu den anderen vorkommt; bei 0 % wird er nie hinzugefügt. Nicht '
+        'angehakt: Gegner dieses Typs bleiben an ihrem Platz. Auch die Bosse des Spiels bleiben an ihrem Platz.',
+        'Barra: la frequenza di questo nemico rispetto agli altri; a 0 % non viene mai aggiunto. Non spuntato: i nemici '
+        'di questo tipo restano al loro posto. Anche i boss del gioco restano al loro posto.'),
+    'note_ennemis_nombres': (
+        'Lisa Trevor und Tyrant: wie viele es im Seed gibt, höchstens einer pro Raum, in zufälligen Räumen. Gibt es nicht '
+        'genug passende Räume, sind es weniger.',
+        'Lisa Trevor e Tyrant: quanti ce ne sono nel seed, al massimo uno per stanza, in stanze casuali. Se non ci sono '
+        'abbastanza stanze adatte, ce ne sono meno.'),
+    'ennemis_hasard': ('Zufällig', 'A caso'),
+    'ennemis_de': (
+        'Zufälliger Prozentsatz, geheim bis zum Spiel. Zum Abbrechen erneut klicken.',
+        'Percentuale casuale, segreta fino al gioco. Fai di nuovo clic per annullare.'),
+    'ennemis_depart': ('Startwerte wiederherstellen', 'Ripristina i valori iniziali'),
+    'gen_ennemis_reglages': ('Gegner: {liste}.', 'Nemici: {liste}.'),
     'alerte_proton': ('Du verwendest die Windows-Version mit Proton. Lade auf dem Steam Deck (oder unter Linux) lieber '
                       'die Linux-Version herunter (Datei …-linux.tar.gz): Sie ist dafür gemacht.',
                       'Stai usando la versione Windows con Proton. Su Steam Deck (o Linux), scarica invece la versione '

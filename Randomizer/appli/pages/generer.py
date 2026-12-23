@@ -10,8 +10,8 @@ from .. import systeme
 from .. import modele
 from ..modele import DIFFICULTES, DIFFICULTES_DISPO, PRESETS, SECTIONS, TOUTES, VIEILLES_CLES
 from ..theme import C, DIFFICULTE_COULEURS, TONS, melange
-from ..widgets import (Bouton, Carte, Case, Defilable, EtiquetteIcone, Flux, Infobulle, Interrupteur, Pastille, Texte,
-                       demander_texte, dialogue, ecrire, image_rond, journal)
+from ..widgets import (Barre, Bouton, Carte, Case, Defilable, EtiquetteIcone, Flux, Infobulle, Interrupteur, Pastille, Segment,
+                       Texte, demander_texte, dialogue, ecrire, image_rond, journal)
 from . import Page
 
 
@@ -285,8 +285,7 @@ class Generer(Page):
         elif nom == "bonus":
             cases = [(t(cle), m.bonus_coches[ident], 1, None) for cle, ident, _ in gen.ARMES_BONUS]
         elif nom == "ennemis":            # types d'ennemis à mélanger (Jojo, 18/12/2026) ; grisés tant que « à venir »
-            pret = m.disponible("ennemis")
-            cases = [(t(cle), m.ennemis_coches[ident], pret, None) for cle, ident, _ in gen.ENNEMIS_CHOIX]
+            self.reglages_ennemis(grille)
         else:
             import logique_cles
             choix = logique_cles.CLES_CHOIX if nom == "cles" else logique_cles.ENIGMES_CHOIX
@@ -345,9 +344,33 @@ class Generer(Page):
         if nom == "bonus":
             Texte(cadre, P, t("note_armes_bonus"), fg=C["doux"], taille=10).pack(fill="x", pady=(4, 0))
         elif nom == "ennemis":
-            Texte(cadre, P, t("note_ennemis_types"), fg=C["doux"], taille=10).pack(fill="x", pady=(4, 0))
+            Bouton(cadre, P, t("ennemis_depart"), m.ennemis_depart).pack(anchor="w", pady=(10, 4))
+            for note in ("note_ennemis_types", "note_ennemis_nombres"):
+                Texte(cadre, P, t(note), fg=C["doux"], taille=10).pack(fill="x", pady=(4, 0))
             Texte(cadre, P, t("note_ennemis_provisoire"), fg=C["ambre"], taille=10).pack(
                 fill="x", pady=(4, 0))
+
+    def reglages_ennemis(self, grille):
+        """Une case et une barre par ennemi, sur deux colonnes ; Lisa et Tyrant : combien par seed (Jojo, 23/12/2026)."""
+        P, t, m, gen = self.P, self.t, self.m, self.gen
+        grille.columnconfigure(tuple(range(COLONNES_LISTES)), weight=0, uniform="")
+        pret = m.disponible("ennemis")
+        barres = [(cle, i) for cle, i, _ in gen.ENNEMIS_CHOIX if i in m.ennemis_frequences]
+        nombres = [(cle, i) for cle, i, _ in gen.ENNEMIS_CHOIX if i in m.ennemis_nombres]
+        par_colonne = -(-len(barres) // 2)
+        for n, (cle, ident) in enumerate(barres):
+            ligne, col = n % par_colonne, 2 * (n // par_colonne)
+            Case(grille, P, t(cle), m.ennemis_coches[ident], actif=pret).grid(row=ligne, column=col, sticky="w",
+                                                                             padx=(0, 16), pady=2)
+            Barre(grille, P, m.ennemis_frequences[ident], m.ennemis_coches[ident], actif=pret,
+                  bulle=t("ennemis_de")).grid(row=ligne, column=col + 1, sticky="w", padx=(0, 40))
+        choix = [(str(n), str(n)) for n in range(1, gen.melange_ennemis.NOMBRE_MAX + 1)] + [
+            ("hasard", t("ennemis_hasard"))]
+        for n, (cle, ident) in enumerate(nombres):
+            Case(grille, P, t(cle), m.ennemis_coches[ident], actif=pret).grid(
+                row=par_colonne + n, column=0, sticky="w", padx=(0, 16), pady=(12 if not n else 4, 0))
+            Segment(grille, P, choix, m.ennemis_nombres[ident], petit=True).grid(
+                row=par_colonne + n, column=1, columnspan=3, sticky="w", pady=(12 if not n else 4, 0))
 
     @staticmethod
     def _deplier(sous, var):

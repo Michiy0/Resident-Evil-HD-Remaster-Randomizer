@@ -3,8 +3,7 @@
   - Noël : guirlande électrique en haut de la fenêtre (ampoules qui clignotent) et neige sur toute la fenêtre
     (Windows ; ailleurs, dans la barre latérale).
   - Halloween : guirlande de citrouilles-lanternes dont la bougie vacille, pluie de sang (traits rouges fins) sur
-    toute la fenêtre (Windows), et une araignée qui descend au bout de son
-    fil dans la barre latérale (les chauves-souris ont été retirées : trop envahissantes, Jojo 17/12/2026).
+    toute la fenêtre (Windows), et un danseur à tête de citrouille dans la barre latérale.
 Tout est dessiné sur des Canvas (Tk ne sait pas superposer un dessin transparent sur des widgets) ; les animations
 s'arrêtent d'elles-mêmes quand leur Canvas est détruit (changement de langue ou de thème)."""
 import math
@@ -437,73 +436,272 @@ class Neige(tk.Canvas):
         self.after(50, self.tomber)
 
 
-class Araignee(tk.Canvas):
-    """Une petite araignée qui descend au bout de son fil dans la barre latérale, s'arrête, puis remonte."""
-    HAUTEUR = 18                                                # hauteur du dessin : cachée tout entière au-dessus
+def _pose(hx=0, hy=0, penche=0, tete=(0, 0, 0), g=((-16, 10), (-14, 23)), d=((16, 10), (14, 23)),
+          pieds=((-7, 88), (7, 88)), dos=0):
+    """Pose du danseur : bassin (hx, hy vers le bas), buste penché, tête (dx, dy, inclinaison en degrés), bras gauche
+    et droit (coude, main ; par rapport au milieu des épaules), pieds (par rapport au centre ; y absolu), de dos."""
+    return [hx, hy, penche, *tete, *g[0], *g[1], *d[0], *d[1], *pieds[0], *pieds[1], dos]
+
+
+def _miroir(p):
+    """La même pose, inversée gauche / droite."""
+    hx, hy, pe, tx, ty, ti, a, b, c, d, e, f, g, h, i, j, k, l, dos = p
+    return [-hx, hy, -pe, -tx, ty, -ti, -e, f, -g, h, -a, b, -c, d, -k, l, -i, j, dos]
+
+
+def _choregraphie():
+    """[(durée en s, pose)] : l'enchaînement des pas, en boucle."""
+    large = ((-12, 88), (12, 88))
+    salut = _pose(hy=1, tete=(0, 5, 0), g=((-17, 10), (-4, 15)), d=((17, 10), (4, 15)))
+    droit = _pose(g=((-17, 10), (-4, 14)), d=((17, 10), (4, 14)))
+    muscle = _pose(hx=-2, hy=1, tete=(1, 0, 4), g=((-20, -1), (-22, -15)), d=((20, -1), (22, -15)), pieds=large)
+    haut = _pose(g=((-15, -12), (-14, -26)), d=((15, -12), (14, -26)), pieds=large)
+    toit = _pose(hy=2, g=((-19, -8), (-6, -25)), d=((19, -8), (6, -25)), pieds=large)
+    epaules = _pose(hy=1, g=((-20, -3), (-12, -13)), d=((20, -3), (12, -13)), pieds=large)
+    croix = _pose(g=((-18, 3), (-29, 5)), d=((18, 3), (29, 5)), pieds=large)
+    genou = _pose(hx=5, hy=3, penche=4, tete=(3, 0, 10), g=((-12, 9), (-10, -4)), d=((14, 11), (5, 13)),
+                  pieds=((-12, 77), (8, 88)))
+    entre = _pose(hy=0, tete=(0, 0, 0), g=((-14, 11), (-5, 13)), d=((15, 11), (12, 22)))
+    bras_haut = _pose(hx=-5, hy=2, penche=6, tete=(3, 1, 9), g=((-16, -11), (-10, -26)), d=((16, -11), (13, -26)),
+                      pieds=large)
+    paumes = _pose(hx=-2, hy=1, penche=-1, tete=(-5, 1, -3), g=((-15, 9), (-27, -1)), d=((15, 9), (27, -3)))
+    moulin = _pose(hx=-2, hy=6, tete=(-1, 1, -6), g=((-15, 10), (1, 4)), d=((15, 10), (-1, 13)), pieds=large)
+    arriere = _pose(hx=5, hy=5, penche=-13, tete=(-4, 3, -16), g=((-13, 10), (1, 11)), d=((13, 9), (24, 11)),
+                    pieds=((-10, 88), (12, 88)))
+    priere = _pose(hy=3, g=((-16, -11), (-1.5, -28)), d=((16, -11), (1.5, -28)), pieds=large)
+    priere_g = _pose(hx=-5, hy=5, penche=6, tete=(4, 1, 12), g=((-15, -12), (-1, -28)), d=((17, -9), (2, -28)),
+                     pieds=large)
+    dos = _pose(hx=-3, hy=4, penche=3, tete=(1, 1, 5), g=((-15, 9), (-9, 0)), d=((15, 9), (12, 18)),
+                pieds=((-11, 80), (8, 88)), dos=1)
+    pas = [(.5, salut), (.45, salut), (.35, droit)]
+    pas += [(.3, muscle), (.3, _miroir(muscle))] * 3
+    pas += [(.35, haut), (.35, toit), (.35, epaules), (.35, croix), (.2, croix)]
+    pas += [(.26, genou), (.2, entre), (.26, _miroir(genou)), (.2, _miroir(entre))] * 3
+    pas += [(.3, bras_haut), (.3, _miroir(bras_haut))] * 4
+    pas += [(.3, paumes), (.12, paumes), (.3, _miroir(paumes)), (.12, _miroir(paumes))] * 3
+    pas += [(.18, moulin), (.18, _miroir(moulin))] * 5
+    pas += [(.35, arriere), (.2, arriere), (.3, moulin), (.35, _miroir(arriere)), (.2, _miroir(arriere)), (.3, moulin)]
+    pas += [(.25, dos), (.25, _miroir(dos))] * 2
+    pas += [(.3, croix), (.12, croix), (.35, priere)] + [(.28, priere_g), (.28, _miroir(priere_g))] * 4
+    pas += [(.3, epaules), (.35, droit)]
+    return pas
+
+
+class Danseur(tk.Canvas):
+    """Halloween (Jojo, 23/12/2026 ; remplace l'araignée) : un danseur en combinaison noire à tête de citrouille, dans
+    la place libre de la barre latérale. Squelette animé (_choregraphie) : les poses s'enchaînent en douceur, 15
+    images par seconde ; images calculées une fois dans un fil à part, à la taille disponible, puis rejouées."""
+    L, H, HAUT = 72, 98, 4                                      # repère du dessin (sol en y = 90), marge en haut
+    CADENCE = 15
+    _pretes = {}                                                # hauteur -> {n° d'image : PNG}, puis PhotoImage
+    _photos = {}
+    _nombre = 0
 
     def __init__(self, parent):
         super().__init__(parent, bg=C["rail"], highlightthickness=0, borderwidth=0)
-        self.cache = -self.HAUTEUR - 2
-        self.y, self.cible, self.attente, self.monte = float(self.cache), None, 60, False
-        self.fil = self.create_line(0, 0, 0, 0, fill=melange(C["rail"], "#d8cce3", .3))
-        self.bete = self.create_image(0, self.cache, image=self.sprite(C["rail"]), anchor="n")
-        self.after(80, self.bouger)
+        self.taille, self.image, self.avance = None, 0, 0.0
+        self.item = self.create_image(0, 0, anchor="s")
+        self._attente = None
+        self.bind("<Configure>", lambda _: self._plus_tard())
+        self.after(100, self.bouger)
+
+    # ------------------------------------------------------------------ dessin
+    @classmethod
+    def _images(cls):
+        """Les poses image par image : passage adouci d'une pose à la suivante."""
+        pas = _choregraphie()
+        poses = []
+        for i, (duree, cible) in enumerate(pas):
+            depart = pas[i - 1][1]
+            n = max(2, round(duree * cls.CADENCE))
+            for k in range(1, n + 1):
+                t = k / n
+                t = t * t * (3 - 2 * t)
+                p = [a + (b - a) * t for a, b in zip(depart, cible)]
+                poses.append(p)
+        return poses
 
     @staticmethod
-    def sprite(fond):
-        cle = ("araignee", fond)
-        if cle not in Guirlande._sprites:
-            corps_c = melange(fond, "#c9b6d9", .5)
+    def _genou(hanche, pied, cote):
+        """Genou plié vers l'extérieur (cuisse et tibia de 18)."""
+        (ax, ay), (bx, by) = hanche, pied
+        d = max(1e-3, min(35.9, math.hypot(bx - ax, by - ay)))
+        h = max(0., 18 ** 2 - (d / 2) ** 2) ** .5
+        vx, vy = (bx - ax) / d, (by - ay) / d
+        return (ax + bx) / 2 + cote * vy * h, (ay + by) / 2 - cote * vx * h
 
-            def segment(px, py, a, b):
-                (ax, ay), (bx, by) = a, b
-                vx, vy = bx - ax, by - ay
-                k = max(0, min(1, ((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy)))
-                return ((px - ax - k * vx) ** 2 + (py - ay - k * vy) ** 2) ** .5
+    @classmethod
+    def _couches(cls, p):
+        """Pose -> [(couleur, formes)] de l'arrière vers l'avant. Formes : ("t", x0, y0, r0, x1, y1, r1) membre qui
+        s'affine ; ("e", x, y, rx, ry, angle) ellipse ; ("p", points) polygone convexe."""
+        hx, hy, penche, tx, ty, tilt, gx, gy, gmx, gmy, dx, dy, dmx, dmy, px, py, qx, qy, dos = p
+        c = cls.L / 2 + hx
+        bassin = (c, 54 + hy)
+        ex, ey = c + penche, 31 + hy                            # milieu des épaules
+        hg, hd = (c - 4, 55 + hy), (c + 4, 55 + hy)
+        pg, pd = (cls.L / 2 + px, py), (cls.L / 2 + qx, qy)
+        kg, kd = cls._genou(hg, pg, -1), cls._genou(hd, pd, 1)
+        jambes = [("t", *hg, 5.0, *kg, 3.7), ("t", *kg, 3.7, *pg, 2.5), ("t", *hd, 5.0, *kd, 3.7),
+                  ("t", *kd, 3.7, *pd, 2.5), ("t", *pg, 2.2, pg[0] - 3.5, pg[1] + .6, 1.8),
+                  ("t", *pd, 2.2, pd[0] + 3.5, pd[1] + .6, 1.8)]
+        buste = [("t", ex - 7, ey + 1, 4.2, ex + 7, ey + 1, 4.2), ("t", ex, ey + 4, 8.0, *bassin, 6.8),
+                 ("t", ex, ey, 4.0, ex + tx * .5, ey - 6 + ty * .5, 3.6)]
+        bras, mains = [], []
+        for s, (cx_, cy_), (mx, my) in ((-1, (gx, gy), (gmx, gmy)), (1, (dx, dy), (dmx, dmy))):
+            coude, main = (ex + cx_, ey + cy_), (ex + mx, ey + my)
+            bras += [("t", ex + s * 8, ey + 1, 3.7, *coude, 3.0), ("t", *coude, 3.0, *main, 2.1)]
+            d = max(1e-3, math.hypot(main[0] - coude[0], main[1] - coude[1]))
+            vx, vy = (main[0] - coude[0]) / d, (main[1] - coude[1]) / d
+            mains += [("t", main[0] + vx * 1.2, main[1] + vy * 1.2, 2.3, main[0] + vx * 4.2, main[1] + vy * 4.2, 1.5),
+                      ("t", main[0] + vx * 1.5, main[1] + vy * 1.5, 1.0, main[0] + vx * 3 + vy * 2.4 * s,
+                       main[1] + vy * 3 - vx * 2.4 * s, .8)]
+        # tête : capuche noire, puis la citrouille (visage caché de dos)
+        ox, oy, a = ex + tx, ey - 15 + ty, math.radians(tilt)
+        cos, sin = math.cos(a), math.sin(a)
 
-            pattes = []
-            for s in (-1, 1):
-                for i in range(4):
-                    depart = (11 + 2 * s, 7 + 1.3 * i)
-                    genou = (11 + s * (5.5 + .4 * i), 2.5 + 3.2 * i)
-                    pied = (11 + s * (9 + .3 * i), 5.5 + 3.4 * i)
-                    pattes += [(depart, genou), (genou, pied)]
+        def r(x, y):
+            return ox + x * cos - y * sin, oy + x * sin + y * cos
 
-            def pixel(px, py):
-                c = fond
-                d = min(segment(px, py, a, b) for a, b in pattes) - .5
-                c = melange(c, corps_c, _couvre(d))
-                ventre = ((px - 11) ** 2 / 3.4 ** 2 + (py - 11.5) ** 2 / 4.2 ** 2) ** .5 * 3.4 - 3.4
-                tete = ((px - 11) ** 2 + (py - 5.6) ** 2) ** .5 - 2.3
-                c = melange(c, corps_c, _couvre(min(ventre, tete)))
-                for ox in (10.1, 11.9):
-                    c = melange(c, "#ff8a2a", _couvre(((px - ox) ** 2 + (py - 5) ** 2) ** .5 - .7))
-                return c
-            Guirlande._sprites[cle] = _image(22, 18, pixel)
-        return Guirlande._sprites[cle]
+        def forme(*points):
+            return ("p", [r(*q) for q in points])
+        capuche = [("e", *r(0, -2.6), 8.9, 9.3, a)]
+        lisere, noir, gris = "#75659a", "#19211d", "#3d3850"
+
+        def grossi(formes, m):
+            return [(f[0], f[1], f[2], f[3] + m, f[4], f[5], f[6] + m) if f[0] == "t" else
+                    (f[0], f[1], f[2], f[3] + m, f[4] + m, f[5]) for f in formes]
+        couches = [("#07040b", [("e", cls.L / 2 + hx * .6, 91, 20, 2.2, 0)]),                     # ombre au sol
+                   (lisere, grossi(jambes + buste + bras + capuche, .9)),
+                   (noir, jambes + buste)]
+        devant = [(gris, grossi(bras, .5)), (noir, bras), ("#e6b99c", mains)]
+        if dos > .5:                                            # de dos : bras et mains cachés derrière le buste
+            return couches[:2] + [(noir, bras), ("#e6b99c", mains), (gris, grossi(jambes[:0] + buste, .3)),
+                                  (noir, jambes + buste + capuche), ("#c65c12", [("e", *r(-8.2, 1.5), 1.6, 5, a)])]
+        trait = "#401804"
+        leves = gmy < -18 and dmy < -18                         # bras au-dessus de la tête : derrière la citrouille
+        if leves:
+            couches += devant[:2]
+        couches += [(noir, capuche),
+                    ("#c65c12", [("e", *r(0, .8), 9.0, 8.6, a)]),                                 # citrouille
+                    ("#ee7d1e", [("e", *r(-4.4, .8), 3.5, 7.9, a), ("e", *r(0, .8), 3.4, 8.2, a),
+                                 ("e", *r(4.4, .8), 3.5, 7.9, a)]),
+                    ("#ffa24a", [("e", *r(-3.6, -3.6), 1.7, 1.5, a)]),                            # reflet
+                    ("#6f8a3a", [("t", *r(0, -7.4), 1.3, *r(1.2, -10.4), .9)]),                   # tige
+                    (trait, [forme((-6.6, -3.4), (-1.6, -.6), (-5.4, 1.4)),                        # yeux fâchés
+                             forme((6.6, -3.4), (5.4, 1.4), (1.6, -.6)),
+                             forme((0, .8), (1.3, 3), (-1.3, 3)),
+                             ("t", *r(-5.6, 4.1), .5, *r(-2.4, 5.9), 1.0), ("t", *r(-2.4, 5.9), 1.0, *r(2.4, 5.9), 1.0),
+                             ("t", *r(2.4, 5.9), 1.0, *r(5.6, 4.1), .5)]),
+                    ("#ee7d1e", [forme((-1.9, 4.6), (-.5, 4.6), (-1.2, 6.2)),
+                                 forme((.5, 4.6), (1.9, 4.6), (1.2, 6.2))])]                       # dents
+        return couches + devant[2 if leves else 0:]
+
+    @staticmethod
+    def _distance(f, x, y):
+        if f[0] == "t":
+            _, ax, ay, r0, bx, by, r1 = f
+            vx, vy = bx - ax, by - ay
+            k = max(0., min(1., ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy or 1e-6)))
+            return math.hypot(x - ax - k * vx, y - ay - k * vy) - r0 - (r1 - r0) * k
+        if f[0] == "e":
+            _, cx, cy, rx, ry, a = f
+            u, v = x - cx, y - cy
+            if a:
+                u, v = u * math.cos(a) + v * math.sin(a), v * math.cos(a) - u * math.sin(a)
+            return (math.hypot(u / rx, v / ry) - 1) * min(rx, ry)
+        points = f[1]                                           # polygone convexe, remis dans le sens attendu
+        if sum((bx - ax) * (by + ay) for (ax, ay), (bx, by) in zip(points, points[1:] + points[:1])) > 0:
+            points = points[::-1]
+        d = -99.
+        for (ax, ay), (bx, by) in zip(points, points[1:] + points[:1]):
+            n = math.hypot(bx - ax, by - ay)
+            d = max(d, ((x - ax) * (by - ay) - (y - ay) * (bx - ax)) / n)
+        return d
+
+    @staticmethod
+    def _bornes(f):
+        if f[0] == "t":
+            m = max(f[3], f[6])
+            return min(f[1], f[4]) - m, min(f[2], f[5]) - m, max(f[1], f[4]) + m, max(f[2], f[5]) + m
+        if f[0] == "e":
+            m = max(f[3], f[4])
+            return f[1] - m, f[2] - m, f[1] + m, f[2] + m
+        xs, ys = [q[0] for q in f[1]], [q[1] for q in f[1]]
+        return min(xs), min(ys), max(xs), max(ys)
+
+    @classmethod
+    def _dessiner(cls, pose, hauteur):
+        """PNG transparent d'une pose. Chaque forme n'est calculée que dans son rectangle (≈ 10 fois plus rapide)."""
+        e = hauteur / cls.H                                     # échelle
+        l = round(cls.L * e)
+        tampon = {}
+        for couleur, formes in cls._couches(pose):
+            couvert = {}
+            for f in formes:
+                x0, y0, x1, y1 = cls._bornes(f)
+                for y in range(max(0, int((y0 + cls.HAUT) * e - 1)), min(hauteur, int((y1 + cls.HAUT) * e) + 2)):
+                    for x in range(max(0, int((x0 * e) - 1)), min(l, int(x1 * e) + 2)):
+                        a = _couvre(cls._distance(f, (x + .5) / e, (y + .5) / e - cls.HAUT) * e)
+                        if a > couvert.get((x, y), 0):
+                            couvert[x, y] = a
+            r, v, b = _rgb(couleur)
+            for cle, a in couvert.items():
+                R, V, B, A = tampon.get(cle, (0., 0., 0., 0.))
+                tampon[cle] = (r * a + R * (1 - a), v * a + V * (1 - a), b * a + B * (1 - a), a + A * (1 - a))
+
+        def pixel(px, py):
+            R, V, B, A = tampon.get((int(px), int(py)), (0, 0, 0, 0))
+            return (min(255, R / A), min(255, V / A), min(255, B / A), A) if A else (0, 0, 0, 0)
+        return _png(l, hauteur, pixel)
+
+    # ------------------------------------------------------------------ lecture
+    def _plus_tard(self):                                       # pendant un redimensionnement : une seule fois
+        if self._attente:
+            self.after_cancel(self._attente)
+        self._attente = self.after(200, self._preparer)
+
+    def _preparer(self):
+        """Choisit la taille (paliers de 4 px ; bras écartés compris dans la largeur) et lance le calcul des images si cette taille n'a jamais servi."""
+        self._attente = None
+        libre = min(self.winfo_height(), 112, self.winfo_width() * self.H // self.L)
+        taille = libre // 4 * 4 if libre >= 48 else None        # trop petit : pas de danseur
+        if taille == self.taille:
+            return
+        self.taille = taille
+        if taille is None:
+            self.itemconfigure(self.item, image="")
+        elif taille not in Danseur._pretes:
+            import threading
+            Danseur._pretes[taille], Danseur._photos[taille] = {}, {}
+            threading.Thread(target=self._calculer, args=(taille,), daemon=True).start()
+
+    @classmethod
+    def _calculer(cls, taille):
+        import time
+        poses = cls._images()
+        cls._nombre = len(poses)
+        deja = {}                                               # poses identiques (tenues, reprises) : une seule image
+        for i, p in enumerate(poses):
+            cle = tuple(round(v, 2) for v in p)
+            if cle not in deja:
+                deja[cle] = cls._dessiner(p, taille)
+                time.sleep(.002)                                # laisse respirer l'interface
+            cls._pretes[taille][i] = deja[cle]
 
     def bouger(self):
         if not self.winfo_exists():
             return
-        l, h = self.winfo_width(), self.winfo_height()
-        if h > 40:
-            if self.attente > 0:
-                self.attente -= 1
-            elif self.monte:                                    # remonte, puis reste cachée un moment
-                self.y -= 1.1
-                if self.y <= self.cache:
-                    self.monte, self.cible, self.attente = False, None, random.randint(120, 300)
-            else:
-                if self.cible is None:
-                    self.cible = random.uniform(h * .25, h - 30)
-                self.y += .6
-                if self.y >= self.cible:
-                    self.monte, self.attente = True, random.randint(80, 220)
-            x = l // 2                                          # au milieu de la barre
-            self.coords(self.fil, x, 0, x, max(self.y + 4, 0))
-            self.coords(self.bete, x, self.y)
-        self.after(40, self.bouger)
-
+        if self.taille:
+            pretes, photos = Danseur._pretes[self.taille], Danseur._photos[self.taille]
+            suivante = (self.image + 1) % max(1, Danseur._nombre)
+            if suivante in pretes:                              # sinon : attend l'image, sans sauter de pas
+                self.image = suivante
+                png = pretes[suivante]
+                if png not in photos:
+                    photos[png] = tk.PhotoImage(format="png", data=png)
+                self.itemconfigure(self.item, image=photos[png])
+            self.coords(self.item, self.winfo_width() // 2, self.winfo_height())
+        self.after(round(1000 / self.CADENCE), self.bouger)
 
 
 def _segment(px, py, ax, ay, bx, by):

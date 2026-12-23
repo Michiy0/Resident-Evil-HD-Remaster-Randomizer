@@ -144,7 +144,7 @@ static int       g_nb_malle;
 typedef struct { DWORD piece, ancien; float y; } Decalage;
 static Decalage g_decalages[MAX_DECALAGES];
 static int      g_nb_decalages;
-static float    g_positions[MAX_DECALAGES][4];   /* copies de position remontées, données à la fonction de placement */
+static int      g_test_hauteurs;   /* TestHauteurs=1 (essai) : les objets remontés changent de hauteur à chaque visite */
 
 static char  g_dossier[MAX_PATH];        /* dossier du jeu, avec la barre oblique finale */
 static char  g_journal[MAX_PATH];
@@ -1758,7 +1758,7 @@ static void remplacer_au_placement(CONTEXT *c)
     DWORD esp = c->Esp, scene, liste, nb, tableau, evt, piece, valeurs[8], ancien_id, ancienne_qte, idx;
     const Emplacement *e;
 
-    if (!lisible((void *)esp, 0x20, 1) || !lisible((void *)ADR_SCENE, 4, 0)) return;
+    if (!lisible((void *)esp, 0x24, 1) || !lisible((void *)ADR_SCENE, 4, 0)) return;
     scene = *(DWORD *)ADR_SCENE;
     if (!scene || !lisible((void *)(scene + 0x3A0 + 0xD4), 0x10, 0)) return;
     liste = scene + 0x3A0;
@@ -1816,19 +1816,52 @@ static void remplacer_au_placement(CONTEXT *c)
     {   /* +8 = pointeur vers la position (x, y, z) : objet remonté si la seed le demande */
         int k;
         DWORD pos = *(DWORD *)(esp + 0x08);
+        float *copie = g_positions_perso[e - g_seed];   /* une par emplacement : deux herbes dans la Pillar Room */
         for (k = 0; k < g_nb_decalages; k++) {
-            if (g_decalages[k].piece != piece || g_decalages[k].ancien != ancien_id) continue;
+            if (g_decalages[k].piece != piece || g_decalages[k].ancien != ancien_id || e->id == ancien_id) continue;
+            /* herbe à la place d'une herbe : déjà à la bonne hauteur dans son pot, remontée elle flotterait */
+            if (ancien_id >= 34 && ancien_id <= 36 && e->id >= 34 && e->id <= 36) continue;
             if (!lisible((void *)pos, 12, 0)) break;
-            memcpy(g_positions[k], (void *)pos, 12);
+            memcpy(copie, (void *)pos, 12);
+            /* +20 (octet) = 0 : le jeu ignore la position et pose l'objet au centre de la zone, au sol (bhd.exe+81F79 ;
+             * herbes en pot de la Pillar Room 20D : la hauteur ne changeait rien, 23/12/2026). Mis à 1, il ajoute
+             * notre décalage à ce même centre. */
+            if (!*(BYTE *)(esp + 0x20)) {
+                copie[0] = copie[1] = copie[2] = 0.0f;
+                *(DWORD *)(esp + 0x20) |= 1u;
+                *(DWORD *)(esp + 0x1C) &= ~4u;          /* bit 4 = position absolue */
+            }
             journal("Piece %X : position d'origine %.1f %.1f %.1f, objet remonte de %.0f", piece,
-                    (double)g_positions[k][0], (double)g_positions[k][1], (double)g_positions[k][2],
+                    (double)copie[0], (double)copie[1], (double)copie[2],
                     (double)g_decalages[k].y);
-            g_positions[k][1] += g_decalages[k].y;
-            *(DWORD *)(esp + 0x08) = (DWORD)g_positions[k];
+            if (g_test_hauteurs) {
+                static const float hauteurs[6] = { 15, 25, 35, 45, 60, 80 };
+                static int visites[MAX_EMPLACEMENTS];                 /* un compte par emplacement */
+                int v = visites[e - g_seed]++ % 6;
+                journal("TestHauteurs : piece %X, id %lu, essai %d sur 6, objet remonte de %.0f", piece,
+                        (unsigned long)e->id, v + 1, (double)hauteurs[v]);
+                copie[1] += hauteurs[v];
+                *(DWORD *)(esp + 0x08) = (DWORD)copie;
+                break;
+            }
+            copie[1] += g_decalages[k].y;
+            *(DWORD *)(esp + 0x08) = (DWORD)copie;
             break;
         }
-        /* modèle fait maison dont l'origine n'est pas sous l'objet (couteau : à la poignée) : un peu plus haut */
-        if (k == g_nb_decalages && modele_perso(e->id) >= 0 && g_modeles_perso[modele_perso(e->id)].y != 0.0f &&
+        /* Règle générale (Jojo, 23/12/2026) : à la place d'une herbe, le jeu ignore la position et pose l'objet au sol
+         * (octet +20 = 0) ; un objet plat (clé, manivelle) y est caché. Remonté de 5, hauteur vérifiée en jeu en 20D et
+         * 208. Pas une herbe (elle flotterait), ni le logo Archipelago (id 0, déjà visible).
+         * Sauf la 209 (Bedroom) : objet caché derrière le livre dans le jeu d'origine aussi, laissé tel quel. */
+        if (k == g_nb_decalages && ancien_id >= 34 && ancien_id <= 36 && e->id && !(e->id >= 34 && e->id <= 36) &&
+            piece != 0x209 && !*(BYTE *)(esp + 0x20)) {
+            int m = modele_perso(e->id);
+            copie[0] = copie[2] = 0.0f;
+            copie[1] = 5.0f + (m >= 0 ? g_modeles_perso[m].y : 0.0f);
+            *(DWORD *)(esp + 0x08) = (DWORD)copie;
+            *(DWORD *)(esp + 0x20) |= 1u;
+            *(DWORD *)(esp + 0x1C) &= ~4u;
+            journal("Piece %X : objet a la place d'une herbe, remonte de %.0f", piece, (double)copie[1]);
+        } else if (k == g_nb_decalages && modele_perso(e->id) >= 0 && g_modeles_perso[modele_perso(e->id)].y != 0.0f &&
             lisible((void *)pos, 12, 0)) {
             memcpy(g_positions_perso[e - g_seed], (void *)pos, 12);
             g_positions_perso[e - g_seed][1] += g_modeles_perso[modele_perso(e->id)].y;
@@ -6328,6 +6361,7 @@ static void demarrer(void)
     g_pieges = g_diagnostic && GetPrivateProfileIntA("Randomizer", "Pieges", 0, ini);
     g_releve = GetPrivateProfileIntA("Randomizer", "Releve", 0, ini);
     g_test_ennemis = GetPrivateProfileIntA("Randomizer", "TestEnnemis", 0, ini);
+    g_test_hauteurs = GetPrivateProfileIntA("Randomizer", "TestHauteurs", 0, ini);
     g_malle_dev = GetPrivateProfileIntA("Randomizer", "MalleDev", 0, ini);
     g_reveil_crimson = GetPrivateProfileIntA("Randomizer", "ReveilCrimson", -1, ini);
     /* PasserIntro=1 : option Qualité de vie de l'appli (18/12/2026) ; TestPasserIntro = ancien nom de l'essai */

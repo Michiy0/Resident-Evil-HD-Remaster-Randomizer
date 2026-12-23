@@ -87,7 +87,8 @@ IDS_ARMES_BONUS = {i for _, i, _ in ARMES_BONUS}
 # en 0xC2F17C, onglet « Types d'ennemis » du tableur). Les boss ne sont jamais mélangés ; Tyrant phase 1 (0x31) vérifié
 # comme ennemi ordinaire le 17/12/2026 (meurt aux armes normales).
 ENNEMIS_CHOIX = [("ennemi_zombies", "zombies", (0x14, 0x15, 0x16, 0x20)),
-                 ("ennemi_crimson", "crimson", (0x22,)), ("ennemi_chiens", "chiens", (0x09,)),
+                 ("ennemi_crimson", "crimson", ()), ("ennemi_ancien", "ancien", (0x22,)),
+                 ("ennemi_chiens", "chiens", (0x09,)),
                  ("ennemi_corbeaux", "corbeaux", (0x0A,)), ("ennemi_hunters", "hunters", (0x0F,)),
                  ("ennemi_chimeres", "chimeres", (0x10,)), ("ennemi_araignees", "araignees", (0x18,)),
                  ("ennemi_requins", "requins", (0x1B, 0x1C)), ("ennemi_tyrant", "tyrant", (0x31,)),
@@ -97,7 +98,12 @@ ENNEMIS_CHOIX = [("ennemi_zombies", "zombies", (0x14, 0x15, 0x16, 0x20)),
 # Emplacements « dans un mécanisme » : le jeu y place l'objet à un point caché dans le décor, seul le modèle d'origine
 # dépasse. Le nouvel objet visible par terre est remonté de y (cm). (pièce, id d'origine) -> y. Réglé en jeu :
 #   50F, capsule de carburant (111) dans sa machine : 45 (test du 20/11/2026 : 0 et 30 cachés, 100 en l'air).
-DECALAGES = {("50F", 111): 45}
+#   21B (Mansion B1 - Concrete Passage 2), chargeur (17) par terre dans les débris : une clé y est invisible (Nico,
+#   23/12/2026). 5 : choisie par Jojo en jeu (essai de 5 à 45).
+#   20D (Mansion 2F - Pillar Room), les deux herbes vertes : une manivelle y était invisible (Nico, 23/12/2026).
+#   208 (Mansion 2F - Deer Room), herbe rouge (et verte, difficultés faciles) dans le coin sombre : clé invisible (Nico).
+DECALAGES = {("50F", 111): 45, ("21B", 17): 5, ("20D", 34): 5,
+             ("208", 35): 5, ("208", 34): 5}
 
 MOTIF_EMPREINTE = re.compile(r"brut \+0x10\.\.\+0x2C = ((?:[0-9A-Fa-f]{8}\s*){8})")
 
@@ -679,6 +685,13 @@ def resume_spoiler(sortie, langue="fr"):
     if "laisses" in sortie:                  # absent des seeds d'avant la v0.9.3
         lignes.append(tr("gen_compte", langue, n=len(sortie["remplacements"]), m=sortie["laisses"],
                          pistolet="" if armes else tr("gen_pistolet", langue)))
+    tirage = sortie.get("ennemis") or {}
+    if "frequences" in tirage:               # réglages du joueur, utiles pour refaire la même seed
+        noms, caches = {f: tr(cle, langue) for cle, f, _ in ENNEMIS_CHOIX}, tirage.get("caches", ())   # surprise : « ? »
+        lignes.append(tr("gen_ennemis_reglages", langue, liste=", ".join(
+            [f"{noms[f]} " + ("?" if f in caches else f"{n} %") for f, n in tirage["frequences"].items()]
+            + [f"{noms[f]} " + ("?" if f in caches else f"{place}/{voulu}")
+               for f, (voulu, place) in tirage["nombres"].items()])))
     return lignes
 
 
@@ -697,8 +710,7 @@ def lignes_spoiler(sortie, langue="fr"):
              categorie_objet(r["nouveau"]["id"]))
             for r in sorted(sortie["remplacements"], key=lambda x: (x["piece"], x.get("case", 0)))] + [
         (piece, nom, ", ".join(tr(f"ennemi_{f}", langue) + (f" x{n}" if n > 1 else "") for f, n in avant.items()),
-         tr(f"ennemi_{apres}", langue).split(" (")[0].split("（")[0] if apres == "lisa"
-         else tr(f"ennemi_{apres}", langue), "ennemi")
+         " + ".join(tr(f"ennemi_{f}", langue) for f in apres.split("+")), "ennemi")
         for piece, nom, avant, apres in melange_ennemis.resume_pieces(sortie.get("ennemis"))]
 
 
@@ -919,7 +931,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
              gourde_remplie=False, fusees_aleatoires=False, capsule_pleine=False, sans_logique=False, embleme_dore=False,
              fin_garantie=False, vieilles_choisies=None, bouteilles_aleatoires=False, bouteilles_avant_plante=False,
              lance_flammes_aleatoire=False, autodefense_depart=False, forest=False, passer_intro=False,
-             avancer=None, ennemis=None):
+             avancer=None, ennemis=None, ennemis_frequences=None, ennemis_nombres=None):
     """Génère une seed et écrit ses fichiers. Partagé par la ligne de commande et l'application.
     Renvoie True si tout s'est bien passé. langue : langue des messages et du spoiler (textes.py).
     dire_spoiler : si donné, reçoit le contenu de la seed (dictionnaire du fichier .json, à afficher avec
@@ -958,6 +970,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     mélangées comme des objets ordinaires / placées par la logique sur des emplacements qu'on ramasse avant d'entrer
     dans la salle de la Plante 42 (40C). La seconde suffit (elle mélange aussi).
     ennemis : familles d'ennemis à mélanger (ENNEMIS_CHOIX ; None ou vide = ennemis d'origine), en ALPHA.
+    ennemis_frequences : {famille: 0 à 100, None = au hasard} ; ennemis_nombres : {"lisa", "tyrant": 1 à 5, None = au hasard}.
     une_fois_de_plus : partie « Une fois de plus » (jeu déjà terminé) : le jeu met la clé du placard en case 1 de la
     malle, le contenu de départ est donc décalé d'une case (hypothèse du 22/11/2026, à confirmer en jeu)."""
     avancer = avancer or (lambda etape, fraction: None)   # suivi : (« lecture » | « melange » | « fin », 0 à 1)
@@ -1069,7 +1082,8 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     if capsule_pleine:
         remplir_capsule(resultat, emplacements)
 
-    tirage = melange_ennemis.tirer(fichier, personnage, difficulte, graine, ennemis) if ennemis else None
+    tirage = melange_ennemis.tirer(fichier, personnage, difficulte, graine, ennemis, ennemis_frequences,
+                                   ennemis_nombres) if ennemis else None
     sortie = {
         "version_jeu": {"taille_bhd_exe": 9640360,
                         "sha256": "39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A"},

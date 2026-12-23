@@ -586,6 +586,113 @@ class Interrupteur(tk.Label):
             pass
 
 
+def _glissiere(largeur, hauteur, fond, couleur, piste, bouton, x):
+    """Piste fine lissée, remplie jusqu'à x, avec son rond (x = None : pointillés, sans rond, valeur secrète)."""
+    cle = ("glissiere", largeur, hauteur, fond, couleur, piste, bouton, x)
+    if cle in _images:
+        return _images[cle]
+    r, e = hauteur / 2, 2.5                                  # rayon du rond, demi-épaisseur de la piste
+    img = tk.PhotoImage(width=largeur, height=hauteur)
+    lignes = []
+    for y in range(hauteur):
+        ligne = []
+        for i in range(largeur):
+            px, py = i + .5, y + .5
+            cx = min(max(px, r), largeur - r)
+            d = ((px - cx) ** 2 + (py - r) ** 2) ** .5 - e
+            if x is None:
+                ligne.append(melange(fond, couleur if i % 12 < 6 else piste, min(max(.5 - d, 0), 1)))
+                continue
+            c = melange(fond, couleur if px < x else piste, min(max(.5 - d, 0), 1))
+            d2 = ((px - x) ** 2 + (py - r) ** 2) ** .5 - (r - .5)
+            ligne.append(melange(c, bouton, min(max(.5 - d2, 0), 1)))
+        lignes.append("{" + " ".join(ligne) + "}")
+    img.put(" ".join(lignes))
+    _images[cle] = img
+    return img
+
+
+class Barre(tk.Frame):
+    """Barre de 0 à 100 % (pas de 5) liée à une StringVar ; grisée quand sa case (coche) est décochée.
+    Souris : cliquer ou glisser ; clavier : flèches. Le dé met la variable à « hasard » : le pourcentage est tiré avec la
+    seed et reste secret (« ? ») ; recliquer, ou bouger la barre, revient à un pourcentage choisi (Jojo, 23/12/2026)."""
+    L, H, PAS = 150, 16, 5
+
+    def __init__(self, parent, P, variable, coche, actif=True, bulle=""):
+        super().__init__(parent, bg=parent["bg"])
+        self.variable, self.coche, self._permis = variable, coche, actif
+        self.piste = tk.Label(self, bg=parent["bg"], borderwidth=0, padx=0, pady=0, takefocus=1)
+        self.piste.pack(side="left")
+        self.valeur = tk.Label(self, bg=parent["bg"], font=P(10), width=6, anchor="e")
+        self.valeur.pack(side="left")
+        self.de = EtiquetteIcone(self, P, "de", 12, bg=parent["bg"], fg=C["doux"], takefocus=1)
+        self.de.pack(side="left", padx=(10, 0))
+        for e in ("<ButtonRelease-1>", "<space>", "<Return>"):
+            self.de.bind(e, lambda _: self.au_hasard())
+        Infobulle(self.de, P, bulle)
+        self._avant = "50" if self.secret() else variable.get()
+        for e in ("<Button-1>", "<B1-Motion>"):
+            self.piste.bind(e, self._glisser)
+        for touche, sens in (("Left", -1), ("Down", -1), ("Right", 1), ("Up", 1)):
+            self.piste.bind(f"<{touche}>", lambda _, s=sens: self._mettre(
+                (int(self._avant) if self.secret() else self.nombre()) + s * self.PAS))
+        self._traces = [(v, v.trace_add("write", lambda *_: self.peindre())) for v in (variable, coche)]
+        self.bind("<Destroy>", lambda _: self._oublier())
+        self.peindre()
+
+    def _oublier(self):
+        for v, trace in self._traces:
+            try:
+                v.trace_remove("write", trace)
+            except tk.TclError:
+                pass
+        self._traces = []
+
+    def actif(self):
+        return self._permis and bool(self.coche.get())
+
+    def secret(self):
+        return self.variable.get() == "hasard"
+
+    def au_hasard(self):
+        if self.actif():
+            if self.secret():
+                self.variable.set(self._avant)
+            else:
+                self._avant = self.variable.get()
+                self.variable.set("hasard")
+
+    def nombre(self):
+        if self.secret():
+            return -1
+        try:
+            return min(max(int(float(self.variable.get())), 0), 100)
+        except ValueError:
+            return 0
+
+    def _mettre(self, n):
+        n = min(max(round(n / self.PAS) * self.PAS, 0), 100)
+        if self.actif() and n != self.nombre():
+            self.variable.set(str(n))
+
+    def _glisser(self, e):
+        self.piste.focus_set()
+        self._mettre((e.x - self.H / 2) / (self.L - self.H) * 100)
+
+    def peindre(self):
+        oui, n = self.actif(), self.nombre()
+        x = None if self.secret() else self.H / 2 + (self.L - self.H) * n / 100
+        try:
+            self.piste.configure(cursor="hand2" if oui else "arrow", image=_glissiere(
+                self.L, self.H, self["bg"], C["accent"] if oui else C["survol"], C["survol"],
+                "#ffffff" if oui else C["grise"], x))
+            self.valeur.configure(text="?" if self.secret() else f"{n} %", fg=C["texte"] if oui else C["grise"])
+            self.de.configure(cursor="hand2" if oui else "arrow",
+                              fg=C["grise"] if not oui else C["accent"] if self.secret() else C["doux"])
+        except tk.TclError:
+            pass
+
+
 class Case(tk.Label):
     """Petite case à cocher (sous-listes : armes, clés, objets d'énigme)."""
 

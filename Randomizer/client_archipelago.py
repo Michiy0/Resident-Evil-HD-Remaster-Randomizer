@@ -491,7 +491,7 @@ class Client(threading.Thread):
                   "  ufp = %d," % (1 if self.options_partie.get("once_again") else 0),
                   "  forest = %d," % (1 if self.options_partie.get("dangerous_zombie") else 0),
                   "  remplacements = {"]
-        inventaire, coffre, decors, examens = [], {}, {}, []
+        inventaire, coffre, decors, examens, decalages = [], {}, {}, [], set()
         for it in infos:
             lieu = self.lieux.get(it["location"])
             if not lieu:
@@ -523,6 +523,10 @@ class Client(threading.Thread):
             # Nefer, 13/12/2026)
             if ident != ancien and (lieu["piece"].lower(), ancien) in DECORS_AP:
                 decors.setdefault((lieu["piece"].upper(), ancien), set()).add(ident)
+            # objets cachés dans le décor (21B, 20D) : remontés, comme en solo (Nico, 23/12/2026)
+            cache = (lieu["piece"].upper(), ancien)
+            if ident != ancien and cache in gen.DECALAGES and cache != ("50F", 111):
+                decalages.add(cache)
             # objet posé mais donné par une scène (manivelle hexagonale d'Enrico 30A…, gen.EXAMENS_LIES) : ligne
             # « examen » avec le lieu, comme en solo ; la DLL envoie le lieu à la prise (Nefer, 12/12/2026 : il avait
             # eu une 2e manivelle au lieu de l'objet Archipelago)
@@ -549,7 +553,9 @@ class Client(threading.Thread):
         lignes += ["  },", "  decors = {"]
         lignes += [f"    {{ salle = 0x{piece}, ancien = {a}, nouveau = {next(iter(nv))} }},"
                    for (piece, a), nv in sorted(decors.items()) if len(nv) == 1]
-        lignes += ["  },", "  mobiles = {\n  },", "  examens = {"] + examens + ["  },", "  decalages = {\n  },"]
+        lignes += ["  },", "  mobiles = {\n  },", "  examens = {"] + examens + ["  },", "  decalages = {"]
+        lignes += [f"    {{ decalage = 0x{p}, ancien = {a}, y = {gen.DECALAGES[(p, a)]} }}," for p, a in sorted(decalages)]
+        lignes += ["  },"]
         # malle de départ (random_item_box) ; « Une fois de plus » : clé du placard en case 1, le reste décalé (solo)
         if coffre and self.options_partie.get("once_again"):
             coffre = {0: (gen.ID_CLE_PLACARD, gen.ID_CLE_PLACARD, 1), **{c + 1: v for c, v in coffre.items()}}

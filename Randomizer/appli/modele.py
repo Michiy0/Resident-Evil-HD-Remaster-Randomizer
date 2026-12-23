@@ -153,6 +153,10 @@ class Modele:
         self.disques_mo = v(True)
         self.bonus_coches = {ident: v(True) for _, ident, _ in gen.ARMES_BONUS}
         self.ennemis_coches = {ident: v(True) for _, ident, _ in gen.ENNEMIS_CHOIX}   # Jojo, 18/12/2026
+        # Jojo, 23/12/2026 : fréquence de chaque ennemi (0 à 100, « hasard ») ; Lisa et Tyrant : nombre (1 à 5, « hasard »)
+        texte = lambda n: tk.StringVar(racine, str(n))                  # noqa: E731
+        self.ennemis_frequences = {f: texte(n) for f, n in gen.melange_ennemis.FREQUENCES.items()}
+        self.ennemis_nombres = {f: texte(n) for f, n in gen.melange_ennemis.NOMBRES.items()}
         for variable in (self.personnage, self.choix_partie, self.cle_placard):
             variable.trace_add("write", lambda *_: self._regles())
         for nom in TOUTES:
@@ -190,7 +194,15 @@ class Modele:
     def _listes(self):
         return {"armes": self.armes_cochees, "cles": self.cles_cochees, "enigmes": self.enigmes_cochees,
                 "vieilles": self.vieilles_cochees, "bonus": self.bonus_coches,
-                "ennemis": self.ennemis_coches}
+                "ennemis": self.ennemis_coches, "ennemis_frequences": self.ennemis_frequences,
+                "ennemis_nombres": self.ennemis_nombres}
+
+    def ennemis_depart(self):
+        """Fréquences et nombres de départ (bouton de l'onglet Ennemis)."""
+        for variables, valeurs in ((self.ennemis_frequences, self.gen.melange_ennemis.FREQUENCES),
+                                   (self.ennemis_nombres, self.gen.melange_ennemis.NOMBRES)):
+            for f, n in valeurs.items():
+                variables[f].set(str(n))
 
     def instantane(self):
         d = {"options": sorted(n for n in TOUTES if self.vars[n].get()), "disques_mo": self.disques_mo.get(),
@@ -246,7 +258,11 @@ class Modele:
                  armes_bonus={i for i, b in self.bonus_coches.items() if b.get()}
                  if self.vars["armes_bonus"].get() else set(),
                  ennemis={i for i, b in self.ennemis_coches.items() if b.get()}
-                 if self.vars["ennemis"].get() and self.disponible("ennemis") else None)
+                 if self.vars["ennemis"].get() and self.disponible("ennemis") else None,
+                 ennemis_frequences={f: None if v.get() == "hasard" else int(v.get())
+                                     for f, v in self.ennemis_frequences.items()},
+                 ennemis_nombres={f: None if v.get() == "hasard" else int(v.get())
+                                  for f, v in self.ennemis_nombres.items()})
         return a
 
     def probleme_archipelago(self):
