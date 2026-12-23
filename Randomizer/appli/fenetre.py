@@ -10,7 +10,7 @@ import sys
 import threading
 import tkinter as tk
 import webbrowser
-from tkinter import ttk
+from tkinter import font as tkfont, ttk
 
 from . import i18n, systeme, theme
 from .theme import C, icone
@@ -281,9 +281,11 @@ class Application(tk.Tk):
             case.pack(side="left", padx=(12, 8), pady=6)
             ic.case = case
             lib = tk.Label(ligne, text=self.t(TITRES[nom]), font=P(10, "bold"), bg=C["rail"], anchor="w")
-            lib.pack(side="left", fill="x", expand=True)
+            # cadenas placé avant le libellé : un nom long ne le recouvre plus (Nico, 23/12/2026)
             cadenas = tk.Label(ligne, text="", font=P.icone(9), bg=C["rail"], fg=C["grise"])
-            cadenas.pack(side="right", padx=10)
+            if nom in VERROUILLEES:
+                cadenas.pack(side="right", padx=10)
+            lib.pack(side="left", fill="x", expand=True)
             for w in (ligne, ic, case, lib, cadenas):
                 w.bind("<ButtonRelease-1>", lambda _, n=nom: self.afficher(n))
                 w.bind("<Enter>", lambda _, n=nom: self._peindre_entree(n, True))
@@ -642,10 +644,17 @@ class Application(tk.Tk):
         self.prefs.set("rail_reduit", "0" if self.prefs.get("rail_reduit") == "1" else "1")
         self._appliquer_rail()
 
+    def _largeur_rail(self):
+        """Largeur de la barre dépliée : 232, ou plus si un nom de page (avec son cadenas) n'y tient pas (espagnol,
+        portugais : Nico, 23/12/2026). Marges : 24 autour des lignes, 57 pour le liseré et l'icône."""
+        mesure = tkfont.Font(self, font=self.P.icone(9)).measure("\uE72E") + 26
+        return max([232] + [24 + 57 + lib.winfo_reqwidth() + (mesure if nom in VERROUILLEES else 4)
+                            for nom, (_, _, _, lib, _) in self.entrees.items()])
+
     def _appliquer_rail(self):
         """Barre latérale dépliée (icônes + noms + réglages) ou réduite à ses icônes (choix mémorisé)."""
         reduit = self.prefs.get("rail_reduit") == "1"
-        self.rail.configure(width=68 if reduit else 232)
+        self.rail.configure(width=68 if reduit else self._largeur_rail())
         self.bouton_rail.pack_configure(side="top" if reduit else "left")    # centré au-dessus des icônes
         if reduit:
             self.rail_themes.pack_forget()           # barre repliée : un seul bouton, qui déplie la barre
@@ -661,15 +670,16 @@ class Application(tk.Tk):
             self.rail_marque.pack(side="left", padx=(8, 0))
             self.rail_bas_reduit.pack_forget()
             self.rail_bas.pack(side="bottom", fill="x", padx=20, pady=18)
-        for ligne, barre, ic, lib, cadenas in self.entrees.values():
+        for nom, (ligne, barre, ic, lib, cadenas) in self.entrees.items():
             if reduit:
                 lib.pack_forget()
                 cadenas.pack_forget()
                 ic.case.pack_configure(padx=0, expand=True)                   # icône centrée dans la barre
             else:
                 ic.case.pack_configure(padx=(12, 8), expand=False)
+                if nom in VERROUILLEES:
+                    cadenas.pack(side="right", padx=10)
                 lib.pack(side="left", fill="x", expand=True)
-                cadenas.pack(side="right", padx=10)
         ic, lib = self.entree_steam
         if reduit:
             lib.pack_forget()
@@ -743,7 +753,6 @@ class Application(tk.Tk):
     def _niveau_entete(self, complet):
         """Place de la tuile Archipelago, selon la largeur : 0 texte entier, 1 « Archipelago », 2 icône seule,
         3 rien ne tient à côté du titre. Calculé sur le titre le plus long : rien ne bouge d'une page à l'autre."""
-        from tkinter import font as tkfont
         largeur = self.entete.winfo_width()
         if largeur <= 1:                                       # pas encore affiché
             return 0

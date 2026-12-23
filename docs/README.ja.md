@@ -268,9 +268,9 @@
 ## クレジット
 
 - **作者**：**Jojo / Michiyo**（Delage Jordan）— [GitHub プロフィール](https://github.com/Michiy0)
-- 🏅 **トップベータテスター**：**Nefer**（Quentin B）— ベータテストとアイテム調査の大部分・ジル（ベリーイージー、ノーマル）とクリス（ノーマル）の全調査・敵の調査への協力・多くの機能の提案とアプリのデザインへの助言
+- 🏅 **トップベータテスター**：**Nefer**（Quentin B）— “FAIBLE” · ベータテストとアイテム調査の大部分・ジル（ベリーイージー、ノーマル）とクリス（ノーマル）の全調査・敵の調査への協力・多くの機能の提案とアプリのデザインへの助言
 - 🏅 **トップベータテスター**：**Nico**（De Oliveira Gomes Nicolas）— “Number One Chris Fan” 👊 · クリスとジル（エキスパート）の全調査・敵の調査への協力・多くの機能の提案とアプリのデザインへの助言・サンタのそりをロケットランチャーで撃つクリスのアイデア
-- **テストとアイテム調査**：**Arver**（Arnaud L.） · クリス（ベリーイージー）とジル（イージー）の全調査
+- **テストとアイテム調査**：**Arver**（Arnaud L.）— “J'ai pas la Ref” - StanX25 · クリス（ベリーイージー）とジル（イージー）の全調査
 - **ロゴ**：**Bana Tarbiflette** · ハロウィンテーマのダンサーの発案
 - **[BhdTool](https://github.com/eleval/BhdTool)**（eleval、GPLv3）：部屋の名前とつながり、*快適さ* タブのドア演出スキップ、調査の大きな助け。研究所のエレベーター音の修正は FluffyQuack 氏の Door Skip MOD によるものです。
 - **[Archipelago](https://archipelago.gg)**：マルチワールドで遊べる、複数ゲーム対応のランダマイザー。**ARCtool**（FluffyQuack）はゲームのアーカイブ調査に役立ちました。

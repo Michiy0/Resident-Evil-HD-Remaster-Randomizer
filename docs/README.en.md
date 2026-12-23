@@ -64,7 +64,7 @@ or strategies.
 </tr>
 </table>
 
-## Status: version 0.9.14
+## Status: version 0.9.14.1
 
 | Supported | Coming |
 |---|---|
@@ -399,9 +399,9 @@ The code, file names and command-line options are in French (the project's worki
 ## Credits
 
 - **Author**: **Jojo / Michiyo** (Delage Jordan) — [GitHub profile](https://github.com/Michiy0).
-- 🏅 **Top beta tester**: **Nefer** (Quentin B) — beta testing and a big share of the item surveys · full surveys of Jill on Very Easy and Normal, and Chris on Normal · help with the enemy surveys · many feature ideas and much advice on the app's design
+- 🏅 **Top beta tester**: **Nefer** (Quentin B) — “FAIBLE” · beta testing and a big share of the item surveys · full surveys of Jill on Very Easy and Normal, and Chris on Normal · help with the enemy surveys · many feature ideas and much advice on the app's design
 - 🏅 **Top beta tester**: **Nico** (De Oliveira Gomes Nicolas) — “Number One Chris Fan” 👊 · full surveys of Chris and Jill on Expert · help with the enemy surveys · many feature ideas and much advice on the app's design · idea of Chris firing the rocket launcher at Santa's sleigh
-- **Testing and item surveys**: **Arver** (Arnaud L.) · full surveys of Chris on Very Easy and Jill on Easy
+- **Testing and item surveys**: **Arver** (Arnaud L.) — “J'ai pas la Ref” - StanX25 · full surveys of Chris on Very Easy and Jill on Easy
 - **Logo**: **Bana Tarbiflette** · idea for the dancer of the Halloween theme
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): its `rooms.json` provides the room names and connections,
   the door skip of the *Quality of Life* tab comes from it, and the tool is a great help for surveys (see

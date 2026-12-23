@@ -102,8 +102,10 @@ ENNEMIS_CHOIX = [("ennemi_zombies", "zombies", (0x14, 0x15, 0x16, 0x20)),
 #   23/12/2026). 5 : choisie par Jojo en jeu (essai de 5 à 45).
 #   20D (Mansion 2F - Pillar Room), les deux herbes vertes : une manivelle y était invisible (Nico, 23/12/2026).
 #   208 (Mansion 2F - Deer Room), herbe rouge (et verte, difficultés faciles) dans le coin sombre : clé invisible (Nico).
+#   403 (Residence 1F - Storeroom), ruban encreur (68) sur l'étagère : vieille clé invisible (Nico, 23/12/2026).
+#   15 : choisie par Jojo en jeu (25 et plus : en l'air).
 DECALAGES = {("50F", 111): 45, ("21B", 17): 5, ("20D", 34): 5,
-             ("208", 35): 5, ("208", 34): 5}
+             ("208", 35): 5, ("208", 34): 5, ("403", 68): 15}
 
 MOTIF_EMPREINTE = re.compile(r"brut \+0x10\.\.\+0x2C = ((?:[0-9A-Fa-f]{8}\s*){8})")
 

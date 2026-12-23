@@ -284,9 +284,9 @@ Siehe die [englische Fassung](README.en.md#for-developers) (Funktionsweise, Inha
 ## Mitwirkende
 
 - **Autor**: **Jojo / Michiyo** (Delage Jordan) — [GitHub-Profil](https://github.com/Michiy0).
-- 🏅 **Top-Betatester**: **Nefer** (Quentin B) — Betatest und ein großer Teil der Erfassung der Gegenstände · vollständige Erfassung von Jill auf Sehr leicht und Normal sowie Chris auf Normal · Hilfe bei der Erfassung der Gegner · viele Ideen für Funktionen und Ratschläge zum Design der App
+- 🏅 **Top-Betatester**: **Nefer** (Quentin B) — „FAIBLE“ · Betatest und ein großer Teil der Erfassung der Gegenstände · vollständige Erfassung von Jill auf Sehr leicht und Normal sowie Chris auf Normal · Hilfe bei der Erfassung der Gegner · viele Ideen für Funktionen und Ratschläge zum Design der App
 - 🏅 **Top-Betatester**: **Nico** (De Oliveira Gomes Nicolas) — „Number One Chris Fan“ 👊 · vollständige Erfassung von Chris und Jill auf Experte · Hilfe bei der Erfassung der Gegner · viele Ideen für Funktionen und Ratschläge zum Design der App · Idee: Chris schießt mit dem Raketenwerfer auf den Weihnachtsschlitten
-- **Tests und Erfassung der Gegenstände**: **Arver** (Arnaud L.) · vollständige Erfassung von Chris auf Sehr leicht und Jill auf Leicht
+- **Tests und Erfassung der Gegenstände**: **Arver** (Arnaud L.) — „J'ai pas la Ref“ - StanX25 · vollständige Erfassung von Chris auf Sehr leicht und Jill auf Leicht
 - **Logo**: **Bana Tarbiflette** · Idee für den Tänzer des Halloween-Designs
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): Raumnamen und -verbindungen, das Türen-Überspringen im Tab *Komfort*, große Hilfe bei der Erfassung. Die Korrektur des Aufzuggeräuschs im Labor stammt aus FluffyQuacks Door-Skip-Mod.
 - **[Archipelago](https://archipelago.gg)**: der Multi-Game-Randomizer, der das Spielen in einer Multiworld ermöglicht. **ARCtool** (FluffyQuack) half beim Erkunden der Spielarchive.

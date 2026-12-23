@@ -14,7 +14,7 @@ from ..theme import C
 from ..widgets import Defilable, Texte
 from . import Page
 
-from ..credits_donnees import LOGO, REMERCIEMENTS, SONS
+from ..credits_donnees import LOGO, POING, POINGS, REMERCIEMENTS, SONS
 
 
 def credits():
@@ -88,15 +88,15 @@ class Credits(Page):
         droite.grid(row=0, column=1, sticky="nsew")
 
         # --- testeurs : une tuile par personne
-        gros = self.carte(c, row=1, column=0, bord=C["or"], pady=(14, 0), padx=(0, 7))
+        gros = self.carte(c, row=1, column=0, bord=C["or"], pady=(9, 0), padx=(0, 7))
         self.surtitre(gros, t("carte_grands_testeurs"), C["or"])
         self.rangee_personnes(gros, cr["GRANDS_TESTEURS"], C["or"])
-        tests = self.carte(c, row=1, column=1, pady=(14, 0), padx=(7, 0))
+        tests = self.carte(c, row=1, column=1, pady=(9, 0), padx=(7, 0))
         self.surtitre(tests, t("carte_tests"))
         self.rangee_personnes(tests, cr["TESTEURS"])
 
         # --- remerciements en grille
-        merci = self.carte(c, row=2, column=0, columnspan=2, pady=(14, 0))
+        merci = self.carte(c, row=2, column=0, columnspan=2, pady=(9, 0))
         self.surtitre(merci, t("carte_remerciements"))
         grille = tk.Frame(merci, bg=C["panneau"])
         grille.pack(fill="x")
@@ -106,18 +106,18 @@ class Credits(Page):
             titre, texte = (re.split(r"\s?:\s|：", t(cle), maxsplit=1) + [""])[:2]
             if not texte:
                 titre, texte = "", titre
-            f = tk.Frame(grille, bg=C["carte"], padx=14, pady=12)
+            f = tk.Frame(grille, bg=C["carte"], padx=14, pady=9)
             f.grid(row=0, column=i, sticky="nsew", padx=(0 if i == 0 else 6, 0))
             if titre:
                 Texte(f, P, titre, fg=C["texte"], bg=C["carte"], gras=True).pack(fill="x")     # passe à la ligne
-            Texte(f, P, texte[:1].upper() + texte[1:], fg=C["doux"], taille=9).pack(fill="x", pady=(4, 0))
+            Texte(f, P, texte[:1].upper() + texte[1:], fg=C["doux"], taille=9).pack(fill="x", pady=(2, 0))
             if liens[cle]:
                 # lien Steam : juste « Steam » (l'adresse entière débordait de la tuile ; Jojo, 16/12/2026)
                 texte_lien = "Steam" if "steampowered.com" in liens[cle] else liens[cle].split("//")[1]
-                self.lien(f, texte_lien, liens[cle], pady=(8, 0), fond=C["carte"])
+                self.lien(f, texte_lien, liens[cle], pady=(4, 0), fond=C["carte"])
 
         pied = tk.Frame(c, bg=C["fond"])
-        pied.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(12, 0))
+        pied.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(7, 0))
         Texte(pied, P, f"{t('info_licence')}   ·   {t('info_fan')}", fg=C["discret"], taille=9).pack(fill="x")
 
     # ------------------------------------------------------------------ briques
@@ -127,12 +127,12 @@ class Credits(Page):
         grille.setdefault("sticky", "nsew")
         cadre.grid(**grille)
         corps = tk.Frame(cadre, bg=C["panneau"])
-        corps.pack(fill="both", expand=True, padx=20, pady=16)
+        corps.pack(fill="both", expand=True, padx=20, pady=11)
         return corps
 
     def surtitre(self, parent, texte, couleur=None):
         tk.Label(parent, text=texte.upper(), font=self.P(8, "bold"), fg=couleur or C["discret"], bg=parent["bg"],
-                 anchor="w").pack(fill="x", pady=(0, 8))
+                 anchor="w").pack(fill="x", pady=(0, 5))
 
     def rangee_personnes(self, parent, liste, couleur=None):
         rangee = tk.Frame(parent, bg=C["panneau"])
@@ -145,9 +145,9 @@ class Credits(Page):
 
     def tuile_personne(self, parent, nom, complet, mot, role, couleur=None):
         P, t = self.P, self.t
-        f = tk.Frame(parent, bg=C["carte"], padx=16, pady=12)
+        f = tk.Frame(parent, bg=C["carte"], padx=16, pady=9)
         entete = tk.Frame(f, bg=C["carte"])                      # avatar, puis pseudo et nom complet à côté
-        entete.pack(fill="x", pady=(0, 8))
+        entete.pack(fill="x", pady=(0, 5))
         self.avatar(entete, nom, side="left", padx=(0, 12))
         noms = tk.Frame(entete, bg=C["carte"])
         noms.pack(side="left", fill="x", expand=True)
@@ -158,8 +158,13 @@ class Credits(Page):
         if role:
             Texte(f, P, t(role), fg=C["doux"], bg=C["carte"], taille=9).pack(fill="x", pady=(2, 0))
         if mot:
-            tk.Label(f, text=f"« {mot} »", font=P(9, "italic"), fg=C["doux"], bg=C["carte"], anchor="w").pack(
-                fill="x", pady=(4, 0))
+            ligne = tk.Frame(f, bg=C["carte"])
+            ligne.pack(fill="x", pady=(2, 0))
+            tk.Label(ligne, text=mot if "«" in mot else f"« {mot} »", font=P(9, "italic"), fg=C["doux"],
+                     bg=C["carte"], anchor="w").pack(side="left")
+            if nom in POINGS:
+                self._poing = tk.PhotoImage(master=self, data=POING)
+                tk.Label(ligne, image=self._poing, bg=C["carte"], borderwidth=0).pack(side="left", padx=(4, 0))
         return f
 
     def avatar(self, parent, nom, **place):

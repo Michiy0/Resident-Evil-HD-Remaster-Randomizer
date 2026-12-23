@@ -68,7 +68,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 </tr>
 </table>
 
-## État : version 0.9.14
+## État : version 0.9.14.1
 
 | Pris en charge | À venir |
 |---|---|
@@ -417,9 +417,9 @@ preparer_publication.py       prépare le dépôt, le zip Windows, les archives 
 ## Crédits
 
 - **Auteur** : **Jojo / Michiyo** (Delage Jordan) — [profil GitHub](https://github.com/Michiy0).
-- 🏅 **Très gros bêta-testeur** : **Nefer** (Quentin B) — bêta-test et une grande partie des relevés des objets · relevés complets de Jill en Très facile et Normal, et de Chris en Normal · aide aux relevés des ennemis · beaucoup d'idées de fonctions et de conseils sur le design de l'appli
+- 🏅 **Très gros bêta-testeur** : **Nefer** (Quentin B) — « FAIBLE » · bêta-test et une grande partie des relevés des objets · relevés complets de Jill en Très facile et Normal, et de Chris en Normal · aide aux relevés des ennemis · beaucoup d'idées de fonctions et de conseils sur le design de l'appli
 - 🏅 **Très gros bêta-testeur** : **Nico** (De Oliveira Gomes Nicolas) — « Number One Chris Fan » 👊 · relevés complets de Chris et Jill en Expert · aide aux relevés des ennemis · beaucoup d'idées de fonctions et de conseils sur le design de l'appli · idée de Chris qui tire au lance-roquettes sur le traîneau de Noël
-- **Tests et relevés des objets** : **Arver** (Arnaud L.) · relevés complets de Chris en Très facile et Jill en Facile
+- **Tests et relevés des objets** : **Arver** (Arnaud L.) — « J'ai pas la Ref » - StanX25 · relevés complets de Chris en Très facile et Jill en Facile
 - **Logo** : **Bana Tarbiflette** · idée du danseur du thème Halloween
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3) : son `rooms.json` fournit les noms et liaisons des pièces,
   le saut des portes de l'onglet *Qualité de vie* vient de lui, et l'outil aide beaucoup pour les relevés (voir

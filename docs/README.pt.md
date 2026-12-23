@@ -281,9 +281,9 @@ Veja a [versão em inglês](README.en.md#for-developers) (funcionamento, conteú
 ## Créditos
 
 - **Autor**: **Jojo / Michiyo** (Delage Jordan) — [perfil no GitHub](https://github.com/Michiy0).
-- 🏅 **Grande beta tester**: **Nefer** (Quentin B) — testes beta e boa parte do levantamento dos itens · levantamentos completos de Jill no Muito fácil e Normal, e de Chris no Normal · ajuda no levantamento dos inimigos · muitas ideias de funções e conselhos sobre o design do aplicativo
+- 🏅 **Grande beta tester**: **Nefer** (Quentin B) — “FAIBLE” · testes beta e boa parte do levantamento dos itens · levantamentos completos de Jill no Muito fácil e Normal, e de Chris no Normal · ajuda no levantamento dos inimigos · muitas ideias de funções e conselhos sobre o design do aplicativo
 - 🏅 **Grande beta tester**: **Nico** (De Oliveira Gomes Nicolas) — “Number One Chris Fan” 👊 · levantamentos completos de Chris e Jill no Especialista · ajuda no levantamento dos inimigos · muitas ideias de funções e conselhos sobre o design do aplicativo · ideia do Chris disparando o lança-foguetes no trenó de Natal
-- **Testes e levantamento dos itens**: **Arver** (Arnaud L.) · levantamentos completos de Chris no Muito fácil e Jill no Fácil
+- **Testes e levantamento dos itens**: **Arver** (Arnaud L.) — “J'ai pas la Ref” - StanX25 · levantamentos completos de Chris no Muito fácil e Jill no Fácil
 - **Logotipo**: **Bana Tarbiflette** · ideia do dançarino do tema Halloween
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nomes e conexões das salas, o pular portas da aba *Qualidade de vida*, uma grande ajuda nos levantamentos. A correção do som do elevador do laboratório vem do mod Door Skip de FluffyQuack.
 - **[Archipelago](https://archipelago.gg)**: o randomizer multijogos que permite jogar em multimundo. O **ARCtool** (FluffyQuack) serviu para explorar os arquivos do jogo.
