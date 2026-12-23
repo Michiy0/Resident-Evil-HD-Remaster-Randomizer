@@ -64,7 +64,7 @@ or strategies.
 </tr>
 </table>
 
-## Status: version 0.9.13.2
+## Status: version 0.9.14
 
 | Supported | Coming |
 |---|---|
@@ -72,7 +72,8 @@ or strategies.
 | 164 placed-item locations: ammo (handgun, shotgun and magnum), green, red and blue herbs, ink ribbons, daggers, flash grenades, self-defense gun, first aid sprays and boxes | — |
 | **Random keys** and **random puzzle items** options, **with logic**: the game always stays completable (a key never ends up behind the door it opens). Each key and puzzle item can be ticked or unticked; the 3 MO disks can be chosen one by one. Mansion, courtyard, residence and laboratory, including puzzles (tiger statue, dog collar, grave crests, fish tank, insecticide, slide filter, MO terminals, fuse, fuel capsule…) | The bee specimen and the hookless lure of the fish tank puzzle (the puzzle locks up if they are moved, so they stay in place) |
 | **Items visible on the ground**: the new item appears in the room and in the preview before pickup, including items dropped or revealed during the game (dog collar, grave crests), items obtained by examining something (fireplace emblem, fish hook) and items taken during a short scene (fuel capsule machine, Enrico's room); **random starting item box** option (also in *Once Again*); **Closet Key from the start** option | — |
-| **Random weapons** option, with a choice of which weapons to shuffle (handgun, shotgun, assault shotgun, magnum; grenade launcher with Jill) and a **guaranteed starting weapon** option (given in the inventory at the start, with its ammo; with Jill, it replaces the starting handgun); **random starting knife** option (you may start with no weapon!); real ground models for the knife (Jill's own knife with Jill), the unlimited Samurai Edge and the unlimited rocket launcher (with Chris and Jill) | The flamethrower as an ordinary weapon, random enemies, random doors |
+| **Random weapons** option, with a choice of which weapons to shuffle (handgun, shotgun, assault shotgun, magnum; grenade launcher with Jill) and a **guaranteed starting weapon** option (given in the inventory at the start, with its ammo; with Jill, it replaces the starting handgun); **random starting knife** option (you may start with no weapon!); real ground models for the knife (Jill's own knife with Jill), the unlimited Samurai Edge and the unlimited rocket launcher (with Chris and Jill) | The flamethrower as an ordinary weapon, random doors |
+| **Random enemies** (alpha, PC app on Windows and Linux): in about twenty rooms, the ordinary enemies are replaced. Choice of families, a frequency slider for each enemy, number of Tyrants and Lisa Trevors; bosses and enemies from scenes stay in place. The enemy files are extracted from your own game in one click | Steam Deck app, Archipelago |
 | **Fuel canteen**: random canteen (always findable) and canteen already filled (2 charges) | — |
 | **Chaos** tab, in two parts. **Fun**: **bonus weapons** (unlimited Samurai Edge and rocket launcher, each replacing a random item). **Dangerous**: **fuel capsule already full** (it explodes if you run, get hit or shoot!), important items in the greenhouse, **signal rockets anywhere**, **golden emblem shuffled**, **flamethrower shuffled** (Chris: have it on you before picking up the item in the boulder passage, the door closes behind you), **self-defense gun possible at the start** (with the guaranteed starting weapon, the one-bullet self-defense gun counts as a starting weapon: it can be drawn like any weapon, but never lands in place of the knife; if it is not drawn, it can be anywhere else, starting item box included), **One Dangerous Zombie (Forest)** (the bonus zombie covered in grenades: shoot him and it is instant game over; removed otherwise, even if you unlocked the bonus), **ending guaranteed only** (only the ending is checked: some keys or items may never be found) and **no logic** (pure chaos, the game is almost always blocked) | — |
 | **Hints** tab: where is each important item (area, then exact room) and does each room hide something, every hint hidden until you click it, with a search bar. **Spoiler** with a colour code by kind of item (keys, puzzle items, weapons, healing, ammo, ink ribbons), weapon ammo spelled out and the starting inventory | — |
@@ -91,7 +92,7 @@ The randomizer is already playable, but a lot is still planned. Roughly in order
 1. **[Archipelago](#archipelago-beta)** (beta): a real game with several players, and the items given by
    scenes.
 2. **The flamethrower** (Chris only): test the option of the *Chaos* tab in game.
-3. **Random enemies**: shuffle which enemies appear in each room.
+3. **Random enemies** (alpha): finish the enemy surveys, then bring them to the Steam Deck app and Archipelago.
 4. **Random doors**: each door leads to a different room than usual.
 
 You can help right now by surveying item locations: see [Help the project](#help-the-project).
@@ -253,8 +254,8 @@ whether Archipelago is enabled, and the **Launch the game** button.
 - **Home** — three steps, each with a ✓ once it is done: the **game folder**, the **randomizer DLL** (install,
   update, uninstall; on Linux / Steam Deck, the launch option to copy into Steam) and the **installed seed**.
 - **Generate a seed** — unlocked once the DLL is in place. A row of tabs at the top: *Character and difficulty*,
-  *Weapons & item box*, *Keys and puzzle items*, *Chaos*, *Enemies* and *Doors* (the last two coming
-  soon). Every option is a line with its switch and an explanation, coloured by risk (grey: info, amber: careful,
+  *Weapons & item box*, *Keys and puzzle items*, *Chaos*, *Enemies* and *Doors* (this last one
+  coming soon). Every option is a line with its switch and an explanation, coloured by risk (grey: info, amber: careful,
   red: can make the game impossible); lists (weapons, keys, puzzle items…) unfold under their option. Chris and
   Jill are two big cards. At the bottom, the **Your seed** tile stays
   visible: character and difficulty, number of active options, **presets** (Discovery, Classic, Chaos, or your own,
@@ -299,7 +300,7 @@ and overwrite the files.
 ## Help the project
 
 The items are now surveyed on every difficulty; the **enemies** still need to be surveyed on some of them (random
-enemies are being prepared). Anyone can help by playing:
+enemies are provisional there). Anyone can help by playing:
 
 1. Update the DLL and remove the installed seed (**Home** page), then tick **Survey mode** (**Help the project** page).
    Items, enemies and doors are all surveyed at the same time.
@@ -374,7 +375,7 @@ preparer_publication.py       prepares the repository, the Windows zip, the Linu
 
 ### Building
 
-- **Windows** — Python 3 (`pip install openpyxl pyinstaller`) and 32-bit GCC from MSYS2
+- **Windows** — Python 3 (`pip install openpyxl pyinstaller miniaudio`) and 32-bit GCC from MSYS2
   (`pacman -S mingw-w64-i686-gcc`):
   ```bat
   DLL\compiler.bat
@@ -398,10 +399,10 @@ The code, file names and command-line options are in French (the project's worki
 ## Credits
 
 - **Author**: **Jojo / Michiyo** (Delage Jordan) — [GitHub profile](https://github.com/Michiy0).
-- 🏅 **Top beta tester**: **Nefer** (Quentin B) — beta testing and a big share of the item surveys · full surveys of Jill on Very Easy and Normal, and Chris on Normal
-- **Testing and item surveys**: **Nico** (De Oliveira Gomes Nicolas) — “Number One Chris Fan” 👊 · full surveys of Chris and Jill on Expert
+- 🏅 **Top beta tester**: **Nefer** (Quentin B) — beta testing and a big share of the item surveys · full surveys of Jill on Very Easy and Normal, and Chris on Normal · help with the enemy surveys · many feature ideas and much advice on the app's design
+- 🏅 **Top beta tester**: **Nico** (De Oliveira Gomes Nicolas) — “Number One Chris Fan” 👊 · full surveys of Chris and Jill on Expert · help with the enemy surveys · many feature ideas and much advice on the app's design · idea of Chris firing the rocket launcher at Santa's sleigh
 - **Testing and item surveys**: **Arver** (Arnaud L.) · full surveys of Chris on Very Easy and Jill on Easy
-- **Logo**: **Bana Tarbiflette**
+- **Logo**: **Bana Tarbiflette** · idea for the dancer of the Halloween theme
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): its `rooms.json` provides the room names and connections,
   the door skip of the *Quality of Life* tab comes from it, and the tool is a great help for surveys (see
   [Help the project](#help-the-project)). The lab elevator sound fix of the door skip comes from FluffyQuack's

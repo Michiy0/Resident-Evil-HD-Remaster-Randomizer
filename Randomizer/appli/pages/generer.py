@@ -657,7 +657,7 @@ class Generer(Page):
         self.b_ennemis_retirer = Bouton(ligne, P, "", self.retirer_ennemis, genre="fantome", icone_="supprimer")
         self.b_ennemis_retirer.pack(side="left", padx=(8, 0))
         Infobulle(self.b_ennemis_retirer, P, t("ennemis_retirer"))
-        self._ennemis_occupe = False
+        self._ennemis_occupe, self._ennemis_attente = False, None
         self._etat_ennemis(getattr(self.app, "etat", None))
 
     def _garde(self):
@@ -670,7 +670,30 @@ class Generer(Page):
     def _etat_ennemis(self, e):
         if self._ennemis_occupe or e is None:
             return
-        r = systeme.etat_fichiers_ennemis(e.dossier) if e.trouve else None
+        connu = getattr(self.app, "etat_ennemis", None)              # (dossier, résultat) de la dernière fois
+        if e.trouve:
+            if connu and connu[0] == e.dossier:
+                self._peindre_ennemis(connu[1])
+            else:
+                self.pastille_ennemis.regler("…", "chargement")
+            # des milliers de fichiers à vérifier : dans un fil (la page mettait 0,4 s à s'ouvrir)
+            if self._ennemis_attente:
+                self.after_cancel(self._ennemis_attente)
+            self._ennemis_attente = self.after(250, self._lire_ennemis, e.dossier)
+        else:
+            self._peindre_ennemis(None)
+
+    def _lire_ennemis(self, dossier):
+        self._ennemis_attente = None
+        self.app.executer(systeme.etat_fichiers_ennemis, lambda r: self._ennemis_lus(dossier, r), dossier)
+
+    def _ennemis_lus(self, dossier, r):
+        r = None if isinstance(r, Exception) else r
+        self.app.etat_ennemis = (dossier, r)
+        if self.winfo_exists() and not self._ennemis_occupe and dossier == self.app.etat.dossier:
+            self._peindre_ennemis(r)
+
+    def _peindre_ennemis(self, r):
         n, total = r or (0, 0)
         if not r or n == 0:
             self.pastille_ennemis.regler(self.t("ennemis_etat_absent"), "neutre")

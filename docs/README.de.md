@@ -78,7 +78,8 @@ oder Strategien zu vergleichen.
 | 164 Fundorte: Munition (Pistole, Gewehr, Magnum), grüne, rote und blaue Kräuter, Farbbänder, Dolche, Blendgranaten, Selbstverteidigungspistole, Erste-Hilfe-Sprays und -Kästen | — |
 | Optionen **Zufällige Schlüssel** und **Zufällige Rätselgegenstände**, **mit Logik**: Das Spiel bleibt immer schaffbar (ein Schlüssel landet nie hinter der Tür, die er öffnet). Jeder Gegenstand lässt sich an- oder abwählen, die 3 MO-Disks einzeln. Villa, Hof, Wohnheim und Labor, Rätsel inklusive | Bienenpräparat und Köder ohne Haken (das Aquariumrätsel blockiert, wenn sie verschoben werden) |
 | **Gegenstände am Boden sichtbar**: Der neue Gegenstand erscheint im Raum und in der Vorschau, auch fallengelassene oder enthüllte Gegenstände (Hundehalsband, Grabsymbole), untersuchte Gegenstände (Emblem am Kamin, Angelhaken) und in kurzen Szenen erhaltene; Option **Zufällige Kiste am Start** (auch in *Noch einmal*); Option **Schrankschlüssel von Anfang an** | — |
-| Option **Zufällige Waffen**, mit Auswahl der Waffen (Pistole, Gewehr, Kampfgewehr, Magnum; Granatwerfer mit Jill) und Option **Garantierte Startwaffe** (zu Spielbeginn ins Inventar, mit Munition; mit Jill ersetzt sie die Startpistole); Option **Zufälliges Startmesser** (du kannst ohne Waffe beginnen!); echte Bodenmodelle für das Messer (mit Jill ihr eigenes), Samurai Edge und Raketenwerfer mit unendlicher Munition | Der Flammenwerfer als normale Waffe, zufällige Gegner, zufällige Türen |
+| Option **Zufällige Waffen**, mit Auswahl der Waffen (Pistole, Gewehr, Kampfgewehr, Magnum; Granatwerfer mit Jill) und Option **Garantierte Startwaffe** (zu Spielbeginn ins Inventar, mit Munition; mit Jill ersetzt sie die Startpistole); Option **Zufälliges Startmesser** (du kannst ohne Waffe beginnen!); echte Bodenmodelle für das Messer (mit Jill ihr eigenes), Samurai Edge und Raketenwerfer mit unendlicher Munition | Der Flammenwerfer als normale Waffe, zufällige Türen |
+| **Zufällige Gegner** (Alpha, PC-App unter Windows und Linux): In etwa zwanzig Räumen werden die gewöhnlichen Gegner ersetzt. Auswahl der Familien, ein Häufigkeitsregler pro Gegner, Anzahl der Tyrants und Lisa Trevors; Bosse und Gegner aus Szenen bleiben an ihrem Platz. Die Gegnerdateien werden mit einem Klick aus deinem eigenen Spiel extrahiert | Steam-Deck-App, Archipelago |
 | **Feldflasche**: zufällige Feldflasche (immer auffindbar) und schon gefüllte Feldflasche (2 Ladungen) | — |
 | Tab **Chaos**, in zwei Teilen. **Spaß**: **Bonuswaffen** (Samurai Edge und Raketenwerfer mit unendlicher Munition, jeweils anstelle eines zufälligen Gegenstands). **Gefährlich**: **schon volle Treibstoffkapsel** (sie explodiert, wenn du rennst, getroffen wirst oder schießt!), wichtige Gegenstände im Gewächshaus, **Signalraketen überall**, **goldenes Emblem gemischt**, **Flammenwerfer gemischt** (Chris: vor dem Aufheben des Gegenstands im Felsgang mitnehmen, die Tür schließt sich hinter dir), **Selbstverteidigungspistole zu Beginn möglich** (mit der garantierten Startwaffe zählt die Selbstverteidigungspistole mit nur einer Kugel als Startwaffe: Sie kann wie jede Waffe gezogen werden, landet aber nie an der Stelle des Messers; wird sie nicht gezogen, kann sie überall sonst sein, auch in der Startkiste), **nur das Ende garantiert** und **ohne Logik** (reines Chaos, das Spiel ist fast immer blockiert); **ein sehr gefährlicher Zombie (Forest)** (der Bonus-Zombie voller Granaten: auf ihn schießen = sofort Game Over; sonst entfernt, auch wenn der Bonus freigeschaltet ist) | — |
 | Tab **Hinweise**: wo jeder wichtige Gegenstand ist (Bereich, dann genauer Raum) und ob ein Raum etwas verbirgt, jeder Hinweis bis zum Klick verborgen, mit Suchleiste. **Spoiler** mit Farbcode nach Art des Gegenstands (Schlüssel, Rätselgegenstände, Waffen, Heilung, Munition, Farbbänder, Verteidigungsgegenstände), Munition der Waffen ausgeschrieben und Startinventar | — |
@@ -96,7 +97,7 @@ Der Randomizer ist schon spielbar, aber vieles ist noch geplant, ungefähr in di
 1. **[Archipelago](#archipelago-beta)** (Beta): ein echtes Spiel mit mehreren Spielern und die durch
    Szenen erhaltenen Gegenstände.
 2. **Der Flammenwerfer** (nur Chris): die Option im Tab *Chaos* im Spiel testen.
-3. **Zufällige Gegner**: die Gegner jedes Raums mischen.
+3. **Zufällige Gegner** (Alpha): die Erfassung der Gegner abschließen, dann die Steam-Deck-App und Archipelago.
 4. **Zufällige Türen**: jede Tür führt in einen anderen Raum.
 
 ## Archipelago (Beta)
@@ -212,7 +213,7 @@ installiert) und der Knopf **Spiel starten**.
   der **installierte Seed**.
 - **Seed erstellen** — freigeschaltet, sobald die DLL installiert ist. Oben eine Reihe von Tabs: *Charakter und
   Schwierigkeit*, *Waffen & Kiste*, *Schlüssel und Rätselgegenstände*, *Chaos*, *Gegner* und *Türen*
-  (die letzten beiden folgen noch). Jede Option ist eine Zeile mit Schalter und Erklärung, gefärbt nach Risiko
+  (Letzteres folgt bald). Jede Option ist eine Zeile mit Schalter und Erklärung, gefärbt nach Risiko
   (grau: Info, bernstein: Vorsicht, rot: kann das Spiel unschaffbar machen); Listen (Waffen, Schlüssel,
   Rätselgegenstände…) klappen unter ihrer Option auf. Chris und Jill sind zwei große Karten. Unten bleibt die Kachel **Dein Seed** sichtbar: Charakter und Schwierigkeit,
   Zahl der aktiven Optionen, **Voreinstellungen** (Entdeckung, Klassisch, Chaos oder deine eigenen, unter einem
@@ -257,7 +258,7 @@ kopieren und die Dateien ersetzen.
 ## Projekt unterstützen
 
 Die Gegenstände sind jetzt in allen Schwierigkeitsgraden erfasst; in einigen fehlen noch die **Gegner** (zufällige
-Gegner sind in Vorbereitung). Jeder kann durch Spielen helfen:
+Gegner sind dort vorläufig). Jeder kann durch Spielen helfen:
 
 1. Aktualisiere die DLL und entferne den installierten Seed (Seite **Start**), dann **Erfassungsmodus** anhaken (Seite
    **Projekt unterstützen**). Gegenstände, Gegner und Türen werden gleichzeitig erfasst.
@@ -283,10 +284,10 @@ Siehe die [englische Fassung](README.en.md#for-developers) (Funktionsweise, Inha
 ## Mitwirkende
 
 - **Autor**: **Jojo / Michiyo** (Delage Jordan) — [GitHub-Profil](https://github.com/Michiy0).
-- 🏅 **Top-Betatester**: **Nefer** (Quentin B) — Betatest und ein großer Teil der Erfassung der Gegenstände · vollständige Erfassung von Jill auf Sehr leicht und Normal sowie Chris auf Normal
-- **Tests und Erfassung der Gegenstände**: **Nico** (De Oliveira Gomes Nicolas) — „Number One Chris Fan“ 👊 · vollständige Erfassung von Chris und Jill auf Experte
+- 🏅 **Top-Betatester**: **Nefer** (Quentin B) — Betatest und ein großer Teil der Erfassung der Gegenstände · vollständige Erfassung von Jill auf Sehr leicht und Normal sowie Chris auf Normal · Hilfe bei der Erfassung der Gegner · viele Ideen für Funktionen und Ratschläge zum Design der App
+- 🏅 **Top-Betatester**: **Nico** (De Oliveira Gomes Nicolas) — „Number One Chris Fan“ 👊 · vollständige Erfassung von Chris und Jill auf Experte · Hilfe bei der Erfassung der Gegner · viele Ideen für Funktionen und Ratschläge zum Design der App · Idee: Chris schießt mit dem Raketenwerfer auf den Weihnachtsschlitten
 - **Tests und Erfassung der Gegenstände**: **Arver** (Arnaud L.) · vollständige Erfassung von Chris auf Sehr leicht und Jill auf Leicht
-- **Logo**: **Bana Tarbiflette**
+- **Logo**: **Bana Tarbiflette** · Idee für den Tänzer des Halloween-Designs
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): Raumnamen und -verbindungen, das Türen-Überspringen im Tab *Komfort*, große Hilfe bei der Erfassung. Die Korrektur des Aufzuggeräuschs im Labor stammt aus FluffyQuacks Door-Skip-Mod.
 - **[Archipelago](https://archipelago.gg)**: der Multi-Game-Randomizer, der das Spielen in einer Multiworld ermöglicht. **ARCtool** (FluffyQuack) half beim Erkunden der Spielarchive.
 - Inspiriert von Community-Randomizern (BioRand, der frühere Randomizer von Benn Powell). Die Gegenstandsdaten von Benn Powell wurden mit unseren Erfassungen verglichen. Danke an ihn: Schau dir sein Spiel [DeadOS](https://store.steampowered.com/app/1590850/DeadOS/) auf Steam an.

@@ -4,6 +4,7 @@
   - les remerciements en grille de 4 tuiles (titre en gras, explication, lien) ;
   - licence et mention « projet de fan » en pied de page.
 Les listes sont dans credits_donnees.py (avant : lues dans application.py, qui disparaît)."""
+import random
 import re
 import tkinter as tk
 import webbrowser
@@ -13,7 +14,7 @@ from ..theme import C
 from ..widgets import Defilable, Texte
 from . import Page
 
-from ..credits_donnees import LOGO, REMERCIEMENTS
+from ..credits_donnees import LOGO, REMERCIEMENTS, SONS
 
 
 def credits():
@@ -30,11 +31,15 @@ class Credits(Page):
         zone = Defilable(self)
         zone.pack(fill="both", expand=True)
         c = zone.interieur
-        c.columnconfigure(0, weight=1, uniform="credits")
-        c.columnconfigure(1, weight=2, uniform="credits")
+        # largeur selon le nombre de personnes : toutes les tuiles ont à peu près la même
+        c.columnconfigure(0, weight=max(1, len(cr["GRANDS_TESTEURS"])), uniform="credits")
+        c.columnconfigure(1, weight=max(1, len(cr["TESTEURS"])), uniform="credits")
 
         # --- bandeau du projet, l'auteur à droite
-        b = self.carte(c, row=0, column=0, columnspan=2)
+        bandeau = self.carte(c, row=0, column=0, columnspan=2)
+        bandeau.columnconfigure(0, weight=1)
+        b, droite = tk.Frame(bandeau, bg=C["panneau"]), tk.Frame(bandeau, bg=C["panneau"])
+        b.grid(row=0, column=0, sticky="nsew")
         image = systeme.ressource_logo("logo_credits.png")
         try:
             self._logo = tk.PhotoImage(master=self, file=str(image)) if image else None
@@ -51,8 +56,9 @@ class Credits(Page):
                  bg=C["panneau"], anchor="w").pack(fill="x", pady=(2, 0))
         self.lien(gauche, t("lien_projet"), systeme.URL_DEPOT, pady=(10, 0))
         for nom, complet, url in cr.get("AUTEURS", []):
-            tk.Frame(b, bg=C["bord"], width=1).pack(side="left", fill="y", padx=28)
-            auteur = tk.Frame(b, bg=C["panneau"])
+            tk.Frame(droite, bg=C["bord"], width=1).pack(side="left", fill="y", padx=24)
+            self.avatar(droite, nom, side="left", padx=(0, 14))
+            auteur = tk.Frame(droite, bg=C["panneau"])
             auteur.pack(side="left", fill="y", padx=(0, 12))
             self.surtitre(auteur, t("carte_auteur"))
             tk.Label(auteur, text=nom, font=P(15, "bold", titre=True), fg=C["texte"], bg=C["panneau"],
@@ -61,28 +67,33 @@ class Credits(Page):
                                                                                                          pady=(2, 0))
             if url:
                 self.lien(auteur, t("lien_profil"), url, pady=(10, 0))
-        tk.Frame(b, bg=C["bord"], width=1).pack(side="left", fill="y", padx=28)
-        logo = tk.Frame(b, bg=C["panneau"])
+        tk.Frame(droite, bg=C["bord"], width=1).pack(side="left", fill="y", padx=24)
+        self.avatar(droite, LOGO[0], side="left", padx=(0, 14))
+        logo = tk.Frame(droite, bg=C["panneau"])
         logo.pack(side="left", fill="y", padx=(0, 12))
         self.surtitre(logo, "Logo")
         tk.Label(logo, text=LOGO[0], font=P(15, "bold", titre=True), fg=C["texte"], bg=C["panneau"],
                  anchor="w").pack(fill="x")
-        tk.Label(logo, text=t(LOGO[1]), font=P(10), fg=C["doux"], bg=C["panneau"], anchor="w").pack(fill="x", pady=(2, 0))
+        tk.Label(logo, text=t(LOGO[1]), font=P(10), fg=C["doux"], bg=C["panneau"], anchor="w",
+                 justify="left").pack(fill="x", pady=(2, 0))
+
+        def disposer(e=None):                                    # fenêtre étroite : l'auteur et le logo passent dessous
+            cote = bandeau.winfo_width() >= b.winfo_reqwidth() + droite.winfo_reqwidth()
+            if cote != getattr(self, "_cote", None):
+                self._cote = cote
+                droite.grid(row=0 if cote else 1, column=1 if cote else 0, sticky="nsew" if cote else "w",
+                            pady=(0 if cote else 16, 0))
+        bandeau.bind("<Configure>", disposer)
+        self._cote = None
+        droite.grid(row=0, column=1, sticky="nsew")
 
         # --- testeurs : une tuile par personne
         gros = self.carte(c, row=1, column=0, bord=C["or"], pady=(14, 0), padx=(0, 7))
         self.surtitre(gros, t("carte_grands_testeurs"), C["or"])
-        for personne in cr.get("GRANDS_TESTEURS", []):
-            self.tuile_personne(gros, *personne, couleur=C["or"]).pack(fill="both", expand=True)   # même hauteur
+        self.rangee_personnes(gros, cr["GRANDS_TESTEURS"], C["or"])
         tests = self.carte(c, row=1, column=1, pady=(14, 0), padx=(7, 0))
         self.surtitre(tests, t("carte_tests"))
-        rangee = tk.Frame(tests, bg=C["panneau"])
-        rangee.pack(fill="both", expand=True)
-        liste = cr.get("TESTEURS", [])
-        for i, personne in enumerate(liste):
-            rangee.columnconfigure(i, weight=1, uniform="testeur")
-            self.tuile_personne(rangee, *personne).grid(row=0, column=i, sticky="nsew",
-                                                       padx=(0 if i == 0 else 6, 0))
+        self.rangee_personnes(tests, cr["TESTEURS"])
 
         # --- remerciements en grille
         merci = self.carte(c, row=2, column=0, columnspan=2, pady=(14, 0))
@@ -123,20 +134,78 @@ class Credits(Page):
         tk.Label(parent, text=texte.upper(), font=self.P(8, "bold"), fg=couleur or C["discret"], bg=parent["bg"],
                  anchor="w").pack(fill="x", pady=(0, 8))
 
+    def rangee_personnes(self, parent, liste, couleur=None):
+        rangee = tk.Frame(parent, bg=C["panneau"])
+        rangee.pack(fill="both", expand=True)
+        rangee.rowconfigure(0, weight=1)                         # même hauteur que la carte d'à côté
+        for i, personne in enumerate(liste):
+            rangee.columnconfigure(i, weight=1, uniform="testeur")
+            self.tuile_personne(rangee, *personne, couleur=couleur).grid(row=0, column=i, sticky="nsew",
+                                                                         padx=(0 if i == 0 else 6, 0))
+
     def tuile_personne(self, parent, nom, complet, mot, role, couleur=None):
         P, t = self.P, self.t
         f = tk.Frame(parent, bg=C["carte"], padx=16, pady=12)
-        tk.Label(f, text=nom, font=P(13, "bold", titre=True), fg=couleur or C["texte"], bg=C["carte"],
+        entete = tk.Frame(f, bg=C["carte"])                      # avatar, puis pseudo et nom complet à côté
+        entete.pack(fill="x", pady=(0, 8))
+        self.avatar(entete, nom, side="left", padx=(0, 12))
+        noms = tk.Frame(entete, bg=C["carte"])
+        noms.pack(side="left", fill="x", expand=True)
+        tk.Label(noms, text=nom, font=P(13, "bold", titre=True), fg=couleur or C["texte"], bg=C["carte"],
                  anchor="w").pack(fill="x")
+        if complet:
+            Texte(noms, P, complet, fg=C["discret"], bg=C["carte"], taille=9).pack(fill="x")     # passe à la ligne
         if role:
             Texte(f, P, t(role), fg=C["doux"], bg=C["carte"], taille=9).pack(fill="x", pady=(2, 0))
         if mot:
             tk.Label(f, text=f"« {mot} »", font=P(9, "italic"), fg=C["doux"], bg=C["carte"], anchor="w").pack(
                 fill="x", pady=(4, 0))
-        if complet:
-            tk.Label(f, text=complet, font=P(9), fg=C["discret"], bg=C["carte"], anchor="w").pack(fill="x",
-                                                                                                  pady=(6, 0))
         return f
+
+    def avatar(self, parent, nom, **place):
+        """Avatar rond d'une personne (avatar_<premier mot du pseudo>.png, livré avec l'appli) ; rien s'il manque."""
+        fichier = systeme.ressource(f"avatar_{nom.split()[0].lower()}.png")
+        try:
+            image = tk.PhotoImage(master=self, file=str(fichier)) if fichier else None
+        except tk.TclError:
+            image = None
+        if image:
+            l = tk.Label(parent, image=image, bg=parent["bg"], borderwidth=0)
+            l.image = image                                      # gardée tant que l'étiquette existe
+            l.pack(**place)
+            self.animer(l, nom)
+            if nom in SONS:
+                l.bind("<ButtonRelease-1>", lambda _: systeme.jouer_son(
+                    random.choices(*zip(*SONS[nom]))[0], self.app.musique.volume() / 100))   # même volume que la musique
+
+    def animer(self, etiquette, nom):
+        """Avatar animé : avatar_<pseudo>_anime.png, images côte à côte (même taille que l'avatar fixe), 25 par
+        seconde. En pause quand la page n'est pas affichée."""
+        fichier = systeme.ressource(f"avatar_{nom.split()[0].lower()}_anime.png")
+        if not fichier:
+            return
+        images = self.app.__dict__.setdefault("images_animees", {}).setdefault(nom, {})   # gardées d'une fois à l'autre
+        etiquette.images = images
+
+        def suivante(n=0):
+            if not etiquette.winfo_exists():
+                return
+            if not etiquette.winfo_viewable():
+                self.after(400, suivante, n)
+                return
+            if "bande" not in images:
+                try:
+                    images["bande"] = tk.PhotoImage(master=self.app, file=str(fichier))
+                except tk.TclError:
+                    return
+            bande = images["bande"]
+            cote = bande.height()
+            if n not in images:                                  # découpées une à une, au premier passage
+                images[n] = tk.PhotoImage(master=self.app, width=cote, height=cote)
+                self.tk.call(images[n], "copy", bande, "-from", n * cote, 0, (n + 1) * cote, cote)
+            etiquette.configure(image=images[n])
+            self.after(40, suivante, (n + 1) % (bande.width() // cote))
+        self.after(150, suivante)
 
     def lien(self, parent, texte, url, pady=(4, 0), fond=None):
         l = tk.Label(parent, text=f"{texte}  ↗", font=self.P(10, "bold"), fg=C["lien"], bg=fond or C["panneau"],

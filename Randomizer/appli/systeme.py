@@ -2,12 +2,15 @@
 
 Les modules métier de l'appli (Randomizer/*.py) sont importés tels quels, en lecture seule. Les plus lourds
 (generateur_seed tire openpyxl : ~0,5 s) ne sont chargés qu'à la demande, dans un fil, jamais au démarrage."""
+import atexit
 import hashlib
 import os
+import queue
 import random
 import shutil
 import subprocess
 import sys
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -62,6 +65,70 @@ def ressource_logo(nom):
         _logo = "_2" if force == "2" or (not force and random.SystemRandom().randrange(1000) == 0) else ""
     base, point, fin = nom.rpartition(".")
     return (ressource(f"{base}{_logo}{point}{fin}") if _logo else None) or ressource(nom)
+
+
+_sons = queue.Queue()                                         # (fichier, volume) ; None : fermer
+_fil_sons = None
+
+
+def jouer_son(nom, volume=1.0):
+    """Joue un son livré avec l'appli (volume de 0 à 1) ; un nouveau son coupe le précédent. Tout se passe dans un fil :
+    ouvrir ou fermer la carte son peut prendre une demi-seconde. Fichier, module ou carte son absents : silence."""
+    global _fil_sons
+    fichier = ressource(nom)
+    if not fichier:
+        return
+    if _fil_sons is None:
+        _fil_sons = threading.Thread(target=_tenir_sons, daemon=True)
+        _fil_sons.start()
+        atexit.register(fermer_sons)
+    _sons.put((str(fichier), min(max(volume, 0.0), 1.0)))
+
+
+def fermer_sons():
+    """À la fermeture : une carte son encore ouverte empêcherait le programme de se terminer."""
+    if _fil_sons and _fil_sons.is_alive():
+        _sons.put(None)
+        _fil_sons.join(3)
+
+
+def _tenir_sons():
+    appareil, decodes, lu = None, {}, {"son": b"", "i": 0}
+
+    def lecture():
+        n = yield b""
+        while True:
+            son, i = lu["son"], lu["i"]
+            bloc = son[i:i + n * 4]                          # 2 voies de 16 bits
+            lu["i"] = i + len(bloc)
+            n = yield bloc + bytes(n * 4 - len(bloc))
+    while True:
+        try:
+            demande = _sons.get(timeout=6 if appareil else None)
+        except queue.Empty:                                  # plus de clic depuis un moment : carte son rendue
+            demande = ()
+        try:
+            if not demande:
+                if appareil:
+                    appareil.close()
+                    appareil = None
+                if demande is None:
+                    return
+                continue
+            import miniaudio
+            fichier, volume = demande
+            if fichier not in decodes:
+                decodes[fichier] = miniaudio.decode_file(fichier, nchannels=2, sample_rate=44100).samples.tobytes()
+            if appareil is None:
+                appareil = miniaudio.PlaybackDevice(sample_rate=44100, buffersize_msec=50, app_name=NOM_APPLI)
+                source = lecture()
+                next(source)
+                appareil.start(source)
+            appareil.set_master_volume(volume)
+            lu["son"], lu["i"] = b"", 0
+            lu["son"] = decodes[fichier]
+        except Exception:
+            appareil = None
 
 
 # ---------------------------------------------------------------- préférences

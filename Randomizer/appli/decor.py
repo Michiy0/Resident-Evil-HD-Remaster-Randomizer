@@ -6,13 +6,64 @@
     toute la fenêtre (Windows), et un danseur à tête de citrouille dans la barre latérale.
 Tout est dessiné sur des Canvas (Tk ne sait pas superposer un dessin transparent sur des widgets) ; les animations
 s'arrêtent d'elles-mêmes quand leur Canvas est détruit (changement de langue ou de thème)."""
+import hashlib
+import json
 import math
+import os
 import random
+import threading
+import time
 import tkinter as tk
+from pathlib import Path
 
+from . import systeme
 from .theme import C, melange
 
 AMPOULES = ("#ff4d4d", "#ffd43b", "#3dd68c", "#5aa9ff", "#ff8fc7")
+
+
+_repos = threading.local()
+
+
+def _souffler():
+    """Dans un fil de calcul : rend la main toutes les 2 ms, pour que les images calculées d'avance ne ralentissent jamais
+    l'interface (sans thème, l'ouverture de l'appli prenait 4 s à cause d'elles)."""
+    if threading.current_thread() is threading.main_thread():
+        return
+    if time.perf_counter() - getattr(_repos, "fin", 0) > .002:
+        time.sleep(.003)
+        _repos.fin = time.perf_counter()
+
+
+def _empreinte():
+    """Change avec la version de l'appli (et avec ce fichier, quand on lance le code) : jamais de vieilles images."""
+    try:
+        code = Path(__file__).read_bytes()
+    except OSError:                                             # programme construit : pas de fichier source
+        code = b""
+    return hashlib.sha256(systeme.VERSION.encode() + code).hexdigest()[:12]
+
+
+def _relire(nom):
+    """Images déjà calculées une autre fois (petit fichier à côté des préférences), sinon None."""
+    try:
+        return json.loads((systeme.dossier_preferences() / "decors" / f"{nom}-{_empreinte()}.json").read_text("ascii"))
+    except (OSError, ValueError):
+        return None
+
+
+def _garder(nom, images):
+    try:
+        dossier, bon = systeme.dossier_preferences() / "decors", _empreinte()
+        dossier.mkdir(parents=True, exist_ok=True)
+        for f in dossier.glob("*.json"):                        # images d'une ancienne version
+            if not f.stem.endswith(bon):
+                f.unlink()
+        temp = dossier / f"{nom}.part"
+        temp.write_text(json.dumps(images), "ascii")
+        os.replace(temp, dossier / f"{nom}-{bon}.json")
+    except OSError:
+        pass                                                    # recalculées la prochaine fois, sans gravité
 
 
 def _donnees(largeur, hauteur, pixel):
@@ -41,6 +92,7 @@ def _png(largeur, hauteur, pixel):
     brut = bytearray()
     for y in range(hauteur):
         brut.append(0)
+        _souffler()
         for x in range(largeur):
             r, v, b, a = pixel(x + .5, y + .5)
             brut += bytes((round(r), round(v), round(b), round(255 * max(0., min(1., a))))) if a > 0 else b"\0\0\0\0"
@@ -115,23 +167,25 @@ class Guirlande(tk.Canvas):
     def _plus_tard(self):                                       # pendant un redimensionnement : une seule fois
         if self._attente:
             self.after_cancel(self._attente)
-        self._attente = self.after(120, self.dessiner)
+        self._attente = self.after_idle(self.dessiner)
 
     def dessiner(self):
         self._attente = None
         largeur = self.winfo_width()
         if largeur < 10:
             return
-        fond, fil = C["fond"], melange(C["fond"], "#8a8f99", .55)
-        ys = [self._y(x + .5) for x in range(largeur)]
+        fond, fil, motif = C["fond"], melange(C["fond"], "#8a8f99", .55), self.PAS * 3
 
         def pixel_fil(px, py):                                  # trait de 1,4 px, lissé verticalement
-            y = ys[int(px)]
-            pente = abs(ys[min(int(px) + 1, largeur - 1)] - y)
+            y = self._y(px)
+            pente = abs(self._y(px + 1) - y)
             return melange(fond, fil, _couvre(abs(py - y) / (1 + pente * pente) ** .5 - .7))
-        self._fond = _image(largeur, self.hauteur, pixel_fil)
+        cle = ("fil", self.hauteur, fond)
+        if cle not in self._sprites:                            # les arcs se répètent : une seule image, côte à côte
+            self._sprites[cle] = _image(motif, self.hauteur, pixel_fil)
         self.delete("all")
-        self.create_image(0, 0, image=self._fond, anchor="nw")
+        for x in range(0, largeur, motif):
+            self.create_image(x, 0, image=self._sprites[cle], anchor="nw")
         self.items = []
         for i, x in enumerate(range(self.PAS // 2, largeur, self.PAS)):
             self.items.append((self.create_image(x, round(self._y(x)) - 1, anchor="n"), i))
@@ -217,9 +271,10 @@ class Guirlande(tk.Canvas):
 
 
 class NeigeFenetre:
-    """Neige (Noël) ou gouttes de sang (Halloween) sur TOUTE la fenêtre (Windows) : une fenêtre transparente posée sur
-    l'appli (fenêtre « en couches », transparence par pixel : dessin lissé), que les clics traversent, qui suit la
-    fenêtre et reste juste au-dessus d'elle. Flocons et gouttes sont de petites images précalculées (alpha
+    """Neige (Noël) ou gouttes de sang (Halloween) sur TOUTE la fenêtre (Windows) : un calque transparent (fenêtre « en
+    couches », transparence par pixel : dessin lissé) que les clics traversent. Il est DANS la fenêtre de l'appli
+    (fenêtre enfant), au-dessus du reste : un partage d'écran de la fenêtre seule (Discord) le montre aussi (Nefer,
+    23/12/2026). Flocons et gouttes sont de petites images précalculées (alpha
     prémultiplié), copiées à chaque image (25 / s)."""
 
     def __init__(self, app, sang=False):
@@ -234,10 +289,10 @@ class NeigeFenetre:
         for dll, nom, args, retour in (
                 (self.u32, "GetParent", (wt.HWND,), wt.HWND), (self.u32, "GetDC", (wt.HWND,), wt.HDC),
                 (self.u32, "ReleaseDC", (wt.HWND, wt.HDC), ctypes.c_int),
-                (self.u32, "GetWindowLongW", (wt.HWND, ctypes.c_int), ctypes.c_long),
-                (self.u32, "SetWindowLongW", (wt.HWND, ctypes.c_int, ctypes.c_long), ctypes.c_long),
-                (self.u32, "ShowWindow", (wt.HWND, ctypes.c_int), wt.BOOL),
-                (self.u32, "IsWindowVisible", (wt.HWND,), wt.BOOL),
+                (self.u32, "CreateWindowExW", (wt.DWORD, wt.LPCWSTR, wt.LPCWSTR, wt.DWORD) + (ctypes.c_int,) * 4
+                 + (wt.HWND, vp, vp, vp), wt.HWND),
+                (self.u32, "DestroyWindow", (wt.HWND,), wt.BOOL),
+                (self.u32, "SetWindowPos", (wt.HWND, wt.HWND) + (ctypes.c_int,) * 4 + (wt.UINT,), wt.BOOL),
                 (self.u32, "UpdateLayeredWindow", (wt.HWND, wt.HDC, vp, vp, wt.HDC, vp, wt.DWORD, vp, wt.DWORD),
                  wt.BOOL),
                 (self.gdi, "CreateCompatibleDC", (wt.HDC,), wt.HDC), (self.gdi, "DeleteDC", (wt.HDC,), wt.BOOL),
@@ -247,17 +302,12 @@ class NeigeFenetre:
                 (self.gdi, "DeleteObject", (wt.HGDIOBJ,), wt.BOOL)):
             fonction = getattr(dll, nom)
             fonction.argtypes, fonction.restype = args, retour
-        self.haut = tk.Toplevel(app)
-        self.haut.overrideredirect(True)
-        self.haut.geometry("1x1+0+0")
-        self.haut.update_idletasks()
-        self.hwnd = self.u32.GetParent(self.haut.winfo_id())
-        style = self.u32.GetWindowLongW(self.hwnd, -20)        # GWL_EXSTYLE
-        # en couches, traversée par les clics, hors barre des tâches, jamais active
-        self.u32.SetWindowLongW(self.hwnd, -20, style | 0x80000 | 0x20 | 0x80 | 0x08000000)
-        principale = self.u32.GetParent(app.winfo_id())
-        self.u32.SetWindowLongPtrW.argtypes = (wt.HWND, ctypes.c_int, ctypes.c_ssize_t)
-        self.u32.SetWindowLongPtrW(self.hwnd, -8, principale)   # propriétaire : reste juste au-dessus de l'appli
+        # en couches, traversé par les clics, jamais actif ; enfant de la vraie fenêtre de l'appli
+        self.hwnd = self.u32.CreateWindowExW(0x80000 | 0x20 | 0x08000000, "Static", None, 0x40000000 | 0x04000000,
+                                             0, 0, 1, 1, self.u32.GetParent(app.winfo_id()), None, None, None)
+        if not self.hwnd:
+            raise OSError("calque refusé")
+        self.montre = False
         self.dc_ecran = self.u32.GetDC(None)
         self.dc = self.gdi.CreateCompatibleDC(self.dc_ecran)
         self.bits, self.taille, self.bitmap = None, (0, 0), None
@@ -268,7 +318,6 @@ class NeigeFenetre:
         self.flocons = []
         self.nombre = nombre
         self.actif = True
-        self.haut.deiconify()
         self.tour()
 
     @staticmethod
@@ -341,9 +390,8 @@ class NeigeFenetre:
         ct, app = self.ct, self.app
         visible = app.winfo_viewable() and app.state() != "iconic"
         if not visible:
-            self.u32.ShowWindow(self.hwnd, 0)
             return
-        x, y, l, h = app.winfo_rootx(), app.winfo_rooty(), app.winfo_width(), app.winfo_height()
+        l, h = app.winfo_width(), app.winfo_height()
         if l < 2 or h < 2:
             return
         self._preparer(l, h)
@@ -377,24 +425,69 @@ class NeigeFenetre:
         class SIZE(ct.Structure):
             _fields_ = [("cx", ct.c_long), ("cy", ct.c_long)]
         melange_ = (ct.c_ubyte * 4)(0, 0, 255, 1)              # AC_SRC_OVER, opacité 255, AC_SRC_ALPHA
-        self.u32.UpdateLayeredWindow(self.hwnd, self.dc_ecran, ct.byref(POINT(x, y)), ct.byref(SIZE(l, h)), self.dc,
+        self.u32.UpdateLayeredWindow(self.hwnd, self.dc_ecran, None, ct.byref(SIZE(l, h)), self.dc,
                                      ct.byref(POINT(0, 0)), 0, melange_, 2)
-        if not self.u32.IsWindowVisible(self.hwnd):
-            self.u32.ShowWindow(self.hwnd, 8)                   # SW_SHOWNA : montrée sans prendre le focus
+        if not self.montre:                                     # tout devant, montré sans prendre le focus
+            self.u32.SetWindowPos(self.hwnd, None, 0, 0, 0, 0, 0x1 | 0x2 | 0x10 | 0x40)
+            self.montre = True
 
     def fermer(self):
+        if not self.actif:
+            return
         self.actif = False
         try:
-            self.haut.destroy()
-        except tk.TclError:
-            pass
-        try:
+            self.u32.DestroyWindow(self.hwnd)
             if self.bitmap:
                 self.gdi.DeleteObject(self.bitmap)
             self.gdi.DeleteDC(self.dc)
             self.u32.ReleaseDC(None, self.dc_ecran)
         except Exception:
             pass
+
+
+class Cliche:
+    """Windows : photo de la fenêtre posée par-dessus elle le temps de refaire l'interface (changement de thème) : on
+    passe d'un coup de l'ancienne à la nouvelle, sans la voir se dessiner."""
+
+    def __init__(self, app):
+        import ctypes
+        from ctypes import wintypes as wt
+        vp, entier = ctypes.c_void_p, ctypes.c_int
+        self.u32, self.gdi = u, g = ctypes.WinDLL("user32"), ctypes.WinDLL("gdi32")
+        for f, args, retour in (
+                (u.GetParent, (wt.HWND,), wt.HWND), (u.GetDC, (wt.HWND,), wt.HDC),
+                (u.ReleaseDC, (wt.HWND, wt.HDC), entier), (u.DestroyWindow, (wt.HWND,), wt.BOOL),
+                (u.PrintWindow, (wt.HWND, wt.HDC, wt.UINT), wt.BOOL),
+                (u.CreateWindowExW, (wt.DWORD, wt.LPCWSTR, wt.LPCWSTR, wt.DWORD, entier, entier, entier, entier, wt.HWND,
+                                     vp, vp, vp), wt.HWND),
+                (u.SetWindowPos, (wt.HWND, wt.HWND, entier, entier, entier, entier, wt.UINT), wt.BOOL),
+                (u.UpdateLayeredWindow, (wt.HWND, wt.HDC, vp, vp, wt.HDC, vp, wt.DWORD, vp, wt.DWORD), wt.BOOL),
+                (g.CreateCompatibleDC, (wt.HDC,), wt.HDC), (g.DeleteDC, (wt.HDC,), wt.BOOL),
+                (g.CreateCompatibleBitmap, (wt.HDC, entier, entier), wt.HBITMAP),
+                (g.SelectObject, (wt.HDC, wt.HGDIOBJ), wt.HGDIOBJ), (g.DeleteObject, (wt.HGDIOBJ,), wt.BOOL)):
+            f.argtypes, f.restype = args, retour
+        fenetre, l, h = u.GetParent(app.winfo_id()), app.winfo_width(), app.winfo_height()
+        ecran = u.GetDC(None)
+        dc = g.CreateCompatibleDC(ecran)
+        image = g.CreateCompatibleBitmap(ecran, l, h)
+        ancienne = g.SelectObject(dc, image)
+        self.hwnd = None
+        if u.PrintWindow(fenetre, dc, 3):                       # intérieur de la fenêtre, neige comprise
+            self.hwnd = u.CreateWindowExW(0x80000 | 0x20 | 0x08000000, "Static", None, 0x40000000 | 0x04000000, 0, 0, 1, 1,
+                                          fenetre, None, None, None)
+        if self.hwnd:
+            u.UpdateLayeredWindow(self.hwnd, ecran, None, ctypes.byref(wt.SIZE(l, h)), dc, ctypes.byref(wt.POINT(0, 0)), 0,
+                                  (ctypes.c_ubyte * 4)(0, 0, 255, 0), 2)      # opaque
+            u.SetWindowPos(self.hwnd, None, 0, 0, 0, 0, 0x1 | 0x2 | 0x10 | 0x40)
+        g.SelectObject(dc, ancienne)
+        g.DeleteObject(image)
+        g.DeleteDC(dc)
+        u.ReleaseDC(None, ecran)
+
+    def retirer(self):
+        if self.hwnd:
+            self.u32.DestroyWindow(self.hwnd)
+            self.hwnd = None
 
 
 class Neige(tk.Canvas):
@@ -500,6 +593,8 @@ class Danseur(tk.Canvas):
     def __init__(self, parent):
         super().__init__(parent, bg=C["rail"], highlightthickness=0, borderwidth=0)
         self.taille, self.image, self.avance = None, 0, 0.0
+        self.tombes = self.create_image(0, 0, anchor="nw")      # petit cimetière, derrière lui
+        self._cimetiere = None                                  # (largeur, hauteur, taille) affiché
         self.item = self.create_image(0, 0, anchor="s")
         self._attente = None
         self.bind("<Configure>", lambda _: self._plus_tard())
@@ -654,6 +749,94 @@ class Danseur(tk.Canvas):
             return (min(255, R / A), min(255, V / A), min(255, B / A), A) if A else (0, 0, 0, 0)
         return _png(l, hauteur, pixel)
 
+    # ------------------------------------------------------------------ cimetière (Jojo, 23/12/2026)
+    # tombes, dans le repère du danseur (milieu, largeur, hauteur, inclinaison, forme, gravure) ; les lointaines d'abord
+    LOINTAINES = [(-2, 38, 60, 0, "ronde", ""), (-43, 24, 40, -5, "ronde", ""), (42, 22, 44, 4, "croix", ""),
+                  (-88, 22, 34, 4, "croix", ""), (88, 24, 36, -4, "ronde", ""), (-126, 24, 38, -3, "ronde", ""),
+                  (128, 22, 40, 5, "croix", ""), (-168, 22, 34, 4, "croix", ""), (170, 24, 34, -4, "ronde", "")]
+    PROCHES = [(-66, 32, 44, -4, "ronde", "rip"), (66, 32, 40, 6, "ronde", "traits"), (-107, 26, 46, 5, "croix", ""),
+               (107, 32, 48, 0, "ronde", "rip"), (-147, 32, 40, -7, "ronde", "traits"), (149, 26, 42, -5, "croix", "")]
+    RIP = [(-8, 0, -8, -8), (-8, -8, -5, -7.4), (-5, -7.4, -5, -5), (-5, -5, -8, -4), (-7, -4, -4.6, 0),      # R
+           (0, 0, 0, -8), (5, 0, 5, -8), (5, -8, 8, -7.4), (8, -7.4, 8, -4.6), (8, -4.6, 5, -4)]               # I, P
+    _cimetieres = {}
+
+    @classmethod
+    def _dessiner_cimetiere(cls, largeur, hauteur, taille):
+        e, milieu, sol = taille / cls.H, largeur / 2, hauteur - (cls.H - cls.HAUT - 90) * taille / cls.H
+        tampon = [None] * (largeur * hauteur)
+
+        def peindre(couleur, x0, y0, x1, y1, distance):         # une forme, seulement dans son rectangle
+            r, v, b = _rgb(couleur)
+            for y in range(max(0, int(y0)), min(hauteur, int(y1) + 1)):
+                for x in range(max(0, int(x0)), min(largeur, int(x1) + 1)):
+                    a = _couvre(distance((x + .5 - milieu) / e, (y + .5 - sol) / e) * e)
+                    if a:
+                        R, V, B, A = tampon[y * largeur + x] or (0., 0., 0., 0.)
+                        tampon[y * largeur + x] = (r * a + R * (1 - a), v * a + V * (1 - a), b * a + B * (1 - a),
+                                                   a + A * (1 - a))
+
+        def tombe(cx, l, h, angle, forme, gravure, bord, pierre, creux):
+            a = math.radians(angle)
+            cos, sin, r = math.cos(a), math.sin(a), l / 2
+
+            def local(x, y):
+                return (x - cx) * cos + y * sin, y * cos - (x - cx) * sin
+
+            def contour(retrait, dx=0., dy=0.):
+                def d(x, y):
+                    u, v = local(x, y)
+                    u, v = u - dx, v - dy
+                    if forme == "croix":
+                        bras, k = -h * .68, l * .17
+                        return max(min(max(abs(u) - k, -h - v), max(abs(u) - r * .95, abs(v - bras) - k)), v - 6) + retrait
+                    return max(math.hypot(u, v + h - r) - r if v < r - h else abs(u) - r, v - 6) + retrait
+                return d
+            x0, x1 = milieu + (cx - r - h * .15) * e, milieu + (cx + r + h * .15) * e
+            y0 = sol - (h + r * .2 + 2) * e
+            peindre(bord, x0, y0, x1, sol, contour(0))          # bord éclairé par la lune, puis la pierre
+            peindre(pierre, x0, y0, x1, sol, contour(1.3, .9, .9))
+            if gravure:
+                traits = cls.RIP if gravure == "rip" else [(-8, -6, 8, -6), (-8, -1, 5, -1), (-8, 4, 7, 4)]
+                base = -h * .42 if gravure == "rip" else -h * .55
+
+                def grave(x, y):
+                    u, v = local(x, y)
+                    return min(_segment(u, v - base, *t) for t in traits) - .75
+                peindre(creux, x0, y0, x1, sol, grave)
+
+        for t in cls.LOINTAINES:
+            tombe(*t, "#4b4163", "#2d2540", "#1c1629")
+        for t in cls.PROCHES:
+            tombe(*t, "#8d82a6", "#574c6e", "#251d35")
+        alea = random.Random(31)                                # touffes d'herbe, toujours les mêmes
+        demi = int(largeur / 2 / e)
+        for cx in range(-demi, demi, 7):
+            for k in (-1, 0, 1):
+                x, haut = cx + alea.uniform(-3, 3), alea.uniform(3, 8)
+                bx = x + k * 2 + alea.uniform(-1, 1)
+                peindre("#26402f", milieu + (min(x, bx) - 2) * e, sol - (haut + 2) * e, milieu + (max(x, bx) + 2) * e, hauteur,
+                        lambda u, v, t=(x, 3, bx, -haut): _segment(u, v, *t) - .7)
+
+        def pixel(px, py):
+            c = tampon[int(py) * largeur + int(px)]
+            if not c or not c[3]:
+                return 0, 0, 0, 0
+            R, V, B, A = c
+            return min(255, R / A), min(255, V / A), min(255, B / A), A
+        return _png(largeur, hauteur, pixel)
+
+    def _poser_cimetiere(self):
+        """Affiche le cimetière dès que le fil l'a dessiné, à la taille de la place libre."""
+        cle = (self.winfo_width(), self.winfo_height(), self.taille)
+        if self._cimetiere == cle or not self.taille:
+            return
+        image = self._cimetieres.get(cle)
+        if isinstance(image, str):                              # PNG fait par le fil
+            image = self._cimetieres[cle] = tk.PhotoImage(format="png", data=image)
+        if image:
+            self.itemconfigure(self.tombes, image=image)
+            self._cimetiere = cle
+
     # ------------------------------------------------------------------ lecture
     def _plus_tard(self):                                       # pendant un redimensionnement : une seule fois
         if self._attente:
@@ -665,32 +848,47 @@ class Danseur(tk.Canvas):
         self._attente = None
         libre = min(self.winfo_height(), 112, self.winfo_width() * self.H // self.L)
         taille = libre // 4 * 4 if libre >= 48 else None        # trop petit : pas de danseur
+        cle = (self.winfo_width(), self.winfo_height(), taille)
+        if taille and cle not in self._cimetieres:
+            Danseur._cimetieres[cle] = None
+
+            def dessiner():
+                Danseur._cimetieres[cle] = Danseur._dessiner_cimetiere(*cle)
+            threading.Thread(target=dessiner, daemon=True).start()
         if taille == self.taille:
             return
         self.taille = taille
         if taille is None:
             self.itemconfigure(self.item, image="")
+            self.itemconfigure(self.tombes, image="")
+            self._cimetiere = None
         elif taille not in Danseur._pretes:
-            import threading
             Danseur._pretes[taille], Danseur._photos[taille] = {}, {}
             threading.Thread(target=self._calculer, args=(taille,), daemon=True).start()
 
     @classmethod
     def _calculer(cls, taille):
-        import time
         poses = cls._images()
         cls._nombre = len(poses)
+        garde = _relire(f"danseur_{taille}")
+        if garde and len(garde[1]) == len(poses):
+            images, ordre = garde
+            cls._pretes[taille].update({i: images[n] for i, n in enumerate(ordre)})
+            return
         deja = {}                                               # poses identiques (tenues, reprises) : une seule image
         for i, p in enumerate(poses):
             cle = tuple(round(v, 2) for v in p)
             if cle not in deja:
                 deja[cle] = cls._dessiner(p, taille)
-                time.sleep(.002)                                # laisse respirer l'interface
             cls._pretes[taille][i] = deja[cle]
+        images = list(dict.fromkeys(deja.values()))
+        rang = {png: n for n, png in enumerate(images)}
+        _garder(f"danseur_{taille}", [images, [rang[cls._pretes[taille][i]] for i in range(len(poses))]])
 
     def bouger(self):
         if not self.winfo_exists():
             return
+        self._poser_cimetiere()
         if self.taille:
             pretes, photos = Danseur._pretes[self.taille], Danseur._photos[self.taille]
             suivante = (self.image + 1) % max(1, Danseur._nombre)
@@ -713,8 +911,12 @@ def _segment(px, py, ax, ay, bx, by):
 class Traineau(tk.Canvas):
     """Noël, pendant de l'araignée (Jojo, 17/12/2026) : de temps en temps, le traîneau du Père Noël tiré par deux
     rennes (celui de tête au nez rouge) traverse la barre en galopant dans le ciel, en semant des étincelles
-    dorées qui s'éteignent derrière lui. Silhouettes lissées, deux images de galop, dans les deux sens."""
+    dorées qui s'éteignent derrière lui. Silhouettes lissées, deux images de galop, dans les deux sens.
+    Un passage sur quatre (idée de Nico, 23/12/2026), Chris arrive en face avec le lance-roquettes de la fin du jeu et
+    tire : explosion, les cadeaux et le bonnet retombent, le renne au nez rouge s'enfuit, Chris repart."""
     L, H = 66, 24                                               # taille du dessin
+    CHANCE_CHRIS = .25
+    LC, HC = 38, 38                                             # taille du dessin de Chris
 
     def __init__(self, parent):
         super().__init__(parent, bg=C["rail"], highlightthickness=0, borderwidth=0)
@@ -722,7 +924,241 @@ class Traineau(tk.Canvas):
         self.etincelles = []                                    # [item, x, y, âge]
         self.x, self.sens, self.base, self.tour, self.attente = 0.0, 1, 0.0, 0, 50
         self.en_vol = False
+        self.scene = None                                       # passage avec Chris : dict, sinon None
+        threading.Thread(target=self._precalculer, daemon=True).start()
         self.after(80, self.bouger)
+
+    # ------------------------------------------------------------------ Chris et sa roquette
+    _pretes = {}                                                # clé -> PNG, calculés dans un fil
+    _calcul = False
+
+    @classmethod
+    def _precalculer(cls):
+        if cls._calcul:
+            return
+        cls._calcul = True
+        for sens in (-1, 1):
+            for pose in ("pas0", "pas1", "vise", "tir"):
+                cls._pretes["chris", pose, sens] = cls._png_chris(pose, sens)
+            cls._pretes["roquette", sens] = cls._png_roquette(sens)
+        for i in range(10):
+            cls._pretes["explosion", i] = cls._png_explosion(i)
+        for i in range(4):
+            cls._pretes["fumee", i] = _png(9, 9, lambda px, py, i=i: (
+                170, 170, 176, .5 * (1 - i / 4) * max(0, 1 - math.hypot(px - 4.5, py - 4.5) / (2.2 + .7 * i))))
+        objets = {"cadeau0": ("#d8353f", "#ffe08a"), "cadeau1": ("#3f8fe0", "#f2f4f8"), "cadeau2": ("#3aa55f", "#ff6b6b")}
+        for nom, (papier, ruban) in objets.items():
+            couches = [(_rgb(papier), dict(boites=[(1, 3, 8, 9)])),
+                       (_rgb(ruban), dict(boites=[(4, 3, 5, 9), (1, 5.5, 8, 6.3)], ronds=[(3.4, 2, 1), (5.6, 2, 1)]))]
+            cls._objet(nom, 9, 10, couches)
+        cls._objet("bonnet", 13, 10, [(_rgb("#e23b3b"), dict(traits=[(4.5, 7, 6.5, 4, 2.2), (6.5, 4, 10, 4.5, 1)])),
+                                      (_rgb("#f4efe6"), dict(traits=[(2, 8.3, 8, 8.3, 1)], ronds=[(11, 5.3, 1.3)]))])
+        cls._pretes["fini"] = True
+
+    @classmethod
+    def _objet(cls, nom, l, h, couches):
+        for force in (4, 3, 2, 1):                              # s'efface en quatre étapes
+            def pixel(px, py):
+                r, v, b, a = _composer(couches, px, py, Duel._dist)
+                return r, v, b, a * force / 4
+            cls._pretes[nom, force] = _png(l, h, pixel)
+
+    @classmethod
+    def _png_chris(cls, pose, sens):
+        """Chris de profil (dessiné vers la droite) : cheveux bruns courts, t-shirt blanc, gilet vert, pantalon sombre,
+        gants et rangers ; lance-roquettes à quatre tubes sur l'épaule, levé pour viser. Pieds en y = 36."""
+        peau, brun, blanc, gilet, sombre = "#e2b497", "#4a3222", "#dfe2e6", "#5f7a4e", "#3f5a3a"
+        pantalon, noir, tube, bouche = "#6b5f4a", "#1f2024", "#6f7a5e", "#23271f"
+        if pose == "pas1":
+            jambes = [(15, 23, 15.6, 29, 1.9), (15.6, 29, 15, 34, 1.6), (15.6, 23, 16.8, 29, 1.9), (16.8, 29, 17.4, 34, 1.6)]
+            pieds = [(13.4, 33.2, 17.4, 36), (15.8, 33.2, 20, 36)]
+        else:
+            e = 1 if pose == "pas0" else 1.35                   # campé sur ses jambes pour tirer
+            jambes = [(15, 23, 15 - 2.6 * e, 29, 1.9), (15 - 2.6 * e, 29, 15 - 3.6 * e, 34, 1.6),
+                      (15.6, 23, 15.6 + 2.6 * e, 29, 1.9), (15.6 + 2.6 * e, 29, 15.6 + 3 * e, 34, 1.6)]
+            pieds = [(13.4 - 3.6 * e, 33.2, 17.4 - 3.6 * e, 36), (14.2 + 3 * e, 33.2, 18.4 + 3 * e, 36)]
+        angle = 0 if pose.startswith("pas") else math.radians(24)
+        recul = 2 if pose == "tir" else 0
+        cos, sin = math.cos(angle), math.sin(angle)
+
+        def pt(u, v):                                           # point du lance-roquettes, autour de l'épaule
+            return 16 - recul * cos + u * cos + v * sin, 11 + recul * sin - u * sin + v * cos
+        lance = [(*pt(-9, -1.2), *pt(14, -1.2), 1.5), (*pt(-9, 1.2), *pt(14, 1.2), 1.5)]
+        main, main2 = pt(9.5, 3.4), pt(3, 4.2)
+        couches = [
+            (peau, dict(traits=[(17, 15, 20.5, 17.5, 1.2), (20.5, 17.5, *main, 1.1)])),            # bras du fond
+            (pantalon, dict(traits=jambes)),
+            (noir, dict(boites=pieds + [(11.8, 21.4, 18.8, 23.2)])),                                # rangers, ceinture
+            (blanc, dict(traits=[(15.3, 14, 15.3, 19, 3.6)])),
+            (gilet, dict(traits=[(15.2, 14.5, 15.2, 19.8, 3.4)])),
+            (sombre, dict(traits=[(12.6, 20, 18, 20, .6), (16.8, 13, 16.8, 20, .5)])),             # poches, fermeture
+            (peau, dict(traits=[(15.6, 9.4, 15.6, 11.5, 1.3)], ronds=[(16.2, 6.8, 3.1)])),        # cou, visage
+            (brun, dict(ellipses=[(15.1, 5, 3.5, 2.2), (13.6, 6.6, 1.5, 2.2)])),
+            (tube, dict(traits=lance)),
+            (bouche, dict(traits=[(*pt(-3, 0), *pt(12, 0), .3)],
+                          ronds=[(*pt(15, -1.2), .95), (*pt(15, 1.2), .95)])),                   # bouches des tubes
+            (sombre, dict(traits=[(*pt(3, 1.5), *pt(3, 4), .6), (*pt(9.5, 1.5), *pt(9.5, 3.4), .6)])),
+            (blanc, dict(traits=[(14.2, 13.6, 16.2, 16, 1.7)])),                                   # manche courte
+            (peau, dict(traits=[(16.4, 16.4, *main2, 1.15)])),
+            (noir, dict(ronds=[(*main2, 1.4), (*main, 1.3)])),                                     # gants
+        ]
+        couches = [(_rgb(c), formes) for c, formes in couches]
+        return _png(cls.LC, cls.HC, lambda px, py: _composer(couches, px if sens > 0 else cls.LC - px, py, Duel._dist))
+
+    @staticmethod
+    def _png_roquette(sens):
+        couches = [(_rgb(c), dict(traits=[t])) for c, t in (("#ff9a2e", (1.5, 9.2, 5, 7.6, 1.5)), ("#fff0b0", (3, 8.5, 5, 7.6, .8)),
+                                                            ("#c9ced6", (6, 7.2, 11, 5, 1.1)), ("#c4282c", (11, 5, 12.5, 4.3, .9)))]
+        return _png(14, 12, lambda px, py: _composer(couches, px if sens > 0 else 14 - px, py, Duel._dist))
+
+    @staticmethod
+    def _png_explosion(i):
+        """Boule de feu (0 à 9) : éclair blanc, flammes qui gonflent, puis fumée qui se dissipe. 64 × 48."""
+        alea = random.Random(7)
+        boules = [(alea.uniform(0, 6.28), alea.uniform(.2, 1), alea.uniform(.5, 1)) for _ in range(13)]
+        t = i / 9
+        ouvre, R = 6 + 20 * t ** .45, 11 * (1 - .35 * t)
+        feu, coeur, fumee = max(0, 1 - t * 1.5), max(0, 1 - t * 2.4), max(0, min(1, t * 2.2) * (1 - t) * 1.5)
+        points = [(32 + math.cos(a) * d * ouvre, 25 + math.sin(a) * d * ouvre * .62 - 5 * t, R * k) for a, d, k in boules]
+
+        def pixel(px, py):
+            m = max((1 - math.hypot(px - x, py - y) / k for x, y, k in points), default=0)
+            if m <= 0:
+                return 0, 0, 0, 0
+            bord = min(1, m * 3)
+            if feu > 0:
+                q = min(1, m * 1.1 + coeur * .3)                # du rouge (bord) au blanc (cœur)
+                c = (255, 70 + 180 * q, 24 + 190 * max(0, q - .45) / .55 if q > .45 else 24)
+                k = feu / (feu + fumee * .8)
+                return 96 + (c[0] - 96) * k, 88 + (c[1] - 88) * k, 90 + (c[2] - 90) * k, bord * min(1, feu * 1.6 + fumee)
+            return 96, 88, 90, bord * fumee
+        return _png(64, 48, pixel)
+
+    @classmethod
+    def _sprite(cls, *cle):
+        if ("noel",) + cle not in Guirlande._sprites:
+            Guirlande._sprites[("noel",) + cle] = tk.PhotoImage(format="png", data=cls._pretes[cle])
+        return Guirlande._sprites[("noel",) + cle]
+
+    def _commencer_scene(self, l):
+        vers = -self.sens                                       # Chris arrive en face du traîneau
+        i = self.create_image(-200, -200, anchor="nw")
+        self.scene = dict(etat="arrive", t=0, vers=vers, item=i, x=float(l if vers < 0 else -self.LC),
+                          place=l - self.LC - 10 if vers < 0 else 10, roquette=None, fumees=[], debris=[], feu=None)
+        self.base = 18                                          # le traîneau passe plus haut que lui
+
+    def _jouer_scene(self, l, h, y):
+        """Une image de la scène ; y : hauteur du traîneau."""
+        s, sol = self.scene, h - 4
+        s["t"] += 1
+        vers, pose = s["vers"], "vise"
+        if s["etat"] == "arrive":
+            s["x"] += 1.7 * vers
+            pose = f"pas{s['t'] // 5 % 2}"
+            if (s["x"] - s["place"]) * vers >= 0:
+                s["x"], s["etat"], s["t"] = s["place"], "vise", 0
+        elif s["etat"] == "vise":
+            if s["t"] >= 9 and (self.x + self.L / 2 - l * .24) * self.sens >= (0 if self.sens > 0 else l * .52 * self.sens):
+                s["etat"], s["t"] = "tir", 0
+                rx = s["x"] + (26 if vers > 0 else self.LC - 26)
+                s["roquette"] = [self.create_image(-50, -50, image=self._sprite("roquette", vers)), rx, sol - self.HC + 5]
+        elif s["etat"] == "tir":
+            pose = "tir" if s["t"] < 6 else "vise"
+            if s["t"] > 62:
+                s["etat"], s["t"] = "repart", 0
+        else:
+            s["x"] -= 1.7 * vers
+            pose = f"pas{s['t'] // 5 % 2}"
+        regard = -vers if s["etat"] == "repart" else vers
+        self.itemconfigure(s["item"], image=self._sprite("chris", pose, regard))
+        self.coords(s["item"], round(s["x"]), sol - self.HC)
+
+        if s["roquette"]:                                       # file vers le traîneau
+            q, cx, cy = s["roquette"], self.x + self.L / 2, y + 12
+            d = max(1., math.hypot(cx - q[1], cy - q[2]))
+            q[1] += (cx - q[1]) / d * 6.5
+            q[2] += (cy - q[2]) / d * 6.5
+            self.coords(q[0], round(q[1]), round(q[2]))
+            s["fumees"].append([self.create_image(round(q[1] - 5 * vers), round(q[2] + 2), image=self._sprite("fumee", 0)), 0])
+            if d < 14:
+                self._exploser(cx, cy)
+        for f in s["fumees"][:]:
+            f[1] += 1
+            if f[1] >= 20:
+                self.delete(f[0])
+                s["fumees"].remove(f)
+            elif f[1] % 5 == 0:
+                self.itemconfigure(f[0], image=self._sprite("fumee", f[1] // 5))
+        if s["feu"]:
+            f = s["feu"]
+            f[1] += 1
+            if f[1] // 3 > 9:
+                self.delete(f[0])
+                s["feu"] = None
+            else:
+                self.itemconfigure(f[0], image=self._sprite("explosion", f[1] // 3))
+        for o in s["debris"][:]:                                # cadeaux qui rebondissent, bonnet qui plane, renne qui fuit
+            o["t"] += 1
+            if o["nom"] == "renne":
+                o["x"] += 5.2 * self.sens
+                o["y"] -= .5
+                self.itemconfigure(o["item"], image=self._renne(o["t"] // 3 % 2))
+                self.coords(o["item"], round(o["x"]), round(o["y"]))
+                if not -30 < o["x"] < l + 30:
+                    self.delete(o["item"])
+                    s["debris"].remove(o)
+                continue
+            bas = sol - 4
+            if o["nom"] == "bonnet" and o["y"] < bas:
+                o["y"] += .55
+                o["x"] += math.sin(o["t"] / 7) * .9
+            elif o["y"] < bas or o["vy"] < 0:
+                o["vy"] += .3
+                o["x"] += o["vx"]
+                o["y"] += o["vy"]
+                if o["y"] >= bas:
+                    o["y"], o["vx"] = bas, o["vx"] * .5
+                    o["vy"] = -o["vy"] * .4 if o["vy"] > 1.2 else 0
+            reste = 150 - o["t"]
+            if reste <= 0:
+                self.delete(o["item"])
+                s["debris"].remove(o)
+                continue
+            if reste < 32:
+                self.itemconfigure(o["item"], image=self._sprite(o["nom"], 1 + reste // 8))
+            self.coords(o["item"], round(o["x"]), round(o["y"]))
+        self.tag_raise(s["item"])
+        if s["feu"]:
+            self.tag_raise(s["feu"][0])
+        if s["etat"] == "repart" and not -self.LC <= s["x"] <= l and not s["debris"] and not s["fumees"]:
+            self.delete(s["item"])
+            self.scene, self.attente = None, random.randint(150, 400)
+
+    def _renne(self, galop):
+        """Le renne de tête seul, découpé dans le dessin du traîneau."""
+        cle = ("renne", galop, self.sens, C["rail"])
+        if cle not in Guirlande._sprites:
+            i = tk.PhotoImage(width=23, height=self.H)
+            x = 43 if self.sens > 0 else 0
+            i.tk.call(i, "copy", self.dessin(galop, self.sens, C["rail"]), "-from", x, 0, x + 23, self.H)
+            Guirlande._sprites[cle] = i
+        return Guirlande._sprites[cle]
+
+    def _exploser(self, cx, cy):
+        s = self.scene
+        self.delete(s["roquette"][0])
+        s["roquette"], self.en_vol = None, False
+        self.coords(self.item, -200, -200)
+        s["feu"] = [self.create_image(round(cx), round(cy), image=self._sprite("explosion", 0)), 0]
+
+        def objet(nom, x, y, vx=0., vy=0.):
+            image = self._renne(0) if nom == "renne" else self._sprite(nom, 4)
+            s["debris"].append(dict(nom=nom, x=x, y=y, vx=vx, vy=vy, t=random.randint(0, 12) if nom != "renne" else 0,
+                                    item=self.create_image(round(x), round(y), image=image)))
+        for i in range(8):
+            objet(f"cadeau{i % 3}", cx + random.uniform(-8, 8), cy, random.uniform(-2.4, 2.4), random.uniform(-2.6, -.4))
+        objet("bonnet", cx - 6 * self.sens, cy - 6)
+        objet("renne", cx + 22 * self.sens, cy)
 
     @classmethod
     def dessin(cls, image_galop, sens, fond):
@@ -791,12 +1227,15 @@ class Traineau(tk.Canvas):
         l, h = self.winfo_width(), self.winfo_height()
         fond = C["rail"]
         self.tour += 1
-        if not self.en_vol and h > self.H + 10:
+        y = self.base
+        if not self.en_vol and not self.scene and h > self.H + 10:
             self.attente -= 1
             if self.attente <= 0:                               # nouveau passage, d'un côté ou de l'autre
                 self.en_vol, self.sens = True, random.choice((-1, 1))
                 self.x = -self.L if self.sens > 0 else l
                 self.base = random.uniform(h * .35, h - self.H - 4)
+                if l >= 150 and h >= 52 and "fini" in self._pretes and random.random() < self.CHANCE_CHRIS:
+                    self._commencer_scene(l)
         if self.en_vol:
             self.x += 2.2 * self.sens
             avance = (self.x + self.L) / (l + 2 * self.L) if self.sens > 0 else (l - self.x) / (l + self.L)
@@ -810,6 +1249,8 @@ class Traineau(tk.Canvas):
             if self.x > l + 4 or self.x < -self.L - 4:
                 self.en_vol, self.attente = False, random.randint(150, 400)
                 self.coords(self.item, -200, -200)
+        if self.scene:
+            self._jouer_scene(l, h, y)
         for e in self.etincelles[:]:                            # elles tombent un peu et s'éteignent
             e[3] += 1
             e[2] += .35
@@ -1007,7 +1448,6 @@ class Duel(tk.Canvas):
         self.gouttes = []                                       # [item, x, y, vx, vy] (x dans la scène)
         self.tour, self.flash = 0, 0
         self.after(80, self.bouger)
-        import threading
         threading.Thread(target=self._precalculer, args=(C["rail"],), daemon=True).start()
 
     _pretes = {}                                                # clé -> (largeur, hauteur, pixels) prêts à poser
@@ -1016,12 +1456,24 @@ class Duel(tk.Canvas):
     def _precalculer(cls, fond):
         """Fil à part : calcule d'avance les pixels de toutes les poses des monstres, pour qu'aucune arrivée ni chute
         ne fasse d'à-coup (Tk ne pose ensuite que l'image, instantané)."""
-        for nom in MONSTRES:
-            for pas, angle, force in ([(0, 0, 1), (1, 0, 1)] + [(0, a, 1) for a in range(6, 91, 6)]
-                                      + [(0, 90, f / 8) for f in range(1, 8)]):
-                cle = ("monstre", nom, pas, angle, force, fond)
-                if cle not in Guirlande._sprites and cle not in cls._pretes:
-                    cls._pretes[cle] = cls._calcul_monstre(nom, pas, angle, force, fond)
+        with cls._un_seul:
+            poses = [(nom, pas, angle, force) for nom in MONSTRES for pas, angle, force in (
+                [(0, 0, 1), (1, 0, 1)] + [(0, a, 1) for a in range(6, 91, 6)] + [(0, 90, f / 8) for f in range(1, 8)])]
+            garde = _relire("duel")                             # les dessins ne dépendent pas du fond (transparents)
+            if garde and len(garde) == len(poses):
+                images = garde
+            else:
+                images = []
+                for p in poses:
+                    images.append(cls._calcul_monstre(*p, fond))
+                    cls._pretes[("monstre", *p, fond)] = images[-1]
+                _garder("duel", images)
+            for p, image in zip(poses, images):
+                cle = ("monstre", *p, fond)
+                if cle not in Guirlande._sprites:
+                    cls._pretes[cle] = image
+
+    _un_seul = threading.Lock()
 
     # ------------------------------------------------------------------ dessins
     @staticmethod

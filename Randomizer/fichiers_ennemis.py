@@ -76,7 +76,8 @@ def etat(dossier_jeu):
     total = nombre_total(liste)
     if not native.is_dir():
         return 0, total
-    presents = sum(1 for v in liste["arcs"].values() for e in v if (native / e[2]).is_file())
+    base = str(native) + os.sep
+    presents = sum(1 for v in liste["arcs"].values() for e in v if os.path.isfile(base + e[2]))
     return presents, total
 
 

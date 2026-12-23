@@ -78,7 +78,8 @@ tempi o strategie.
 | 164 posizioni: munizioni (pistola, fucile e magnum), erbe verdi, rosse e blu, nastri, pugnali, granate accecanti, pistola di autodifesa, spray e kit di pronto soccorso | — |
 | Opzioni **Chiavi casuali** e **Oggetti degli enigmi casuali**, **con logica**: la partita resta sempre completabile (una chiave non finisce mai dietro la porta che apre). Ogni oggetto si può spuntare o togliere; i 3 dischi MO uno per uno. Villa, cortile, residenza e laboratorio, enigmi compresi | Il campione d'ape e l'esca senza amo (l'enigma dell'acquario si blocca se vengono spostati) |
 | **Oggetti visibili a terra**: il nuovo oggetto appare nella stanza e nell'anteprima, anche gli oggetti lasciati cadere o rivelati durante la partita (collare del cane, stemmi della tomba), quelli ottenuti esaminando qualcosa (emblema del camino, amo) e quelli presi durante una breve scena; opzione **Baule iniziale casuale** (anche in *Ancora una volta*); opzione **Chiave dell'armadio fin dall'inizio** | — |
-| Opzione **Armi casuali**, scegliendo quali armi mescolare (pistola, fucile, fucile d'assalto, magnum; lanciagranate con Jill) e **Arma garantita all'inizio** (nell'inventario all'avvio, con le munizioni; con Jill sostituisce la pistola iniziale); opzione **Coltello iniziale casuale** (puoi iniziare senza armi!); veri modelli a terra per il coltello (con Jill il suo), la Samurai Edge e il lanciarazzi illimitati | Il lanciafiamme come arma normale, nemici casuali, porte casuali |
+| Opzione **Armi casuali**, scegliendo quali armi mescolare (pistola, fucile, fucile d'assalto, magnum; lanciagranate con Jill) e **Arma garantita all'inizio** (nell'inventario all'avvio, con le munizioni; con Jill sostituisce la pistola iniziale); opzione **Coltello iniziale casuale** (puoi iniziare senza armi!); veri modelli a terra per il coltello (con Jill il suo), la Samurai Edge e il lanciarazzi illimitati | Il lanciafiamme come arma normale, porte casuali |
+| **Nemici casuali** (alfa, app per PC su Windows e Linux): in una ventina di stanze i nemici comuni vengono sostituiti. Scelta delle famiglie, un cursore di frequenza per ogni nemico, numero di Tyrant e di Lisa Trevor; i boss e i nemici delle scene restano al loro posto. I file dei nemici vengono estratti dal tuo gioco con un clic | App Steam Deck, Archipelago |
 | **Borraccia**: borraccia casuale (sempre trovabile) e borraccia già piena (2 cariche) | — |
 | Scheda **Caos**, in due parti. **Divertimento**: **armi bonus** (Samurai Edge e lanciarazzi con munizioni illimitate, ognuna al posto di un oggetto a caso). **Pericoloso**: **capsula di carburante già piena** (esplode se corri, vieni colpito o spari!), oggetti importanti nella serra, **razzi di segnalazione ovunque**, **emblema dorato mescolato**, **lanciafiamme mescolato** (Chris: tienilo con te prima di raccogliere l'oggetto del corridoio del masso, la porta si chiude dietro di te), **pistola di autodifesa possibile all'inizio** (con l'arma garantita, la pistola di autodifesa, con un solo colpo, conta come arma iniziale: può uscire come qualsiasi arma, ma mai al posto del coltello; se non esce, può trovarsi ovunque, baule iniziale compreso), **solo il finale garantito** e **senza logica** (caos puro, la partita è quasi sempre bloccata); **zombi molto pericoloso (Forest)** (lo zombi bonus coperto di granate: sparargli = game over immediato; altrimenti rimosso, anche se hai sbloccato il bonus) | — |
 | Scheda **Indizi**: dove si trova ogni oggetto importante (zona, poi stanza esatta) e se ogni stanza nasconde qualcosa, ogni indizio nascosto fino al clic, con barra di ricerca. **Spoiler** con un codice colore per tipo di oggetto (chiavi, oggetti degli enigmi, armi, cure, munizioni, nastri, oggetti di difesa), munizioni delle armi scritte per esteso e inventario iniziale | — |
@@ -96,7 +97,7 @@ Il randomizer è già giocabile, ma c'è ancora molto in programma, più o meno 
 1. **[Archipelago](#archipelago-beta)** (beta): una vera partita con più giocatori e gli oggetti dati da
    una scena.
 2. **Il lanciafiamme** (solo Chris): provare in gioco l'opzione della scheda *Caos*.
-3. **Nemici casuali**: mescolare i nemici di ogni stanza.
+3. **Nemici casuali** (alfa): completare il rilevamento dei nemici, poi portarli nell'app Steam Deck e in Archipelago.
 4. **Porte casuali**: ogni porta porta a un'altra stanza.
 
 ## Archipelago (beta)
@@ -208,7 +209,7 @@ seed installato) e il pulsante **Avvia il gioco**.
   (installare, aggiornare, disinstallare; su Linux / Steam Deck, l'opzione di avvio da copiare in Steam) e il
   **seed installato**.
 - **Genera un seed** — si sblocca con la DLL installata. Una fila di schede in alto: *Personaggio e difficoltà*,
-  *Armi e baule*, *Chiavi e oggetti degli enigmi*, *Caos*, *Nemici* e *Porte* (queste due in
+  *Armi e baule*, *Chiavi e oggetti degli enigmi*, *Caos*, *Nemici* e *Porte* (quest'ultima in
   arrivo). Ogni opzione è una riga con il suo interruttore e una spiegazione, colorata secondo il rischio (grigio:
   info, ambra: attenzione, rosso: può rendere la partita impossibile); gli elenchi (armi, chiavi, oggetti degli
   enigmi…) si aprono sotto la loro opzione. Chris e Jill sono due grandi schede. In basso resta visibile il riquadro **Il tuo seed**: personaggio e difficoltà, numero di opzioni
@@ -252,8 +253,8 @@ nella cartella del gioco sostituendo i file.
 
 ## Aiuta il progetto
 
-Gli oggetti sono ora rilevati in tutte le difficoltà; in alcune mancano ancora i **nemici** (i nemici casuali sono in
-preparazione). Chiunque può aiutare giocando:
+Gli oggetti sono ora rilevati in tutte le difficoltà; in alcune mancano ancora i **nemici** (lì i nemici casuali sono
+provvisori). Chiunque può aiutare giocando:
 
 1. Aggiorna la DLL e rimuovi il seed installato (pagina **Home**), poi spunta la **modalità rilevamento** (pagina **Aiuta
    il progetto**). Oggetti, nemici e porte vengono rilevati insieme.
@@ -280,10 +281,10 @@ Vedi la [versione inglese](README.en.md#for-developers) (funzionamento, contenut
 ## Ringraziamenti
 
 - **Autore**: **Jojo / Michiyo** (Delage Jordan) — [profilo GitHub](https://github.com/Michiy0).
-- 🏅 **Grande beta tester**: **Nefer** (Quentin B) — beta test e gran parte del rilevamento degli oggetti · rilevamenti completi di Jill in Molto facile e Normale, e di Chris in Normale
-- **Test e rilevamento degli oggetti**: **Nico** (De Oliveira Gomes Nicolas) — «Number One Chris Fan» 👊 · rilevamenti completi di Chris e Jill in Esperto
+- 🏅 **Grande beta tester**: **Nefer** (Quentin B) — beta test e gran parte del rilevamento degli oggetti · rilevamenti completi di Jill in Molto facile e Normale, e di Chris in Normale · aiuto nel rilevamento dei nemici · molte idee per le funzioni e consigli sul design dell'app
+- 🏅 **Grande beta tester**: **Nico** (De Oliveira Gomes Nicolas) — «Number One Chris Fan» 👊 · rilevamenti completi di Chris e Jill in Esperto · aiuto nel rilevamento dei nemici · molte idee per le funzioni e consigli sul design dell'app · idea di Chris che spara con il lanciarazzi alla slitta di Natale
 - **Test e rilevamento degli oggetti**: **Arver** (Arnaud L.) · rilevamenti completi di Chris in Molto facile e Jill in Facile
-- **Logo**: **Bana Tarbiflette**
+- **Logo**: **Bana Tarbiflette** · idea del ballerino del tema Halloween
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nomi e collegamenti delle stanze, il salto delle porte della scheda *Qualità della vita*, un grande aiuto per i rilevamenti. La correzione del suono dell'ascensore del laboratorio viene dalla mod Door Skip di FluffyQuack.
 - **[Archipelago](https://archipelago.gg)**: il randomizer multigioco che permette di giocare in multimondo. **ARCtool** (FluffyQuack) è servito a esplorare gli archivi del gioco.
 - Ispirato ai randomizer della community (BioRand, il precedente randomizer di Benn Powell). I dati degli oggetti di Benn Powell sono stati confrontati con i nostri rilevamenti. Grazie a lui: scopri il suo gioco [DeadOS](https://store.steampowered.com/app/1590850/DeadOS/) su Steam.

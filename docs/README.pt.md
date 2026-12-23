@@ -77,7 +77,8 @@ estratégias.
 | 164 locais: munição (pistola, espingarda e magnum), ervas verdes, vermelhas e azuis, fitas, adagas, granadas de luz, pistola de autodefesa, sprays e kits de primeiros socorros | — |
 | Opções **Chaves aleatórias** e **Itens de enigma aleatórios**, **com lógica**: o jogo sempre pode ser terminado (uma chave nunca fica atrás da porta que abre). Cada item pode ser marcado ou desmarcado; os 3 discos MO um por um. Mansão, pátio, residência e laboratório, enigmas incluídos | O espécime de abelha e a isca sem anzol (o enigma do aquário trava se forem movidos) |
 | **Itens visíveis no chão**: o novo item aparece na sala e na prévia, inclusive itens largados ou revelados durante o jogo (coleira do cão, emblemas do túmulo), itens obtidos ao examinar algo (emblema da lareira, anzol) e itens pegos durante uma cena curta; opção **Baú inicial aleatório** (também em *Mais uma vez*); opção **Chave do armário desde o início** | — |
-| Opção **Armas aleatórias**, escolhendo quais armas misturar (pistola, espingarda, espingarda de assalto, magnum; lança-granadas com Jill) e **Arma garantida no início** (no inventário ao começar, com munição; com Jill, substitui a pistola inicial); opção **Faca inicial aleatória** (você pode começar sem arma!); modelos reais no chão para a faca (a própria faca com Jill), a Samurai Edge e o lança-foguetes ilimitados | O lança-chamas como arma comum, inimigos aleatórios, portas aleatórias |
+| Opção **Armas aleatórias**, escolhendo quais armas misturar (pistola, espingarda, espingarda de assalto, magnum; lança-granadas com Jill) e **Arma garantida no início** (no inventário ao começar, com munição; com Jill, substitui a pistola inicial); opção **Faca inicial aleatória** (você pode começar sem arma!); modelos reais no chão para a faca (a própria faca com Jill), a Samurai Edge e o lança-foguetes ilimitados | O lança-chamas como arma comum, portas aleatórias |
+| **Inimigos aleatórios** (alfa, aplicativo de PC no Windows e no Linux): em cerca de vinte salas, os inimigos comuns são substituídos. Escolha das famílias, um controle de frequência para cada inimigo, número de Tyrants e de Lisa Trevor; os chefes e os inimigos das cenas ficam no lugar. Os arquivos dos inimigos são extraídos do seu próprio jogo com um clique | Aplicativo do Steam Deck, Archipelago |
 | **Cantil**: cantil aleatório (sempre encontrável) e cantil já cheio (2 cargas) | — |
 | Aba **Caos**, em duas partes. **Diversão**: **armas bônus** (Samurai Edge e lança-foguetes com munição ilimitada, cada uma no lugar de um item aleatório). **Perigoso**: **cápsula de combustível já cheia** (explode se você correr, for atingido ou atirar!), itens importantes na estufa, **sinalizadores em qualquer lugar**, **emblema dourado embaralhado**, **lança-chamas embaralhado** (Chris: tenha-o consigo antes de pegar o item do corredor da rocha, a porta se fecha atrás de você), **pistola de autodefesa possível no início** (com a arma garantida, a pistola de autodefesa, de uma só bala, conta como arma inicial: pode sair como qualquer arma, mas nunca no lugar da faca; se não sair, pode estar em qualquer outro lugar, baú inicial incluído), **só o final garantido** e **sem lógica** (caos puro, o jogo quase sempre trava); **zumbi muito perigoso (Forest)** (o zumbi bônus coberto de granadas: atirar nele = game over imediato; senão é removido, mesmo com o bônus desbloqueado) | — |
 | Aba **Dicas**: onde está cada item importante (área, depois sala exata) e se cada sala esconde algo, cada dica oculta até o clique, com barra de busca. **Spoiler** com um código de cores por tipo de item (chaves, itens de enigma, armas, cura, munição, fitas, itens de defesa), munição das armas escrita por extenso e inventário inicial | — |
@@ -95,7 +96,7 @@ O randomizer já pode ser jogado, mas ainda há muito previsto, mais ou menos ne
 1. **[Archipelago](#archipelago-beta)** (beta): uma partida real com vários jogadores e os itens dados
    por uma cena.
 2. **O lança-chamas** (só Chris): testar no jogo a opção da aba *Caos*.
-3. **Inimigos aleatórios**: misturar os inimigos de cada sala.
+3. **Inimigos aleatórios** (alfa): terminar o levantamento dos inimigos e levá-los ao aplicativo do Steam Deck e ao Archipelago.
 4. **Portas aleatórias**: cada porta leva a outra sala.
 
 ## Archipelago (beta)
@@ -208,7 +209,7 @@ botão **Iniciar o jogo**.
   (instalar, atualizar, desinstalar; no Linux / Steam Deck, a opção de inicialização para copiar na Steam) e a
   **seed instalada**.
 - **Gerar uma semente** — liberada com a DLL instalada. Uma fileira de abas no topo: *Personagem e dificuldade*,
-  *Armas e baú*, *Chaves e itens de enigma*, *Caos*, *Inimigos* e *Portas* (estas duas em breve).
+  *Armas e baú*, *Chaves e itens de enigma*, *Caos*, *Inimigos* e *Portas* (esta última em breve).
   Cada opção é uma linha com seu interruptor e uma explicação, colorida conforme o risco (cinza: info, âmbar:
   cuidado, vermelho: pode tornar o jogo impossível); as listas (armas, chaves, itens de enigma…) se abrem sob sua
   opção. Chris e Jill são dois grandes cartões. Embaixo, o
@@ -253,7 +254,7 @@ substituindo os arquivos.
 ## Ajudar o projeto
 
 Os itens já foram levantados em todas as dificuldades; em algumas ainda faltam os **inimigos** (os inimigos
-aleatórios estão em preparação). Qualquer um pode ajudar jogando:
+aleatórios são provisórios nelas). Qualquer um pode ajudar jogando:
 
 1. Atualize a DLL e remova a seed instalada (página **Início**), depois marque o **modo levantamento** (página **Ajudar o
    projeto**). Itens, inimigos e portas são levantados ao mesmo tempo.
@@ -280,10 +281,10 @@ Veja a [versão em inglês](README.en.md#for-developers) (funcionamento, conteú
 ## Créditos
 
 - **Autor**: **Jojo / Michiyo** (Delage Jordan) — [perfil no GitHub](https://github.com/Michiy0).
-- 🏅 **Grande beta tester**: **Nefer** (Quentin B) — testes beta e boa parte do levantamento dos itens · levantamentos completos de Jill no Muito fácil e Normal, e de Chris no Normal
-- **Testes e levantamento dos itens**: **Nico** (De Oliveira Gomes Nicolas) — “Number One Chris Fan” 👊 · levantamentos completos de Chris e Jill no Especialista
+- 🏅 **Grande beta tester**: **Nefer** (Quentin B) — testes beta e boa parte do levantamento dos itens · levantamentos completos de Jill no Muito fácil e Normal, e de Chris no Normal · ajuda no levantamento dos inimigos · muitas ideias de funções e conselhos sobre o design do aplicativo
+- 🏅 **Grande beta tester**: **Nico** (De Oliveira Gomes Nicolas) — “Number One Chris Fan” 👊 · levantamentos completos de Chris e Jill no Especialista · ajuda no levantamento dos inimigos · muitas ideias de funções e conselhos sobre o design do aplicativo · ideia do Chris disparando o lança-foguetes no trenó de Natal
 - **Testes e levantamento dos itens**: **Arver** (Arnaud L.) · levantamentos completos de Chris no Muito fácil e Jill no Fácil
-- **Logotipo**: **Bana Tarbiflette**
+- **Logotipo**: **Bana Tarbiflette** · ideia do dançarino do tema Halloween
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nomes e conexões das salas, o pular portas da aba *Qualidade de vida*, uma grande ajuda nos levantamentos. A correção do som do elevador do laboratório vem do mod Door Skip de FluffyQuack.
 - **[Archipelago](https://archipelago.gg)**: o randomizer multijogos que permite jogar em multimundo. O **ARCtool** (FluffyQuack) serviu para explorar os arquivos do jogo.
 - Inspirado em randomizers da comunidade (BioRand, o antigo randomizer de Benn Powell). Os dados de itens de Benn Powell foram comparados com nossos levantamentos. Obrigado a ele: conheça o jogo dele, [DeadOS](https://store.steampowered.com/app/1590850/DeadOS/), na Steam.

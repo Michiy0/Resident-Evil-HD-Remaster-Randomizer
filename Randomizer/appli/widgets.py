@@ -693,6 +693,40 @@ class Barre(tk.Frame):
             pass
 
 
+class Volume(tk.Label):
+    """Petite barre de volume discrète (0 à 100) : cliquer, glisser ou flèches. La toucher rallume la musique."""
+    L, H = 84, 12
+
+    def __init__(self, parent, valeur, commande, rallumer):
+        super().__init__(parent, bg=parent["bg"], borderwidth=0, padx=0, pady=4, cursor="hand2", takefocus=1)
+        self.n, self.commande, self.rallumer, self._actif = valeur, commande, rallumer, False
+        self.bind("<Button-1>", self._glisser)
+        self.bind("<B1-Motion>", self._glisser)
+        self.bind("<ButtonRelease-1>", lambda _: self.commande(self.n))
+        for touche, pas in (("Left", -5), ("Down", -5), ("Right", 5), ("Up", 5)):
+            self.bind(f"<{touche}>", lambda _, p=pas: self._mettre(self.n + p, True))
+        self.peindre()
+
+    def _glisser(self, e):
+        self.focus_set()
+        self._mettre(round((e.x - self.H / 2) / (self.L - self.H) * 100), False)
+
+    def _mettre(self, n, garder):
+        self.n = min(max(n, 0), 100)
+        self.rallumer()
+        self.commande(self.n, garder)                    # écrit sur le disque seulement au relâchement
+        self.peindre()
+
+    def actif(self, oui):
+        self._actif = oui
+        self.peindre()
+
+    def peindre(self):
+        self.configure(image=_glissiere(self.L, self.H, self["bg"], C["doux"] if self._actif else C["survol"],
+                                        C["survol"], C["texte"] if self._actif else C["grise"],
+                                        self.H / 2 + (self.L - self.H) * self.n / 100))
+
+
 class Case(tk.Label):
     """Petite case à cocher (sous-listes : armes, clés, objets d'énigme)."""
 
@@ -776,11 +810,18 @@ class Infobulle:
     def __init__(self, widget, P, texte, cote="dessous"):
         self.widget, self.P, self.texte, self.bulle, self.cote = widget, P, texte, None, cote
         widget.bind("<Enter>", self.montrer, add="+")
-        widget.bind("<Leave>", self.cacher, add="+")
+        # bouton retiré ou refait sous la souris (thème, effet, langue, page) : pas de « Leave », la bulle restait affichée
+        for evenement in ("<Leave>", "<Unmap>", "<Destroy>"):
+            widget.bind(evenement, self.cacher, add="+")
+
+    _ouverte = None                                 # une seule bulle à la fois dans toute l'appli
 
     def montrer(self, _=None):
         if self.bulle or not self.texte:
             return
+        if Infobulle._ouverte:
+            Infobulle._ouverte.cacher()
+        Infobulle._ouverte = self
         f = self.widget.winfo_toplevel()
         self.bulle = tk.Label(f, text=self.texte, bg=C["survol"], fg=C["texte"], padx=10, pady=6, font=self.P(9),
                               justify="left", wraplength=360)
@@ -796,9 +837,14 @@ class Infobulle:
         self.bulle.place(x=x, y=y)
 
     def cacher(self, _=None):
-        if self.bulle:
-            self.bulle.destroy()
-            self.bulle = None
+        bulle, self.bulle = self.bulle, None
+        if Infobulle._ouverte is self:
+            Infobulle._ouverte = None
+        if bulle:
+            try:
+                bulle.destroy()
+            except tk.TclError:                     # l'appli se ferme
+                pass
 
 
 def journal(parent, P, hauteur=6):

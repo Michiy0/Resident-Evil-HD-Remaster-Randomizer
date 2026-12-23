@@ -64,6 +64,7 @@ FICHIERS = {
     "Randomizer/lancer.pyw": "Randomizer/lancer.pyw",
     "Randomizer/appli/__init__.py": "Randomizer/appli/__init__.py",
     "Randomizer/appli/credits_donnees.py": "Randomizer/appli/credits_donnees.py",
+    "Randomizer/appli/musique.py": "Randomizer/appli/musique.py",
     "Randomizer/appli/decor.py": "Randomizer/appli/decor.py",   # thèmes (oubli de la 0.9.11 : l'appli plantait)
     "Randomizer/appli/fenetre.py": "Randomizer/appli/fenetre.py",
     "Randomizer/appli/i18n.py": "Randomizer/appli/i18n.py",
@@ -166,6 +167,17 @@ FICHIERS = {
     "Randomizer/logo_credits_2.png": "Randomizer/logo_credits_2.png",
     "Randomizer/icone_2.png": "Randomizer/icone_2.png",
     "Randomizer/icone_2.ico": "Randomizer/icone_2.ico",
+    "Randomizer/avatar_nico.png": "Randomizer/avatar_nico.png",
+    "Randomizer/avatar_nefer.png": "Randomizer/avatar_nefer.png",
+    "Randomizer/avatar_arver.png": "Randomizer/avatar_arver.png",
+    "Randomizer/avatar_bana.png": "Randomizer/avatar_bana.png",
+    "Randomizer/avatar_jojo.png": "Randomizer/avatar_jojo.png",
+    "Randomizer/avatar_jojo_anime.png": "Randomizer/avatar_jojo_anime.png",
+    "Randomizer/nico_1.wav": "Randomizer/nico_1.wav",
+    "Randomizer/nico_2.wav": "Randomizer/nico_2.wav",
+    "Randomizer/musique_aucun.ogg": "Randomizer/musique_aucun.ogg",
+    "Randomizer/musique_halloween.ogg": "Randomizer/musique_halloween.ogg",
+    "Randomizer/musique_noel.ogg": "Randomizer/musique_noel.ogg",
 }
 ONGLETS_RETIRES = ["Vocabulaire Benn", "Portes"]   # Portes : reprend la table du trainer de Benn (18/12/2026)
 

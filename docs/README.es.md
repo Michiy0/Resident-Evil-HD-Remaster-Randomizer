@@ -78,7 +78,8 @@ tiempos o estrategias.
 | 164 ubicaciones: munición (pistola, escopeta y magnum), hierbas verdes, rojas y azules, cintas, puñales, granadas cegadoras, pistola de autodefensa, sprays y botiquines | — |
 | Opciones **Llaves aleatorias** y **Objetos de puzle aleatorios**, **con lógica**: la partida siempre se puede terminar (una llave nunca acaba detrás de la puerta que abre). Cada objeto se puede marcar o desmarcar; los 3 discos MO uno a uno. Mansión, patio, residencia y laboratorio, puzles incluidos | El espécimen de abeja y el señuelo sin anzuelo (el puzle del acuario se bloquea si se mueven) |
 | **Objetos visibles en el suelo**: el nuevo objeto aparece en la sala y en la vista previa, también los objetos que caen o aparecen durante la partida (collar del perro, emblemas de la tumba), los que se obtienen al examinar algo (emblema de la chimenea, anzuelo) y los que se toman en una breve escena; opción **Baúl inicial aleatorio** (también en *Una vez más*); opción **Llave del armario desde el inicio** | — |
-| Opción **Armas aleatorias**, eligiendo qué armas mezclar (pistola, escopeta, escopeta de asalto, magnum; lanzagranadas con Jill) y **Arma garantizada al inicio** (en el inventario al empezar, con su munición; con Jill sustituye la pistola inicial); opción **Cuchillo inicial aleatorio** (¡puedes empezar sin arma!); modelos reales en el suelo para el cuchillo (el suyo propio con Jill), la Samurai Edge y el lanzacohetes ilimitados | El lanzallamas como arma normal, enemigos aleatorios, puertas aleatorias |
+| Opción **Armas aleatorias**, eligiendo qué armas mezclar (pistola, escopeta, escopeta de asalto, magnum; lanzagranadas con Jill) y **Arma garantizada al inicio** (en el inventario al empezar, con su munición; con Jill sustituye la pistola inicial); opción **Cuchillo inicial aleatorio** (¡puedes empezar sin arma!); modelos reales en el suelo para el cuchillo (el suyo propio con Jill), la Samurai Edge y el lanzacohetes ilimitados | El lanzallamas como arma normal, puertas aleatorias |
+| **Enemigos aleatorios** (alfa, aplicación de PC en Windows y Linux): en unas veinte salas se sustituyen los enemigos normales. Elección de familias, un control de frecuencia por enemigo, número de Tyrants y de Lisa Trevor; los jefes y los enemigos de las escenas se quedan en su sitio. Los archivos de los enemigos se extraen de tu propio juego con un clic | Aplicación de Steam Deck, Archipelago |
 | **Cantimplora**: cantimplora aleatoria (siempre se encuentra) y cantimplora ya llena (2 cargas) | — |
 | Pestaña **Caos**, en dos partes. **Diversión**: **armas extra** (Samurai Edge y lanzacohetes con munición ilimitada, cada una en lugar de un objeto al azar). **Peligroso**: **cápsula de combustible ya llena** (¡explota si corres, te golpean o disparas!), objetos importantes en el invernadero, **bengalas en cualquier lugar**, **emblema dorado mezclado**, **lanzallamas mezclado** (Chris: llévalo encima antes de recoger el objeto del pasillo de la roca, la puerta se cierra detrás de ti), **pistola de autodefensa posible al inicio** (con el arma garantizada, la pistola de autodefensa, de una sola bala, cuenta como arma inicial: puede salir como cualquier arma, pero nunca en lugar del cuchillo; si no sale, puede estar en cualquier otro sitio, baúl inicial incluido), **solo el final garantizado** y **sin lógica** (caos puro, la partida casi siempre se bloquea); **zombi muy peligroso (Forest)** (el zombi extra cubierto de granadas: dispararle = game over inmediato; si no, se retira, aunque hayas desbloqueado el extra) | — |
 | Pestaña **Pistas**: dónde está cada objeto importante (zona, luego sala exacta) y si cada sala esconde algo, cada pista oculta hasta el clic, con barra de búsqueda. **Spoiler** con un código de colores por tipo de objeto (llaves, objetos de puzle, armas, curación, munición, cintas, objetos de defensa), munición de las armas escrita con todas las letras e inventario inicial | — |
@@ -96,7 +97,7 @@ El randomizer ya se puede jugar, pero aún hay mucho previsto, más o menos en e
 1. **[Archipelago](#archipelago-beta)** (beta): una partida real con varios jugadores y los objetos que da
    una escena.
 2. **El lanzallamas** (solo Chris): probar en el juego la opción de la pestaña *Caos*.
-3. **Enemigos aleatorios**: mezclar los enemigos de cada sala.
+3. **Enemigos aleatorios** (alfa): terminar el registro de enemigos y llevarlos a la aplicación de Steam Deck y a Archipelago.
 4. **Puertas aleatorias**: cada puerta lleva a otra sala.
 
 ## Archipelago (beta)
@@ -210,8 +211,8 @@ instalada) y el botón **Iniciar el juego**.
   (instalar, actualizar, desinstalar; en Linux / Steam Deck, la opción de lanzamiento para copiar en Steam) y la
   **seed instalada**.
 - **Generar una semilla** — se desbloquea con la DLL instalada. Una fila de pestañas arriba: *Personaje y
-  dificultad*, *Armas y baúl*, *Llaves y objetos de puzle*, *Caos*, *Enemigos* y *Puertas* (estas
-  dos, próximamente). Cada opción es una línea con su interruptor y una explicación, coloreada según el riesgo
+  dificultad*, *Armas y baúl*, *Llaves y objetos de puzle*, *Caos*, *Enemigos* y *Puertas* (esta
+  última, próximamente). Cada opción es una línea con su interruptor y una explicación, coloreada según el riesgo
   (gris: info, ámbar: cuidado, rojo: puede hacer la partida imposible); las listas (armas, llaves, objetos de
   puzle…) se despliegan bajo su opción. Chris y Jill son dos grandes tarjetas. Abajo, el recuadro **Tu seed** sigue visible: personaje y dificultad, número de opciones
   activas, **preajustes** (Descubrimiento, Clásico, Caos, o los tuyos, guardados con un nombre), la semilla (el dado
@@ -254,7 +255,7 @@ del juego y reemplaza los archivos.
 ## Ayudar al proyecto
 
 Los objetos ya están registrados en todas las dificultades; en algunas faltan los **enemigos** (los enemigos
-aleatorios están en preparación). Cualquiera puede ayudar jugando:
+aleatorios son provisionales en ellas). Cualquiera puede ayudar jugando:
 
 1. Actualiza la DLL y borra la seed instalada (página **Inicio**), luego marca el **modo registro** (página **Ayudar al
    proyecto**). Los objetos, los enemigos y las puertas se registran a la vez.
@@ -281,10 +282,10 @@ Ver la [versión en inglés](README.en.md#for-developers) (funcionamiento, conte
 ## Créditos
 
 - **Autor**: **Jojo / Michiyo** (Delage Jordan) — [perfil de GitHub](https://github.com/Michiy0).
-- 🏅 **Gran beta tester**: **Nefer** (Quentin B) — pruebas beta y gran parte del registro de objetos · registro completo de Jill en Muy fácil y Normal, y de Chris en Normal
-- **Pruebas y registro de objetos**: **Nico** (De Oliveira Gomes Nicolas) — «Number One Chris Fan» 👊 · registro completo de Chris y Jill en Experto
+- 🏅 **Gran beta tester**: **Nefer** (Quentin B) — pruebas beta y gran parte del registro de objetos · registro completo de Jill en Muy fácil y Normal, y de Chris en Normal · ayuda con el registro de enemigos · muchas ideas de funciones y consejos sobre el diseño de la aplicación
+- 🏅 **Gran beta tester**: **Nico** (De Oliveira Gomes Nicolas) — «Number One Chris Fan» 👊 · registro completo de Chris y Jill en Experto · ayuda con el registro de enemigos · muchas ideas de funciones y consejos sobre el diseño de la aplicación · idea de Chris disparando el lanzacohetes al trineo de Navidad
 - **Pruebas y registro de objetos**: **Arver** (Arnaud L.) · registro completo de Chris en Muy fácil y Jill en Fácil
-- **Logotipo**: **Bana Tarbiflette**
+- **Logotipo**: **Bana Tarbiflette** · idea del bailarín del tema Halloween
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nombres y conexiones de las salas, el salto de puertas de la pestaña *Calidad de vida*, gran ayuda para los registros. La corrección del sonido del ascensor del laboratorio viene del mod Door Skip de FluffyQuack.
 - **[Archipelago](https://archipelago.gg)**: el randomizer multijuego que permite jugar en multimundo. **ARCtool** (FluffyQuack) sirvió para explorar los archivos del juego.
 - Inspirado en randomizers de la comunidad (BioRand, el antiguo randomizer de Benn Powell). Los datos de objetos de Benn Powell se compararon con nuestros registros. Gracias a él: descubre su juego [DeadOS](https://store.steampowered.com/app/1590850/DeadOS/) en Steam.

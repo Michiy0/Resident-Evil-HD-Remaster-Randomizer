@@ -33,6 +33,7 @@ class Application(tk.Tk):
                 pass
         super().__init__()
         self.withdraw()
+        sys.setswitchinterval(.001)                  # l'interface reprend vite la main sur les fils de calcul
         from .version import PROTOTYPE
         self.title(f"{systeme.NOM_APPLI} v{systeme.VERSION}" + (" — prototype" if PROTOTYPE else ""))
         l, h = self.winfo_screenwidth(), self.winfo_screenheight()
@@ -68,8 +69,12 @@ class Application(tk.Tk):
         self.resultat_maj = None
         self.versions_test = tk.BooleanVar(self, self.prefs.get("versions_test") == "1")
         self.pages, self.page = {}, None
+        self.neige = None
+        from .musique import Musique
+        self.musique = Musique(self)                 # coupée de base (Jojo, 23/12/2026)
         self.construire()
         self.after(30, self._lire_file)
+        self.after(1200, self.musique.actualiser)
 
         # tout ce qui est lent part dans des fils
         self.executer(self._charger_metier, self._metier_pret)
@@ -169,6 +174,14 @@ class Application(tk.Tk):
         for f in self.en_attente_gen:
             f()
         self.en_attente_gen.clear()
+        self.after(1500, self._precharger)
+
+    def _precharger(self):
+        """« Générer », la plus grosse page (0,4 s), est construite d'avance, sans l'afficher."""
+        if self.gen and "generer" not in self.pages and not self._bloquee("generer"):
+            from . import pages
+            self.pages["generer"] = pages.creer("generer", self.zone, self)
+            self.pages["generer"].etat_change(self.etat)
 
     def actualiser_etat(self):
         """Relit l'état du jeu (dans un fil : le SHA-256 de bhd.exe ne bloque jamais l'interface)."""
@@ -195,19 +208,16 @@ class Application(tk.Tk):
     # ------------------------------------------------------------------ construction
     def construire(self):
         self.racine = tk.Frame(self, bg=C["fond"])
-        self.racine.pack(fill="both", expand=True)
+        self.racine.place(relwidth=1, relheight=1)
+        self.racine.lower()                          # changement de thème : préparée derrière l'ancienne
         self.construire_rail()
         principal = tk.Frame(self.racine, bg=C["fond"])
         principal.pack(side="left", fill="both", expand=True)
         if self.theme != "aucun":                    # guirlande (Noël : ampoules ; Halloween : citrouilles)
             from .decor import Guirlande
             Guirlande(principal, self.theme).pack(fill="x")
-        # neige (Noël) ou gouttes de sang (Halloween) sur toute la fenêtre (Windows : fenêtre transparente posée dessus) ; refaite à chaque reconstruction
-        if getattr(self, "neige", None):
-            self.neige.fermer()
-            self.neige = None
-        if self._effet_possible() and self._effet_actif() and systeme.SOUS_WINDOWS and not systeme.SOUS_WINE:
-            self.after(400, self._lancer_neige)
+        # neige (Noël) ou gouttes de sang (Halloween) sur toute la fenêtre (Windows : fenêtre transparente posée dessus)
+        self._regler_neige()
         self.construire_entete(principal)
         self.zone = tk.Frame(principal, bg=C["fond"])
         self.zone.pack(fill="both", expand=True, padx=32, pady=(0, 24))
@@ -412,6 +422,7 @@ class Application(tk.Tk):
         if PROTOTYPE:
             tk.Label(pied, text="PROTOTYPE", font=P(8, "bold"), fg=C["ambre"], bg=C["ambre_fond"], padx=6).pack(
                 side="right")
+        self._construire_musique(pied, case)
         if systeme.SOUS_LINUX:
             Bouton(bas, P, self.t("quitter"), self.destroy, genre="danger").pack(fill="x", pady=(10, 0))
         self._afficher_maj()
@@ -427,6 +438,41 @@ class Application(tk.Tk):
         else:                                        # sans thème : le duel survivant / zombie (Jojo, 17/12/2026)
             from .decor import Duel
             Duel(rail).pack(fill="both", expand=True, pady=(0, 8))
+
+    # ------------------------------------------------------------------ musique de fond (Jojo, 23/12/2026)
+    def _construire_musique(self, pied, case):
+        """Haut-parleur (activer / couper) et petite barre de volume, sous Ko-fi ; barre repliée : le haut-parleur."""
+        from . import musique
+        from .widgets import Volume
+        if not musique.possible():
+            return
+        P, m = self.P, self.musique
+        volume = Volume(pied, m.volume(), m.regler_volume, lambda: m.active() or basculer())
+        volume.pack(side="right")
+        hp = tk.Label(pied, font=P.icone(11), bg=C["rail"], cursor="hand2", width=2)
+        hp.pack(side="right", padx=(0, 4))
+        cadre, hp_reduit = case("", C["doux"], lambda: basculer())
+        bulles = [Infobulle(hp, P, ""), Infobulle(hp_reduit, P, "", cote="droite")]
+        Infobulle(volume, P, self.t("musique_volume"))
+
+        def peindre():
+            oui = m.active()
+            for l in (hp, hp_reduit):
+                l.configure(text=icone(P, "son" if oui else "muet"), fg=C["doux"] if oui else C["discret"])
+            for b in bulles:
+                b.texte = self.t("musique_couper" if oui else "musique_activer")
+            volume.actif(oui)
+
+        def basculer():
+            m.activer(not m.active())
+            peindre()
+        hp.bind("<ButtonRelease-1>", lambda _: basculer())
+        peindre()
+
+    def destroy(self):
+        if getattr(self, "musique", None):
+            self.musique.fermer()
+        super().destroy()
 
     # ------------------------------------------------------------------ thèmes de saison (Jojo, 16-17/12/2026)
     def _theme_effectif(self):
@@ -455,10 +501,27 @@ class Application(tk.Tk):
         if oui == self._effet_actif():
             return
         self.prefs.set(f"effet_{self.theme}", "1" if oui else "0")
-        self._reconstruire()
+        if not systeme.SOUS_WINDOWS or systeme.SOUS_WINE:
+            self._reconstruire()                     # neige dans la barre latérale : elle remplace le traîneau
+            return
+        self._regler_neige()                         # seulement l'effet et ses deux boutons : rien d'autre ne change
+        for w in self.rail_themes.winfo_children():
+            w.destroy()
+        self._remplir_themes(self.rail_themes)
+        self.update_idletasks()
+
+    def _regler_neige(self):
+        """Neige ou sang sur toute la fenêtre (Windows) : garde l'effet en cours s'il est bon, sinon le coupe ou le lance."""
+        voulu = self._effet_possible() and self._effet_actif() and systeme.SOUS_WINDOWS and not systeme.SOUS_WINE
+        neige = getattr(self, "neige", None)
+        if neige and not (voulu and neige.actif and neige.sang == (self.theme == "halloween")):
+            neige.fermer()
+            self.neige = None
+        if voulu and not self.neige:
+            self.after(90, self._lancer_neige)
 
     def _lancer_neige(self):
-        if not self._effet_possible() or not self._effet_actif() or getattr(self, "neige", None):
+        if not self._effet_possible() or not self._effet_actif() or self.neige:
             return
         try:
             from .decor import NeigeFenetre
@@ -544,16 +607,36 @@ class Application(tk.Tk):
         theme.appliquer_palette(nom)
         theme.appliquer(self, self.P)
         self._reconstruire()
+        self.musique.actualiser()                # chaque thème a sa musique
 
     def _reconstruire(self):
-        page = self.page
-        self.racine.destroy()                    # comme un changement de langue : les choix vivent dans le modèle
-        self.pages, self.page = {}, None
-        self.construire()
-        self._peindre_entete()
-        self._afficher_maj()
-        self.afficher(page)
-        theme.barre_titre_sombre(self)           # barre de titre à la couleur du nouveau thème
+        """Refait toute l'interface (thème ou langue) sans clignotement : la nouvelle est préparée derrière l'ancienne,
+        sous une photo de la fenêtre, puis tout apparaît d'un coup."""
+        page, ancienne = self.page, self.racine      # les choix vivent dans le modèle : rien n'est perdu
+        cliche = self._cliche()
+        try:
+            self.pages, self.page = {}, None
+            self.construire()
+            self._peindre_entete()
+            self._afficher_maj()
+            self.afficher(page)
+            self.update_idletasks()
+        finally:
+            ancienne.destroy()
+            self.update_idletasks()
+            if cliche:
+                self.after(70, cliche.retirer)
+        self.after(1500, self._precharger)
+        theme.barre_titre_sombre(self)               # barre de titre à la couleur du nouveau thème
+
+    def _cliche(self):
+        if not systeme.SOUS_WINDOWS or systeme.SOUS_WINE or not self.winfo_viewable() or self.state() == "iconic":
+            return None
+        try:
+            from .decor import Cliche
+            return Cliche(self)
+        except Exception:
+            return None                              # au pire, l'interface se redessine sous les yeux
 
     def basculer_rail(self):
         self.prefs.set("rail_reduit", "0" if self.prefs.get("rail_reduit") == "1" else "1")
@@ -750,6 +833,7 @@ class Application(tk.Tk):
             self.puce_seed.regler(i18n.sans_pastille(t("badge_seed", graine=e.seed[0], armes="")), "ok")
         else:
             self.puce_seed.regler(i18n.sans_pastille(t("badge_aucune_seed")), "neutre")
+        self.musique.en_pause(bool(e.tourne))            # silence pendant le jeu
         if e.tourne:
             self.bouton_jouer.texte(self.t("jeu_tourne"))
             self.bouton_jouer.actif(False)
@@ -774,13 +858,7 @@ class Application(tk.Tk):
         self.preference_langue, self.langue = preference, code
         self.P = theme.Polices(code)
         theme.appliquer(self, self.P)
-        page = self.page
-        self.racine.destroy()                    # les choix vivent dans le modèle : rien n'est perdu
-        self.pages, self.page = {}, None
-        self.construire()
-        self._peindre_entete()
-        self._afficher_maj()
-        self.afficher(page)
+        self._reconstruire()
 
     # ------------------------------------------------------------------ jeu
     def lancer_jeu(self):
