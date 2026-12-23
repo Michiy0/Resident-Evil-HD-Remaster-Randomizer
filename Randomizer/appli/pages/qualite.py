@@ -1,5 +1,6 @@
 """Qualité de vie : réglages d'affichage du jeu (config.ini) et confort en jeu (randomizer.ini), en lignes de
 réglages. La recherche de config.ini et la liste des modes d'écran se font dans un fil (relue à chaque visite)."""
+import sys
 import tkinter as tk
 from tkinter import ttk
 
@@ -97,18 +98,40 @@ class Qualite(Page):
         self.etat_confort = Texte(confort.corps, P, t("qdv_note_confort"), fg=C["discret"], taille=9)
         self.etat_confort.pack(fill="x", pady=(6, 0))
 
+        # Discord : sous les deux tuiles, les deux réglages côte à côte (la page tient sans défiler)
+        self.carte_discord = Carte(c, P, t("carte_discord"))
+        self.carte_discord.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(12, 0))
+        self.carte_discord.corps.columnconfigure((0, 1), weight=1, uniform="discord")
+        for i, (option, cle, note) in enumerate((("Discord", "discord_activer", "discord_note"),
+                                                 ("DiscordSeed", "discord_seed", "discord_note_seed"))):
+            l = tk.Frame(self.carte_discord.corps, bg=C["panneau"])
+            l.grid(row=0, column=i, sticky="new", padx=(0, 16) if i == 0 else (16, 0))
+            var = tk.BooleanVar(self)
+            Interrupteur(l, var).pack(side="right", anchor="n", padx=(16, 0))
+            txt = tk.Frame(l, bg=C["panneau"])
+            txt.pack(side="left", fill="x", expand=True)
+            tk.Label(txt, text=t(cle), font=P(10, "bold"), fg=C["texte"], bg=C["panneau"], anchor="w").pack(fill="x")
+            texte = t(note)
+            if option == "Discord" and not sys.platform.startswith("win"):
+                texte += " " + t("discord_note_linux")
+            Texte(txt, P, texte, taille=9).pack(fill="x")
+            var.trace_add("write", lambda *_, o=option: self.basculer(o))
+            self.options[option] = var
+
         # options de test (cachées)
         self.carte_dev = Carte(c, P, t("dev_titre"), ton="alerte")       # sous les deux tuiles, toute la largeur (Jojo)
-        l = tk.Frame(self.carte_dev.corps, bg=C["panneau"])
-        l.pack(fill="x", pady=7)
-        var = tk.BooleanVar(self)
-        Interrupteur(l, var).pack(side="right", anchor="n", padx=(16, 0))
-        txt = tk.Frame(l, bg=C["panneau"])
-        txt.pack(side="left", fill="x", expand=True)
-        tk.Label(txt, text=t("dev_malle"), font=P(10, "bold"), fg=C["texte"], bg=C["panneau"], anchor="w").pack(fill="x")
-        Texte(txt, P, t("dev_note_malle"), fg=C["discret"], taille=9).pack(fill="x")
-        var.trace_add("write", lambda *_: self.basculer("MalleDev"))
-        self.options["MalleDev"] = var
+        for option, cle, note in (("MalleDev", "dev_malle", "dev_note_malle"),
+                                  ("NomPiece", "dev_piece", "dev_note_piece")):
+            l = tk.Frame(self.carte_dev.corps, bg=C["panneau"])
+            l.pack(fill="x", pady=7)
+            var = tk.BooleanVar(self)
+            Interrupteur(l, var).pack(side="right", anchor="n", padx=(16, 0))
+            txt = tk.Frame(l, bg=C["panneau"])
+            txt.pack(side="left", fill="x", expand=True)
+            tk.Label(txt, text=t(cle), font=P(10, "bold"), fg=C["texte"], bg=C["panneau"], anchor="w").pack(fill="x")
+            Texte(txt, P, t(note), fg=C["discret"], taille=9).pack(fill="x")
+            var.trace_add("write", lambda *_, o=option: self.basculer(o))
+            self.options[option] = var
         Texte(self.carte_dev.corps, P, t("dev_note"), fg=C["ambre"], taille=9).pack(fill="x", pady=(6, 0))
         self.afficher_mode_dev()
         self._chargement = False
@@ -127,7 +150,7 @@ class Qualite(Page):
     def afficher_mode_dev(self):
         if self.app.prefs.get("mode_dev") == "1":
             if not self.carte_dev.winfo_manager():
-                self.carte_dev.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(12, 0))
+                self.carte_dev.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(12, 0))
         else:
             self.carte_dev.grid_forget()
 
@@ -146,7 +169,8 @@ class Qualite(Page):
         dossier = self.app.dossier_jeu.get()
         self._chargement = True
         for option, var in self.options.items():
-            var.set(bool(dossier) and systeme.lire_ini(dossier, option) == "1")
+            valeur = systeme.lire_ini(dossier, option) if dossier else None
+            var.set(valeur != "0" if option == "Discord" else valeur == "1")
         self._chargement = False
         actif = self.chemin is not None
         for w in (self.choix_res, self.choix_freq):
@@ -221,7 +245,10 @@ class Qualite(Page):
         try:
             if not dossier:
                 raise FileNotFoundError(self.t("qdv_pas_de_jeu"))
-            systeme.ecrire_ini(dossier, option, "1" if voulu else None)
+            if option == "Discord":                         # active par défaut : on n'écrit que le refus
+                systeme.ecrire_ini(dossier, option, None if voulu else "0")
+            else:
+                systeme.ecrire_ini(dossier, option, "1" if voulu else None)
         except systeme.JeuLance:
             self._annuler(var, voulu, self.t("qdv_jeu_lance_option"))
             return

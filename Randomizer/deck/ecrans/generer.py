@@ -175,7 +175,7 @@ class Generer(Page):
 
     def _pret(self, gen):
         self.gen = gen
-        self.m = ch.Modele(None, gen)
+        self.m = ch.Modele(None, gen, deck=True)
         self._remplir()
 
     # ------------------------------------------------------------------ éléments
@@ -233,7 +233,7 @@ class Generer(Page):
 
     def _option(self, o):
         m, t = self.m, self.appli.t
-        a_venir = o.a_venir or o.fichiers_ennemis   # pas encore d'extraction des fichiers des ennemis ici
+        a_venir = m.a_venir(o) or o.fichiers_ennemis   # pas encore d'extraction des fichiers des ennemis ici
         note = (lambda: t("note_arme_depart_jill" if m.personnage.get() == "Jill" else "note_arme_depart")) \
             if o.var == "arme_depart" else ((lambda: t(o.note)) if o.note and not a_venir else None)
         texte = (lambda: t(o.texte) + (f"  · {t('a_venir')}" if a_venir else ""))

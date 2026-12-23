@@ -47,6 +47,8 @@ from textes import tr, Msg, rendre  # noqa: E402
 from noms_objets import nom_officiel  # noqa: E402
 import logique_cles  # noqa: E402
 import melange_ennemis  # noqa: E402
+import melange_portes  # noqa: E402
+import logique_portes  # noqa: E402
 
 FICHIER_PAR_DEFAUT = "donnees_randomizer_RE1.xlsx"
 
@@ -569,7 +571,7 @@ def remplir_capsule(resultat, emplacements):
 
 
 def melanger_cles(resultat, emplacements, graine, serre_dangereuse=False, ids=None, fin_garantie=False,
-                  personnage="Chris", avant=()):
+                  personnage="Chris", avant=(), essais=2000, sures=False):
     """Option « Clés aléatoires » (25/11/2026) : place les clés (logique_cles.IDS_CLES) pour que la partie reste
     finissable. emplacements : tous les emplacements relevés (ceux qui ne sont pas mélangés gardent leur objet et
     comptent pour la logique). Les clés ne vont que sur des emplacements mélangés, jamais sur les plantes de la serre
@@ -591,7 +593,9 @@ def melanger_cles(resultat, emplacements, graine, serre_dangereuse=False, ids=No
     fixes = set(interdits)                   # pas mélangés : leur objet reste (vieille clé décochée…)
     interdits |= {i for i, ((p, o), r) in enumerate(zip(emp, refs))
                   if emplacement_risque(p, o, serre_dangereuse, r["empreinte"] if r else None)}
-    if not logique_cles.placer_cles(emp, contenu, graine, interdits, ids=ids, fixes=fixes, avant=avant):
+    if not logique_cles.placer_cles(emp, contenu, graine, interdits, essais, ids=ids, fixes=fixes, avant=avant):
+        return False
+    if sures and not logique_cles.vieilles_sures(emp, contenu):        # sures : pas de placement de secours
         return False
     if fin_garantie:                     # « Pour les fous » : on ne garde que la fin atteignable
         logique_cles.liberer(emp, contenu, graine, interdits, ids, avant=avant)
@@ -599,6 +603,36 @@ def melanger_cles(resultat, emplacements, graine, serre_dangereuse=False, ids=No
         if r is not None:
             r["nouveau"] = {"id": ident, "quantite": qte}
     return True
+
+
+def cacher_cle_placard(resultat, graine):
+    """Portes aléatoires : la clé du placard prend la place d'un objet ordinaire ; la logique la déplace ensuite."""
+    candidats = [r for r in resultat if r["nouveau"]["id"] in IDS_LIBRES_DE_BASE - {68} and r["piece"] not in PIECES_SPECIALES]
+    candidats.sort(key=lambda r: (r["piece"], r["empreinte"]))
+    random.Random(graine ^ 0x11C).choice(candidats)["nouveau"] = {"id": ID_CLE_PLACARD, "quantite": 1}
+
+
+def placer_avec_portes(resultat, emplacements, graine, serre_dangereuse, ids, fin_garantie, personnage, avant, fiches,
+                       serrures, depart, cle_dans_malle, essais=20):
+    """Portes aléatoires : tire un mélange, puis place les clés dedans. Un mélange où les clés ne se placent pas bien est
+    remplacé par un autre, toujours le même pour une graine. Renvoie le mélange (logique_portes.carte) ou None."""
+    conditions = dict(logique_cles.CONDITIONS)
+    copie = [dict(r["nouveau"]) for r in resultat]
+    for k in range(essais):
+        try:
+            carte = logique_portes.carte(fiches, f"{graine}-{k}", personnage, serrures, depart)
+        except ValueError:
+            continue
+        logique_portes.installer(carte["paires"], carte["serrures"], carte["depart"], personnage, cle_dans_malle)
+        cle = (PIECE_LANCE_FLAMMES, ID_LANCE_FLAMMES)
+        if ID_LANCE_FLAMMES in ids and cle in conditions:       # option « lance-flammes aléatoire »
+            logique_cles.CONDITIONS[cle] = conditions[cle]
+        for r, nouveau in zip(resultat, copie):
+            r["nouveau"] = dict(nouveau)
+        if melanger_cles(resultat, emplacements, graine, serre_dangereuse, ids, fin_garantie, personnage, avant,
+                         essais=30, sures=True):
+            return carte
+    return None
 
 
 def nom_objet(ident, langue="fr"):
@@ -664,6 +698,30 @@ def categorie_objet(ident):
     return ""
 
 
+def resume_portes(carte, classeur):
+    """Portes d'une seed pour le fichier .json : {"depart": pièce ou "", "noms": {pièce: nom}, "liste": [[pièce, où
+    menait la porte, où elle mène, clé demandée ou 0]]}."""
+    noms = {str(r[0]).upper(): r[3] or "" for r in classeur["Pièces"].iter_rows(min_row=2, values_only=True) if r[0]}
+    liste = []
+    for i, (c, d) in enumerate(carte["paires"]):
+        cle = melange_portes.CLE_DE_SERRURE.get(carte["serrures"].get(i), 0)
+        for x, y in ((c, d), (d, c)):
+            liste.append([x[0][0].piece, x[0][0].vers, y[0][0].piece, cle])
+    pieces = {p for l in liste for p in l[:3]}
+    return {"depart": carte["arrivee"].vers if carte["arrivee"] else "", "noms": {p: noms.get(p, "") for p in sorted(pieces)},
+            "liste": sorted(liste)}
+
+
+def lignes_lua_portes(carte):
+    """Lignes de la seed lues par la DLL. Toute porte sans clé est ouverte (0) : verrous et portes d'événement du jeu
+    n'ont plus de sens une fois mélangés."""
+    a = carte["arrivee"]
+    lignes = [f"  commencer = {{ 0x{a.vers}, {a.camera}, {a.pos[0]:.2f}, {a.pos[1]:.2f}, {a.pos[2]:.2f}, {a.angle:.4f} }},"
+              ] if a else []
+    return lignes + ["  portes = {"] + melange_portes.lignes_seed(carte["paires"], 0, carte["internes"], carte["serrures"]) + [
+        "  },"]
+
+
 def inventaire_depart(sortie):
     """Objets de l'inventaire au début de la partie, dans l'ordre des cases : inventaire du personnage, cases changées
     par la seed (couteau aléatoire, arme garantie de Jill), puis l'arme garantie donnée à Chris."""
@@ -687,6 +745,11 @@ def resume_spoiler(sortie, langue="fr"):
     if "laisses" in sortie:                  # absent des seeds d'avant la v0.9.3
         lignes.append(tr("gen_compte", langue, n=len(sortie["remplacements"]), m=sortie["laisses"],
                          pistolet="" if armes else tr("gen_pistolet", langue)))
+    portes = sortie.get("portes")
+    if portes:
+        lignes.append(tr("gen_portes", langue, n=len(portes["liste"])))
+        if portes["depart"]:
+            lignes.append(tr("gen_depart_piece", langue, piece=f"{portes['noms'][portes['depart']]} ({portes['depart']})"))
     tirage = sortie.get("ennemis") or {}
     if "frequences" in tirage:               # réglages du joueur, utiles pour refaire la même seed
         noms, caches = {f: tr(cle, langue) for cle, f, _ in ENNEMIS_CHOIX}, tirage.get("caches", ())   # surprise : « ? »
@@ -713,7 +776,10 @@ def lignes_spoiler(sortie, langue="fr"):
             for r in sorted(sortie["remplacements"], key=lambda x: (x["piece"], x.get("case", 0)))] + [
         (piece, nom, ", ".join(tr(f"ennemi_{f}", langue) + (f" x{n}" if n > 1 else "") for f, n in avant.items()),
          " + ".join(tr(f"ennemi_{f}", langue) for f in apres.split("+")), "ennemi")
-        for piece, nom, avant, apres in melange_ennemis.resume_pieces(sortie.get("ennemis"))]
+        for piece, nom, avant, apres in melange_ennemis.resume_pieces(sortie.get("ennemis"))] + [
+        (piece, portes["noms"][piece], tr("spoiler_porte", langue, piece=f"{portes['noms'][avant]} ({avant})"),
+         f"{portes['noms'][apres]} ({apres})" + (f" [{nom_objet(cle, langue)}]" if cle else ""), "porte")
+        for portes in [sortie.get("portes")] if portes for piece, avant, apres, cle in portes["liste"]]
 
 
 # Indices (onglet « Indices », 27/11/2026, idée du joueur) : zones d'après le début du nom de la pièce
@@ -933,7 +999,8 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
              gourde_remplie=False, fusees_aleatoires=False, capsule_pleine=False, sans_logique=False, embleme_dore=False,
              fin_garantie=False, vieilles_choisies=None, bouteilles_aleatoires=False, bouteilles_avant_plante=False,
              lance_flammes_aleatoire=False, autodefense_depart=False, forest=False, passer_intro=False,
-             avancer=None, ennemis=None, ennemis_frequences=None, ennemis_nombres=None):
+             avancer=None, ennemis=None, ennemis_frequences=None, ennemis_nombres=None,
+             portes=False, portes_serrures=False, portes_depart=False, portes_placard=False):
     """Génère une seed et écrit ses fichiers. Partagé par la ligne de commande et l'application.
     Renvoie True si tout s'est bien passé. langue : langue des messages et du spoiler (textes.py).
     dire_spoiler : si donné, reçoit le contenu de la seed (dictionnaire du fichier .json, à afficher avec
@@ -973,6 +1040,11 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     dans la salle de la Plante 42 (40C). La seconde suffit (elle mélange aussi).
     ennemis : familles d'ennemis à mélanger (ENNEMIS_CHOIX ; None ou vide = ennemis d'origine), en ALPHA.
     ennemis_frequences : {famille: 0 à 100, None = au hasard} ; ennemis_nombres : {"lisa", "tyrant": 1 à 5, None = au hasard}.
+    portes (23/12/2026) : toutes les portes du jeu mélangées ensemble. Active aussi les clés et objets d'énigme aléatoires
+    (à leur place d'origine, presque aucun mélange n'est finissable), sauf avec sans_logique ; introduction passée.
+    portes_serrures / portes_depart / portes_placard : avec portes seulement, chacune à part : serrures à clé posées
+    n'importe où ; pièce de départ au hasard ; porte de la salle des costumes mélangée, sa clé cachée dans le jeu (ou dans
+    la malle avec cle_placard ou une_fois_de_plus).
     une_fois_de_plus : partie « Une fois de plus » (jeu déjà terminé) : le jeu met la clé du placard en case 1 de la
     malle, le contenu de départ est donc décalé d'une case (hypothèse du 22/11/2026, à confirmer en jeu)."""
     avancer = avancer or (lambda etape, fraction: None)   # suivi : (« lecture » | « melange » | « fin », 0 à 1)
@@ -984,6 +1056,21 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     if not Path(fichier).exists():
         dire(Msg("gen_donnees", fichier=fichier))
         return False
+    portes_serrures, portes_depart, portes_placard = (bool(portes and x) for x in (portes_serrures, portes_depart,
+                                                                                    portes_placard))
+    fiches = []
+    if portes:
+        classeur = load_workbook(fichier, read_only=True, data_only=True)
+        if not melange_portes.PORTES:
+            dire(Msg("gen_donnees", fichier="portes_jeu.py"))
+            return False
+        fiches = melange_portes.fiches_du_jeu(portes_placard)
+        passer_intro = True
+        if not sans_logique:
+            cles_aleatoires = enigmes_aleatoires = True
+            cles_choisies = enigmes_choisies = vieilles_choisies = None
+    # clé du placard cachée dans le jeu, sauf si elle attend déjà dans la malle
+    placard_cache = portes_placard and not (cle_placard or une_fois_de_plus)
     ids_armes = set(IDS_ARMES) if armes_choisies is None else set(armes_choisies) & IDS_ARMES
     armes_aleatoires = bool(armes_aleatoires and ids_armes)   # aucune arme cochée = option sans effet
     ids_libres = set(IDS_LIBRES_DE_BASE) | (ids_armes if armes_aleatoires else set())
@@ -1018,6 +1105,8 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     elif bouteilles_aleatoires:              # bouteilles vides : objets ordinaires
         ids_libres.add(logique_cles.ID_BOUTEILLE)
     ids_libres |= ids_logique
+    if placard_cache:
+        ids_logique.add(ID_CLE_PLACARD)
     if armes_bonus is True:
         armes_bonus = set(IDS_ARMES_BONUS)
     armes_bonus = set(armes_bonus or ()) & IDS_ARMES_BONUS
@@ -1063,8 +1152,20 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
                   else garantir_arme_depart(resultat, graine, armes_depart))
     # plantes de la serre (sauf option) et emplacements risqués (armes bonus : au dernier passage, plus bas)
     proteger_serre(resultat, graine, IDS_ARMES | IDS_ARMES_BONUS, serre_dangereuse)
-    if ids_logique and sans_logique:         # « Pour les fous » : au hasard, seulement hors des emplacements risqués
+    if placard_cache:
+        cacher_cle_placard(resultat, graine)
+    tirage_portes = None
+    if (ids_logique or portes) and sans_logique:         # « Pour les fous » : au hasard, seulement hors des emplacements risqués
         proteger_serre(resultat, graine, ids_logique, serre_dangereuse)
+        if portes:
+            tirage_portes = logique_portes.carte(fiches, graine, personnage, portes_serrures, portes_depart)
+    elif portes:
+        tirage_portes = placer_avec_portes(resultat, emplacements, graine, serre_dangereuse, ids_logique, fin_garantie,
+                                           personnage, avant, fiches, portes_serrures, portes_depart,
+                                           portes_placard and not placard_cache)
+        if tirage_portes is None:
+            dire(Msg("gen_cles_echec"))
+            return False
     elif ids_logique and not melanger_cles(resultat, emplacements, graine, serre_dangereuse, ids_logique,
                                            fin_garantie, personnage, avant):
         dire(Msg("gen_cles_echec"))          # en dernier : les clés gardent la place que la logique leur donne
@@ -1115,8 +1216,12 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
                                       "enigmes_aleatoires": bool(enigmes_aleatoires),
                                       "gourde_aleatoire": bool(gourde_aleatoire),
                                       "gourde_remplie": bool(gourde_remplie),
-                                      "objets_logique": sorted(ids_logique)},
+                                      "objets_logique": sorted(ids_logique),
+                                      **({"portes": True, "portes_serrures": portes_serrures,
+                                          "portes_depart": portes_depart, "portes_placard": portes_placard}
+                                         if portes else {})},
         **({"ennemis": tirage} if tirage else {}),
+        **({"portes": resume_portes(tirage_portes, classeur)} if portes else {}),
         "depart": depart,
         "remplacements": resultat,
         "laisses": len(emplacements) - len(resultat),
@@ -1140,13 +1245,14 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
            # personnage ([partie]+0x5110 : 0 Chris, 1 Jill) : la DLL (v0.9.8.5+) n'applique la seed qu'avec lui
            f"  perso = {1 if personnage == 'Jill' else 0},",
            # clé du placard dès le départ : la DLL (v0.9.7.3+) active aussi la porte de la salle des costumes
-           f"  placard = {1 if cle_placard and not une_fois_de_plus else 0},",
+           f"  placard = {1 if (cle_placard or portes_placard) and not une_fois_de_plus else 0},",
            # « Une fois de plus » : la DLL (v0.9.7.3+) retire les armes infinies et remet un départ normal
            f"  ufp = {1 if une_fois_de_plus else 0},",
            # zombie Forest (bonus One Dangerous Zombie) : retiré par la DLL sauf « forest = 1 » (18/12/2026)
            f"  forest = {1 if forest else 0},",
            # introduction passée (scènes marquées comme vues) : imposé par les portes aléatoires (18/12/2026)
-           *([ "  passer_intro = 1,"] if passer_intro else []),
+           *(["  passer_intro = 1,"] if passer_intro else []),
+           *(lignes_lua_portes(tirage_portes) if portes else []),
            # ennemis aléatoires (22/12/2026) : lignes ignorées par les DLL plus anciennes
            *melange_ennemis.lignes_lua(tirage), "  remplacements = {"]
     posees = [r for r in resultat if r["piece"] not in PIECES_SPECIALES and not r.get("examen")

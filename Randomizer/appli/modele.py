@@ -38,6 +38,7 @@ class Option:
     defaut: bool = False
     yaml: str = None               # nom dans le .yaml Archipelago
     colle: bool = False            # pas de trait au-dessus : suite de l'option précédente (même objet)
+    portes: bool = False           # portes aléatoires : grisée sans les données des portes, et sur Steam Deck
     fichiers_ennemis: bool = False # grisée tant que les fichiers des ennemis ne sont pas installés (Jojo, 17/12/2026)
 
 
@@ -83,7 +84,12 @@ SECTIONS = {
         Option("armes_bonus", "armes_bonus", "note_armes_bonus_fun", liste="bonus")],
     "carte_ennemis": [Option("ennemis", "ennemis_aleatoires", "note_ennemis_fichiers",
                              fichiers_ennemis=True, liste="ennemis")],
-    "carte_portes": [Option("portes", "portes_aleatoires", "note_portes", a_venir=True)],
+    # Jojo, 23/12/2026 : chaque nouveauté est une option à part
+    "carte_portes": [
+        Option("portes", "portes_aleatoires", "note_portes", portes=True),
+        Option("portes_serrures", "portes_serrures", "note_portes_serrures", requiert=("portes",), portes=True),
+        Option("portes_depart", "portes_depart", "note_portes_depart", requiert=("portes",), portes=True),
+        Option("portes_placard", "portes_placard", "note_portes_placard", requiert=("portes",), portes=True)],
 }
 TOUTES = {o.var: o for options in SECTIONS.values() for o in options}
 
@@ -95,7 +101,8 @@ ARGUMENTS = {"visibles": "objets_visibles", "malle": "malle_aleatoire", "arme_de
              "sans_logique": "sans_logique", "serre_dangereuse": "serre_dangereuse", "fusees": "fusees_aleatoires",
              "embleme_dore": "embleme_dore", "lance_flammes": "lance_flammes_aleatoire",
              "autodefense": "autodefense_depart", "capsule": "capsule_pleine", "forest": "forest",
-             "portes": "passer_intro"}   # portes aléatoires : l'introduction est passée d'office (Jojo, 18/12/2026)
+             "portes": "portes", "portes_serrures": "portes_serrures", "portes_depart": "portes_depart",
+             "portes_placard": "portes_placard"}
 
 # Préréglages (nouveau) : un clic règle toutes les options d'un coup ; le joueur ajuste ensuite
 PRESETS = {
@@ -136,8 +143,8 @@ def scenarios_archipelago():
 class Modele:
     """Toutes les variables Tk des choix (gardées quand on change de langue : seules les pages sont refaites)."""
 
-    def __init__(self, racine, gen):
-        self.gen = gen
+    def __init__(self, racine, gen, deck=False):
+        self.gen, self.deck = gen, deck
         v = lambda valeur=False: tk.BooleanVar(racine, valeur)          # noqa: E731
         self.vars = {nom: v(o.defaut) for nom, o in TOUTES.items()}
         self.personnage = tk.StringVar(racine, "Chris")
@@ -170,6 +177,12 @@ class Modele:
     # --- règles entre options (exclusions, dépendances, personnage)
     def _regles(self, change=None):
         o = TOUTES.get(change)
+        # portes aléatoires : clés et objets d'énigme aléatoires d'office (sinon la partie est rarement finissable)
+        if change in ("portes", "cles", "enigmes", "sans_logique") and self.vars["portes"].get() and \
+                self.disponible("portes") and not self.vars["sans_logique"].get():
+            for nom in ("cles", "enigmes"):
+                if not self.vars[nom].get():
+                    self.vars[nom].set(True)
         if o and o.exclut and self.vars[change].get():
             self.vars[o.exclut].set(False)
         if self.choix_partie.get() not in DIFFICULTES_DISPO[self.personnage.get()]:
@@ -177,10 +190,14 @@ class Modele:
         for f in list(self.ecouteurs):
             f()
 
+    def a_venir(self, o):
+        """Option affichée « à venir »."""
+        return o.a_venir or (o.portes and (self.deck or not self.gen.melange_portes.PORTES))
+
     def disponible(self, nom):
         """Option utilisable maintenant (personnage, options requises, pas « à venir »)."""
         o = TOUTES[nom]
-        if o.a_venir or (o.perso and o.perso != self.personnage.get()):
+        if self.a_venir(o) or (o.perso and o.perso != self.personnage.get()):
             return False
         if o.fichiers_ennemis and not getattr(self, "fichiers_ennemis_ok", False):
             return False                   # fichiers des ennemis absents du jeu : la pièce planterait
@@ -211,6 +228,7 @@ class Modele:
         return d
 
     def appliquer_instantane(self, d):
+        self.vars["portes"].set(False)               # d'abord : elles rallumeraient les clés
         for nom in TOUTES:
             self.vars[nom].set(nom in d.get("options", ()))
         self.disques_mo.set(d.get("disques_mo", True))
@@ -220,6 +238,7 @@ class Modele:
                 v.set(d.get(nom, {}).get(str(k), v.get()))
 
     def appliquer_preset(self, cle):
+        self.vars["portes"].set(False)
         for nom in TOUTES:
             self.vars[nom].set(nom in PRESETS[cle])
 

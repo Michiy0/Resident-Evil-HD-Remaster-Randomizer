@@ -250,6 +250,12 @@ static UINT   g_hauteur_ecran;
 static int    g_hauteur_ligne;
 static Message g_visibles[MAX_VISIBLES];
 static int    g_nb_visibles;
+
+/* Nom de la pièce (NomPiece=1) : en haut à droite, affiché en permanence, à part des messages de gauche. */
+static WCHAR  g_piece_nom[MAX_TEXTE], g_piece_num[16];      /* écrits par messages_piece (g_verrou) */
+static volatile LONG g_piece_version;
+static Message g_piece;                                     /* copie du dessin ; nb = 0 : rien à afficher */
+static LONG   g_piece_lue;
 static DWORD  g_derniere_image;
 static int    g_premier_dessin;
 
@@ -288,6 +294,7 @@ static int preparer(IDirect3DDevice9 *dev, UINT hauteur)
         }
         g_appareil = dev;
         for (taille = 0; taille < g_nb_visibles; taille++) g_visibles[taille].largeur = -1;  /* à remesurer */
+        g_piece.largeur = -1;
     }
     return 1;
 }
@@ -376,18 +383,52 @@ static int animer(DWORD maintenant)
     return g_nb_visibles;
 }
 
+/* Nom de la pièce à afficher (UTF-8) et son numéro ; numero = NULL : plus rien (menu, chargement). */
+void messages_piece(const char *nom, const char *numero)
+{
+    if (!g_d3d9) return;
+    EnterCriticalSection(&g_verrou);
+    g_piece_nom[0] = g_piece_num[0] = 0;
+    if (nom) MultiByteToWideChar(CP_UTF8, 0, nom, -1, g_piece_nom, MAX_TEXTE - 1);
+    if (numero) MultiByteToWideChar(CP_UTF8, 0, numero, -1, g_piece_num, 15);
+    InterlockedIncrement(&g_piece_version);
+    LeaveCriticalSection(&g_verrou);
+}
+
+/* Reprend le dernier nom donné. Renvoie 1 s'il y a un nom à dessiner. */
+static int lire_piece(DWORD maintenant)
+{
+    if (g_piece_lue != g_piece_version) {
+        EnterCriticalSection(&g_verrou);
+        g_piece_lue = g_piece_version;
+        memset(&g_piece, 0, sizeof g_piece);
+        if (g_piece_nom[0]) wcscpy(g_piece.seg[g_piece.nb++].texte, g_piece_nom);
+        if (g_piece_num[0]) {
+            g_piece.seg[g_piece.nb].couleur = C_OBJET;
+            wcscpy(g_piece.seg[g_piece.nb++].texte, g_piece_num);
+        }
+        LeaveCriticalSection(&g_verrou);
+        g_piece.accent = C_LIEU;
+        g_piece.largeur = -1;
+        g_piece.debut = maintenant;
+    }
+    return g_piece.nb > 0;
+}
+
 static void dessiner(IDirect3DDevice9 *dev)
 {
     IDirect3DSurface9 *arriere = NULL, *ancienne = NULL;
     D3DSURFACE_DESC desc;
     DWORD maintenant = GetTickCount(), dt;
     float marge, pas, rembourrage;
-    int i, rang;
+    int i, rang, nb;         /* nb : messages de gauche, plus le nom de la pièce s'il y en a un (le dernier) */
 
     dt = g_derniere_image ? maintenant - g_derniere_image : 16;
     if (dt > 100) dt = 100;
     g_derniere_image = maintenant;
-    if (!animer(maintenant)) return;
+    animer(maintenant);
+    nb = g_nb_visibles + lire_piece(maintenant);
+    if (!nb) return;
 
     if (FAILED(IDirect3DDevice9_GetBackBuffer(dev, 0, 0, D3DBACKBUFFER_TYPE_MONO, &arriere))) return;
     IDirect3DSurface9_GetDesc(arriere, &desc);
@@ -419,15 +460,17 @@ static void dessiner(IDirect3DDevice9 *dev)
             rang++;
             if (m->largeur < 0) mesurer(m);
         }
+        if (nb > g_nb_visibles && g_piece.largeur < 0) mesurer(&g_piece);
         /* cadres */
         etat_pour_rectangles(dev);
-        for (i = 0; i < g_nb_visibles; i++) {
-            Message *m = &g_visibles[i];
+        for (i = 0; i < nb; i++) {
+            Message *m = i < g_nb_visibles ? &g_visibles[i] : &g_piece;
             float entree = lisser((maintenant - m->debut) / (float)ENTREE_MS);
             float a = entree * (m->fin ? 1 - lisser((maintenant - m->fin) / (float)SORTIE_MS) : 1);
             float x = marge - (1 - entree) * g_hauteur_ligne * 1.5f, y = marge + m->y * pas;
             float l = m->largeur + rembourrage * 2.6f, h = g_hauteur_ligne + rembourrage * 2;
             float barre = g_hauteur_ligne * 0.16f;
+            if (m == &g_piece) x = desc.Width - marge - l;
             rectangle(dev, x, y, l, h, ((DWORD)(a * 0xB4) << 24) | 0x0A0A0E);
             rectangle(dev, x, y, barre, h, ((DWORD)(a * 0xFF) << 24) | g_couleurs[m->accent]);
         }
@@ -436,13 +479,14 @@ static void dessiner(IDirect3DDevice9 *dev)
             IDirect3DDevice9_SetSamplerState(dev, 0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);   /* icônes réduites */
             IDirect3DDevice9_SetSamplerState(dev, 0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
             IDirect3DDevice9_SetSamplerState(dev, 0, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
-            for (i = 0; i < g_nb_visibles; i++) {
-                Message *m = &g_visibles[i];
+            for (i = 0; i < nb; i++) {
+                Message *m = i < g_nb_visibles ? &g_visibles[i] : &g_piece;
                 float entree = lisser((maintenant - m->debut) / (float)ENTREE_MS);
                 float a = entree * (m->fin ? 1 - lisser((maintenant - m->fin) / (float)SORTIE_MS) : 1);
                 float x = marge - (1 - entree) * g_hauteur_ligne * 1.5f + rembourrage * 1.6f;
                 float y = marge + m->y * pas + rembourrage;
                 int s, ombre = g_hauteur_ligne / 14 + 1;
+                if (m == &g_piece) x = desc.Width - marge - m->largeur - rembourrage;     /* cadre + 1,6 rembourrage */
                 for (s = 0; s < m->nb; s++) {
                     if (m->seg[s].icone) {
                         if (g_icones) {

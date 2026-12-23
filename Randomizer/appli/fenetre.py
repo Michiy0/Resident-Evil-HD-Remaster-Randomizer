@@ -78,6 +78,8 @@ class Application(tk.Tk):
 
         # tout ce qui est lent part dans des fils
         self.executer(self._charger_metier, self._metier_pret)
+        from . import discord_linux
+        discord_linux.demarrer(lambda: self.etat.dossier if self.etat.trouve else "")
         self.executer(self._chercher_maj, self._maj_recue)
         self.after(VERIF_MAJ_MS, self._verif_reguliere)
         # la molette ne change jamais le choix d'un menu déroulant fermé (Jojo, 22/12/2026 : langue changée par erreur) ;
@@ -192,12 +194,18 @@ class Application(tk.Tk):
         if isinstance(etat, Exception):
             return
         self.etat = etat
+        self._textes_discord()
         self._peindre_rail()
         self._peindre_entete()
         for page in self.pages.values():
             page.etat_change(etat)
         if self._bloquee(self.page):
             self.afficher("projet" if etat.releve else "accueil")
+
+    def _textes_discord(self):
+        """Activité Discord (envoyée par la DLL) : ses textes suivent la langue de l'appli."""
+        if self.etat.trouve and self.etat.dll == "ok":
+            systeme.ecrire_textes_discord(self.etat.dossier, self.langue)
 
     def _bloquee(self, nom):
         """Page fermée : sans la DLL à jour ; et « Générer » tant que le mode relevé est coché (Nefer, 18/12/2026 :
@@ -867,6 +875,7 @@ class Application(tk.Tk):
         self.preference_langue, self.langue = preference, code
         self.P = theme.Polices(code)
         theme.appliquer(self, self.P)
+        self._textes_discord()
         self._reconstruire()
 
     # ------------------------------------------------------------------ jeu

@@ -373,7 +373,13 @@ PIECES_APRES = {"11b+": "40c", "118+": "217"}
 CONDITIONS_APRES = {"118+": ("fausse_cle",)}
 
 
+# Portes mélangées (logique_portes) : autres emplacements situés d'un côté fermé de leur pièce
+EMPLACEMENTS_COTES = {}
+
+
 def piece_logique(piece, origine):
+    if (piece, origine) in EMPLACEMENTS_COTES:
+        return EMPLACEMENTS_COTES[(piece, origine)]
     if piece in PIECES_APRES:
         return piece[:-1]
     return "103b" if (piece, origine) in EMPLACEMENTS_103B else piece
@@ -395,10 +401,14 @@ def _possede(possede, x):
     return possede[x] >= 1
 
 
+DEPART_JEU, DONS_JEU = DEPART, DONS
+
+
 def choisir_personnage(personnage="Chris"):
     """Règle la logique pour Chris ou Jill (portes et conditions des emplacements)."""
-    global PERSONNAGE, ARETES, CONDITIONS
+    global PERSONNAGE, ARETES, CONDITIONS, DEPART, DONS, EMPLACEMENTS_COTES
     PERSONNAGE = personnage
+    DEPART, DONS, EMPLACEMENTS_COTES = DEPART_JEU, DONS_JEU, {}      # sans les portes mélangées (logique_portes)
     ARETES = _aretes()
     CONDITIONS = dict(CONDITIONS_EMPLACEMENT)
     if personnage == "Jill":
@@ -410,6 +420,8 @@ def choisir_personnage(personnage="Chris"):
 def _ouvre(cond, possede, vieilles_utilisees):
     if cond is None:
         return True
+    if isinstance(cond, tuple):                # portes mélangées (logique_portes) : tous ces objets
+        return all(_possede(possede, x) for x in cond)
     if cond == "vieille":
         return possede[VIEILLE_CLE] > vieilles_utilisees
     if cond == "objet_mp":
@@ -540,6 +552,35 @@ def avant_plante_ok(emplacements, contenu, avant):
     return all(i in ramasses for i, objet in enumerate(contenu) if _id(objet) in avant)
 
 
+def vieilles_sures(emplacements, contenu):
+    """Une vieille clé ouvre n'importe quelle porte à vieille clé, puis disparaît. Vrai si la partie reste finissable
+    quel que soit l'ordre où le joueur les ouvre (23/12/2026 : sinon il peut dépenser sa dernière clé sur une porte
+    inutile). On essaie tous les ordres."""
+    global ARETES
+    base = ARETES
+    portes = {frozenset((a, b)) for a, b, c in base if c == "vieille"}
+    if not portes:                     # Jill : crochet de serrurier
+        return True
+    vus, pile = set(), [frozenset()]
+    try:
+        while pile:
+            ouvertes = pile.pop()
+            if ouvertes in vus:
+                continue
+            vus.add(ouvertes)
+            ARETES = [(a, b, None if c == "vieille" and frozenset((a, b)) in ouvertes else c) for a, b, c in base]
+            pieces, _, possede = parcourir(emplacements, contenu, sans_vieilles=True)
+            if possede[VIEILLE_CLE] >= len(portes):     # assez de clés pour toutes : plus rien à craindre
+                continue
+            if possede[VIEILLE_CLE] > len(ouvertes):
+                pile += [ouvertes | {p} for p in portes - ouvertes if p & pieces]
+            elif not all(p in pieces and all(possede[x] >= 1 for x in besoin) for p, besoin in BUT):
+                return False
+        return True
+    finally:
+        ARETES = base
+
+
 def finissable(emplacements, contenu, ids=None, but_seulement=False, avant=()):
     """La partie est finissable : but atteint et tous les objets mélangés (ids) ramassables (but_seulement : le but
     suffit, option « Fin garantie seulement ») ; les objets « avant » se ramassent avant la Plante 42."""
@@ -562,29 +603,36 @@ def liberer(emplacements, contenu, graine, interdits=(), ids=None, avant=()):
     ids = IDS_CLES if ids is None else set(ids)
     interdits = set(interdits)
     libres = [i for i in range(len(contenu)) if i not in interdits]
+    sures = vieilles_sures(emplacements, contenu)
     gardes = 0
     for _ in range(PASSES_LIBERER):          # plusieurs passes : plus de désordre (une seule en laisse peu)
         cles = [i for i in libres if _id(contenu[i]) in ids]
         rng.shuffle(cles)
-        gardes += _liberer_passe(emplacements, contenu, rng, libres, cles, ids, avant)
+        gardes += _liberer_passe(emplacements, contenu, rng, libres, cles, ids, avant, sures)
     return gardes
 
 
 PASSES_LIBERER = 3
 
 
-def _liberer_passe(emplacements, contenu, rng, libres, cles, ids, avant=()):
+def _liberer_passe(emplacements, contenu, rng, libres, cles, ids, avant=(), sures=True):
     gardes = 0
     for i in cles:
         j = rng.choice(libres)
         if j == i:
             continue
         contenu[i], contenu[j] = contenu[j], contenu[i]
-        if finissable(emplacements, contenu, ids, but_seulement=True, avant=avant):
+        if (finissable(emplacements, contenu, ids, but_seulement=True, avant=avant)
+                and (not sures or vieilles_sures(emplacements, contenu))):
             gardes += 1
         else:
             contenu[i], contenu[j] = contenu[j], contenu[i]
     return gardes
+
+
+# Placements refusés pour l'ordre des vieilles clés avant d'accepter le premier. Quand presque rien n'est mélangé, aucun
+# ne convient : avec tous les objets à leur place d'origine, le mauvais ordre existe déjà.
+REFUS_VIEILLES = 60
 
 
 def placer_cles(emplacements, contenu, graine, interdits=(), essais=2000, ids=None, fixes=(), avant=()):
@@ -604,6 +652,7 @@ def placer_cles(emplacements, contenu, graine, interdits=(), essais=2000, ids=No
     fixes = set(fixes)
     cles_idx = [i for i, o in enumerate(contenu) if _id(o) in ids and i not in fixes]
     cles = [contenu[i] for i in cles_idx]
+    secours, refus = None, 0
     for _ in range(essais):
         essai = list(contenu)
         a_placer = list(cles)
@@ -642,6 +691,13 @@ def placer_cles(emplacements, contenu, graine, interdits=(), essais=2000, ids=No
                 essai[trou] = essai[i]
             essai[i] = cle
         if ok and None not in essai and finissable(emplacements, essai, ids, avant=avant):
-            contenu[:] = essai
-            return True
-    return False
+            if vieilles_sures(emplacements, essai):
+                contenu[:] = essai
+                return True
+            secours = secours or essai
+            refus += 1
+            if refus >= REFUS_VIEILLES:
+                break
+    if secours:
+        contenu[:] = secours
+    return bool(secours)

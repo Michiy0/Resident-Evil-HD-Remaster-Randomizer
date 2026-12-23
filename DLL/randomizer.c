@@ -159,6 +159,10 @@ typedef void (*FonctionJournal)(const char *fmt, ...);
 int  messages_demarrer(const char *dossier, FonctionJournal noter);
 void messages_limiter_images(int ips);
 void messages_ajouter(const char *utf8);
+void messages_piece(const char *nom, const char *numero);
+/* Activité sur le profil Discord (discord.c, 23/12/2026). */
+void discord_demarrer(const char *dossier, FonctionJournal noter, const char *bouton);
+void discord_activite(const char *ligne1, const char *ligne2);
 /* Messages en jeu de la DLL traduits (09/12/2026) : randomizer_ap_textes.txt, écrit par le client Archipelago dans la
  * langue de l'application (« clé<TAB>texte », UTF-8) ; à défaut, le texte français. */
 static const char *texte_jeu(const char *cle, const char *defaut)
@@ -272,6 +276,13 @@ static int lire_nombres(const char *ligne, DWORD *sortie, int max)
  * chargée dans la pièce. « reveil_crimson = N » : chance sur 100 qu'un corps couché se relève au passage du joueur. */
 #define MAX_ENNEMIS_SEED 256
 #define MAX_SONS_SEED 64
+/* Portes mélangées de la seed (23/12/2026) : « porte = pièce, n°, arrivée, caméra, serrure, x, y, z, angle, drapeau »
+ * (serrure 255 : celle du jeu ; drapeau, facultatif : numéro du groupe 4 qui retient que la serrure est ouverte, le même
+ * des deux côtés ; le jeu ne se sert pas de 0x80 à 0xFF) et « commencer = arrivée, caméra, x, y, z, angle » (pièce de départ d'une nouvelle partie). */
+typedef struct { DWORD piece, n, dest, camera, serrure; float pos[3], angle; DWORD drapeau; } PorteSeed;
+#define MAX_PORTES_SEED 400
+static PorteSeed g_portes_seed[MAX_PORTES_SEED], g_commencer;
+static int g_nb_portes_seed;
 typedef struct { DWORD piece, drapeau, ancien, type, variante, anim, octet; } EnnemiSeed;
 static EnnemiSeed g_ennemis_seed[MAX_ENNEMIS_SEED];
 static struct { DWORD piece, type; } g_sons_seed[MAX_SONS_SEED];
@@ -302,6 +313,19 @@ static int charger_seed(const char *chemin)
             } else {
                 journal("Ligne de seed ignoree (format inattendu) : %.200s", ligne);
             }
+        } else if (strstr(ligne, "porte =")) {
+            PorteSeed p = { 0 };
+            if (sscanf(strstr(ligne, "porte =") + 7, " %li , %li , %li , %li , %li , %f , %f , %f , %f , %li", (long *)&p.piece,
+                       (long *)&p.n, (long *)&p.dest, (long *)&p.camera, (long *)&p.serrure, &p.pos[0], &p.pos[1], &p.pos[2],
+                       &p.angle, (long *)&p.drapeau) >= 9 && p.drapeau < 0x100 && g_nb_portes_seed < MAX_PORTES_SEED && p.dest >= 0x100 && p.dest < 0x600)
+                g_portes_seed[g_nb_portes_seed++] = p;
+            else journal("Ligne de seed ignoree (format inattendu) : %.200s", ligne);
+        } else if (strstr(ligne, "commencer =")) {
+            PorteSeed p = { 0 };
+            if (sscanf(strstr(ligne, "commencer =") + 11, " { %li , %li , %f , %f , %f , %f", (long *)&p.dest, (long *)&p.camera,
+                       &p.pos[0], &p.pos[1], &p.pos[2], &p.angle) == 6 && p.dest >= 0x100 && p.dest < 0x600)
+                g_commencer = p;
+            else journal("Ligne de seed ignoree (format inattendu) : %.200s", ligne);
         } else if (strstr(ligne, "sons =")) {
             DWORD v[3];
             if (lire_nombres(ligne, v, 3) == 2 && g_nb_sons_seed < MAX_SONS_SEED && v[1] < 0x33) {
@@ -456,6 +480,67 @@ static int piece_actuelle(DWORD *piece)
     return 1;
 }
 
+/* NomPiece=1 (tests, 23/12/2026, idée de Jojo) : nom et numéro de la pièce affichés en haut à droite tant qu'on y est. */
+#include "noms_pieces.h"
+static int g_nom_piece;
+
+/* Scène en cours du jeu (gestionnaire [0xD597D0], scènes en +0x382C : 0 = aBhd, toujours là, 1 = la scène en cours).
+ * L'écran titre garde la pièce 106 en mémoire : seule la scène le distingue d'une vraie partie dans le hall. */
+#define ADR_GEST_SCENES  (BASE_JEU + 0x9597D0u)
+#define VT_GEST_SCENES   (BASE_JEU + 0x82D770u)
+#define OFS_SCENE_COURS  0x3830u
+static const struct { DWORD vtable; const char *nom; } g_scenes_hors_partie[] = {
+    { BASE_JEU + 0x8216A0u, "aEnding" },  { BASE_JEU + 0x821798u, "aGallery" }, { BASE_JEU + 0x821928u, "aInit" },
+    { BASE_JEU + 0x821978u, "aIntroduction" }, { BASE_JEU + 0x821A08u, "aLogo" }, { BASE_JEU + 0x821AB8u, "aRanking" },
+    { BASE_JEU + 0x821B68u, "aStartup" }, { BASE_JEU + 0x821BE8u, "aTitle" },
+};
+
+/* 1 si le jeu est au titre, dans la galerie, le classement, la fin… */
+static int hors_partie(void)
+{
+    static DWORD notee = 1;
+    DWORD gest, scene, vtable = 0;
+    const char *nom = NULL;
+    size_t i;
+    if (!lisible((void *)ADR_GEST_SCENES, 4, 0) || !(gest = *(DWORD *)ADR_GEST_SCENES) || !lisible((void *)gest, 4, 0) ||
+        *(DWORD *)gest != VT_GEST_SCENES || !lisible((void *)(gest + OFS_SCENE_COURS), 4, 0)) return 0;
+    scene = *(DWORD *)(gest + OFS_SCENE_COURS);
+    if (scene && lisible((void *)scene, 4, 0)) vtable = *(DWORD *)scene;
+    for (i = 0; i < sizeof g_scenes_hors_partie / sizeof *g_scenes_hors_partie; i++)
+        if (g_scenes_hors_partie[i].vtable == vtable) nom = g_scenes_hors_partie[i].nom;
+    if (vtable != notee) {
+        notee = vtable;
+        journal("Scene du jeu : %s (%08lX).", nom ? nom : vtable == BASE_JEU + 0x821854u ? "aGame" : vtable ? "?" : "aucune",
+                (unsigned long)vtable);
+    }
+    return nom != NULL;
+}
+
+static const char *nom_de_piece(DWORD piece)
+{
+    size_t i;
+    for (i = 0; i < sizeof g_noms_pieces / sizeof *g_noms_pieces; i++)
+        if (g_noms_pieces[i].piece == piece) return g_noms_pieces[i].nom;
+    return NULL;
+}
+
+static void afficher_nom_piece(void)
+{
+    static DWORD vue;
+    DWORD piece = 0;
+    char numero[16];
+    const char *nom;
+    if (hors_partie() || !piece_actuelle(&piece)) piece = 0;    /* 0 : menu ou chargement */
+    if (piece == vue) return;
+    vue = piece;
+    if (!piece) { messages_piece(NULL, NULL); return; }
+    nom = nom_de_piece(piece);
+    _snprintf(numero, sizeof numero, nom ? "  (%lX)" : "(%lX)", (unsigned long)piece);
+    numero[sizeof numero - 1] = 0;
+    messages_piece(nom, numero);
+    journal("NomPiece : %s %s", nom ? nom : "piece sans nom", numero);
+}
+
 /* ------------------------------------------------- état du randomizer dans la sauvegarde (09/12/2026)
  *
  * La sauvegarde (biodata.bin, Blowfish ECB, clé trouvée dans bhd.exe) contient les 0x5088 premiers octets de la
@@ -550,6 +635,62 @@ static LONG perso_jeu(void)                    /* [partie]+0x5110 : 0 Chris, 1 J
 static int bonne_difficulte(void)
 {
     return (g_difficulte < 0 || difficulte_jeu() == g_difficulte) && (g_perso < 0 || perso_jeu() == g_perso);
+}
+
+/* Personnage, difficulté, pièce et temps de jeu sur le profil Discord du joueur, quand une seed est chargée (Discord=0
+ * pour couper ; actif par défaut). DiscordSeed=1 : numéro de la
+ * seed en plus (caché par défaut : avec lui et les mêmes réglages, on peut refaire la seed et voir où est tout). Jamais
+ * d'adresse ni de mot de passe de serveur Archipelago. Textes dans la langue de l'application :
+ * randomizer_discord_textes.txt (« clé<TAB>texte », UTF-8) ; à défaut, en anglais. */
+static int g_discord, g_discord_seed;
+enum { TD_MENU, TD_D0, TD_D1, TD_D2, TD_D3, TD_ENNEMIS, TD_BOUTON, NB_TD };
+static char g_textes_discord[NB_TD][64] = { "In the menus", "Easy", "Normal", "Hard", "Very Easy", "Random enemies",
+                                            "Download" };
+
+static void demarrer_discord(void)
+{
+    static const char *const cles[NB_TD] = { "menu", "d0", "d1", "d2", "d3", "ennemis", "bouton" };
+    char chemin[MAX_PATH], ligne[256], *tab;
+    FILE *f;
+    int i;
+    _snprintf(chemin, MAX_PATH, "%srandomizer_discord_textes.txt", g_dossier);
+    if ((f = fopen(chemin, "rb")) != NULL) {
+        while (fgets(ligne, sizeof ligne, f)) {
+            ligne[strcspn(ligne, "\r\n")] = 0;
+            if (!(tab = strchr(ligne, '\t')) || !tab[1] || strlen(tab + 1) >= sizeof g_textes_discord[0]) continue;
+            *tab = 0;
+            for (i = 0; i < NB_TD; i++) if (!strcmp(ligne, cles[i])) strcpy(g_textes_discord[i], tab + 1);
+        }
+        fclose(f);
+    }
+    discord_demarrer(g_dossier, journal, g_textes_discord[TD_BOUTON]);
+}
+
+static void discord_tour(void)
+{
+    char l1[256], l2[128];
+    const char *nom, *difficulte;
+    DWORD piece = 0, partie, mode = 0;
+    LONG d;
+    if (hors_partie()) { discord_activite(g_textes_discord[TD_MENU], ""); return; }
+    if (!piece_actuelle(&piece) || !piece) return;                     /* chargement : on garde la pièce d'avant */
+    partie = *(DWORD *)ADR_PTR_PARTIE;
+    if (lisible((void *)(partie + 0x20), 4, 0)) mode = *(DWORD *)(partie + 0x20);
+    d = difficulte_jeu();
+    difficulte = mode == 1 ? "Real Survival" : mode == 2 ? "Invisible Enemy" : d >= 0 && d <= 3 ? g_textes_discord[TD_D0 + d] : "?";
+    _snprintf(l1, sizeof l1 - 1, "%s - %s", perso_jeu() == 1 ? "Jill" : "Chris", difficulte);
+    l1[sizeof l1 - 1] = 0;
+    if (g_graine >= 0 && !g_coupe && bonne_difficulte()) {
+        size_t n = strlen(l1);
+        if (g_ap) _snprintf(l1 + n, sizeof l1 - 1 - n, " \xC2\xB7 Archipelago");
+        else if (g_discord_seed) _snprintf(l1 + n, sizeof l1 - 1 - n, " \xC2\xB7 Seed %ld", g_graine);
+        n = strlen(l1);
+        if (g_nb_ennemis_seed) _snprintf(l1 + n, sizeof l1 - 1 - n, " \xC2\xB7 %s", g_textes_discord[TD_ENNEMIS]);
+    }
+    nom = nom_de_piece(piece);
+    _snprintf(l2, sizeof l2 - 1, nom ? "%s (%lX)" : "%s(%lX)", nom ? nom : "", (unsigned long)piece);
+    l2[sizeof l2 - 1] = 0;
+    discord_activite(l1, l2);
 }
 
 /* Une ligne dans le journal à chaque changement de difficulté, pour que le joueur sache pourquoi rien ne bouge. */
@@ -4705,6 +4846,19 @@ static void porte_copiee(CONTEXT *c)                  /* gestionnaire d'exceptio
     BYTE *o = (BYTE *)c->Esi;
     if (!lisible(o, 0x4C, 1)) return;
     piece_actuelle(&piece);
+    if (g_nb_portes_seed && !g_coupe && bonne_difficulte())
+        for (k = 0; k < g_nb_portes_seed; k++) {
+            const PorteSeed *p = &g_portes_seed[k];
+            if (p->piece != piece || p->n != c->Ebx) continue;
+            o[0x40] = (BYTE)(p->dest >> 8);
+            o[0x41] = (BYTE)(p->dest & 0xFF);
+            o[0x42] = (BYTE)p->camera;
+            if (p->serrure != 255) o[0x43] = (BYTE)p->serrure;
+            if (p->drapeau) *(DWORD *)(o + 0x44) = p->drapeau;
+            memcpy(o + 0x30, p->pos, 12);
+            memcpy(o + 0x48, &p->angle, 4);
+            modifiee = 2;
+        }
     for (k = 0; k < g_nb_test_porte; k++) {
         const TestPorte *t = &g_test_porte[k];
         if (t->piece != piece || t->n != c->Ebx) continue;
@@ -4715,7 +4869,7 @@ static void porte_copiee(CONTEXT *c)                  /* gestionnaire d'exceptio
         memcpy(o + 0x48, &t->angle, 4);
         modifiee = 1;
     }
-    if ((g_releve || g_test_ennemis || modifiee) && g_pv_ecrit - g_pv_lu < MAX_PORTES_VUES) {
+    if ((g_releve || g_test_ennemis || modifiee == 1) && g_pv_ecrit - g_pv_lu < MAX_PORTES_VUES) {
         PorteVue *v = &g_portes_vues[g_pv_ecrit % MAX_PORTES_VUES];
         v->piece = piece;
         v->n = c->Ebx;
@@ -4737,7 +4891,7 @@ static void ecrire_portes_vues(void)
                 (double)f[0x30 / 4], (double)f[0x34 / 4], (double)f[0x38 / 4], (double)f[0x48 / 4],
                 (double)f[4], (double)f[5], (double)f[6], (double)f[7], (double)f[8], (double)f[9],
                 (double)f[10], (double)f[11], o[0xC], o[0xD], o[0xE], o[0xF], (unsigned long)*(const DWORD *)(o + 0x44),
-                v->modifiee ? "\tMODIFIEE (TestPorte)" : "");
+                v->modifiee == 2 ? "\tMODIFIEE (seed)" : v->modifiee ? "\tMODIFIEE (TestPorte)" : "");
         InterlockedIncrement(&g_pv_lu);
     }
 }
@@ -5158,21 +5312,24 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
             if (partie && lisible((void *)(partie + 0xE46F0), 0x70, 1) && lisible((void *)(partie + 0x5110), 1, 0) &&
                 *(DWORD *)(partie + 0xE4750) == 1 && *(DWORD *)(partie + 0xE4754) == 6) {
                 DWORD *bloc = (DWORD *)(partie + 0xE4D28u);
-                *(DWORD *)(partie + 0xE4754) = 5;                   /* Dining Room (1, 5), caméra 0 */
-                *(DWORD *)(partie + 0xE4758) = 0;
+                PorteSeed d = { 0, 0, 0x105, 0, 0, { 930.0f, 0.0f, -4.94f }, -7.854f };   /* Dining Room */
+                if (g_commencer.dest && bonne_difficulte()) d = g_commencer;
+                *(DWORD *)(partie + 0xE4750) = d.dest >> 8;
+                *(DWORD *)(partie + 0xE4754) = d.dest & 0xFF;
+                *(DWORD *)(partie + 0xE4758) = d.camera;
                 /* pièce courante aussi (essai 1 de Jojo : plantage « effect\prov\rst\r106.epv » : le code de la
                  * Dining Room charge ses effets d'après la pièce courante [partie+0xE472C/30], restée sur le hall de
                  * l'écran titre ; bhd.exe+4A2F94 -> 4D6BA0) ; pièce d'avant = hall, comme après la porte n.0. */
-                *(DWORD *)(partie + 0xE472C) = 1;
-                *(DWORD *)(partie + 0xE4730) = 5;
-                *(DWORD *)(partie + 0xE4734) = 0;
+                *(DWORD *)(partie + 0xE472C) = d.dest >> 8;
+                *(DWORD *)(partie + 0xE4730) = d.dest & 0xFF;
+                *(DWORD *)(partie + 0xE4734) = d.camera;
                 *(DWORD *)(partie + 0xE4720) = 1;
                 *(DWORD *)(partie + 0xE4724) = 6;
                 *(DWORD *)(partie + 0xE4728) = 0;
-                *(float *)(partie + 0xE46F0) = 930.0f;
-                *(float *)(partie + 0xE46F4) = 0.0f;
-                *(float *)(partie + 0xE46F8) = -4.94f;
-                *(float *)(partie + 0xE4700) = -7.854f;
+                *(float *)(partie + 0xE46F0) = d.pos[0];
+                *(float *)(partie + 0xE46F4) = d.pos[1];
+                *(float *)(partie + 0xE46F8) = d.pos[2];
+                *(float *)(partie + 0xE4700) = d.angle;
                 if (lisible(bloc, 8, 1) && bloc[0] == BASE_JEU + 0x82660Cu)
                     bloc[1] |= *(BYTE *)(partie + 0x5110) == 1 ? 4u : 2u;   /* scène du hall vue */
                 InterlockedExchange(&g_depart_fait, 1);
@@ -5768,6 +5925,7 @@ static DWORD WINAPI surveillance(LPVOID inutile)
     /* Pas de message d'accueil : c'est le client Archipelago qui annoncera la connexion (07/12/2026). */
     lister_modules();
     if (g_messages_jeu) messages_demarrer(g_dossier, journal);
+    if (g_discord) demarrer_discord();
     if (!InterlockedExchange(&g_veh_ajoute, 1)) AddVectoredExceptionHandler(1, gestionnaire);
     InterlockedExchange(&g_actif, 1);
     journal("Point d'arret pose en bhd.exe+1512ED.");
@@ -5831,7 +5989,7 @@ static DWORD WINAPI surveillance(LPVOID inutile)
                     a ? "pose" : "NON pose");
         }
     }
-    if ((g_releve || g_test_ennemis || g_nb_test_porte) &&
+    if ((g_releve || g_test_ennemis || g_nb_test_porte || g_nb_portes_seed) &&
         poser_int3(ADR_PORTE_COPIE, g_porte_copie_attendu, sizeof g_porte_copie_attendu, &g_porte_copie_pose, 1,
                    "bhd.exe+7DF7B"))
         journal("Releve des portes : point d'arret pose en bhd.exe+7DF7B (fiches des portes au chargement d'une piece).");
@@ -6061,8 +6219,10 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         }
         if (g_test_placement) copier_modeles_notes();
         if (g_visible && !g_coupe && bonne_difficulte()) mettre_a_jour_evenements();
+        if (g_discord) discord_tour();
         if (g_messages_jeu) {
             messages_lire_fichier();
+            if (g_nom_piece) afficher_nom_piece();
             static int mesures_fps;
             if (tour % 40 == 0 && mesures_fps < 8) {   /* ~10 s : images par seconde, première minute seulement */
                 static LONG avant_p = -1;
@@ -6397,6 +6557,13 @@ static void demarrer(void)
         messages_limiter_images(g_limite_images);
         journal("LimiteImages actif : %d images par seconde au plus.", g_limite_images);
     }
+    g_discord = GetPrivateProfileIntA("Randomizer", "Discord", 1, ini);
+    g_discord_seed = GetPrivateProfileIntA("Randomizer", "DiscordSeed", 0, ini);
+    g_nom_piece = GetPrivateProfileIntA("Randomizer", "NomPiece", 0, ini);
+    if (g_nom_piece) {
+        g_messages_jeu = 1;
+        journal("NomPiece actif : nom de la piece affiche en haut a droite.");
+    }
     g_test_malle = GetPrivateProfileIntA("Randomizer", "TestMalle", 0, ini);
     if (g_test_malle) journal("TestMalle : la structure de partie sera copiee au debut de la partie.");
     g_test_marque = GetPrivateProfileIntA("Randomizer", "TestMarque", 0, ini);
@@ -6427,9 +6594,10 @@ static void demarrer(void)
         journal("Mode releve actif : les objets de chaque nouvelle piece sont notes ici (lignes Releve auto).");
 
     if (!charger_seed(chemin_seed)) {
+        g_discord = 0;                                  /* pas de randomizer : rien à montrer */
         journal("Seed introuvable : %s. Le jeu tourne sans randomizer%s.", chemin_seed,
                 g_diagnostic || g_releve ? " (releve ou diagnostic seul)" : "");
-        if (!g_diagnostic && !g_releve && !g_test_ennemis && !g_nb_test_ennemi && !g_nb_sons && !g_malle_dev && !g_nb_test_porte && !g_passer_intro && !g_passer_ouverture && !g_limite_images) return;
+        if (!g_diagnostic && !g_releve && !g_test_ennemis && !g_nb_test_ennemi && !g_nb_sons && !g_malle_dev && !g_nb_test_porte && !g_passer_intro && !g_passer_ouverture && !g_limite_images && !g_nom_piece) return;
     } else {
         journal("Seed %ld chargee : %d emplacements, %d objet(s) examine(s), %d case(s) de malle, armes aleatoires : %s. "
                 "Fichier : %s", g_graine, g_nb, g_nb_examens, g_nb_malle,
@@ -6438,12 +6606,14 @@ static void demarrer(void)
             journal("Seed faite pour la difficulte %s (%ld) : elle ne s'applique que dans cette difficulte.",
                     g_noms_difficulte[g_difficulte], g_difficulte);
         if (g_nb_ennemis_seed) verifier_ennemis_seed();
+        if (g_nb_portes_seed) journal("Seed : %d porte(s) melangee(s).", g_nb_portes_seed);
+        if (g_commencer.dest) journal("Seed : depart dans la piece %lX.", (unsigned long)g_commencer.dest);
         if (g_seed_passer_intro)
             journal("Seed : introduction passee (portes aleatoires) dans les parties de la seed.");
     }
     if (g_reveil_crimson < 0) g_reveil_crimson = g_nb_ennemis_seed ? g_seed_reveil : 0;   /* ReveilCrimson absent */
     if (g_nb == 0 && g_nb_examens == 0 && g_nb_malle == 0 && g_nb_inv == 0 && g_depart_id == 0 &&
-        !g_diagnostic && !g_releve && !g_test_ennemis && !g_nb_test_ennemi && !g_nb_sons && !g_malle_dev && !g_nb_test_porte && !g_passer_intro && !g_passer_ouverture && !g_limite_images) return;
+        !g_diagnostic && !g_releve && !g_test_ennemis && !g_nb_test_ennemi && !g_nb_sons && !g_malle_dev && !g_nb_test_porte && !g_passer_intro && !g_passer_ouverture && !g_limite_images && !g_nom_piece) return;
     /* Objets examinés : relevé (pour connaître leurs ids), diagnostic, ou seed qui en remplace. Examens=0 dans
      * randomizer.ini désactive ce point d'arrêt. */
     g_examens_voulus = GetPrivateProfileIntA("Randomizer", "Examens", 1, ini)

@@ -106,6 +106,8 @@ def _tenir_sons():
         try:
             demande = _sons.get(timeout=6 if appareil else None)
         except queue.Empty:                                  # plus de clic depuis un moment : carte son rendue
+            if lu["i"] < len(lu["son"]):                      # … sauf si un son long joue encore
+                continue
             demande = ()
         try:
             if not demande:
@@ -237,6 +239,23 @@ def ecrire_ini(dossier, cle, valeur):
     if section and not fait and valeur is not None:
         sortie.append(f"{cle}={valeur}")
     ini.write_text("\r\n".join(sortie) + "\r\n", encoding="utf-8", newline="")
+
+
+TEXTES_DISCORD = {"menu": "discord_menu", "d0": "diff_Facile", "d1": "diff_Normal", "d2": "diff_Difficile",
+                  "d3": "diff_Très facile", "ennemis": "discord_ennemis", "bouton": "discord_bouton"}
+
+
+def ecrire_textes_discord(dossier, langue):
+    """Textes de l'activité Discord pour la DLL, dans la langue de l'application : « clé<TAB>texte » (UTF-8)."""
+    from textes import tr
+    fichier = Path(dossier) / "randomizer_discord_textes.txt"
+    contenu = "".join(f"{cle}\t{tr(texte, langue)}\n" for cle, texte in TEXTES_DISCORD.items()).encode("utf-8")
+    try:
+        if (fichier.exists() and fichier.read_bytes() == contenu) or jeu_lance():
+            return
+        fichier.write_bytes(contenu)
+    except OSError:
+        pass
 
 
 class JeuLance(Exception):

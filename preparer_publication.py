@@ -55,6 +55,8 @@ FICHIERS = {
     "donnees_randomizer_RE1.xlsx": "donnees_randomizer_RE1.xlsx",
     "DLL/randomizer.c": "DLL/randomizer.c",
     "DLL/messages_jeu.c": "DLL/messages_jeu.c",          # messages en jeu (Archipelago), compilé avec randomizer.c
+    "DLL/discord.c": "DLL/discord.c",
+    "DLL/noms_pieces.h": "DLL/noms_pieces.h",
     "DLL/xinput1_4.def": "DLL/xinput1_4.def",
     "DLL/compiler.bat": "DLL/compiler.bat",
     "DLL/compiler.sh": "DLL/compiler.sh",
@@ -65,6 +67,7 @@ FICHIERS = {
     "Randomizer/appli/__init__.py": "Randomizer/appli/__init__.py",
     "Randomizer/appli/credits_donnees.py": "Randomizer/appli/credits_donnees.py",
     "Randomizer/appli/musique.py": "Randomizer/appli/musique.py",
+    "Randomizer/appli/discord_linux.py": "Randomizer/appli/discord_linux.py",
     "Randomizer/appli/decor.py": "Randomizer/appli/decor.py",   # thèmes (oubli de la 0.9.11 : l'appli plantait)
     "Randomizer/appli/fenetre.py": "Randomizer/appli/fenetre.py",
     "Randomizer/appli/i18n.py": "Randomizer/appli/i18n.py",
@@ -107,6 +110,10 @@ FICHIERS = {
     "Randomizer/modele_archipelago.py": "Randomizer/modele_archipelago.py",  # pièce au logo (objets Archipelago)
     "Randomizer/archipelago_donnees.json": "Randomizer/archipelago_donnees.json",  # lieux / objets (construire_apworld)
     "Randomizer/melange_ennemis.py": "Randomizer/melange_ennemis.py",      # ennemis aléatoires (tirage)
+    "Randomizer/melange_portes.py": "Randomizer/melange_portes.py",
+    "Randomizer/logique_portes.py": "Randomizer/logique_portes.py",
+    # mesures relevées dans le jeu, sans les textes ni les colonnes de la table de Benn (accord de Jojo, 23/12/2026)
+    "Randomizer/portes_jeu.py": "Randomizer/portes_jeu.py",
     "Randomizer/fichiers_ennemis.py": "Randomizer/fichiers_ennemis.py",  # extraction des fichiers des ennemis
     "Randomizer/fichiers_ennemis.json": "Randomizer/fichiers_ennemis.json",  # liste (noms + MD5, aucun fichier Capcom)
     "Randomizer/re_hd_remaster.apworld": "Randomizer/re_hd_remaster.apworld",  # monde Archipelago (bouton d'installation)

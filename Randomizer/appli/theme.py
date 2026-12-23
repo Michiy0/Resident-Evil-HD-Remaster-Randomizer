@@ -72,7 +72,7 @@ def appliquer_palette(nom):
 
 # Couleurs des familles d'objets (spoiler / indices), comme l'appli
 FAMILLES = {"cle": C["or"], "enigme": "#c39bff", "arme": "#ff6b6b", "soin": C["ok"], "munitions": C["lien"],
-            "ruban": "#36d6e7", "defense": "#ff8fc7", "ennemi": "#ff9f45", "meme": "#ffffff"}
+            "ruban": "#36d6e7", "defense": "#ff8fc7", "ennemi": "#ff9f45", "porte": "#c9a27a", "meme": "#ffffff"}
 # Une couleur par difficulté (Jojo, 13/12/2026) : du vert (très facile) au rouge (expert)
 DIFFICULTE_COULEURS = {"Très facile": C["ok"], "Facile": C["lien"], "Normal": C["ambre"], "Difficile": C["danger"]}
 TONS = {"note": C["discret"], "alerte": C["ambre"], "danger": C["danger"], "ok": C["ok"]}

@@ -66,7 +66,7 @@ class Generer(Page):
                 self._regrouper(cle)
                 continue
             if cle in ALPHA:                               # ennemis et portes : en alpha (Jojo, 18/12/2026)
-                Texte(carte.corps, P, t("note_alpha_ennemis" if cle == "carte_ennemis" else "note_alpha"), fg=C["danger"], taille=10, gras=True).pack(
+                Texte(carte.corps, P, t("note_alpha" if m.a_venir(options[0]) else "note_alpha_ennemis"), fg=C["danger"], taille=10, gras=True).pack(
                     fill="x", padx=18, pady=(10, 2))
             for i, o in enumerate(options):
                 self.ligne_option(carte.corps, o, premiere=i == 0)
@@ -221,7 +221,7 @@ class Generer(Page):
             ligne.trait.pack(side="left", fill="y", padx=(0, 14))
         textes_ = tk.Frame(dedans, bg=C["panneau"])
         textes_.pack(side="left", fill="x", expand=True)
-        libelle = t(texte or o.texte) + (f"  · {t('a_venir')}" if o and o.a_venir else "")
+        libelle = t(texte or o.texte) + (f"  · {t('a_venir')}" if o and self.m.a_venir(o) else "")
         haut = tk.Frame(textes_, bg=C["panneau"]) if danger else textes_
         if danger:
             haut.pack(fill="x")

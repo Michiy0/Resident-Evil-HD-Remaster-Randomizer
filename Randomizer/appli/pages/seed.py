@@ -83,7 +83,7 @@ class Seed(Page):
         self.voile_texte = Texte(self.voile.corps, P, "", fg=C["doux"], justify="center", anchor="center")
         self.voile_texte.pack(fill="x", padx=60)
         Bouton(self.voile.corps, P, t("afficher_spoiler"), self.montrer_spoiler, genre="primaire").pack(pady=(16, 30))
-        cadre, self.tab_spoiler = tableau(self.v_spoiler, P, ("lieu", "origine", "nouveau"), (420, 260, 300),
+        cadre, self.tab_spoiler = tableau(self.v_spoiler, P, ("lieu", "origine", "nouveau"), (330, 360, 430),
                                           [t(f"col_{c}") for c in ("lieu", "origine", "nouveau")])
         self.cadre_spoiler = cadre
         for col in ("lieu", "origine", "nouveau"):
