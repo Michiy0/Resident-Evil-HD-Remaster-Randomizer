@@ -571,7 +571,7 @@ def remplir_capsule(resultat, emplacements):
 
 
 def melanger_cles(resultat, emplacements, graine, serre_dangereuse=False, ids=None, fin_garantie=False,
-                  personnage="Chris", avant=(), essais=2000, sures=False):
+                  personnage="Chris", avant=(), essais=2000, sures=False, niveau="normal"):
     """Option « Clés aléatoires » (25/11/2026) : place les clés (logique_cles.IDS_CLES) pour que la partie reste
     finissable. emplacements : tous les emplacements relevés (ceux qui ne sont pas mélangés gardent leur objet et
     comptent pour la logique). Les clés ne vont que sur des emplacements mélangés, jamais sur les plantes de la serre
@@ -597,6 +597,8 @@ def melanger_cles(resultat, emplacements, graine, serre_dangereuse=False, ids=No
         return False
     if sures and not logique_cles.vieilles_sures(emp, contenu):        # sures : pas de placement de secours
         return False
+    if niveau in logique_portes.NIVEAUX:       # portes aléatoires : parcours plus court ou plus long
+        logique_portes.ajuster(emp, contenu, graine, interdits, ids, avant, niveau)
     if fin_garantie:                     # « Pour les fous » : on ne garde que la fin atteignable
         logique_cles.liberer(emp, contenu, graine, interdits, ids, avant=avant)
     for r, (ident, qte) in zip(refs, contenu):
@@ -613,24 +615,24 @@ def cacher_cle_placard(resultat, graine):
 
 
 def placer_avec_portes(resultat, emplacements, graine, serre_dangereuse, ids, fin_garantie, personnage, avant, fiches,
-                       serrures, depart, cle_dans_malle, essais=20):
+                       serrures, depart, essais=20, niveau="normal"):
     """Portes aléatoires : tire un mélange, puis place les clés dedans. Un mélange où les clés ne se placent pas bien est
     remplacé par un autre, toujours le même pour une graine. Renvoie le mélange (logique_portes.carte) ou None."""
     conditions = dict(logique_cles.CONDITIONS)
     copie = [dict(r["nouveau"]) for r in resultat]
     for k in range(essais):
         try:
-            carte = logique_portes.carte(fiches, f"{graine}-{k}", personnage, serrures, depart)
+            carte = logique_portes.carte(fiches, f"{graine}-{k}", personnage, serrures, depart, niveau)
         except ValueError:
             continue
-        logique_portes.installer(carte["paires"], carte["serrures"], carte["depart"], personnage, cle_dans_malle)
+        logique_portes.installer(carte["paires"], carte["serrures"], carte["depart"], personnage, niveau)
         cle = (PIECE_LANCE_FLAMMES, ID_LANCE_FLAMMES)
         if ID_LANCE_FLAMMES in ids and cle in conditions:       # option « lance-flammes aléatoire »
             logique_cles.CONDITIONS[cle] = conditions[cle]
         for r, nouveau in zip(resultat, copie):
             r["nouveau"] = dict(nouveau)
         if melanger_cles(resultat, emplacements, graine, serre_dangereuse, ids, fin_garantie, personnage, avant,
-                         essais=30, sures=True):
+                         essais=30, sures=True, niveau=niveau):
             return carte
     return None
 
@@ -676,6 +678,45 @@ IDS_ENIGMES_AUTRES = {26, 28, 31, 51, 52, 64, 70, 71, 79, 81, 82, 83, 84, 85, 86
 IDS_SOINS_AUTRES = {37, 78, 105}           # mélange d'herbes, sérum, trousse
 
 
+# Objets qu'on peut retirer du jeu (Jojo, 24/12/2026), une option par famille ; au moins une doit rester
+FAMILLES_RETIRABLES = {"soins": IDS_SOINS, "munitions": IDS_MUNITIONS, "rubans": {68}, "defense": IDS_DEFENSE}
+FAMILLES_LEGENDE = {"soins": "soin", "munitions": "munitions", "rubans": "ruban", "defense": "defense"}   # noms (textes.py)
+
+
+def retirer_objets(resultat, graine, familles):
+    """Options « Retirer des objets » : chaque objet des familles choisies est remplacé par un objet ordinaire d'une
+    autre famille, tiré au prorata de ce que contient le jeu, avec sa quantité habituelle. Clés, objets d'énigme, armes et
+    pistolet d'autodéfense ne bougent pas : aucun effet sur la logique. Renvoie le nombre d'objets remplacés."""
+    retires = set().union(*(FAMILLES_RETIRABLES[f] for f in familles))
+    gardes = set().union(*FAMILLES_RETIRABLES.values()) - retires
+    modeles = sorted((r["ancien"]["id"], r["ancien"]["quantite"]) for r in resultat if r["ancien"]["id"] in gardes)
+    # inventaire de départ (couteau aléatoire) : jamais d'objet de défense, inutilisable là (defense_hors_inventaire). S'il ne
+    # reste que cette famille, l'objet du mélange y est gardé.
+    inventaire = [m for m in modeles if m[0] not in IDS_DEFENSE]
+    rng = random.Random(graine ^ 0x8E71)
+    n = 0
+    for r in sorted(resultat, key=lambda r: (r["piece"], r["empreinte"], r["ancien"]["id"])):
+        choix = inventaire if r["piece"] == PIECE_INVENTAIRE else modeles
+        if r["nouveau"]["id"] in retires and choix:
+            ident, qte = rng.choice(choix)
+            r["nouveau"] = {"id": ident, "quantite": qte}
+            n += 1
+    return n
+
+
+def autodefense_partout(resultat, graine, familles, sauf_couteau=False):
+    """Option « Pistolet d'autodéfense partout » (Jojo, 24/12/2026) : chaque objet des familles choisies devient un
+    pistolet d'autodéfense (une seule balle). Clés, objets d'énigme et armes ne bougent pas. sauf_couteau : pas à la place
+    du couteau de départ (voir autodefense_hors_depart) ; il y a alors un autre objet. Renvoie le nombre de remplacements."""
+    ids = set().union(*(FAMILLES_RETIRABLES[f] for f in familles))
+    n = 0
+    for r in resultat:
+        if r["nouveau"]["id"] in ids and not (sauf_couteau and r["piece"] == PIECE_INVENTAIRE):
+            r["nouveau"] = {"id": ID_AUTODEFENSE, "quantite": 1}
+            n += 1
+    return n
+
+
 def categorie_objet(ident):
     """« cle », « enigme », « arme » (armes bonus comprises), « soin », « munitions », « ruban », « defense » (poignard,
     grenade aveuglante, pistolet d'autodéfense, batterie) ou "" (objet sans famille)."""
@@ -700,16 +741,17 @@ def categorie_objet(ident):
 
 def resume_portes(carte, classeur):
     """Portes d'une seed pour le fichier .json : {"depart": pièce ou "", "noms": {pièce: nom}, "liste": [[pièce, où
-    menait la porte, où elle mène, clé demandée ou 0]]}."""
+    menait la porte, où elle mène, clé demandée ou 0]], "faces": [où menait la porte derrière laquelle on arrive]}."""
     noms = {str(r[0]).upper(): r[3] or "" for r in classeur["Pièces"].iter_rows(min_row=2, values_only=True) if r[0]}
     liste = []
     for i, (c, d) in enumerate(carte["paires"]):
         cle = melange_portes.CLE_DE_SERRURE.get(carte["serrures"].get(i), 0)
         for x, y in ((c, d), (d, c)):
-            liste.append([x[0][0].piece, x[0][0].vers, y[0][0].piece, cle])
-    pieces = {p for l in liste for p in l[:3]}
+            liste.append([x[0][0].piece, x[0][0].vers, y[0][0].piece, cle, y[0][0].vers])
+    liste.sort()
+    pieces = {p for l in liste for p in l[:3]} | {"303"}         # l'héliport : pas de porte mélangée, mais on y va
     return {"depart": carte["arrivee"].vers if carte["arrivee"] else "", "noms": {p: noms.get(p, "") for p in sorted(pieces)},
-            "liste": sorted(liste)}
+            "liste": [l[:4] for l in liste], "faces": [l[4] for l in liste]}
 
 
 def lignes_lua_portes(carte):
@@ -735,8 +777,13 @@ def inventaire_depart(sortie):
     return cases
 
 
-def resume_spoiler(sortie, langue="fr"):
+def resume_spoiler(sortie, langue="fr", parties=("objets", "portes", "ennemis")):
     """Lignes de résumé du spoiler (graine, nombre d'objets mélangés), à partir du contenu du fichier .json."""
+    return [l for partie in parties for l in {"objets": _resume_objets, "portes": _resume_portes,
+                                              "ennemis": _resume_ennemis}[partie](sortie, langue)]
+
+
+def _resume_objets(sortie, langue):
     armes = sortie.get("options", {}).get("armes_aleatoires", False)
     lignes = [tr("gen_resume", langue, graine=sortie["graine"], armes=tr("gen_oui" if armes else "gen_non", langue))]
     # inventaire de départ complet (Nefer, 08/12/2026), arme garantie comprise
@@ -745,12 +792,33 @@ def resume_spoiler(sortie, langue="fr"):
     if "laisses" in sortie:                  # absent des seeds d'avant la v0.9.3
         lignes.append(tr("gen_compte", langue, n=len(sortie["remplacements"]), m=sortie["laisses"],
                          pistolet="" if armes else tr("gen_pistolet", langue)))
-    portes = sortie.get("portes")
+    retires = sortie.get("options", {}).get("objets_retires")
+    if retires:
+        lignes.append(tr("gen_retires", langue, liste=", ".join(tr(f"legende_{FAMILLES_LEGENDE[f]}", langue) for f in retires)))
+    partout = sortie.get("options", {}).get("autodefense_partout")
+    if partout:
+        lignes.append(tr("gen_autodefense_partout", langue,
+                         liste=", ".join(tr(f"legende_{FAMILLES_LEGENDE[f]}", langue) for f in partout)))
+    return lignes
+
+
+def _resume_portes(sortie, langue):
+    lignes, portes = [], sortie.get("portes")
     if portes:
         lignes.append(tr("gen_portes", langue, n=len(portes["liste"])))
+        lignes.append(tr("gen_portes_niveau", langue, niveau=tr(
+            "niveau_" + sortie["options"].get("portes_niveau", "normal"), langue)))
+        if "portes_digicode" in sortie["options"]:
+            lignes.append(tr("gen_digicode_ouvert" if sortie["options"]["portes_digicode"] else "gen_digicode_ferme", langue))
+        if sortie["options"].get("portes_rebecca"):
+            lignes.append(tr("gen_rebecca", langue))
         if portes["depart"]:
             lignes.append(tr("gen_depart_piece", langue, piece=f"{portes['noms'][portes['depart']]} ({portes['depart']})"))
-    tirage = sortie.get("ennemis") or {}
+    return lignes
+
+
+def _resume_ennemis(sortie, langue):
+    lignes, tirage = [], sortie.get("ennemis") or {}
     if "frequences" in tirage:               # réglages du joueur, utiles pour refaire la même seed
         noms, caches = {f: tr(cle, langue) for cle, f, _ in ENNEMIS_CHOIX}, tirage.get("caches", ())   # surprise : « ? »
         lignes.append(tr("gen_ennemis_reglages", langue, liste=", ".join(
@@ -780,6 +848,46 @@ def lignes_spoiler(sortie, langue="fr"):
         (piece, portes["noms"][piece], tr("spoiler_porte", langue, piece=f"{portes['noms'][avant]} ({avant})"),
          f"{portes['noms'][apres]} ({apres})" + (f" [{nom_objet(cle, langue)}]" if cle else ""), "porte")
         for portes in [sortie.get("portes")] if portes for piece, avant, apres, cle in portes["liste"]]
+
+
+def _piece(portes, code):
+    code = logique_portes.MOITIES.get(code, code).upper()
+    return f"{portes['noms'].get(code) or '?'} ({code})"
+
+
+def pieces_chemin(sortie):
+    """[(pièce, « nom (pièce) »)] pour la recherche de chemin, par nom. [] si les portes ne sont pas mélangées."""
+    portes = sortie.get("portes")
+    return sorted(((p, _piece(portes, p)) for p, nom in portes["noms"].items() if nom), key=lambda x: x[1]) if portes else []
+
+
+def chemin(sortie, depart, arrivee, court=False, langue="fr"):
+    """Chemin entre deux pièces avec les portes de la seed : [(pièce où l'on est, porte à prendre, pièce où l'on arrive,
+    ce qu'il faut)], None s'il n'y en a pas."""
+    portes, personnage = sortie["portes"], sortie.get("personnage", "Chris")
+    pas = logique_portes.chemin(portes, depart, arrivee, court, personnage)
+    if pas is None:
+        return None
+
+    def besoins(conditions):
+        dits, objets = [], [c for c in conditions if isinstance(c, int)]
+        apres = [c[3:] for c in conditions if isinstance(c, str) and c.startswith("vu_")]
+        if "codes_mo" in conditions:
+            dits, apres = [f"{nom_objet(93, langue)} x3"], ["507", "50a", "510"]
+        if "capsule_pleine" in conditions:
+            objets, apres = objets + [111], apres + ["50a"]
+        if "coupe_toile" in conditions:
+            dits.append(f"{nom_objet(1, langue)} / {nom_objet(12, langue)}")
+        apres += {"eau_videe": ["411"], "courant_cuisine": ["21b"]}.get(conditions[0] if conditions else "", [])
+        dits = [nom_objet(o, langue) + (" x2" if o == 53 and "objet_mp_2" in conditions else "") for o in objets] + dits
+        if any(x in logique_portes.MOITIES for x in apres):
+            return tr("chemin_autre_cote", langue)
+        if apres:
+            dits.append(tr("chemin_apres", langue, piece=", ".join(_piece(portes, x) for x in dict.fromkeys(apres))))
+        return ", ".join(dits)
+    return [(_piece(portes, a), _piece(portes, porte) if porte else
+             tr("chemin_meme_piece" if _piece(portes, a) == _piece(portes, b) else "chemin_sans_retour", langue),
+             _piece(portes, b), besoins(c)) for a, b, c, porte in pas]
 
 
 # Indices (onglet « Indices », 27/11/2026, idée du joueur) : zones d'après le début du nom de la pièce
@@ -1000,7 +1108,10 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
              fin_garantie=False, vieilles_choisies=None, bouteilles_aleatoires=False, bouteilles_avant_plante=False,
              lance_flammes_aleatoire=False, autodefense_depart=False, forest=False, passer_intro=False,
              avancer=None, ennemis=None, ennemis_frequences=None, ennemis_nombres=None,
-             portes=False, portes_serrures=False, portes_depart=False, portes_placard=False):
+             portes=False, portes_serrures=False, portes_depart=False, portes_placard=False, portes_digicode=True,
+             portes_rebecca=False,
+             sans_soins=False, sans_munitions=False, sans_rubans=False, sans_defense=False, autodefense_familles=None,
+             portes_niveau="normal"):
     """Génère une seed et écrit ses fichiers. Partagé par la ligne de commande et l'application.
     Renvoie True si tout s'est bien passé. langue : langue des messages et du spoiler (textes.py).
     dire_spoiler : si donné, reçoit le contenu de la seed (dictionnaire du fichier .json, à afficher avec
@@ -1042,11 +1153,23 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     ennemis_frequences : {famille: 0 à 100, None = au hasard} ; ennemis_nombres : {"lisa", "tyrant": 1 à 5, None = au hasard}.
     portes (23/12/2026) : toutes les portes du jeu mélangées ensemble. Active aussi les clés et objets d'énigme aléatoires
     (à leur place d'origine, presque aucun mélange n'est finissable), sauf avec sans_logique ; introduction passée.
+    portes_digicode : la porte à digicode de la Gallery (408) est déjà ouverte ; sinon, la logique attend la Rec Room (404).
+    portes_rebecca : Chris, le temps ne compte plus pour sauver Rebecca (Small Library, 206).
     portes_serrures / portes_depart / portes_placard : avec portes seulement, chacune à part : serrures à clé posées
-    n'importe où ; pièce de départ au hasard ; porte de la salle des costumes mélangée, sa clé cachée dans le jeu (ou dans
-    la malle avec cle_placard ou une_fois_de_plus).
+    n'importe où ; pièce de départ au hasard ; porte de la salle des costumes mélangée, sa clé toujours cachée dans le
+    jeu (Jojo, 25/12/2026) : cle_placard ne compte plus, et la DLL retire celle de la malle en « Une fois de plus ».
+    portes_niveau (25/12/2026) : « facile », « normal » (tout au hasard) ou « difficile » : voir logique_portes.NIVEAUX.
+    sans_soins / sans_munitions / sans_rubans / sans_defense (24/12/2026) : ces objets sont retirés du jeu et remplacés par
+    d'autres objets ordinaires (retirer_objets) ; pas les quatre à la fois. La malle de départ garde les siens, sauf avec
+    malle_aleatoire.
+    autodefense_familles : option « Chaos » : familles (clés de FAMILLES_RETIRABLES) dont chaque objet devient un pistolet
+    d'autodéfense ; None ou vide = option éteinte.
     une_fois_de_plus : partie « Une fois de plus » (jeu déjà terminé) : le jeu met la clé du placard en case 1 de la
     malle, le contenu de départ est donc décalé d'une case (hypothèse du 22/11/2026, à confirmer en jeu)."""
+    retires = [f for f, oui in (("soins", sans_soins), ("munitions", sans_munitions), ("rubans", sans_rubans),
+                                ("defense", sans_defense)) if oui]
+    if len(retires) == len(FAMILLES_RETIRABLES):
+        raise ValueError("au moins une famille d'objets ordinaires doit rester")
     avancer = avancer or (lambda etape, fraction: None)   # suivi : (« lecture » | « melange » | « fin », 0 à 1)
     avancer("lecture", 0)
     dire_brut = dire
@@ -1058,6 +1181,9 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
         return False
     portes_serrures, portes_depart, portes_placard = (bool(portes and x) for x in (portes_serrures, portes_depart,
                                                                                     portes_placard))
+    portes_digicode = bool(portes and portes_digicode)
+    portes_rebecca = bool(portes and portes_rebecca and personnage == "Chris")
+    logique_portes.regler_digicode(portes_digicode)
     fiches = []
     if portes:
         classeur = load_workbook(fichier, read_only=True, data_only=True)
@@ -1069,8 +1195,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
         if not sans_logique:
             cles_aleatoires = enigmes_aleatoires = True
             cles_choisies = enigmes_choisies = vieilles_choisies = None
-    # clé du placard cachée dans le jeu, sauf si elle attend déjà dans la malle
-    placard_cache = portes_placard and not (cle_placard or une_fois_de_plus)
+    cle_placard = bool(cle_placard and not portes_placard)      # porte mélangée : sa clé est cachée dans le jeu
     ids_armes = set(IDS_ARMES) if armes_choisies is None else set(armes_choisies) & IDS_ARMES
     armes_aleatoires = bool(armes_aleatoires and ids_armes)   # aucune arme cochée = option sans effet
     ids_libres = set(IDS_LIBRES_DE_BASE) | (ids_armes if armes_aleatoires else set())
@@ -1105,7 +1230,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     elif bouteilles_aleatoires:              # bouteilles vides : objets ordinaires
         ids_libres.add(logique_cles.ID_BOUTEILLE)
     ids_libres |= ids_logique
-    if placard_cache:
+    if portes_placard:
         ids_logique.add(ID_CLE_PLACARD)
     if armes_bonus is True:
         armes_bonus = set(IDS_ARMES_BONUS)
@@ -1152,17 +1277,17 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
                   else garantir_arme_depart(resultat, graine, armes_depart))
     # plantes de la serre (sauf option) et emplacements risqués (armes bonus : au dernier passage, plus bas)
     proteger_serre(resultat, graine, IDS_ARMES | IDS_ARMES_BONUS, serre_dangereuse)
-    if placard_cache:
+    if portes_placard:
         cacher_cle_placard(resultat, graine)
     tirage_portes = None
     if (ids_logique or portes) and sans_logique:         # « Pour les fous » : au hasard, seulement hors des emplacements risqués
         proteger_serre(resultat, graine, ids_logique, serre_dangereuse)
         if portes:
-            tirage_portes = logique_portes.carte(fiches, graine, personnage, portes_serrures, portes_depart)
+            tirage_portes = logique_portes.carte(fiches, graine, personnage, portes_serrures, portes_depart, portes_niveau)
     elif portes:
         tirage_portes = placer_avec_portes(resultat, emplacements, graine, serre_dangereuse, ids_logique, fin_garantie,
                                            personnage, avant, fiches, portes_serrures, portes_depart,
-                                           portes_placard and not placard_cache)
+                                           niveau=portes_niveau)
         if tirage_portes is None:
             dire(Msg("gen_cles_echec"))
             return False
@@ -1179,7 +1304,13 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     proteger_serre(resultat, graine, IDS_ARMES | IDS_ARMES_BONUS | ids_logique, serre_dangereuse)
     if autodefense_depart and arme_depart and armes_aleatoires:
         autodefense_hors_depart(resultat, graine)   # la logique a pu la remettre à la place du couteau
+    if retires:                              # après la logique et les armes bonus : elles ont fini de déplacer les objets
+        defense_hors_inventaire(resultat, graine)   # avant : il reste sûrement un autre objet ordinaire pour l'échange
+        retirer_objets(resultat, graine, retires)
     defense_hors_inventaire(resultat, graine)       # en dernier : rien ne déplace plus les objets ordinaires ensuite
+    partout = [f for f in FAMILLES_RETIRABLES if f in (autodefense_familles or ())]
+    if partout:                              # vraiment en dernier : les échanges d'au-dessus ont besoin d'objets ordinaires
+        autodefense_partout(resultat, graine, partout, autodefense_depart and arme_depart and armes_aleatoires)
     if gourde_remplie:
         remplir_gourde(resultat, emplacements)
     if capsule_pleine:
@@ -1218,10 +1349,15 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
                                       "gourde_remplie": bool(gourde_remplie),
                                       "objets_logique": sorted(ids_logique),
                                       **({"portes": True, "portes_serrures": portes_serrures,
-                                          "portes_depart": portes_depart, "portes_placard": portes_placard}
-                                         if portes else {})},
+                                          "portes_depart": portes_depart, "portes_placard": portes_placard,
+                                          "portes_digicode": portes_digicode,
+                                          "portes_rebecca": portes_rebecca,
+                                          **({"portes_niveau": portes_niveau} if portes_niveau != "normal" else {})}
+                                         if portes else {}),
+                                      **({"objets_retires": retires} if retires else {}),
+                                      **({"autodefense_partout": partout} if partout else {})},
         **({"ennemis": tirage} if tirage else {}),
-        **({"portes": resume_portes(tirage_portes, classeur)} if portes else {}),
+        **({"portes": {**resume_portes(tirage_portes, classeur), "digicode": portes_digicode}} if portes else {}),
         "depart": depart,
         "remplacements": resultat,
         "laisses": len(emplacements) - len(resultat),
@@ -1245,7 +1381,13 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
            # personnage ([partie]+0x5110 : 0 Chris, 1 Jill) : la DLL (v0.9.8.5+) n'applique la seed qu'avec lui
            f"  perso = {1 if personnage == 'Jill' else 0},",
            # clé du placard dès le départ : la DLL (v0.9.7.3+) active aussi la porte de la salle des costumes
-           f"  placard = {1 if (cle_placard or portes_placard) and not une_fois_de_plus else 0},",
+           f"  placard = {1 if portes_placard or cle_placard and not une_fois_de_plus else 0},",
+           # clé que le jeu met dans la malle en « Une fois de plus » : retirée par la DLL (25/12/2026)
+           *(["  malle_sans_cle = 1,"] if portes_placard and une_fois_de_plus else []),
+           # porte à digicode de la Gallery (408) : déjà ouverte (25/12/2026)
+           *(["  digicode = 1,"] if portes_digicode else []),
+           # sauvetage de Rebecca sans compte à rebours (25/12/2026)
+           *(["  rebecca = 1,"] if portes_rebecca else []),
            # « Une fois de plus » : la DLL (v0.9.7.3+) retire les armes infinies et remet un départ normal
            f"  ufp = {1 if une_fois_de_plus else 0},",
            # zombie Forest (bonus One Dangerous Zombie) : retiré par la DLL sauf « forest = 1 » (18/12/2026)

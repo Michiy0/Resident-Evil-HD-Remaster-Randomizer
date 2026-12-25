@@ -66,7 +66,8 @@ tempi o strategie.
 <td align="center"><img src="../images/appli_archipelago_en.png" alt="Archipelago: barra di stato, connessione e promemoria del baule a distanza" width="420"><br><sub>Archipelago: barra di stato, connessione e promemoria del baule a distanza</sub></td>
 </tr>
 <tr>
-<td align="center" colspan="2"><img src="../images/appli_archipelago_jeu_en.png" alt="Archipelago, In gioco: come funziona il baule a distanza e i suoi tasti" width="420"><br><sub>Archipelago, In gioco: come funziona il baule a distanza e i suoi tasti</sub></td>
+<td align="center"><img src="../images/appli_portes_en.png" alt="Porte casuali: tre livelli e ogni opzione spiegata" width="420"><br><sub>Porte casuali: tre livelli e ogni opzione spiegata</sub></td>
+<td align="center"><img src="../images/appli_archipelago_jeu_en.png" alt="Archipelago, In gioco: come funziona il baule a distanza e i suoi tasti" width="420"><br><sub>Archipelago, In gioco: come funziona il baule a distanza e i suoi tasti</sub></td>
 </tr>
 </table>
 
@@ -78,8 +79,10 @@ tempi o strategie.
 | 164 posizioni: munizioni (pistola, fucile e magnum), erbe verdi, rosse e blu, nastri, pugnali, granate accecanti, pistola di autodifesa, spray e kit di pronto soccorso | — |
 | Opzioni **Chiavi casuali** e **Oggetti degli enigmi casuali**, **con logica**: la partita resta sempre completabile (una chiave non finisce mai dietro la porta che apre). Ogni oggetto si può spuntare o togliere; i 3 dischi MO uno per uno. Villa, cortile, residenza e laboratorio, enigmi compresi | Il campione d'ape e l'esca senza amo (l'enigma dell'acquario si blocca se vengono spostati) |
 | **Oggetti visibili a terra**: il nuovo oggetto appare nella stanza e nell'anteprima, anche gli oggetti lasciati cadere o rivelati durante la partita (collare del cane, stemmi della tomba), quelli ottenuti esaminando qualcosa (emblema del camino, amo) e quelli presi durante una breve scena; opzione **Baule iniziale casuale** (anche in *Ancora una volta*); opzione **Chiave dell'armadio fin dall'inizio** | — |
-| Opzione **Armi casuali**, scegliendo quali armi mescolare (pistola, fucile, fucile d'assalto, magnum; lanciagranate con Jill) e **Arma garantita all'inizio** (nell'inventario all'avvio, con le munizioni; con Jill sostituisce la pistola iniziale); opzione **Coltello iniziale casuale** (puoi iniziare senza armi!); veri modelli a terra per il coltello (con Jill il suo), la Samurai Edge e il lanciarazzi illimitati | Il lanciafiamme come arma normale, porte casuali |
+| Opzione **Armi casuali**, scegliendo quali armi mescolare (pistola, fucile, fucile d'assalto, magnum; lanciagranate con Jill) e **Arma garantita all'inizio** (nell'inventario all'avvio, con le munizioni; con Jill sostituisce la pistola iniziale); opzione **Coltello iniziale casuale** (puoi iniziare senza armi!); veri modelli a terra per il coltello (con Jill il suo), la Samurai Edge e il lanciarazzi illimitati | Il lanciafiamme come arma normale |
 | **Nemici casuali** (alfa, app per PC su Windows e Linux): in una ventina di stanze i nemici comuni vengono sostituiti. Scelta delle famiglie, un cursore di frequenza per ogni nemico, numero di Tyrant e di Lisa Trevor; i boss e i nemici delle scene restano al loro posto. I file dei nemici vengono estratti dal tuo gioco con un clic | App Steam Deck, Archipelago |
+| **Porte casuali** (alfa, app per PC su Windows e Linux, per ora versione di prova): ogni porta conduce a un'altra stanza, in tutto il gioco, e una porta riporta sempre da dove si viene. Tre livelli (Facile, Normale, Difficile) e opzioni: **serrature casuali**, **stanza iniziale casuale**, **porta della stanza dei costumi**, **tastierino della sala medica già sbloccato** e, con Chris, **salvare Rebecca senza conto alla rovescia**. La logica mantiene la partita completabile; verificato con il calcolo, non ancora finito in gioco | App Steam Deck, Archipelago |
+| **Rimuovi oggetti**: si possono rimuovere cure, munizioni, nastri o oggetti di difesa; altri oggetti comuni prendono il loro posto. **Pistole di autodifesa ovunque** (Caos): le famiglie scelte diventano pistole con un solo colpo. Entrambe funzionano anche in Archipelago | — |
 | **Borraccia**: borraccia casuale (sempre trovabile) e borraccia già piena (2 cariche) | — |
 | Scheda **Caos**, in due parti. **Divertimento**: **armi bonus** (Samurai Edge e lanciarazzi con munizioni illimitate, ognuna al posto di un oggetto a caso). **Pericoloso**: **capsula di carburante già piena** (esplode se corri, vieni colpito o spari!), oggetti importanti nella serra, **razzi di segnalazione ovunque**, **emblema dorato mescolato**, **lanciafiamme mescolato** (Chris: tienilo con te prima di raccogliere l'oggetto del corridoio del masso, la porta si chiude dietro di te), **pistola di autodifesa possibile all'inizio** (con l'arma garantita, la pistola di autodifesa, con un solo colpo, conta come arma iniziale: può uscire come qualsiasi arma, ma mai al posto del coltello; se non esce, può trovarsi ovunque, baule iniziale compreso), **solo il finale garantito** e **senza logica** (caos puro, la partita è quasi sempre bloccata); **zombi molto pericoloso (Forest)** (lo zombi bonus coperto di granate: sparargli = game over immediato; altrimenti rimosso, anche se hai sbloccato il bonus) | — |
 | Scheda **Indizi**: dove si trova ogni oggetto importante (zona, poi stanza esatta) e se ogni stanza nasconde qualcosa, ogni indizio nascosto fino al clic, con barra di ricerca. **Spoiler** con un codice colore per tipo di oggetto (chiavi, oggetti degli enigmi, armi, cure, munizioni, nastri, oggetti di difesa), munizioni delle armi scritte per esteso e inventario iniziale | — |
@@ -98,7 +101,7 @@ Il randomizer è già giocabile, ma c'è ancora molto in programma, più o meno 
    una scena.
 2. **Il lanciafiamme** (solo Chris): provare in gioco l'opzione della scheda *Caos*.
 3. **Nemici casuali** (alfa): completare il rilevamento dei nemici, poi portarli nell'app Steam Deck e in Archipelago.
-4. **Porte casuali**: ogni porta porta a un'altra stanza.
+4. **Porte casuali** (alfa): finire partite intere con esse, poi portarle nell'app Steam Deck e in Archipelago.
 
 ## Archipelago (beta)
 
@@ -209,17 +212,17 @@ seed installato) e il pulsante **Avvia il gioco**.
   (installare, aggiornare, disinstallare; su Linux / Steam Deck, l'opzione di avvio da copiare in Steam) e il
   **seed installato**.
 - **Genera un seed** — si sblocca con la DLL installata. Una fila di schede in alto: *Personaggio e difficoltà*,
-  *Armi e baule*, *Chiavi e oggetti degli enigmi*, *Caos*, *Nemici* e *Porte* (quest'ultima in
-  arrivo). Ogni opzione è una riga con il suo interruttore e una spiegazione, colorata secondo il rischio (grigio:
+  *Arma/Oggetto/Baule*, *Chiavi e oggetti degli enigmi*, *Caos*, *Nemici* e *Porte*. Ogni opzione è una riga con il suo interruttore e una spiegazione, colorata secondo il rischio (grigio:
   info, ambra: attenzione, rosso: può rendere la partita impossibile); gli elenchi (armi, chiavi, oggetti degli
   enigmi…) si aprono sotto la loro opzione. Chris e Jill sono due grandi schede. In basso resta visibile il riquadro **Il tuo seed**: personaggio e difficoltà, numero di opzioni
   attive, **preimpostazioni** (Scoperta, Classico, Caos, o le tue, salvate con un nome), il seed (il dado ne
   sceglie uno a caso) e **Genera il seed** — stesso seed + stesse opzioni = stesso risultato. Lascia spuntata
   *Installa il seed nel gioco* per installarlo subito (gioco chiuso).
 - **Il mio seed** — **Indizi** (dov'è ogni oggetto importante, zona e poi stanza esatta, e cosa nasconde ogni
-  stanza; ogni indizio resta nascosto fino al clic) e **Spoiler** (inventario iniziale e tutte le modifiche, a
-  colori per tipo di oggetto, con ricerca e ordinamento; nascosto dietro un velo finché non clicchi *Mostra lo
-  spoiler*).
+  stanza; ogni indizio resta nascosto fino al clic), poi tre viste spoiler, ognuna nascosta dietro un velo finché non
+  clicchi *Mostra lo spoiler*: **Oggetti** (inventario iniziale e tutte le modifiche, a colori per tipo di oggetto, con
+  ricerca e ordinamento), **Nemici** e **Stanze e porte** (dove conduce ogni porta, quale chiave richiede e una
+  **ricerca del percorso** tra due stanze).
 - **Qualità della vita** — le impostazioni video del gioco (risoluzione, frequenza, schermo intero / finestra /
   senza bordi, 30 / 60 / 90 / 120 FPS, sincronizzazione verticale), salto delle porte e cursore nascosto. Applicate al
   prossimo avvio del gioco.

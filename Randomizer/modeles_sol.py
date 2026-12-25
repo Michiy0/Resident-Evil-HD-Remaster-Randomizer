@@ -90,13 +90,15 @@ def _texture(chemin):
     return bytes(e)
 
 
-def convertir_materiau(arme, gabarit):
+TRANSPARENT = 0x23BAF173                 # mode de mélange (4e mot) des matériaux transparents
+
+
+def convertir_materiau(arme, gabarit, transparent=None):
     """Matériau d'objet posé : pour chaque matériau de l'arme (même nom, le modèle s'y réfère), la liste de commandes
-    et l'animation du gabarit, branchées sur les textures de l'arme ; cubemap et EmiUV partagés."""
+    et l'animation du gabarit, branchées sur les textures de l'arme ; cubemap et EmiUV partagés.
+    transparent : matériau (en-tête, commandes, animation) pris à la place du gabarit pour ce qui est transparent."""
     entete, tex, mats = _lire_mrl(arme)
     _, _, gmats = _lire_mrl(gabarit)
-    gh, gcmd, ganim = gmats[0]
-    groles = _roles(gcmd)
     chemins = list(tex)
     if "scr\\CubeMap\\r106_CM" not in chemins:
         chemins.append("scr\\CubeMap\\r106_CM")
@@ -104,10 +106,12 @@ def convertir_materiau(arme, gabarit):
     i_cube, i_emi = chemins.index("scr\\CubeMap\\r106_CM") + 1, len(chemins)
     debut_mat = 0x1C + len(chemins) * 0x4C
     pos_cmd = debut_mat + len(mats) * 0x3C
-    pos_anim = pos_cmd + len(mats) * len(gcmd)
+    pos_anim = pos_cmd + sum(len((transparent if transparent and h[3] == TRANSPARENT else gmats[0])[1]) for h, _, _ in mats)
     entetes, cmds, anims = [], [], []
     for h, cmd, _ in mats:
         r = _roles(cmd)
+        gh, gcmd, ganim = transparent if transparent and h[3] == TRANSPARENT else gmats[0]
+        groles = _roles(gcmd)
         c = bytearray(gcmd)
         for role, idx in ((ROLE_NM, r.get(ROLE_NM, (0, 0))[1]), (ROLE_BM, r.get(ROLE_BM, (0, 0))[1]),
                           (ROLE_CUBE, i_cube), (ROLE_MM, r.get(ROLE_MM, (0, 0))[1]), (ROLE_EMI, i_emi)):
@@ -135,7 +139,7 @@ def est_notre_archive(chemin):
     try:
         # nos archives : textures de l'arme tenue en main (modèles faits maison) ou modèle « iNNNg » (versions qui
         # brillent) ; le jeu n'a ni l'un ni l'autre dans arc\model\item
-        return any(nom.startswith(MARQUES) or re.fullmatch(r"model\\item\\i\d{3}\\i\d{3}g\.mod", nom)
+        return any(nom.startswith(MARQUES) or nom == "model\\item\\i062\\i062p.mod" or re.fullmatch(r"model\\item\\i\d{3}\\i\d{3}g\.mod", nom)
                    for nom, _ in lire_arc(chemin))
     except (OSError, ValueError, zlib.error, struct.error):
         return False
@@ -166,19 +170,106 @@ def fabriquer(dossier_jeu):
                      (f"model\\item\\i{n}\\{nom}.mod", arme[dossier + ".mod"])]
         ecrire_arc(cible, fichiers)
         ecrites.append(cible)
-    return ecrites
+    try:
+        cle = fabriquer_cle_costumes(dossier_jeu)
+    except (OSError, ValueError, KeyError, StopIteration, struct.error, zlib.error):
+        cle = None                                     # la DLL lui prête alors l'apparence de la clé de la salle 001
+    return ecrites + ([cle] if cle else [])
+
+
+# --------------------------------------------------------------------- clé de la salle des costumes (25/12/2026)
+# Le jeu ne la pose jamais par terre : pas de i062p, seulement l'aperçu qui tourne à l'écran (arc\\itemv\\i062v.arc ; idée
+# de Jojo). Les clés qui ont les deux (i048, i049) montrent la recette du jeu : le même modèle, couché (x, y, z) ->
+# (x, z, -y) et réduit, avec le matériau qui brille.
+CLE_COSTUMES = "i062p"
+LONGUEUR_CLE = 26.13                     # comme la clé de l'armure au sol (Jojo, 25/12/2026) : mêmes dimensions à l'écran
+
+
+def coucher_modele(d, longueur):
+    """Aperçu (MOD v210) -> objet posé à plat au sol, à la longueur voulue."""
+    d = bytearray(d)
+    n = struct.unpack_from("<H", d, 8)[0]
+    o_os, _, _, o_mesh, o_vb = struct.unpack_from("<5I", d, 0x24)
+    o_mat = o_os + 24 + 64                                      # 2e matrice de l'os : échelle, puis coin de la boîte
+    if d[6] != 1 or struct.unpack_from("<f", d, o_mat)[0] <= 0:
+        raise ValueError("modèle à plusieurs os")
+    echelle = struct.unpack_from("<f", d, o_mat)[0]
+    coin = struct.unpack_from("<3f", d, o_mat + 48)
+    bmin, bmax = struct.unpack_from("<3f", d, 0x50), struct.unpack_from("<3f", d, 0x60)
+    k = longueur / (bmax[1] - bmin[1])
+    sol = -bmin[2] * k                                          # le point le plus bas touche le sol
+
+    def tourner(v):
+        return v[0] * k, v[2] * k + sol, -v[1] * k
+
+    def boite(pos):                                             # sphère, coins, repère, centre, demi-côtés
+        x, y, z, r = struct.unpack_from("<4f", d, pos)
+        struct.pack_into("<4f", d, pos, *tourner((x, y, z)), r * k)
+        a, b = struct.unpack_from("<3f", d, pos + 16), struct.unpack_from("<3f", d, pos + 32)
+        a, b = tourner(a), tourner(b)
+        a, b = [min(u, v) for u, v in zip(a, b)], [max(u, v) for u, v in zip(a, b)]
+        struct.pack_into("<3f", d, pos + 16, *a)
+        struct.pack_into("<3f", d, pos + 32, *b)
+        return a, b
+    # sommets : positions (0 à 32767 dans la boîte), normale et tangente ((v - 127) / 127)
+    faits = set()
+    for i in range(n):
+        o = o_mesh + i * 0x30
+        nb, stride = struct.unpack_from("<H", d, o + 2)[0], d[o + 0x0A]
+        base, voff = struct.unpack_from("<II", d, o + 0x0C)
+        for s in range(nb):
+            p = o_vb + voff + (base + s) * stride
+            if p in faits:                                      # sommets partagés par deux maillages
+                continue
+            faits.add(p)
+            x, y, z = struct.unpack_from("<3h", d, p)
+            struct.pack_into("<3h", d, p, x, z, 32767 - y)
+            for v in (p + 8,) if stride == 12 else (p + 8, p + 12):
+                d[v + 1], d[v + 2] = d[v + 2], max(0, 254 - d[v + 1])
+    for i in range(n):
+        pos = o_mesh + n * 0x30 + i * 0x90 + 0x10
+        a, b = boite(pos)
+        struct.pack_into("<12f", d, pos + 0x30, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0)
+        struct.pack_into("<3f", d, pos + 0x60, *((u + v) / 2 for u, v in zip(a, b)))
+        struct.pack_into("<3f", d, pos + 0x70, *((v - u) / 2 for u, v in zip(a, b)))
+    boite(0x40)
+    x, y, z, r = struct.unpack_from("<4f", d, struct.unpack_from("<I", d, 0x28)[0] + 0x10)
+    struct.pack_into("<4f", d, struct.unpack_from("<I", d, 0x28)[0] + 0x10, *tourner((x, y, z)), r * k)
+    struct.pack_into("<f", d, o_os + 4, struct.unpack_from("<f", d, o_os + 4)[0] * k)
+    for q in range(3):
+        struct.pack_into("<f", d, o_mat + 20 * q, echelle * k)
+    struct.pack_into("<3f", d, o_mat + 48, coin[0] * k, coin[2] * k + sol, -(coin[1] + echelle) * k)
+    return bytes(d)
+
+
+def fabriquer_cle_costumes(dossier_jeu):
+    """arc\\model\\item\\i062p.arc, depuis l'aperçu de la clé. Renvoie le chemin, ou None (fichier d'un autre mod, ou absent)."""
+    item = _dossier_item(dossier_jeu)
+    cible, source = item / f"{CLE_COSTUMES}.arc", item.parent.parent / "itemv" / "i062v.arc"
+    if not source.exists() or cible.exists() and not est_notre_archive(cible):
+        return None
+    cle, modele = dict(lire_arc(source)), dict(lire_arc(item / "i049p.arc"))
+    verre = _lire_mrl(dict(lire_arc(item / "i080p.arc"))["model\\item\\i080\\i080p.mrl"])[2]
+    base = "model\\item\\i062\\i062"
+    fichiers = [(nom, x) for nom, x in cle.items() if nom.endswith(".tex")]
+    fichiers += [("model\\common\\EmiUV_MM.tex", modele["model\\common\\EmiUV_MM.tex"]),
+                 (base + "p.mrl", convertir_materiau(cle[base + "v.mrl"], modele["model\\item\\i049\\i049p.mrl"],
+                                                     next(m for m in verre if m[0][3] == TRANSPARENT))),
+                 (base + "p.mod", convertir_modele(coucher_modele(cle[base + "v.mod"], LONGUEUR_CLE)))]
+    ecrire_arc(cible, fichiers)
+    return cible
 
 
 def presents(dossier_jeu):
     item = _dossier_item(dossier_jeu)
-    return all((item / f"{nom}.arc").exists() for nom, _, _ in OBJETS)
+    return all((item / f"{nom}.arc").exists() for nom in [o[0] for o in OBJETS] + [CLE_COSTUMES])
 
 
 def retirer(dossier_jeu):
     """Supprime nos archives (seulement les nôtres). Renvoie la liste des fichiers supprimés."""
     item = _dossier_item(dossier_jeu)
     retirees = []
-    for nom, _, _ in OBJETS:
+    for nom in [o[0] for o in OBJETS] + [CLE_COSTUMES]:
         cible = item / f"{nom}.arc"
         if cible.exists() and est_notre_archive(cible):
             cible.unlink()

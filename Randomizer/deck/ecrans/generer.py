@@ -14,7 +14,7 @@ from ..style import C, HAUTEUR, LARGEUR
 from .. import style
 
 # (nom court de l'onglet, titre, sections de appli.modele) ; « Chaos » en réunit deux, comme l'appli ordinateur
-ONGLETS = (("deck_onglet_partie", "carte_partie", ()), ("carte_armes", "carte_armes_malle", ("carte_armes",)),
+ONGLETS = (("deck_onglet_partie", "carte_partie", ()), ("carte_armes_malle", "carte_armes_malle", ("carte_armes", "carte_retirer")),
            ("deck_onglet_cles", "carte_cles", ("carte_cles",)),
            ("carte_chaos", "carte_chaos", ("carte_fous", "carte_fun")),
            ("carte_ennemis", "carte_ennemis", ("carte_ennemis",)), ("carte_portes", "carte_portes", ("carte_portes",)))
@@ -199,8 +199,9 @@ class Generer(Page):
         for o in ch.SECTIONS["carte_partie"]:
             el.append(self._option(o))
         el.append(Interrupteur(lambda: t("cle_placard"), m.cle_placard.get, m.cle_placard.set,
-                               note=lambda: t("note_cle_placard_ufp" if m.ufp else "note_cle_placard"),
-                               actif=lambda: not m.ufp))
+                               note=lambda: t("note_cle_placard_portes" if m.cle_placard_cachee else "note_cle_placard_ufp" if m.ufp
+                                                else "note_cle_placard"),
+                               actif=lambda: not m.ufp and not m.cle_placard_cachee))
         el.append(Section(lambda: t("graine")))
         el.append(Action(lambda: t("deck_nouvelle_graine"), self.nouvelle_graine, valeur=lambda: m.graine.get(),
                          note=lambda: t("deck_graine_note"), aide=lambda: t("au_hasard")))
@@ -221,11 +222,18 @@ class Generer(Page):
         _, titre, sections = ONGLETS[i]
         el = []
         for section in sections:
-            cle = section if len(sections) > 1 else titre
+            cle = section if len(sections) > 1 and section != "carte_armes" else titre
             el.append(Section(lambda c=cle: t(c) + ("  · ALPHA" if c in ALPHA else "")))
+            if section == "carte_retirer":
+                el.append(Texte(lambda: t("note_retirer")))
             for o in ch.SECTIONS[section]:
                 el.append(self._option(o))
-                if o.liste:
+                if o.liste == "niveau":                  # niveau des portes : un choix, expliqué en dessous
+                    el.append(Selecteur(lambda: t("portes_niveau"), lambda: [(n, t(f"niveau_{n}")) for n in (
+                        "facile", "normal", "difficile")], m.portes_niveau.get, m.portes_niveau.set,
+                        note=lambda: t("note_niveau_" + m.portes_niveau.get()),
+                        si=lambda: m.vars["portes"].get() and m.disponible("portes")))
+                elif o.liste:
                     el.append(Action(lambda o=o: "      " + t(o.texte), lambda o=o: self.ouvrir_liste(o),
                                      valeur=lambda o=o: self._compte_liste(o), aide=lambda: t("deck_ouvrir"),
                                      si=lambda o=o: m.vars[o.var].get() and m.disponible(o.var)))
@@ -321,6 +329,8 @@ class Generer(Page):
                     for cle, ident, p in gen.ARMES if p in (None, perso)]
         if nom == "bonus":
             return [(t(cle), m.bonus_coches[ident], True) for cle, ident, _ in gen.ARMES_BONUS]
+        if nom == "autodefense":
+            return [(t(f"legende_{gen.FAMILLES_LEGENDE[f]}"), v, True) for f, v in m.autodefense_coches.items()]
         choix = logique_cles.CLES_CHOIX if nom == "cles" else logique_cles.ENIGMES_CHOIX
         cochees = m.cles_cochees if nom == "cles" else m.enigmes_cochees
         cases, mo = [], False

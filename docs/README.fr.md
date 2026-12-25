@@ -64,7 +64,8 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 <td align="center"><img src="../images/appli_archipelago_fr.png" alt="Archipelago : bandeau d'état, connexion et rappel de la malle à distance" width="420"><br><sub>Archipelago : bandeau d'état, connexion et rappel de la malle à distance</sub></td>
 </tr>
 <tr>
-<td align="center" colspan="2"><img src="../images/appli_archipelago_jeu_fr.png" alt="Archipelago, En jeu : fonctionnement de la malle à distance et ses touches" width="420"><br><sub>Archipelago, En jeu : fonctionnement de la malle à distance et ses touches</sub></td>
+<td align="center"><img src="../images/appli_portes_fr.png" alt="Portes aléatoires : trois niveaux, et chaque option expliquée" width="420"><br><sub>Portes aléatoires : trois niveaux, et chaque option expliquée</sub></td>
+<td align="center"><img src="../images/appli_archipelago_jeu_fr.png" alt="Archipelago, En jeu : fonctionnement de la malle à distance et ses touches" width="420"><br><sub>Archipelago, En jeu : fonctionnement de la malle à distance et ses touches</sub></td>
 </tr>
 </table>
 
@@ -76,8 +77,10 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 | 164 emplacements d'objets posés : munitions (pistolet, fusil et Magnum), herbes vertes, rouges et bleues, rubans encreurs, poignards, grenades aveuglantes, pistolet d'autodéfense, sprays et trousses de premiers secours | — |
 | Options **clés aléatoires** et **objets d'énigme aléatoires**, **avec logique** : la partie reste toujours finissable (une clé ne se retrouve jamais derrière la porte qu'elle ouvre). Chaque clé et chaque objet d'énigme se coche ou se décoche ; les 3 disques MO se choisissent un par un. Manoir, cour, résidence et laboratoire, énigmes comprises (statue du tigre, collier du chien, symboles de la tombe, aquarium, insecticide, filtre à diapos, terminaux MO, fusibles, capsule de carburant…) | Le spécimen d'abeille et le leurre sans hameçon de l'énigme de l'aquarium (l'énigme se bloque s'ils sont déplacés : ils restent à leur place) |
 | **Objets visibles par terre** : le nouvel objet s'affiche dans le décor et dans l'aperçu avant ramassage, y compris les objets lâchés ou révélés pendant la partie (collier du chien, symboles de la tombe), les objets obtenus en examinant quelque chose (emblème de la cheminée, hameçon) et ceux pris pendant une petite scène (machine de la capsule, salle d'Enrico) ; option **malle de départ aléatoire** (aussi en *Une fois de plus*) ; option **clé du placard dès le départ** | — |
-| Option **armes aléatoires**, avec le choix des armes à mélanger (pistolet, fusil, fusil d'assaut, Magnum ; lance-grenades avec Jill) et option **arme garantie au départ** (donnée dans l'inventaire au début, avec ses munitions ; avec Jill, elle remplace le pistolet de départ) ; option **couteau de départ aléatoire** (on peut commencer sans arme !) ; vrais modèles au sol (avec Chris et Jill) pour le couteau (celui de Jill avec Jill), le Samurai Edge illimité et le lance-roquettes illimité | Le lance-flammes comme arme ordinaire, portes aléatoires |
+| Option **armes aléatoires**, avec le choix des armes à mélanger (pistolet, fusil, fusil d'assaut, Magnum ; lance-grenades avec Jill) et option **arme garantie au départ** (donnée dans l'inventaire au début, avec ses munitions ; avec Jill, elle remplace le pistolet de départ) ; option **couteau de départ aléatoire** (on peut commencer sans arme !) ; vrais modèles au sol (avec Chris et Jill) pour le couteau (celui de Jill avec Jill), le Samurai Edge illimité et le lance-roquettes illimité | Le lance-flammes comme arme ordinaire |
 | **Ennemis aléatoires** (alpha, appli ordinateur sous Windows et Linux) : dans une vingtaine de pièces, les ennemis ordinaires sont remplacés. Choix des familles, une barre de fréquence par ennemi, nombre de Tyrants et de Lisa Trevor ; les boss et les ennemis des scènes restent en place. Les fichiers des ennemis sont extraits de ton propre jeu en un clic | Appli Steam Deck, Archipelago |
+| **Portes aléatoires** (alpha, appli ordinateur sous Windows et Linux, version de test pour l'instant) : chaque porte mène vers une autre pièce, dans tout le jeu, et une porte ramène toujours là d'où on vient. Trois niveaux (Facile, Normal, Difficile), et des options : **serrures aléatoires**, **pièce de départ aléatoire**, **porte de la salle des costumes**, **digicode de la salle médicale déjà ouvert** et, avec Chris, **sauver Rebecca sans compte à rebours**. La logique garde la partie finissable ; vérifié par calcul, pas encore fini en jeu | Appli Steam Deck, Archipelago |
+| **Retirer des objets** : les soins, les munitions, les rubans encreurs ou les objets de défense peuvent être retirés, d'autres objets ordinaires prennent leur place. **Pistolet d'autodéfense partout** (Chaos) : les familles choisies deviennent des pistolets à une seule balle. Les deux marchent aussi en Archipelago | — |
 | **Gourde** : gourde aléatoire (toujours trouvable) et gourde remplie au ramassage (2 charges) | — |
 | Onglet **Chaos**, en deux parties. **Fun** : **armes bonus** (Samurai Edge et lance-roquettes illimités, chacun à la place d'un objet au hasard). **Dangereux** : **capsule de carburant pleine au ramassage** (elle explose si on court, si on se fait attaquer ou si on tire !), objets importants dans la serre, **fusées de signalisation n'importe où**, **emblème doré mélangé**, **lance-flammes mélangé** (Chris : l'avoir sur soi avant de ramasser l'objet du passage du rocher, la porte se referme derrière soi), **pistolet d'autodéfense au départ possible** (avec l'arme garantie, le pistolet d'autodéfense, une seule balle, compte comme une arme de départ : il peut sortir comme une arme, mais jamais à la place du couteau ; s'il n'est pas tiré, il peut être n'importe où ailleurs, malle de départ comprise), **zombie très dangereux (Forest)** (le zombie bonus couvert de grenades : lui tirer dessus = game over immédiat ; retiré sinon, même si tu as débloqué le bonus), **fin garantie seulement** (seule la fin est vérifiée : des clés ou objets peuvent rester introuvables) et **sans logique** (hasard pur, la partie est presque toujours bloquée) | — |
 | Onglet **Indices** : où est chaque objet important (zone, puis pièce exacte) et si chaque pièce cache quelque chose, chaque indice caché jusqu'au clic, avec une barre de recherche. **Spoiler** avec un code couleur par type d'objet (clés, objets d'énigme, armes, soins, munitions, rubans), munitions des armes écrites en toutes lettres et inventaire de départ | — |
@@ -97,7 +100,7 @@ Le randomizer est déjà jouable, mais il reste beaucoup de choses prévues. À 
    scènes.
 2. **Le lance-flammes** (Chris seulement) : tester en jeu l'option de l'onglet *Chaos*.
 3. **Ennemis aléatoires** (alpha) : finir les relevés des ennemis, puis les ajouter à l'appli Steam Deck et à Archipelago.
-4. **Portes aléatoires** : chaque porte mène vers une autre pièce que d'habitude.
+4. **Portes aléatoires** (alpha) : finir des parties entières avec, puis les ajouter à l'appli Steam Deck et à Archipelago.
 
 Tu peux aider dès maintenant en relevant les emplacements d'objets : voir [Aider le projet](#aider-le-projet).
 
@@ -117,7 +120,7 @@ l'application du randomizer.
    Archipelago**. À la main : le fichier est dans le dossier de l'appli et sur la page des versions, à mettre dans
    le dossier `custom_worlds` d'Archipelago. Seul celui qui génère la partie en a besoin (souvent l'hôte).
 2. **Créer ton `.yaml`** : choisis tes options dans les onglets du mode solo (personnage, difficulté, armes,
-   clés et objets d'énigme, couteau et malle de départ…), indique ton nom de joueur dans l'onglet *Archipelago* (*Préparer apworld / yaml*),
+   clés et objets d'énigme, couteau et malle de départ, objets retirés…), indique ton nom de joueur dans l'onglet *Archipelago* (*Préparer apworld / yaml*),
    puis **Créer mon fichier .yaml**. Envoie-le à l'hôte, qui génère la partie comme pour n'importe quel jeu.
 3. **Se connecter** : dans l'onglet *Archipelago* (*Jouer*), indique le serveur (adresse:port), ton nom de joueur et le
    mot de passe s'il y en a un, puis **Activer**. Le client démarre ensuite tout seul **avec le jeu** : aucune
@@ -172,7 +175,7 @@ Pourcentage de pièces relevées en **nouvelle partie** pour chaque personnage e
 | Jill | Normal | 118/118 (100 %) | 0 | 258 |
 | Jill | Difficile | 118/118 (100 %) | 0 | 263 |
 
-Armes bonus : 2/2 identifiées. Mis à jour le 23/12/2026.
+Armes bonus : 2/2 identifiées. Mis à jour le 25/12/2026.
 
 </details>
 
@@ -265,16 +268,17 @@ et le bouton **Lancer le jeu**.
   (installer, mettre à jour, désinstaller ; sous Linux / Steam Deck, l'option de lancement à copier dans Steam) et
   la **seed installée**.
 - **Générer une seed** — débloquée une fois la DLL en place. Une rangée d'onglets en haut : *Personnage et
-  difficulté*, *Armes & Malle*, *Clés et objets d'énigme*, *Chaos*, *Ennemis* et *Portes* (ce
-  dernier à venir). Chaque option est une ligne avec son interrupteur et une explication, colorée selon le risque
+  difficulté*, *Arme/Objet/Malle*, *Clés et objets d'énigme*, *Chaos*, *Ennemis* et *Portes*. Chaque option est une ligne avec son interrupteur et une explication, colorée selon le risque
   (gris : info, ambre : attention, rouge : peut rendre la partie impossible) ; les listes (armes, clés, objets
   d'énigme…) se déplient sous leur option. Chris et Jill sont deux grandes cartes. En bas, la tuile **Votre seed** reste visible : personnage et difficulté, nombre d'options
   actives, **préréglages** (Découverte, Classique, Chaos, ou les tiens, enregistrés sous un nom), la graine (le dé
   en tire une au hasard) et **Générer la seed** — même graine + mêmes options = même résultat. Laisse cochée
   *Installer la seed dans le jeu* pour l'installer directement (jeu fermé).
 - **Ma seed** — **Indices** (où est chaque objet important, zone puis pièce exacte, et ce que cache chaque pièce,
-  chaque indice caché jusqu'au clic) et **Spoiler** (inventaire de départ, puis tous les changements, en couleur par
-  type d'objet, avec recherche et tri ; caché derrière un voile tant qu'on ne clique pas *Afficher le spoiler*).
+  chaque indice caché jusqu'au clic), puis trois vues de spoiler, chacune cachée derrière un voile tant qu'on ne clique
+  pas *Afficher le spoiler* : **Objets** (inventaire de départ, puis tous les changements, en couleur par type d'objet,
+  avec recherche et tri), **Ennemis**, et **Pièces et portes** (où mène chaque porte, la clé qu'elle demande, et une
+  **recherche de chemin** entre deux pièces).
 - **Qualité de vie** — les réglages d'affichage du jeu (résolution, fréquence, plein écran / fenêtré / sans
   bordure, 30 / 60 / 90 / 120 images/s, synchronisation verticale), le saut des portes, le curseur caché, passer les logos et la vidéo de lancement, et passer
   l'introduction de début de partie. Pris en

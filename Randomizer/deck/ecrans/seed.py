@@ -1,6 +1,7 @@
-"""Ma seed : résumé, puis deux vues (gauche / droite pour changer) :
+"""Ma seed : résumé, puis trois ou quatre vues (gauche / droite pour changer) :
   Indices  où est tel objet important ? cette pièce cache-t-elle quelque chose ? (A révèle une ligne à la fois)
-  Spoiler  tous les changements, lieu par lieu (masqué tant qu'on ne l'a pas demandé), couleur par famille."""
+  Objets, Ennemis, et Pièces et portes si la seed les mélange : tous les changements, lieu par lieu (masqués tant qu'on ne
+  les a pas demandés), couleur par famille."""
 import json
 
 from appli import systeme, theme
@@ -51,12 +52,16 @@ class LigneSpoiler(Element):
         self.lieu, self.avant, self.apres, self.couleur = lieu, avant, apres, couleur
 
     def hauteur(self, largeur):
-        return 80
+        return 80 if self._une_ligne(largeur) else 116
+
+    def _une_ligne(self, largeur):
+        return style.largeur_texte(self.avant, 25) + style.largeur_texte(self.apres, 25, True) + 120 <= largeur
 
     def dessiner(self, surface, rect, choisi):
         style.texte(surface, self.lieu, (rect.x + 28, rect.y + 10), 20, C.discret)
-        r = style.texte(surface, self.apres, (rect.right - 28, rect.y + 38), 25, self.couleur, True, "topright")
-        style.texte(surface, "→", (r.x - 16, rect.y + 38), 25, C.grise, False, "topright")
+        y = rect.y + (38 if self._une_ligne(rect.width) else 74)               # trop long : l'arrivée sur sa propre ligne
+        r = style.texte(surface, self.apres, (rect.right - 28, y), 25, self.couleur, True, "topright")
+        style.texte(surface, "→", (r.x - 16, y), 25, C.grise, False, "topright")
         style.texte(surface, self.avant, (rect.x + 28, rect.y + 38), 25, C.doux)
 
 
@@ -69,7 +74,7 @@ class Seed(Page):
 
     def construire(self):
         self.vue = "indices"
-        self.spoiler_visible = False
+        self.devoilees = set()
         self.cle = None
         self.elements = [Texte(lambda: self.appli.t("recherche_jeu"), 24)]
 
@@ -112,7 +117,7 @@ class Seed(Page):
     def _remplir(self, gen, force=False):
         a, t = self.appli, self.appli.t
         titre, seed = self._seed()
-        cle = (id(seed), seed and seed.get("graine"), self.vue, self.spoiler_visible, a.langue)
+        cle = (id(seed), seed and seed.get("graine"), self.vue, self.vue in self.devoilees, a.langue)
         if cle == self.cle and not force:
             return
         nav_avant = self.choix
@@ -123,9 +128,13 @@ class Seed(Page):
             self.elements = el
             return
         el.append(Section(titre))
-        for ligne in gen.resume_spoiler(seed, a.langue):
+        vues = [("indices", t("onglet_indices")), ("spoiler", t("onglet_objets")), ("ennemis", t("carte_ennemis"))] + (
+            [("portes", t("onglet_pieces"))] if seed.get("portes") else [])
+        if self.vue not in [v for v, _ in vues]:
+            self.vue = "indices"
+        for ligne in gen.resume_spoiler(seed, a.langue, ("objets",) if self.vue in ("indices", "spoiler") else (self.vue,)):
             el.append(Texte(ligne, 23, C.texte))
-        el.append(Selecteur(lambda: t("deck_vue"), [("indices", t("onglet_indices")), ("spoiler", t("onglet_spoiler"))],
+        el.append(Selecteur(lambda: t("deck_vue"), vues,
                             lambda: self.vue, self._changer_vue))
         if self.vue == "indices":
             importants = gen.objets_importants(seed)
@@ -143,12 +152,16 @@ class Seed(Page):
                 for lieu, _, important in pieces:
                     el.append(LigneRevelable(lieu, t("indice_important" if important else "indice_rien"),
                                              couleur_reponse=C.ambre if important else C.discret))
+        elif self.vue == "ennemis" and not seed.get("ennemis"):
+            el.append(Texte(t("seed_sans_ennemis"), 22, C.discret))
         else:
-            if not self.spoiler_visible:
-                el.append(Texte(t("spoiler_masque", titre=titre).split(".")[0] + ".", 22, C.discret))
+            if self.vue not in self.devoilees:
+                el.append(Texte(t("spoiler_masque_vue", titre=titre), 22, C.discret))
                 el.append(Action(t("afficher_spoiler"), self._montrer_spoiler, genre="primaire"))
             else:
                 for p, n, avant, apres, famille in gen.lignes_spoiler(seed, a.langue):
+                    if {"ennemi": "ennemis", "porte": "portes"}.get(famille, "spoiler") != self.vue:
+                        continue
                     couleur = style.rgb(theme.FAMILLES["meme"]) if avant == apres else \
                         style.rgb(theme.FAMILLES.get(famille, "#eef0f4"))
                     el.append(LigneSpoiler(f"{p} · {n}" if n else p, avant, apres, couleur))
@@ -159,7 +172,7 @@ class Seed(Page):
         self.vue = vue
 
     def _montrer_spoiler(self):
-        self.spoiler_visible = True
+        self.devoilees.add(self.vue)
         self.choix = 0
 
     def aides(self):

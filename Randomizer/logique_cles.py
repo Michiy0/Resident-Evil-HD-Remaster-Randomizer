@@ -281,6 +281,10 @@ PIECES_INTERDITES_OBJET[97] = PIECES_INTERDITES_OBJET[93] - {"501"}
 ID_BOUTEILLE = 80
 PIECE_PLANTE_42 = "40c"
 PIECES_INTERDITES_OBJET[ID_BOUTEILLE] = set(PIECES_FIN) | {PIECE_PLANTE_42}
+# Clé du placard (porte de la salle des costumes mélangée, Jojo, 25/12/2026) : toujours à trouver dans le jeu, jamais donnée au
+# départ (la DLL retire de la malle celle que le jeu y met en « Une fois de plus »)
+ID_CLE_PLACARD = 62
+PIECES_INTERDITES_OBJET[ID_CLE_PLACARD] = set(PIECES_SANS_CLE) | {"malle", "inventaire"}
 # Malle et inventaire de départ : disponibles dès le début
 PIECES_DE_DEPART = {"inventaire"}
 # Malle de départ (joueur, 27/11/2026) : ses objets ne sont accessibles qu'en atteignant une salle avec une malle. Dans
@@ -402,13 +406,16 @@ def _possede(possede, x):
 
 
 DEPART_JEU, DONS_JEU = DEPART, DONS
+# Niveau des portes aléatoires (logique_portes.preference) : (id de l'objet, emplacements possibles) -> emplacements gardés
+PREFERER = None
 
 
 def choisir_personnage(personnage="Chris"):
     """Règle la logique pour Chris ou Jill (portes et conditions des emplacements)."""
-    global PERSONNAGE, ARETES, CONDITIONS, DEPART, DONS, EMPLACEMENTS_COTES
+    global PERSONNAGE, ARETES, CONDITIONS, DEPART, DONS, EMPLACEMENTS_COTES, PREFERER
     PERSONNAGE = personnage
     DEPART, DONS, EMPLACEMENTS_COTES = DEPART_JEU, DONS_JEU, {}      # sans les portes mélangées (logique_portes)
+    PREFERER = None
     ARETES = _aretes()
     CONDITIONS = dict(CONDITIONS_EMPLACEMENT)
     if personnage == "Jill":
@@ -619,7 +626,8 @@ def _liberer_passe(emplacements, contenu, rng, libres, cles, ids, avant=(), sure
     gardes = 0
     for i in cles:
         j = rng.choice(libres)
-        if j == i:
+        if j == i or ID_CLE_PLACARD in ids and any(_id(contenu[x]) == ID_CLE_PLACARD and piece_sans_cle(
+                emplacements[y][0], ID_CLE_PLACARD) for x, y in ((i, j), (j, i))):
             continue
         contenu[i], contenu[j] = contenu[j], contenu[i]
         if (finissable(emplacements, contenu, ids, but_seulement=True, avant=avant)
@@ -685,7 +693,8 @@ def placer_cles(emplacements, contenu, graine, interdits=(), essais=2000, ids=No
             if not candidats:
                 ok = False
                 break
-            i = rng.choice(sorted(candidats))
+            i = rng.choice(PREFERER(_id(cle), sorted((j, piece_logique(*emplacements[j])) for j in candidats)) if PREFERER
+                           else sorted(candidats))
             if essai[i] is not None:            # on prend la place d'un objet ordinaire : il va dans un trou laissé par une clé
                 trou = next(j for j in cles_idx if essai[j] is None)
                 essai[trou] = essai[i]

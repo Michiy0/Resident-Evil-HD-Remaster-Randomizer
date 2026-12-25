@@ -127,6 +127,8 @@ FICHIERS = {
     "images/appli_cles_en.png": "images/appli_cles_en.png",
     "images/appli_chaos_fr.png": "images/appli_chaos_fr.png",
     "images/appli_chaos_en.png": "images/appli_chaos_en.png",
+    "images/appli_portes_fr.png": "images/appli_portes_fr.png",
+    "images/appli_portes_en.png": "images/appli_portes_en.png",
     "images/appli_spoiler_fr.png": "images/appli_spoiler_fr.png",
     "images/appli_generer_en.png": "images/appli_generer_en.png",
     "images/appli_spoiler_en.png": "images/appli_spoiler_en.png",

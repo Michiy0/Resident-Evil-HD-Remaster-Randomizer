@@ -65,7 +65,8 @@ estratégias.
 <td align="center"><img src="../images/appli_archipelago_en.png" alt="Archipelago: barra de status, conexão e lembrete do baú à distância" width="420"><br><sub>Archipelago: barra de status, conexão e lembrete do baú à distância</sub></td>
 </tr>
 <tr>
-<td align="center" colspan="2"><img src="../images/appli_archipelago_jeu_en.png" alt="Archipelago, No jogo: como o baú à distância funciona e suas teclas" width="420"><br><sub>Archipelago, No jogo: como o baú à distância funciona e suas teclas</sub></td>
+<td align="center"><img src="../images/appli_portes_en.png" alt="Portas aleatórias: três níveis e cada opção explicada" width="420"><br><sub>Portas aleatórias: três níveis e cada opção explicada</sub></td>
+<td align="center"><img src="../images/appli_archipelago_jeu_en.png" alt="Archipelago, No jogo: como o baú à distância funciona e suas teclas" width="420"><br><sub>Archipelago, No jogo: como o baú à distância funciona e suas teclas</sub></td>
 </tr>
 </table>
 
@@ -77,8 +78,10 @@ estratégias.
 | 164 locais: munição (pistola, espingarda e magnum), ervas verdes, vermelhas e azuis, fitas, adagas, granadas de luz, pistola de autodefesa, sprays e kits de primeiros socorros | — |
 | Opções **Chaves aleatórias** e **Itens de enigma aleatórios**, **com lógica**: o jogo sempre pode ser terminado (uma chave nunca fica atrás da porta que abre). Cada item pode ser marcado ou desmarcado; os 3 discos MO um por um. Mansão, pátio, residência e laboratório, enigmas incluídos | O espécime de abelha e a isca sem anzol (o enigma do aquário trava se forem movidos) |
 | **Itens visíveis no chão**: o novo item aparece na sala e na prévia, inclusive itens largados ou revelados durante o jogo (coleira do cão, emblemas do túmulo), itens obtidos ao examinar algo (emblema da lareira, anzol) e itens pegos durante uma cena curta; opção **Baú inicial aleatório** (também em *Mais uma vez*); opção **Chave do armário desde o início** | — |
-| Opção **Armas aleatórias**, escolhendo quais armas misturar (pistola, espingarda, espingarda de assalto, magnum; lança-granadas com Jill) e **Arma garantida no início** (no inventário ao começar, com munição; com Jill, substitui a pistola inicial); opção **Faca inicial aleatória** (você pode começar sem arma!); modelos reais no chão para a faca (a própria faca com Jill), a Samurai Edge e o lança-foguetes ilimitados | O lança-chamas como arma comum, portas aleatórias |
+| Opção **Armas aleatórias**, escolhendo quais armas misturar (pistola, espingarda, espingarda de assalto, magnum; lança-granadas com Jill) e **Arma garantida no início** (no inventário ao começar, com munição; com Jill, substitui a pistola inicial); opção **Faca inicial aleatória** (você pode começar sem arma!); modelos reais no chão para a faca (a própria faca com Jill), a Samurai Edge e o lança-foguetes ilimitados | O lança-chamas como arma comum |
 | **Inimigos aleatórios** (alfa, aplicativo de PC no Windows e no Linux): em cerca de vinte salas, os inimigos comuns são substituídos. Escolha das famílias, um controle de frequência para cada inimigo, número de Tyrants e de Lisa Trevor; os chefes e os inimigos das cenas ficam no lugar. Os arquivos dos inimigos são extraídos do seu próprio jogo com um clique | Aplicativo do Steam Deck, Archipelago |
+| **Portas aleatórias** (alfa, aplicativo de PC no Windows e no Linux, por enquanto versão de teste): cada porta leva a outra sala, no jogo inteiro, e uma porta sempre leva de volta ao lugar de onde você veio. Três níveis (Fácil, Normal, Difícil) e opções: **fechaduras aleatórias**, **sala inicial aleatória**, **porta da sala de trajes**, **teclado da sala médica já aberto** e, com Chris, **salvar Rebecca sem contagem regressiva**. A lógica mantém o jogo possível de terminar; verificado por cálculo, ainda não terminado no jogo | Aplicativo do Steam Deck, Archipelago |
+| **Remover itens**: cura, munição, fitas ou itens de defesa podem ser removidos; outros itens comuns tomam o lugar. **Pistolas de autodefesa por toda parte** (Caos): as famílias escolhidas viram pistolas de uma bala só. As duas também funcionam no Archipelago | — |
 | **Cantil**: cantil aleatório (sempre encontrável) e cantil já cheio (2 cargas) | — |
 | Aba **Caos**, em duas partes. **Diversão**: **armas bônus** (Samurai Edge e lança-foguetes com munição ilimitada, cada uma no lugar de um item aleatório). **Perigoso**: **cápsula de combustível já cheia** (explode se você correr, for atingido ou atirar!), itens importantes na estufa, **sinalizadores em qualquer lugar**, **emblema dourado embaralhado**, **lança-chamas embaralhado** (Chris: tenha-o consigo antes de pegar o item do corredor da rocha, a porta se fecha atrás de você), **pistola de autodefesa possível no início** (com a arma garantida, a pistola de autodefesa, de uma só bala, conta como arma inicial: pode sair como qualquer arma, mas nunca no lugar da faca; se não sair, pode estar em qualquer outro lugar, baú inicial incluído), **só o final garantido** e **sem lógica** (caos puro, o jogo quase sempre trava); **zumbi muito perigoso (Forest)** (o zumbi bônus coberto de granadas: atirar nele = game over imediato; senão é removido, mesmo com o bônus desbloqueado) | — |
 | Aba **Dicas**: onde está cada item importante (área, depois sala exata) e se cada sala esconde algo, cada dica oculta até o clique, com barra de busca. **Spoiler** com um código de cores por tipo de item (chaves, itens de enigma, armas, cura, munição, fitas, itens de defesa), munição das armas escrita por extenso e inventário inicial | — |
@@ -97,7 +100,7 @@ O randomizer já pode ser jogado, mas ainda há muito previsto, mais ou menos ne
    por uma cena.
 2. **O lança-chamas** (só Chris): testar no jogo a opção da aba *Caos*.
 3. **Inimigos aleatórios** (alfa): terminar o levantamento dos inimigos e levá-los ao aplicativo do Steam Deck e ao Archipelago.
-4. **Portas aleatórias**: cada porta leva a outra sala.
+4. **Portas aleatórias** (alfa): terminar partidas inteiras com elas e levá-las ao aplicativo do Steam Deck e ao Archipelago.
 
 ## Archipelago (beta)
 
@@ -209,7 +212,7 @@ botão **Iniciar o jogo**.
   (instalar, atualizar, desinstalar; no Linux / Steam Deck, a opção de inicialização para copiar na Steam) e a
   **seed instalada**.
 - **Gerar uma semente** — liberada com a DLL instalada. Uma fileira de abas no topo: *Personagem e dificuldade*,
-  *Armas e baú*, *Chaves e itens de enigma*, *Caos*, *Inimigos* e *Portas* (esta última em breve).
+  *Arma/Item/Baú*, *Chaves e itens de enigma*, *Caos*, *Inimigos* e *Portas*.
   Cada opção é uma linha com seu interruptor e uma explicação, colorida conforme o risco (cinza: info, âmbar:
   cuidado, vermelho: pode tornar o jogo impossível); as listas (armas, chaves, itens de enigma…) se abrem sob sua
   opção. Chris e Jill são dois grandes cartões. Embaixo, o
@@ -218,8 +221,10 @@ botão **Iniciar o jogo**.
   mesma semente + mesmas opções = mesmo resultado. Deixe marcada *Instalar a seed no jogo* para instalá-la direto
   (jogo fechado).
 - **Minha seed** — **Dicas** (onde está cada item importante, zona e depois sala exata, e o que cada sala esconde;
-  cada dica fica escondida até o clique) e **Spoiler** (inventário inicial e todas as mudanças, em cores por tipo
-  de item, com busca e ordenação; escondido atrás de um véu até clicar em *Mostrar o spoiler*).
+  cada dica fica escondida até o clique) e três visões de spoiler, cada uma escondida atrás de um véu até clicar em
+  *Mostrar o spoiler*: **Itens** (inventário inicial e todas as mudanças, em cores por tipo de item, com busca e
+  ordenação), **Inimigos** e **Salas e portas** (aonde leva cada porta, qual chave ela pede e uma **busca de caminho**
+  entre duas salas).
 - **Qualidade de vida** — as configurações de imagem do jogo (resolução, frequência, tela cheia / janela / sem
   bordas, 30 / 60 / 90 / 120 FPS, sincronização vertical), pular portas e cursor oculto. Valem no próximo início do
   jogo.

@@ -107,6 +107,14 @@ static LONG    g_difficulte = -1;
 static LONG    g_perso = -1;
 /* « placard = 1 » : option Clé du placard dès le départ (v0.9.7.3), voir ADR_PLACARD */
 static int     g_placard;
+/* « malle_sans_cle = 1 » (25/12/2026) : porte de la salle des costumes mélangée, sa clé est par terre dans le jeu ; celle que
+ * le jeu met dans la malle en « Une fois de plus » est retirée (cle_hors_malle) */
+static int     g_malle_sans_cle;
+/* « digicode = 1 » (25/12/2026) : porte à digicode de la Gallery (408) déjà ouverte, voir ADR_DIGICODE */
+static int     g_digicode;
+/* « rebecca = 1 » (25/12/2026) : sauvetage de Rebecca sans compte à rebours, voir ADR_REBECCA */
+static int     g_rebecca;
+static volatile LONG g_cle_malle_depuis;    /* heure de la nouvelle partie (0 : rien à faire) */
 /* « ufp = 1 » : seed pour une partie « Une fois de plus » (v0.9.7.3), voir ADR_NP_ARMES */
 static int     g_ufp;
 /* « forest = 1 » (option « Pour les fous », 18/12/2026) : zombie Forest (bonus One Dangerous Zombie) ; sinon il est
@@ -346,6 +354,15 @@ static int charger_seed(const char *chemin)
         } else if (strstr(ligne, "ufp =")) {
             DWORD v[2];
             if (lire_nombres(ligne, v, 2) == 1) g_ufp = v[0] != 0;
+        } else if (strstr(ligne, "malle_sans_cle =")) {
+            DWORD v[2];
+            if (lire_nombres(ligne, v, 2) == 1) g_malle_sans_cle = v[0] != 0;
+        } else if (strstr(ligne, "rebecca =")) {
+            DWORD v[2];
+            if (lire_nombres(ligne, v, 2) == 1) g_rebecca = v[0] != 0;
+        } else if (strstr(ligne, "digicode =")) {
+            DWORD v[2];
+            if (lire_nombres(ligne, v, 2) == 1) g_digicode = v[0] != 0;
         } else if (strstr(ligne, "placard =")) {
             DWORD v[2];
             if (lire_nombres(ligne, v, 2) == 1) g_placard = v[0] != 0;
@@ -553,6 +570,7 @@ static void afficher_nom_piece(void)
 #define ETAT_MAGIE 0x5A444E52u          /* "RNDZ" */
 #define ETAT_CHIEN_PRIS 0x1u            /* objet du chien du balcon ramassé */
 #define ETAT_SECOURS_DONNE 0x2u         /* secours du chien déjà mis dans la malle */
+#define ETAT_CLE_MALLE_VUE 0x8u         /* clé du placard du jeu : retirée de la malle, ou plus à chercher (0x4 : voir ETAT_MALLE_COUPEE) */
 typedef struct {
     DWORD magie, version, graine, drapeaux;
     DWORD ap_recus;                     /* Archipelago (à venir) : nombre d'objets reçus déjà donnés */
@@ -1040,7 +1058,7 @@ static int modele_existe(DWORD id, char *nom, int taille);
  * une archive installée par l'application (modèle tenu en main, arc\\wep, refait en arc\\model\\item\\iNNNp.arc,
  * version 7), et on fait apparaître l'objet sous l'id de cette classe (l'objet reçu au ramassage reste le bon). */
 typedef struct { DWORD classe, rva; const char *ancien, *nouveau, *arc; float y; volatile LONG actif; } ModelePerso;
-#define NB_MODELES_PERSO 4
+#define NB_MODELES_PERSO 5
 static ModelePerso g_modeles_perso[NB_MODELES_PERSO] = {
     { 19, 0x853258u, "model\\item\\i019\\i019p", "model\\item\\i001\\i001p", "i001p", 2.0f, 0 },  /* couteau : origine à la poignée, remonté */
     { 20, 0x853324u, "model\\item\\i020\\i020p", "model\\item\\i005\\i005p", "i005p", 0.0f, 0 },  /* Samurai Edge */
@@ -1053,6 +1071,10 @@ static ModelePerso g_modeles_perso[NB_MODELES_PERSO] = {
      * Puis 121 (batterie au lithium) : objet de défense pour Jill -> tuto des objets de défense à la prise.
      * D'abord la classe 89 (objet jamais utilisé par le jeu) : logo affiché mais impossible à ramasser (Jojo, 09/12). */
     { 89, 0x8557B4u, "model\\item\\i089\\i089p", "model\\item\\i200\\i200p", "i200p", 0.0f, 0 },
+    /* Clé de la salle des costumes (25/12/2026) : jamais par terre dans le jeu ; i062p fabriqué par l'application depuis
+     * l'aperçu i062v (idée de Jojo). Classe de la clé de la salle 001 (49), échangée au placement de CETTE clé seulement :
+     * la vraie 49 (et la 30 et la 50, qui lui ressemblent) garde son modèle. */
+    { 49, 0x854230u, "model\\item\\i049\\i049p", "model\\item\\i062\\i062p", "i062p", 0.0f, 0 },
 };
 
 /* Objet Archipelago (logo) dont le « Prendre ? » est ouvert : l'événement de l'écran (classe empruntée). */
@@ -1064,7 +1086,7 @@ static int ecran_objet_ap(DWORD ecran)
 
 static int modele_perso(DWORD id)            /* index dans g_modeles_perso, ou -1 */
 {
-    int k = (id == 1 || id == 2 || id == 66) ? 0 : id == 5 ? 1 : id == 14 ? 2 : (id == 0 && g_ap) ? 3 : -1;
+    int k = (id == 1 || id == 2 || id == 66) ? 0 : id == 5 ? 1 : id == 14 ? 2 : (id == 0 && g_ap) ? 3 : id == 62 ? 4 : -1;
     return (k >= 0 && g_modeles_perso[k].actif) ? k : -1;
 }
 
@@ -1143,8 +1165,9 @@ static void ecrire_chemin_modele(ModelePerso *m, int nouveau)
  * Archipelago, 13/12/2026). Logo Archipelago (Chris) et lance-roquettes infini (Jill) : échange au placement seulement. */
 static int classe_par_placement(int k)
 {
-    return (g_perso == 1 && (k == 1 || k == 2)) || k == 3;
+    return (g_perso == 1 && (k == 1 || k == 2)) || k >= 3;
 }
+static volatile DWORD g_objet_place;         /* objet de la seed du dernier placement remplacé (id réel, pas sa classe) */
 static volatile DWORD g_echange_depuis;      /* chemin échangé pour un placement : remis par le fil de surveillance */
 
 /* Fil de surveillance : un chemin échangé pour un placement est remis à l'origine une demi-seconde après (l'objet est
@@ -1280,6 +1303,7 @@ static DWORD substitut_modele(DWORD id)
     /* clé de la galerie (30) : pas de i030p ; le modèle d'origine (ex. cylindre de 306) restait affiché (Nefer,
      * 29/11/2026). Modèle de la clé de la salle 001, comme pour la 50. Capsule vide (111) : celui de la pleine (31). */
     if (id == 30) return 49u;
+    if (id == 62) return 49u;   /* clé du placard (portes aléatoires, 25/12/2026) : pas de i062p, jamais par terre dans le jeu */
     if (id == 111) return 31u;
     if (id == 129) return 32u;  /* musique, pages du milieu : pas de i129p ; modèle des notes manquantes (partition) */   /* clé de la salle 003 : pas de i050p (27/11/2026) ; celle de la salle 001 lui ressemble */
     return 0u;
@@ -1497,7 +1521,7 @@ static void remplacer_decor(CONTEXT *c)
                 int k;
                 for (k = 0; k < NB_MODELES_PERSO; k++)
                     if (classe_par_placement(k) && g_modeles_perso[k].classe == g_decors[i].modele) {
-                        ecrire_chemin_modele(&g_modeles_perso[k], 1);
+                        ecrire_chemin_modele(&g_modeles_perso[k], k != 4 || g_decors[i].nouveau == 62);
                         g_echange_depuis = GetTickCount() | 1;
                     }
             }
@@ -1944,6 +1968,7 @@ static void remplacer_au_placement(CONTEXT *c)
      * de la Mort, test du 25/11/2026) est recréé là et ne doit pas redevenir l'objet de la seed. */
     if (e->ancien && ancien_id != e->ancien) return;
     noter_evt_emp(evt, (int)(e - g_seed));
+    g_objet_place = e->id;
     *(DWORD *)(esp + 0x04) = g_id_modele[e - g_seed] ? g_id_modele[e - g_seed] : e->id;
     *(DWORD *)(esp + 0x10) = e->qte ? e->qte : 1;   /* objet Archipelago (id 0, quantité 0) : posé x1 */
     /* +1C : drapeaux du placement (relevé TestPlacement, 10/12/2026). Joyau bleu de la statue (salle à manger 105) :
@@ -3395,6 +3420,40 @@ static void defense_hors_malle(void)
 #define CLE_PLACARD 62
 static int g_malle_signalee;
 
+/* Clé du placard mise par le jeu dans la malle en « Une fois de plus » : retirée au début de la partie (les cases suivantes
+ * remontent), une seule fois. Jamais celle que le joueur a trouvée : on arrête dès qu'une clé est dans l'inventaire, 30 s
+ * après la nouvelle partie, et le drapeau est gardé dans la sauvegarde. */
+static void cle_hors_malle(void)
+{
+    DWORD partie, i, *c;
+    int verrou, trouvee = 0;
+    if (!g_malle_sans_cle || !g_cle_malle_depuis) return;
+    if (!lisible((void *)ADR_PTR_PARTIE, 4, 0) || !(partie = *(DWORD *)ADR_PTR_PARTIE)) return;
+    if (!lisible((void *)(partie + 0x88), NB_CASES_MALLE * 8, 1) || !lisible((void *)partie, 0x20, 0) ||
+        !lisible((void *)(partie + 0x38), 10 * 8, 0)) return;
+    if (etat_a(ETAT_CLE_MALLE_VUE)) { InterlockedExchange(&g_cle_malle_depuis, 0); return; }
+    for (i = 0; i < 10; i++)
+        if (*(DWORD *)(partie + 0x38 + i * 8) == CLE_PLACARD) break;
+    if (i == 10) {
+        verrou = *(BYTE *)(partie + 0x1C) || (lisible((void *)(BASE_JEU + 0x95978Cu), 1, 0) && *(BYTE *)(BASE_JEU + 0x95978Cu));
+        if (verrou) EnterCriticalSection((CRITICAL_SECTION *)(partie + 0x04));
+        for (i = 0; i < NB_CASES_MALLE && !trouvee; i++) {
+            c = (DWORD *)(partie + 0x88 + i * 8);
+            if (c[0] != CLE_PLACARD) continue;
+            trouvee = 1;
+            memmove(c, c + 2, (NB_CASES_MALLE - 1 - i) * 8);
+            c = (DWORD *)(partie + 0x88 + (NB_CASES_MALLE - 1) * 8);
+            c[0] = c[1] = 0;
+        }
+        if (verrou) LeaveCriticalSection((CRITICAL_SECTION *)(partie + 0x04));
+        if (!trouvee && GetTickCount() - (DWORD)g_cle_malle_depuis < 30000) return;     /* malle pas encore remplie ? */
+    }
+    etat_noter(ETAT_CLE_MALLE_VUE);
+    InterlockedExchange(&g_cle_malle_depuis, 0);
+    journal(trouvee ? "Cle du placard retiree de la malle de depart : elle est a trouver dans le jeu."
+                    : "Cle du placard : rien a retirer de la malle de depart.");
+}
+
 static int malle_correspond(DWORD partie, int decalage, DWORD *plus_haute)
 {
     int k, vus = 0;
@@ -3807,6 +3866,29 @@ static void noter_acces(const CONTEXT *c, const char *quoi, DWORD adr)
 #define ADR_PLACARD     (BASE_JEU + 0xA48FBu)
 static const BYTE g_placard_attendu[6] = { 0x8B, 0x89, 0x24, 0x51, 0x00, 0x00 };
 static volatile LONG g_placard_pose;
+
+/* Digicode de la Gallery (408), porte vers la Medical Room (409) : au chargement de la pièce, le jeu (bhd.exe+C1C40) teste
+ * le drapeau (1, 0xA9), allumé quand le bon code est tapé (+24BD8C / +24BEEE, seuls endroits). Allumé : porte n.1 active
+ * et digicode retiré ; éteint : porte coupée, digicode en place. Avec l'option, on répond « allumé » à ce test (test al,al).
+ * Rien n'est écrit dans la partie : sans la seed, le digicode est comme avant. */
+#define ADR_DIGICODE    (BASE_JEU + 0xC1C50u)
+static const BYTE g_digicode_attendu[8] = { 0x84, 0xC0, 0x74, 0x2B, 0xE8, 0xE7, 0x13, 0x01 };
+static volatile LONG g_digicode_pose;
+
+/* Sauvetage de Rebecca (Chris) : la scène de la Courtyard Study (119) allume le drapeau (0, 0x4C) et met 9000 dans
+ * [partie+0x494], qui descend ensuite. Ce temps n'est lu qu'à la première entrée dans la Small Library (206),
+ * bhd.exe+AFEE1 : 3600 ou plus = scène normale (3, 0x64), moins = (3, 0x67), 0 = Rebecca morte. Avec l'option, on part
+ * toujours dans la scène normale : ecx = partie, CF = 1, saut en +AFF07 (push 0 ; jbe pris). Le compteur n'est pas
+ * modifié : une autre scène s'en sert aussi (+2204AE).
+ * Deuxième piège, bhd.exe+A3E41 : passer de la Main Hall (106) à la Stairway Passage (31A) sans avoir vu la scène
+ * déclare Rebecca morte ; avec les portes mélangées cela peut arriver très tôt : on saute ce passage. */
+#define ADR_REBECCA     (BASE_JEU + 0xAFEE1u)
+#define ADR_REBECCA_106 (BASE_JEU + 0xA3E41u)
+static const BYTE g_rebecca_attendu[16] = { 0x8B, 0x0D, 0xC8, 0x2F, 0xCF, 0x00, 0xF3, 0x0F, 0x10, 0x89, 0x94, 0x04,
+                                            0x00, 0x00, 0x0F, 0x2E };
+static const BYTE g_rebecca_106_attendu[14] = { 0xA1, 0x28, 0x2F, 0xCF, 0x00, 0x83, 0xB8, 0x10, 0x51, 0x00, 0x00, 0x01,
+                                                0x74, 0x67 };
+static volatile LONG g_rebecca_pose, g_rebecca_106_pose;
 
 /* « Une fois de plus » (22/11/2026) : la fonction de nouvelle partie (bhd.exe+EE840) donne à Chris, si elles sont
  * débloquées ([partie]+0x5124 bit 3 : lance-roquettes infini ; bit 4 : Samurai Edge infini), l'arme infinie en main,
@@ -5099,7 +5181,7 @@ static void passer_intro_tour(void)
 }
 
 /* Surveillance (4 fois par seconde) : demande trop ancienne, malle vue, point d'arrêt de détection des malles. */
-/* Mode développeur sans Archipelago : seulement la touche, l'abandon d'une demande trop ancienne et le journal. */
+/* Sans Archipelago : seulement la touche, l'abandon d'une demande trop ancienne et le journal. */
 static void malle_dev_tour(void)
 {
     LONG d = g_malle_demande;
@@ -5266,6 +5348,7 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
         if (g_nouvelle_partie_pose && lisible((void *)(c->Ecx + OFS_ETAT), sizeof(EtatPartie), 1)) {
             memset((void *)(c->Ecx + OFS_ETAT), 0, sizeof(EtatPartie));
             InterlockedExchange(&g_nouvelle_partie_vue, 1);
+            InterlockedExchange(&g_cle_malle_depuis, (LONG)(GetTickCount() | 1u));
         }
         if (g_passer_intro || g_seed_passer_intro) InterlockedExchange(&g_depart_arme, 1);   /* départ en 105 */
         if ((g_passer_intro || g_seed_passer_intro) && !g_salle_105_pose)   /* scène de Barry : voir ADR_SALLE_105 */
@@ -5426,6 +5509,35 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
             journal("Salle des costumes : porte du placard activee (piece 107).");
         }
         c->Eip = ADR_PLACARD + 6;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
+        (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_REBECCA) {
+        c->Ecx = *(DWORD *)(BASE_JEU + 0x8F2FC8u);        /* l'instruction remplacée : mov ecx, [partie] */
+        if (!g_coupe && bonne_difficulte()) {
+            c->EFlags |= 1u;
+            c->Eip = BASE_JEU + 0xAFF07u;
+            journal("Rebecca : compte a rebours ignore (piece 206).");
+        } else {
+            c->Eip = ADR_REBECCA + 6;
+        }
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
+        (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_REBECCA_106) {
+        c->Eax = *(DWORD *)(BASE_JEU + 0x8F2F28u);        /* l'instruction remplacée : mov eax, [joueur] */
+        c->Eip = !g_coupe && bonne_difficulte() ? BASE_JEU + 0xA3EB6u : ADR_REBECCA_106 + 5;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
+        (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_DIGICODE) {
+        if (!g_coupe && bonne_difficulte() && !(c->Eax & 0xFFu)) {
+            c->Eax |= 1u;
+            journal("Digicode : porte de la Medical Room ouverte (piece 408).");
+        }
+        c->EFlags &= ~0x8C5u;                  /* l'instruction remplacée : test al,al (seul ZF est lu) */
+        if (!(c->Eax & 0xFFu)) c->EFlags |= 0x44u;
+        c->Eip = ADR_DIGICODE + 2;
         return EXCEPTION_CONTINUE_EXECUTION;
     }
     if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
@@ -5656,6 +5768,7 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
         {
             DWORD avant = lisible((void *)(c->Esp + 4), 4, 0) ? *(DWORD *)(c->Esp + 4) : 0, apres;
             int k;
+            g_objet_place = 0;
             if (!g_coupe && bonne_difficulte()) remplacer_au_placement(c);
             apres = lisible((void *)(c->Esp + 4), 4, 0) ? *(DWORD *)(c->Esp + 4) : 0;
             InterlockedExchange(&g_placement_remplace, apres != avant);    /* modèle à remettre à la taille 1 */
@@ -5667,7 +5780,8 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
             }
             for (k = 0; k < NB_MODELES_PERSO; k++)
                 if (classe_par_placement(k)) {  /* modèle échangé seulement pour notre objet de cette classe */
-                    int notre = apres != avant && apres == g_modeles_perso[k].classe;
+                    int notre = k == 4 ? g_objet_place == 62 && apres == g_modeles_perso[k].classe
+                                       : apres != avant && apres == g_modeles_perso[k].classe;
                     ecrire_chemin_modele(&g_modeles_perso[k], notre);
                     if (notre) g_echange_depuis = GetTickCount() | 1;
                 }
@@ -5954,6 +6068,14 @@ static DWORD WINAPI surveillance(LPVOID inutile)
     if (g_placard && poser_int3(ADR_PLACARD, g_placard_attendu, sizeof g_placard_attendu, &g_placard_pose, 1,
                                 "bhd.exe+A48FB"))
         journal("Cle du placard : point d'arret pose en bhd.exe+A48FB (porte de la salle des costumes).");
+    if (g_rebecca && poser_int3(ADR_REBECCA, g_rebecca_attendu, sizeof g_rebecca_attendu, &g_rebecca_pose, 1,
+                                "bhd.exe+AFEE1")
+        && poser_int3(ADR_REBECCA_106, g_rebecca_106_attendu, sizeof g_rebecca_106_attendu, &g_rebecca_106_pose, 1,
+                      "bhd.exe+A3E41"))
+        journal("Rebecca : points d'arret poses en bhd.exe+AFEE1 et +A3E41 (sauvetage sans compte a rebours).");
+    if (g_digicode && poser_int3(ADR_DIGICODE, g_digicode_attendu, sizeof g_digicode_attendu, &g_digicode_pose, 1,
+                                 "bhd.exe+C1C50"))
+        journal("Digicode : point d'arret pose en bhd.exe+C1C50 (porte de la Medical Room).");
     if (g_releve || g_test_ennemis || g_nb_test_ennemi || g_nb_ennemis_seed) {
         int n = poser_int3(ADR_ENNEMI_E1, g_ennemi_e1_attendu, sizeof g_ennemi_e1_attendu, &g_ennemi_e1_pose, 1,
                            "bhd.exe+7F056")
@@ -6106,6 +6228,7 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         }
         if ((g_nb_inv || g_depart_id) && !g_coupe && bonne_difficulte()) preparer_inventaire_depart();
         if (g_retirer_couteau && !g_coupe && bonne_difficulte()) retirer_couteau_en_main();
+        if (g_malle_sans_cle && !g_coupe && bonne_difficulte()) cle_hors_malle();
         if (g_nb_malle && !g_coupe && bonne_difficulte()) remplacer_malle_depart();
         if (g_secours_a_donner && !g_coupe) {
             InterlockedExchange(&g_secours_a_donner, 0);

@@ -58,6 +58,9 @@ class Generer(Page):
                 if "carte_chaos" not in self.sections:
                     self.section_chaos(c)
                 continue
+            if cle == "carte_retirer":                     # dans l'onglet Arme/Objet/Malle, à part (Jojo, 24/12/2026)
+                self.section_retirer(self.sections["carte_armes"].corps)
+                continue
             carte = Carte(c, P, t(TITRES_SECTIONS.get(cle, cle)), padding=0, contour_ton=False, bandeau=True)
             self.sections[cle] = carte
             if cle in DEUX_COLONNES:
@@ -99,6 +102,18 @@ class Generer(Page):
         else:
             ecrire(self.journal, t("pret"), effacer=True)
             self._statut(t("pret"))
+
+    # ------------------------------------------------------------------ retirer des objets (onglet Arme/Objet/Malle)
+    def section_retirer(self, corps):
+        P, t = self.P, self.t
+        titre = tk.Frame(corps, bg=C["panneau"])
+        titre.pack(fill="x", padx=18, pady=(22, 0))
+        tk.Label(titre, text=t("carte_retirer").upper(), font=P(12, "bold", titre=True), bg=C["panneau"], anchor="w",
+                 fg=C["texte"]).pack(side="left")
+        tk.Frame(titre, bg=C["bord"], height=1).pack(side="left", fill="x", expand=True, padx=(12, 0))
+        Texte(corps, P, t("note_retirer"), fg=C["doux"], taille=10).pack(fill="x", padx=18, pady=(6, 2))
+        for i, o in enumerate(SECTIONS["carte_retirer"]):
+            self.ligne_option(corps, o, premiere=i == 0)
 
     # ------------------------------------------------------------------ chaos : dangereux, puis fun
     def section_chaos(self, parent):
@@ -284,8 +299,13 @@ class Generer(Page):
                                   None))
         elif nom == "bonus":
             cases = [(t(cle), m.bonus_coches[ident], 1, None) for cle, ident, _ in gen.ARMES_BONUS]
+        elif nom == "autodefense":
+            cases = [(t(f"legende_{gen.FAMILLES_LEGENDE[f]}"), v, 1, None) for f, v in m.autodefense_coches.items()]
         elif nom == "ennemis":            # types d'ennemis à mélanger (Jojo, 18/12/2026) ; grisés tant que « à venir »
             self.reglages_ennemis(grille)
+        elif nom == "niveau":
+            self.niveau_portes(cadre)
+            return
         else:
             import logique_cles
             choix = logique_cles.CLES_CHOIX if nom == "cles" else logique_cles.ENIGMES_CHOIX
@@ -349,6 +369,43 @@ class Generer(Page):
                 Texte(cadre, P, t(note), fg=C["doux"], taille=10).pack(fill="x", pady=(4, 0))
             Texte(cadre, P, t("note_ennemis_provisoire"), fg=C["ambre"], taille=10).pack(
                 fill="x", pady=(4, 0))
+
+    def niveau_portes(self, cadre):
+        """Facile / Normal / Difficile, chacun expliqué en détail (Jojo, 25/12/2026) ; le niveau choisi est mis en avant."""
+        P, t, var = self.P, self.t, self.m.portes_niveau
+        bloc = tk.Frame(cadre, bg=C["carte"])
+        bloc.pack(fill="x", pady=(10, 4))
+        tk.Label(bloc, text=t("portes_niveau"), font=P(11, "bold"), fg=C["texte"], bg=C["carte"]).pack(
+            anchor="w", padx=14, pady=(10, 4))
+        lignes = {}
+        for n in ("facile", "normal", "difficile"):
+            ligne = tk.Frame(bloc, bg=C["carte"], cursor="hand2")
+            ligne.pack(fill="x", padx=14, pady=4)
+            trait = tk.Frame(ligne, width=3)
+            trait.pack(side="left", fill="y", padx=(0, 12))
+            textes_ = tk.Frame(ligne, bg=C["carte"])
+            textes_.pack(side="left", fill="x", expand=True)
+            nom = tk.Label(textes_, text="  " + t(f"niveau_{n}"), font=P(11, "bold"), bg=C["carte"], anchor="w", compound="left")
+            nom.pack(fill="x")
+            note = Texte(textes_, P, t(f"note_niveau_{n}").replace(" :", "\u00a0:"), taille=10, bg=C["carte"])
+            note.pack(fill="x", pady=(2, 0))
+            for w in (ligne, trait, textes_, nom, note):
+                w.bind("<ButtonRelease-1>", lambda _, v=n: var.set(v))
+            lignes[n] = trait, nom, note
+        Texte(bloc, P, t("note_portes_niveau").replace(" :", "\u00a0:"), fg=C["discret"], taille=9, bg=C["carte"]).pack(
+            fill="x", padx=14, pady=(6, 10))
+        taille = round(15 * float(self.tk.call("tk", "scaling")) / 1.333)
+
+        def peindre(*_):
+            for n, (trait, nom, note) in lignes.items():
+                choisi = n == var.get()
+                trait.configure(bg=C["accent"] if choisi else C["carte"])
+                nom.configure(fg=C["texte"] if choisi else C["doux"],
+                              image=image_rond(taille, C["carte"], C["accent"] if choisi else C["doux"], choisi))
+                note.configure(fg=C["texte"] if choisi else C["doux"])
+        suivi = var.trace_add("write", peindre)
+        bloc.bind("<Destroy>", lambda e: e.widget is bloc and var.trace_remove("write", suivi))
+        peindre()
 
     def reglages_ennemis(self, grille):
         """Une case et une barre par ennemi, sur deux colonnes ; Lisa et Tyrant : combien par seed (Jojo, 23/12/2026)."""
@@ -567,9 +624,10 @@ class Generer(Page):
         for nom, (ligne, titre, note, inter, sous) in self.lignes.items():
             o = TOUTES.get(nom)
             if o is None:                                        # clé du placard
-                dispo = not m.ufp
+                dispo = not m.ufp and not m.cle_placard_cachee
                 if note:
-                    note.configure(text=t("note_cle_placard_ufp" if m.ufp else "note_cle_placard"))
+                    note.configure(text=t("note_cle_placard_portes" if m.cle_placard_cachee else "note_cle_placard_ufp" if m.ufp
+                                        else "note_cle_placard"))
             else:
                 dispo = m.disponible(nom)
                 visible = not o.perso or o.perso == perso

@@ -60,7 +60,8 @@ or strategies.
 <td align="center"><img src="images/appli_archipelago_en.png" alt="Archipelago: status bar, connection and a reminder of the remote item box" width="420"><br><sub>Archipelago: status bar, connection and a reminder of the remote item box</sub></td>
 </tr>
 <tr>
-<td align="center" colspan="2"><img src="images/appli_archipelago_jeu_en.png" alt="Archipelago, In game: how the remote item box works and its keys" width="420"><br><sub>Archipelago, In game: how the remote item box works and its keys</sub></td>
+<td align="center"><img src="images/appli_portes_en.png" alt="Random doors: three levels, and each option explained" width="420"><br><sub>Random doors: three levels, and each option explained</sub></td>
+<td align="center"><img src="images/appli_archipelago_jeu_en.png" alt="Archipelago, In game: how the remote item box works and its keys" width="420"><br><sub>Archipelago, In game: how the remote item box works and its keys</sub></td>
 </tr>
 </table>
 
@@ -72,8 +73,10 @@ or strategies.
 | 164 placed-item locations: ammo (handgun, shotgun and magnum), green, red and blue herbs, ink ribbons, daggers, flash grenades, self-defense gun, first aid sprays and boxes | — |
 | **Random keys** and **random puzzle items** options, **with logic**: the game always stays completable (a key never ends up behind the door it opens). Each key and puzzle item can be ticked or unticked; the 3 MO disks can be chosen one by one. Mansion, courtyard, residence and laboratory, including puzzles (tiger statue, dog collar, grave crests, fish tank, insecticide, slide filter, MO terminals, fuse, fuel capsule…) | The bee specimen and the hookless lure of the fish tank puzzle (the puzzle locks up if they are moved, so they stay in place) |
 | **Items visible on the ground**: the new item appears in the room and in the preview before pickup, including items dropped or revealed during the game (dog collar, grave crests), items obtained by examining something (fireplace emblem, fish hook) and items taken during a short scene (fuel capsule machine, Enrico's room); **random starting item box** option (also in *Once Again*); **Closet Key from the start** option | — |
-| **Random weapons** option, with a choice of which weapons to shuffle (handgun, shotgun, assault shotgun, magnum; grenade launcher with Jill) and a **guaranteed starting weapon** option (given in the inventory at the start, with its ammo; with Jill, it replaces the starting handgun); **random starting knife** option (you may start with no weapon!); real ground models for the knife (Jill's own knife with Jill), the unlimited Samurai Edge and the unlimited rocket launcher (with Chris and Jill) | The flamethrower as an ordinary weapon, random doors |
+| **Random weapons** option, with a choice of which weapons to shuffle (handgun, shotgun, assault shotgun, magnum; grenade launcher with Jill) and a **guaranteed starting weapon** option (given in the inventory at the start, with its ammo; with Jill, it replaces the starting handgun); **random starting knife** option (you may start with no weapon!); real ground models for the knife (Jill's own knife with Jill), the unlimited Samurai Edge and the unlimited rocket launcher (with Chris and Jill) | The flamethrower as an ordinary weapon |
 | **Random enemies** (alpha, PC app on Windows and Linux): in about twenty rooms, the ordinary enemies are replaced. Choice of families, a frequency slider for each enemy, number of Tyrants and Lisa Trevors; bosses and enemies from scenes stay in place. The enemy files are extracted from your own game in one click | Steam Deck app, Archipelago |
+| **Random doors** (alpha, PC app on Windows and Linux, test version for now): every door leads to another room, across the whole game, and a door always takes you back where you came from. Three levels (Easy, Normal, Hard), and options for **random locks**, a **random starting room**, the **costume room door**, the **medical room keypad already unlocked** and, with Chris, **saving Rebecca without a countdown**. The logic keeps the game completable; checked by calculation, not finished in game yet | Steam Deck app, Archipelago |
+| **Remove items**: healing, ammo, ink ribbons or defense items can be removed, other ordinary items take their place. **Self-defense guns everywhere** (Chaos): the families you choose become one-bullet self-defense guns. Both also work in Archipelago | — |
 | **Fuel canteen**: random canteen (always findable) and canteen already filled (2 charges) | — |
 | **Chaos** tab, in two parts. **Fun**: **bonus weapons** (unlimited Samurai Edge and rocket launcher, each replacing a random item). **Dangerous**: **fuel capsule already full** (it explodes if you run, get hit or shoot!), important items in the greenhouse, **signal rockets anywhere**, **golden emblem shuffled**, **flamethrower shuffled** (Chris: have it on you before picking up the item in the boulder passage, the door closes behind you), **self-defense gun possible at the start** (with the guaranteed starting weapon, the one-bullet self-defense gun counts as a starting weapon: it can be drawn like any weapon, but never lands in place of the knife; if it is not drawn, it can be anywhere else, starting item box included), **One Dangerous Zombie (Forest)** (the bonus zombie covered in grenades: shoot him and it is instant game over; removed otherwise, even if you unlocked the bonus), **ending guaranteed only** (only the ending is checked: some keys or items may never be found) and **no logic** (pure chaos, the game is almost always blocked) | — |
 | **Hints** tab: where is each important item (area, then exact room) and does each room hide something, every hint hidden until you click it, with a search bar. **Spoiler** with a colour code by kind of item (keys, puzzle items, weapons, healing, ammo, ink ribbons), weapon ammo spelled out and the starting inventory | — |
@@ -93,7 +96,7 @@ The randomizer is already playable, but a lot is still planned. Roughly in order
    scenes.
 2. **The flamethrower** (Chris only): test the option of the *Chaos* tab in game.
 3. **Random enemies** (alpha): finish the enemy surveys, then bring them to the Steam Deck app and Archipelago.
-4. **Random doors**: each door leads to a different room than usual.
+4. **Random doors** (alpha): finish full games with them, then bring them to the Steam Deck app and Archipelago.
 
 You can help right now by surveying item locations: see [Help the project](#help-the-project).
 
@@ -114,7 +117,7 @@ randomizer app.
    Archipelago's `custom_worlds` folder. Everyone who generates the multiworld needs it (usually the host).
 2. **Create your `.yaml`**: choose your options in the solo tabs (character, difficulty, random weapons, starting weapon, keys and puzzle
    items, flamethrower, flares, dangerous greenhouse, self-defense start,
-   random starting knife and item box), enter your player name in the
+   random starting knife and item box, removed items, self-defense guns everywhere), enter your player name in the
    *Archipelago* (*Prepare apworld / yaml*) tab, then click **Create my .yaml file**. Send it to the host, who generates the multiworld as
    for any other game.
 3. **Connect**: in the *Archipelago* (*Play*) tab, enter the server (address:port), your player name and the password if
@@ -171,7 +174,7 @@ Percentage of rooms surveyed in a **new game**, for each character and difficult
 | Jill | Normal | 118/118 (100%) | 0 | 258 |
 | Jill | Hard | 118/118 (100%) | 0 | 263 |
 
-Bonus weapons: 2/2 identified. Updated 2026-12-23.
+Bonus weapons: 2/2 identified. Updated 2026-12-25.
 
 </details>
 
@@ -254,16 +257,16 @@ whether Archipelago is enabled, and the **Launch the game** button.
 - **Home** — three steps, each with a ✓ once it is done: the **game folder**, the **randomizer DLL** (install,
   update, uninstall; on Linux / Steam Deck, the launch option to copy into Steam) and the **installed seed**.
 - **Generate a seed** — unlocked once the DLL is in place. A row of tabs at the top: *Character and difficulty*,
-  *Weapons & item box*, *Keys and puzzle items*, *Chaos*, *Enemies* and *Doors* (this last one
-  coming soon). Every option is a line with its switch and an explanation, coloured by risk (grey: info, amber: careful,
+  *Weapon/Item/Box*, *Keys and puzzle items*, *Chaos*, *Enemies* and *Doors*. Every option is a line with its switch and an explanation, coloured by risk (grey: info, amber: careful,
   red: can make the game impossible); lists (weapons, keys, puzzle items…) unfold under their option. Chris and
   Jill are two big cards. At the bottom, the **Your seed** tile stays
   visible: character and difficulty, number of active options, **presets** (Discovery, Classic, Chaos, or your own,
   saved under a name), the seed number (the die draws one at random) and **Generate seed** — same seed + same
   options = same result. Keep *Install the seed in the game* ticked to install it right away (game closed).
 - **My seed** — **Hints** (where each important item is, area then exact room, and what each room hides, each hint
-  hidden until you click it) and **Spoiler** (starting inventory, then every change, coloured by item type, with
-  search and sorting; hidden behind a veil until you click *Show the spoiler*).
+  hidden until you click it), then three spoiler views, each hidden behind a veil until you click *Show the spoiler*:
+  **Items** (starting inventory, then every change, coloured by item type, with search and sorting), **Enemies**, and
+  **Rooms and doors** (where each door leads, which key it needs, and a **path search** between two rooms).
 - **Quality of Life** — the game's display settings (resolution, refresh rate, fullscreen / windowed / borderless,
   30 / 60 / 90 / 120 FPS, vertical sync), door skip, hidden cursor, skip the logos and the startup video, and skip the new
   game introduction. Applied at the next game launch.

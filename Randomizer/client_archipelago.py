@@ -276,6 +276,7 @@ class Client(threading.Thread):
             self.envoyer({"cmd": "LocationScouts", "locations": sorted(a_voir & set(self.lieux)), "create_as_hint": 0})
             self.message_jeu("ap_jeu_reconnecte" if getattr(self, "annonce_coupure", 0) else "ap_jeu_connecte",
                              nom="{moi}Archipelago{}")
+            self.annoncer_arme_depart(en_jeu=not getattr(self, "annonce_coupure", 0))
             self.annonce_coupure = 0.0
         elif cmd == "LocationInfo":
             self.installer_seed(p["locations"])
@@ -295,6 +296,17 @@ class Client(threading.Thread):
             self.arrivee_depart(p)
         elif cmd == "Bounced" and "DeathLink" in (p.get("tags") or []):
             self.mort_recue(p.get("data") or {})
+
+    def annoncer_arme_depart(self, en_jeu=True):
+        """Arme de départ (option starting_weapon) : elle n'est dans aucun lieu, donc absente du spoiler Archipelago ; on
+        la dit à la connexion (Jojo, 24/12/2026), dans le journal et en jeu (pas en jeu après une simple coupure)."""
+        arme = self.options_partie.get("starting_weapon")
+        if not arme or not arme.get("id"):
+            return
+        ident, qte = int(arme["id"]), int(arme.get("qte", 1))
+        self.dire("ap_arme_depart", "ok", arme=NomObjet(self, BASE_OBJET + (ident << 8) + (qte & 0xFF), JEU))
+        if en_jeu:
+            self.message_jeu("ap_arme_depart", arme="{#%d}{utile}%s{}" % (ident, nom_objet_jeu(ident, qte, self.langue())))
 
     # ------------------------------------------------------------------ objets envoyés / reçus
     def nom_objet(self, item, jeu, langue):

@@ -66,7 +66,8 @@ oder Strategien zu vergleichen.
 <td align="center"><img src="../images/appli_archipelago_en.png" alt="Archipelago: Statusleiste, Verbindung und Hinweis auf die Kiste aus der Ferne" width="420"><br><sub>Archipelago: Statusleiste, Verbindung und Hinweis auf die Kiste aus der Ferne</sub></td>
 </tr>
 <tr>
-<td align="center" colspan="2"><img src="../images/appli_archipelago_jeu_en.png" alt="Archipelago, Im Spiel: wie die Kiste aus der Ferne funktioniert, und ihre Tasten" width="420"><br><sub>Archipelago, Im Spiel: wie die Kiste aus der Ferne funktioniert, und ihre Tasten</sub></td>
+<td align="center"><img src="../images/appli_portes_en.png" alt="Zufällige Türen: drei Stufen, jede Option erklärt" width="420"><br><sub>Zufällige Türen: drei Stufen, jede Option erklärt</sub></td>
+<td align="center"><img src="../images/appli_archipelago_jeu_en.png" alt="Archipelago, Im Spiel: wie die Kiste aus der Ferne funktioniert, und ihre Tasten" width="420"><br><sub>Archipelago, Im Spiel: wie die Kiste aus der Ferne funktioniert, und ihre Tasten</sub></td>
 </tr>
 </table>
 
@@ -78,8 +79,10 @@ oder Strategien zu vergleichen.
 | 164 Fundorte: Munition (Pistole, Gewehr, Magnum), grüne, rote und blaue Kräuter, Farbbänder, Dolche, Blendgranaten, Selbstverteidigungspistole, Erste-Hilfe-Sprays und -Kästen | — |
 | Optionen **Zufällige Schlüssel** und **Zufällige Rätselgegenstände**, **mit Logik**: Das Spiel bleibt immer schaffbar (ein Schlüssel landet nie hinter der Tür, die er öffnet). Jeder Gegenstand lässt sich an- oder abwählen, die 3 MO-Disks einzeln. Villa, Hof, Wohnheim und Labor, Rätsel inklusive | Bienenpräparat und Köder ohne Haken (das Aquariumrätsel blockiert, wenn sie verschoben werden) |
 | **Gegenstände am Boden sichtbar**: Der neue Gegenstand erscheint im Raum und in der Vorschau, auch fallengelassene oder enthüllte Gegenstände (Hundehalsband, Grabsymbole), untersuchte Gegenstände (Emblem am Kamin, Angelhaken) und in kurzen Szenen erhaltene; Option **Zufällige Kiste am Start** (auch in *Noch einmal*); Option **Schrankschlüssel von Anfang an** | — |
-| Option **Zufällige Waffen**, mit Auswahl der Waffen (Pistole, Gewehr, Kampfgewehr, Magnum; Granatwerfer mit Jill) und Option **Garantierte Startwaffe** (zu Spielbeginn ins Inventar, mit Munition; mit Jill ersetzt sie die Startpistole); Option **Zufälliges Startmesser** (du kannst ohne Waffe beginnen!); echte Bodenmodelle für das Messer (mit Jill ihr eigenes), Samurai Edge und Raketenwerfer mit unendlicher Munition | Der Flammenwerfer als normale Waffe, zufällige Türen |
+| Option **Zufällige Waffen**, mit Auswahl der Waffen (Pistole, Gewehr, Kampfgewehr, Magnum; Granatwerfer mit Jill) und Option **Garantierte Startwaffe** (zu Spielbeginn ins Inventar, mit Munition; mit Jill ersetzt sie die Startpistole); Option **Zufälliges Startmesser** (du kannst ohne Waffe beginnen!); echte Bodenmodelle für das Messer (mit Jill ihr eigenes), Samurai Edge und Raketenwerfer mit unendlicher Munition | Der Flammenwerfer als normale Waffe |
 | **Zufällige Gegner** (Alpha, PC-App unter Windows und Linux): In etwa zwanzig Räumen werden die gewöhnlichen Gegner ersetzt. Auswahl der Familien, ein Häufigkeitsregler pro Gegner, Anzahl der Tyrants und Lisa Trevors; Bosse und Gegner aus Szenen bleiben an ihrem Platz. Die Gegnerdateien werden mit einem Klick aus deinem eigenen Spiel extrahiert | Steam-Deck-App, Archipelago |
+| **Zufällige Türen** (Alpha, PC-App unter Windows und Linux, vorerst Testversion): Jede Tür führt in einen anderen Raum, im ganzen Spiel, und eine Tür führt immer dorthin zurück, woher man kam. Drei Stufen (Leicht, Normal, Schwer) und Optionen: **zufällige Schlösser**, **zufälliger Startraum**, **Tür zum Kostümraum**, **Tastenfeld des Medizinraums bereits offen** und mit Chris **Rebecca ohne Countdown retten**. Die Logik hält das Spiel schaffbar; rechnerisch geprüft, im Spiel noch nicht durchgespielt | Steam-Deck-App, Archipelago |
+| **Gegenstände entfernen**: Heilung, Munition, Farbbänder oder Verteidigungsgegenstände lassen sich entfernen, andere gewöhnliche Gegenstände nehmen ihren Platz ein. **Überall Selbstverteidigungspistolen** (Chaos): Die gewählten Arten werden zu Pistolen mit nur einer Kugel. Beides geht auch in Archipelago | — |
 | **Feldflasche**: zufällige Feldflasche (immer auffindbar) und schon gefüllte Feldflasche (2 Ladungen) | — |
 | Tab **Chaos**, in zwei Teilen. **Spaß**: **Bonuswaffen** (Samurai Edge und Raketenwerfer mit unendlicher Munition, jeweils anstelle eines zufälligen Gegenstands). **Gefährlich**: **schon volle Treibstoffkapsel** (sie explodiert, wenn du rennst, getroffen wirst oder schießt!), wichtige Gegenstände im Gewächshaus, **Signalraketen überall**, **goldenes Emblem gemischt**, **Flammenwerfer gemischt** (Chris: vor dem Aufheben des Gegenstands im Felsgang mitnehmen, die Tür schließt sich hinter dir), **Selbstverteidigungspistole zu Beginn möglich** (mit der garantierten Startwaffe zählt die Selbstverteidigungspistole mit nur einer Kugel als Startwaffe: Sie kann wie jede Waffe gezogen werden, landet aber nie an der Stelle des Messers; wird sie nicht gezogen, kann sie überall sonst sein, auch in der Startkiste), **nur das Ende garantiert** und **ohne Logik** (reines Chaos, das Spiel ist fast immer blockiert); **ein sehr gefährlicher Zombie (Forest)** (der Bonus-Zombie voller Granaten: auf ihn schießen = sofort Game Over; sonst entfernt, auch wenn der Bonus freigeschaltet ist) | — |
 | Tab **Hinweise**: wo jeder wichtige Gegenstand ist (Bereich, dann genauer Raum) und ob ein Raum etwas verbirgt, jeder Hinweis bis zum Klick verborgen, mit Suchleiste. **Spoiler** mit Farbcode nach Art des Gegenstands (Schlüssel, Rätselgegenstände, Waffen, Heilung, Munition, Farbbänder, Verteidigungsgegenstände), Munition der Waffen ausgeschrieben und Startinventar | — |
@@ -98,7 +101,7 @@ Der Randomizer ist schon spielbar, aber vieles ist noch geplant, ungefähr in di
    Szenen erhaltenen Gegenstände.
 2. **Der Flammenwerfer** (nur Chris): die Option im Tab *Chaos* im Spiel testen.
 3. **Zufällige Gegner** (Alpha): die Erfassung der Gegner abschließen, dann die Steam-Deck-App und Archipelago.
-4. **Zufällige Türen**: jede Tür führt in einen anderen Raum.
+4. **Zufällige Türen** (Alpha): ganze Spiele damit beenden, dann die Steam-Deck-App und Archipelago.
 
 ## Archipelago (Beta)
 
@@ -212,8 +215,7 @@ installiert) und der Knopf **Spiel starten**.
   (installieren, aktualisieren, deinstallieren; unter Linux / Steam Deck die Startoption zum Kopieren in Steam) und
   der **installierte Seed**.
 - **Seed erstellen** — freigeschaltet, sobald die DLL installiert ist. Oben eine Reihe von Tabs: *Charakter und
-  Schwierigkeit*, *Waffen & Kiste*, *Schlüssel und Rätselgegenstände*, *Chaos*, *Gegner* und *Türen*
-  (Letzteres folgt bald). Jede Option ist eine Zeile mit Schalter und Erklärung, gefärbt nach Risiko
+  Schwierigkeit*, *Waffe/Objekt/Kiste*, *Schlüssel und Rätselgegenstände*, *Chaos*, *Gegner* und *Türen*. Jede Option ist eine Zeile mit Schalter und Erklärung, gefärbt nach Risiko
   (grau: Info, bernstein: Vorsicht, rot: kann das Spiel unschaffbar machen); Listen (Waffen, Schlüssel,
   Rätselgegenstände…) klappen unter ihrer Option auf. Chris und Jill sind zwei große Karten. Unten bleibt die Kachel **Dein Seed** sichtbar: Charakter und Schwierigkeit,
   Zahl der aktiven Optionen, **Voreinstellungen** (Entdeckung, Klassisch, Chaos oder deine eigenen, unter einem
@@ -221,9 +223,10 @@ installiert) und der Knopf **Spiel starten**.
   gleiche Optionen = gleiches Ergebnis. Lass *Seed im Spiel installieren* angehakt, um ihn direkt zu installieren
   (Spiel geschlossen).
 - **Mein Seed** — **Hinweise** (wo jeder wichtige Gegenstand ist, Bereich und dann genauer Raum, und was jeder
-  Raum versteckt; jeder Hinweis bleibt bis zum Klick verborgen) und **Spoiler** (Startinventar, dann alle
-  Änderungen, nach Gegenstandsart gefärbt, mit Suche und Sortierung; hinter einem Schleier, bis du auf *Spoiler
-  anzeigen* klickst).
+  Raum versteckt; jeder Hinweis bleibt bis zum Klick verborgen), dann drei Spoiler-Ansichten, jede hinter einem
+  Schleier, bis du auf *Spoiler anzeigen* klickst: **Gegenstände** (Startinventar, dann alle Änderungen, nach
+  Gegenstandsart gefärbt, mit Suche und Sortierung), **Gegner** und **Räume und Türen** (wohin jede Tür führt, welchen
+  Schlüssel sie braucht, und eine **Wegsuche** zwischen zwei Räumen).
 - **Komfort** — die Anzeigeeinstellungen des Spiels (Auflösung, Bildwiederholrate, Vollbild / Fenster / randlos,
   30 / 60 / 90 / 120 FPS, vertikale Synchronisation), Türen überspringen und versteckter Mauszeiger. Gilt ab dem
   nächsten Spielstart.

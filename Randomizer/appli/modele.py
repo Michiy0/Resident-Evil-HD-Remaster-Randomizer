@@ -43,7 +43,7 @@ class Option:
 
 
 # Jojo, 12/12/2026 : plus de section « Options » ; « Objets visibles par terre » rejoint Personnage et difficulté,
-# « Malle de départ aléatoire » rejoint les armes (section « Armes & malle »)
+# « Malle de départ aléatoire » rejoint les armes (section « Arme/Objet/Malle »)
 SECTIONS = {
     "carte_partie": [
         Option("visibles", "objets_visibles", "note_objets_visibles", defaut=True)],
@@ -64,6 +64,12 @@ SECTIONS = {
                exclut="bouteilles_avant", yaml="random_bottles"),
         Option("bouteilles_avant", "bouteilles_avant_plante", "note_bouteilles_avant_plante", perso="Jill",
                exclut="bouteilles", yaml="bottles_before_plant")],
+    # Jojo, 24/12/2026 : une case par famille ; la dernière qui reste est grisée (il faut mettre quelque chose à la place)
+    "carte_retirer": [
+        Option("sans_soins", "sans_soins", "note_sans_soins", yaml="no_healing_items"),
+        Option("sans_munitions", "sans_munitions", "note_sans_munitions", yaml="no_ammo"),
+        Option("sans_rubans", "sans_rubans", "note_sans_rubans", "alerte", yaml="no_ink_ribbons"),
+        Option("sans_defense", "sans_defense", "note_sans_defense", yaml="no_defense_items")],
     # onglet « Chaos » (Jojo, 22/12/2026) : « Dangereux » (carte_fous) puis « Fun » (carte_fun), voir pages/generer.py
     "carte_fous": [                                # options dangereuses, signalées en rouge (Jojo, 13/12/2026)
         Option("fin_garantie", "fin_garantie", "note_fin_garantie", "danger", requiert=("cles|enigmes",),
@@ -77,6 +83,8 @@ SECTIONS = {
                yaml="random_flamethrower"),
         Option("autodefense", "autodefense_depart", "note_autodefense_depart", "danger",
                requiert=("armes", "arme_depart"), yaml="self_defense_start"),
+        # Jojo, 24/12/2026 : la liste dit ce qui est remplacé (tout coché au départ)
+        Option("autodefense_partout", "autodefense_partout", "note_autodefense_partout", "danger", liste="autodefense"),
         Option("forest", "forest_dangereux", "note_forest_dangereux", "danger", yaml="dangerous_zombie"),
         # explose : avec les options dangereuses
         Option("capsule", "capsule_pleine", "note_capsule_pleine", "danger", yaml="full_capsule")],
@@ -86,12 +94,16 @@ SECTIONS = {
                              fichiers_ennemis=True, liste="ennemis")],
     # Jojo, 23/12/2026 : chaque nouveauté est une option à part
     "carte_portes": [
-        Option("portes", "portes_aleatoires", "note_portes", portes=True),
+        Option("portes", "portes_aleatoires", "note_portes", portes=True, liste="niveau"),     # Facile / Normal / Difficile
         Option("portes_serrures", "portes_serrures", "note_portes_serrures", requiert=("portes",), portes=True),
         Option("portes_depart", "portes_depart", "note_portes_depart", requiert=("portes",), portes=True),
-        Option("portes_placard", "portes_placard", "note_portes_placard", requiert=("portes",), portes=True)],
+        Option("portes_placard", "portes_placard", "note_portes_placard", requiert=("portes",), portes=True),
+        # Jojo, 25/12/2026 : jamais forcé, certains joueurs préfèrent chercher le code
+        Option("portes_digicode", "portes_digicode", "note_portes_digicode", requiert=("portes",), portes=True, defaut=True),
+        Option("portes_rebecca", "portes_rebecca", "note_portes_rebecca", requiert=("portes",), portes=True, perso="Chris")],
 }
 TOUTES = {o.var: o for options in SECTIONS.values() for o in options}
+RETIRER = tuple(o.var for o in SECTIONS["carte_retirer"])
 
 # Nom de l'argument de generateur_seed.produire pour chaque option (None : pas un simple booléen)
 ARGUMENTS = {"visibles": "objets_visibles", "malle": "malle_aleatoire", "arme_depart": "arme_depart",
@@ -102,8 +114,10 @@ ARGUMENTS = {"visibles": "objets_visibles", "malle": "malle_aleatoire", "arme_de
              "embleme_dore": "embleme_dore", "lance_flammes": "lance_flammes_aleatoire",
              "autodefense": "autodefense_depart", "capsule": "capsule_pleine", "forest": "forest",
              "portes": "portes", "portes_serrures": "portes_serrures", "portes_depart": "portes_depart",
-             "portes_placard": "portes_placard"}
+             "portes_placard": "portes_placard", "portes_digicode": "portes_digicode", "portes_rebecca": "portes_rebecca",
+             **{nom: nom for nom in RETIRER}}
 
+DANS_TOUS = {"portes_digicode"}        # cochée dans chaque préréglage : sans effet tant que les portes ne sont pas mélangées
 # Préréglages (nouveau) : un clic règle toutes les options d'un coup ; le joueur ajuste ensuite
 PRESETS = {
     "preset_decouverte": {"visibles", "malle", "arme_depart"},
@@ -111,6 +125,8 @@ PRESETS = {
     "preset_chaos": {"visibles", "malle", "armes", "arme_depart", "couteau", "cles", "enigmes", "gourde",
                      "bouteilles", "serre_dangereuse", "fusees", "embleme_dore", "lance_flammes", "armes_bonus"},
 }
+
+PRESETS = {nom: options | DANS_TOUS for nom, options in PRESETS.items()}
 
 
 _SCENARIOS_AP = None
@@ -158,6 +174,8 @@ class Modele:
         self.enigmes_cochees = {i: v(True) for i, _ in logique_cles.ENIGMES_CHOIX}
         self.vieilles_cochees = {p: v(True) for p in VIEILLES_CLES}
         self.disques_mo = v(True)
+        self.autodefense_coches = {f: v(True) for f in gen.FAMILLES_RETIRABLES}
+        self.portes_niveau = tk.StringVar(racine, "normal")       # Jojo, 25/12/2026
         self.bonus_coches = {ident: v(True) for _, ident, _ in gen.ARMES_BONUS}
         self.ennemis_coches = {ident: v(True) for _, ident, _ in gen.ENNEMIS_CHOIX}   # Jojo, 18/12/2026
         # Jojo, 23/12/2026 : fréquence de chaque ennemi (0 à 100, « hasard ») ; Lisa et Tyrant : nombre (1 à 5, « hasard »)
@@ -174,6 +192,11 @@ class Modele:
                 v.trace_add("write", lambda *_: [f() for f in list(self.ecouteurs)])
         self.preset_choisi = None                    # (« integre » | « perso », clé ou nom) choisi dans le menu
 
+    @property
+    def cle_placard_cachee(self):
+        """Porte de la salle des costumes mélangée : sa clé est à trouver dans le jeu, jamais donnée au départ."""
+        return self.vars["portes_placard"].get() and self.disponible("portes_placard")
+
     # --- règles entre options (exclusions, dépendances, personnage)
     def _regles(self, change=None):
         o = TOUTES.get(change)
@@ -183,8 +206,12 @@ class Modele:
             for nom in ("cles", "enigmes"):
                 if not self.vars[nom].get():
                     self.vars[nom].set(True)
+        if change in RETIRER and all(self.vars[n].get() for n in RETIRER):
+            self.vars[change].set(False)             # au moins une famille d'objets reste dans le jeu
         if o and o.exclut and self.vars[change].get():
             self.vars[o.exclut].set(False)
+        if self.cle_placard.get() and self.cle_placard_cachee:
+            self.cle_placard.set(False)
         if self.choix_partie.get() not in DIFFICULTES_DISPO[self.personnage.get()]:
             self.choix_partie.set(DIFFICULTES_DISPO[self.personnage.get()][0])
         for f in list(self.ecouteurs):
@@ -199,6 +226,8 @@ class Modele:
         o = TOUTES[nom]
         if self.a_venir(o) or (o.perso and o.perso != self.personnage.get()):
             return False
+        if nom in RETIRER and all(self.vars[n].get() for n in RETIRER if n != nom):
+            return False                   # les trois autres familles sont déjà retirées
         if o.fichiers_ennemis and not getattr(self, "fichiers_ennemis_ok", False):
             return False                   # fichiers des ennemis absents du jeu : la pièce planterait
         return all(any(self.vars[x].get() for x in r.split("|")) for r in o.requiert)
@@ -211,6 +240,7 @@ class Modele:
     def _listes(self):
         return {"armes": self.armes_cochees, "cles": self.cles_cochees, "enigmes": self.enigmes_cochees,
                 "vieilles": self.vieilles_cochees, "bonus": self.bonus_coches,
+                "autodefense": self.autodefense_coches, "portes": {"niveau": self.portes_niveau},
                 "ennemis": self.ennemis_coches, "ennemis_frequences": self.ennemis_frequences,
                 "ennemis_nombres": self.ennemis_nombres}
 
@@ -222,7 +252,7 @@ class Modele:
                 variables[f].set(str(n))
 
     def instantane(self):
-        d = {"options": sorted(n for n in TOUTES if self.vars[n].get()), "disques_mo": self.disques_mo.get(),
+        d = {"options": sorted(n for n in TOUTES if self.vars[n].get()), "connues": sorted(TOUTES), "disques_mo": self.disques_mo.get(),
              "cle_placard": self.cle_placard.get()}
         d.update({nom: {str(k): v.get() for k, v in liste.items()} for nom, liste in self._listes().items()})
         return d
@@ -270,10 +300,13 @@ class Modele:
         a = {arg: self.vars[nom].get() and self.disponible(nom) for nom, arg in ARGUMENTS.items()}
         a["arme_depart"] = self.vars["arme_depart"].get()        # l'appli l'envoie tel quel
         a.update(personnage=self.personnage.get(), difficulte=self.difficulte, une_fois_de_plus=self.ufp,
-                 cle_placard=self.cle_placard.get() and not self.ufp,
+                 cle_placard=self.cle_placard.get() and not self.ufp and not self.cle_placard_cachee,
                  armes_choisies=self.armes_choisies(), cles_choisies=self.cles_choisies(),
                  vieilles_choisies={p for p, b in self.vieilles_cochees.items() if b.get()},
                  enigmes_choisies=self.enigmes_choisies(),
+                 autodefense_familles={f for f, b in self.autodefense_coches.items() if b.get()}
+                 if self.vars["autodefense_partout"].get() else None,
+                 portes_niveau=self.portes_niveau.get(),
                  armes_bonus={i for i, b in self.bonus_coches.items() if b.get()}
                  if self.vars["armes_bonus"].get() else set(),
                  ennemis={i for i, b in self.ennemis_coches.items() if b.get()}
@@ -313,6 +346,11 @@ class Modele:
         for cle, ident in (("bonus_samurai_edge", 5), ("bonus_rocket_launcher", 14)):
             coche = bonus and ident in self.bonus_coches and self.bonus_coches[ident].get()
             lignes.append(f"  {cle}: {str(bool(coche)).lower()}")
+        # pistolet d'autodéfense partout : les familles cochées (monde 0.7.7)
+        noms = {"soins": "healing", "munitions": "ammo", "rubans": "ink_ribbons", "defense": "defense_items"}
+        partout = [noms[f] for f, b in self.autodefense_coches.items() if b.get()] \
+            if self.vars["autodefense_partout"].get() else []
+        lignes.append(f"  self_defense_everywhere: [{', '.join(partout)}]")
         return "\n".join(lignes) + "\n"
 
 
@@ -325,9 +363,13 @@ def presets_perso():
     """{nom: instantané} des préréglages personnels."""
     import json
     try:
-        return json.loads(fichier_presets_perso().read_text(encoding="utf-8"))
+        presets = json.loads(fichier_presets_perso().read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
+    for d in presets.values():             # enregistré avant une option de DANS_TOUS : elle y est ajoutée, cochée
+        nouvelles = DANS_TOUS - set(d.get("connues", ()))
+        d["options"], d["connues"] = sorted(set(d.get("options", ())) | nouvelles), sorted(TOUTES)
+    return presets
 
 
 def enregistrer_presets_perso(presets):
