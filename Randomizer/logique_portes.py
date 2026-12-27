@@ -42,6 +42,9 @@ COTES = {
     ("501", "50D"): ((97,), None),
     ("50C", "515"): (("capsule_pleine", "vu_50f"), _PAREIL),
     ("508", "50B"): (("codes_mo",), _PAREIL),
+    # serrures électroniques : coupées tant que l'ordinateur de la salle d'opération (506) ne les a pas ouvertes ; on arrive
+    # quand même par elles, sans pouvoir les reprendre (Nico, seed 130782, 28/12/2026)
+    ("508", "50A"): (("vu_506",), None), ("503", "504"): (("vu_506",), None),
 }
 # Digicode de la Gallery (408) vers la Medical Room (409) : ouvert d'office, ou fermé (option, Jojo, 25/12/2026). Fermé, son code
 # change à chaque partie et se lit dans la Rec Room (404) : la logique attend qu'on ait pu y aller.
@@ -67,7 +70,7 @@ MUR_A_TOURNER = {n: (61,) for n in ("30fb", "307b")}         # ce qu'il faut pou
 MOITIES = {n: p.lower() for p, cotes in COUPEES.items() for n, _ in cotes}
 DONS_EN_PLUS = [("411", "eau_videe", ()), (None, "codes_mo", (93, 94, 95, "vu_507", "vu_50a", "vu_510"))] + [
     (None, "coupe_toile", (x,)) for x in (12,) + logique_cles.IDS_COUTEAUX] + [
-    (p, f"vu_{p}", ()) for p in ("301", "302", "305", "309", "404", "50f", "507", "50a", "510", "40dc") + S_OUVRE]
+    (p, f"vu_{p}", ()) for p in ("301", "302", "305", "309", "404", "506", "50f", "507", "50a", "510", "40dc") + S_OUVRE]
 # Liens de la logique qui ne sont pas des portes mélangées
 LIENS_FIXES = [("206", "207", None), ("50d", "303", None), ("10b", "crypte", None), ("crypte", "10b", None),
                ("507", "chirurgien", None), ("chirurgien", "507", None), ("107", "11c", (62,)), ("11c", "107", None)] + [

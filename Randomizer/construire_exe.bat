@@ -35,7 +35,7 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed --name "Resident 
     --add-data "%RES%re_hd_remaster.apworld;." ^
     --add-data "%RES%avatar_nico.png;." --add-data "%RES%avatar_nefer.png;." --add-data "%RES%avatar_arver.png;." ^
     --add-data "%RES%avatar_bana.png;." --add-data "%RES%avatar_jojo.png;." --add-data "%RES%avatar_jojo_anime.png;." ^
-    --add-data "%RES%nico_1.wav;." --add-data "%RES%nico_2.wav;." ^
+    --add-data "%RES%nico_1.wav;." --add-data "%RES%nico_2.wav;." --add-data "%RES%bana_noel.mp3;." --add-data "%RES%bana_noel.png;." --add-data "%RES%bana_noel_2.png;." ^
     --add-data "%RES%musique_aucun.ogg;." --add-data "%RES%musique_halloween.ogg;." --add-data "%RES%musique_noel.ogg;." --hidden-import _cffi_backend --collect-all soundfile --collect-all _soundfile_data --hidden-import _soundfile ^
     "%ICI%lancer.pyw"
 if errorlevel 1 (
