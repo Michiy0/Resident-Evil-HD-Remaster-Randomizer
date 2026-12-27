@@ -152,13 +152,6 @@ randomizer.
   Esperto (*Ancora una volta*).
 - L'opzione **Senza logica** non fa parte di Archipelago.
 
-## Avanzamento dei rilevamenti
-
-Percentuale di stanze rilevate in una **nuova partita**, per personaggio e difficoltà (vedi
-[Aiuta il progetto](#aiuta-il-progetto)). Dettagli nella [versione inglese](README.en.md#survey-progress).
-
-<img src="../images/progression_en.svg" alt="Avanzamento dei rilevamenti" width="800">
-
 ## Installazione
 
 ### Windows

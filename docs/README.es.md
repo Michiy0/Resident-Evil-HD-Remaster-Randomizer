@@ -151,13 +151,6 @@ aplicación del randomizer.
   (*Una vez más*).
 - La opción **Sin lógica** no forma parte de Archipelago.
 
-## Progreso del registro
-
-Porcentaje de salas registradas en una **partida nueva**, por personaje y dificultad (ver
-[Ayudar al proyecto](#ayudar-al-proyecto)). Detalles en la [versión en inglés](README.en.md#survey-progress).
-
-<img src="../images/progression_en.svg" alt="Progreso del registro" width="800">
-
 ## Instalación
 
 ### Windows

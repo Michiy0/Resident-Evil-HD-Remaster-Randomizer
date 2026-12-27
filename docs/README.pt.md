@@ -150,13 +150,6 @@ o app do randomizer.
   Especialista (*Mais uma vez*).
 - A opção **Sem lógica** não faz parte do Archipelago.
 
-## Progresso do levantamento
-
-Porcentagem de salas levantadas em um **novo jogo**, por personagem e dificuldade (veja
-[Ajudar o projeto](#ajudar-o-projeto)). Detalhes na [versão em inglês](README.en.md#survey-progress).
-
-<img src="../images/progression_en.svg" alt="Progresso do levantamento" width="800">
-
 ## Instalação
 
 ### Windows

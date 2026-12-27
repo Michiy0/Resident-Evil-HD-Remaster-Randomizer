@@ -23,7 +23,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "Randomizer"))
 from appli.version import VERSION  # noqa: E402  (nouvelle appli, 0.9.10 : lancer.pyw + paquet appli/)
-import progression  # noqa: E402
 
 ICI = Path(__file__).resolve().parent
 SORTIE = ICI / "publication"
@@ -95,7 +94,6 @@ FICHIERS = {
     "Randomizer/musiques_jeu.py": "Randomizer/musiques_jeu.py",  # musiques aléatoires et personnelles (mesures seulement)
     "Randomizer/generateur_seed.py": "Randomizer/generateur_seed.py",
     "Randomizer/importer_journal.py": "Randomizer/importer_journal.py",
-    "Randomizer/progression.py": "Randomizer/progression.py",
     "Randomizer/textes.py": "Randomizer/textes.py",
     "Randomizer/noms_objets.py": "Randomizer/noms_objets.py",
     "Randomizer/logique_cles.py": "Randomizer/logique_cles.py",
@@ -126,8 +124,6 @@ FICHIERS = {
     "Randomizer/fichiers_ennemis.json": "Randomizer/fichiers_ennemis.json",  # liste (noms + MD5, aucun fichier Capcom)
     "Randomizer/re_hd_remaster.apworld": "Randomizer/re_hd_remaster.apworld",  # monde Archipelago (bouton d'installation)
     "Randomizer/noms_jeu.py": "Randomizer/noms_jeu.py",
-    "images/progression.svg": "images/progression.svg",
-    "images/progression_en.svg": "images/progression_en.svg",
     "images/appli_generer_fr.png": "images/appli_generer_fr.png",
     "images/appli_accueil_fr.png": "images/appli_accueil_fr.png",
     "images/appli_accueil_en.png": "images/appli_accueil_en.png",
@@ -287,7 +283,7 @@ def ajouter_tar(tar, nom, donnees, mode):
 def readmes_separes():
     """docs/README.en.md : copie du README principal (anglais) vue depuis docs/, refaite à chaque publication.
     Depuis le 22/11/2026, le README principal est en anglais seulement et docs/README.fr.md est la source française
-    (modifiée à la main ; avancement des relevés mis à jour par progression.py)."""
+    (modifiée à la main)."""
     anglais = (ICI / "README.md").read_text(encoding="utf-8")
     anglais = anglais.replace("](docs/", "](").replace('src="images/', 'src="../images/')
     anglais = anglais.replace("](LICENSE)", "](../LICENSE)").replace("](images/", "](../images/")
@@ -307,10 +303,6 @@ def verifier_liste():
 
 def main():
     verifier_liste()
-    # Barres d'avancement (images/progression.svg et section du README) à jour avant la copie
-    progression.mettre_a_jour(ICI / "donnees_randomizer_RE1.xlsx", [ICI / "README.md", ICI / "docs" / "README.fr.md"],
-                              ICI / "images" / "progression.svg")
-    print("Barres d'avancement mises à jour.")
     readmes_separes()
 
     # On vide le dépôt sauf son historique git (.git), pour que les fichiers retirés de la liste

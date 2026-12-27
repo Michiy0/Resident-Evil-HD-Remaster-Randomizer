@@ -155,34 +155,6 @@ randomizer app.
   (*Once Again*).
 - The **No logic** option is not part of Archipelago.
 
-## Survey progress
-
-Percentage of rooms surveyed in a **new game**, for each character and difficulty (see
-[Help the project](#help-the-project)). Updated with every version.
-
-<!-- progression-en:debut -->
-
-<img src="images/progression_en.svg" alt="Survey progress" width="800">
-
-<details><summary>Details (text)</summary>
-
-| Character | Difficulty | Complete rooms | Visited (game in progress) | Items surveyed |
-|---|---|---|---|---|
-| Chris | Very Easy | 118/118 (100%) | 0 | 260 |
-| Chris | Easy | 118/118 (100%) | 0 | 260 |
-| Chris | Normal | 118/118 (100%) | 0 | 257 |
-| Chris | Hard | 118/118 (100%) | 0 | 255 |
-| Jill | Very Easy | 118/118 (100%) | 0 | 258 |
-| Jill | Easy | 118/118 (100%) | 0 | 258 |
-| Jill | Normal | 118/118 (100%) | 0 | 258 |
-| Jill | Hard | 118/118 (100%) | 0 | 263 |
-
-Bonus weapons: 2/2 identified. Updated 2026-12-27.
-
-</details>
-
-<!-- progression-en:fin -->
-
 ## Installing
 
 ### Windows
@@ -392,7 +364,6 @@ Randomizer/
   manette_steam_deck.vdf      Steam Input configuration installed for the Steam Deck
   icones_jeu.py               item icons for the in-game messages (Archipelago), from the installed game
   importer_journal.py         imports survey logs into the spreadsheet
-  progression.py              progress bars of this README
   textes.py                   all translations
   construire_exe.bat / construire_linux.sh, creer_version_exe.py, creer_icone.py, icons
 docs/                         the README in other languages and the archives' read-me files

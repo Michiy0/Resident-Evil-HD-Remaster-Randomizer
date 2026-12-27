@@ -156,34 +156,6 @@ l'application du randomizer.
   (*Une fois de plus*).
 - L'option **Sans logique** ne fait pas partie d'Archipelago.
 
-## Avancement des relevés
-
-Pourcentage de pièces relevées en **nouvelle partie** pour chaque personnage et difficulté
-(voir [Aider le projet](#aider-le-projet)). Mis à jour à chaque version.
-
-<!-- progression:debut -->
-
-<img src="../images/progression.svg" alt="Avancement des relevés" width="800">
-
-<details><summary>Détail (texte)</summary>
-
-| Personnage | Difficulté | Pièces complètes | Visitées (partie commencée) | Objets relevés |
-|---|---|---|---|---|
-| Chris | Très facile | 118/118 (100 %) | 0 | 260 |
-| Chris | Facile | 118/118 (100 %) | 0 | 260 |
-| Chris | Normal | 118/118 (100 %) | 0 | 257 |
-| Chris | Difficile | 118/118 (100 %) | 0 | 255 |
-| Jill | Très facile | 118/118 (100 %) | 0 | 258 |
-| Jill | Facile | 118/118 (100 %) | 0 | 258 |
-| Jill | Normal | 118/118 (100 %) | 0 | 258 |
-| Jill | Difficile | 118/118 (100 %) | 0 | 263 |
-
-Armes bonus : 2/2 identifiées. Mis à jour le 27/12/2026.
-
-</details>
-
-<!-- progression:fin -->
-
 ## Installation
 
 ### Windows
@@ -414,7 +386,6 @@ Randomizer/
   manette_steam_deck.vdf      configuration Steam Input installée pour le Steam Deck
   icones_jeu.py               icônes d'objets des messages en jeu (Archipelago), depuis le jeu installé
   importer_journal.py         importe les journaux de relevés dans le tableur
-  progression.py              barres d'avancement de ce README
   textes.py                   toutes les traductions
   construire_exe.bat / construire_linux.sh, creer_version_exe.py, creer_icone.py, icônes
 docs/                         le README dans les autres langues et les lisez-moi des archives

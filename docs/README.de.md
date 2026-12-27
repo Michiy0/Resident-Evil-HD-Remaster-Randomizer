@@ -153,13 +153,6 @@ Randomizer-App.
   (*Noch einmal*).
 - Die Option **Ohne Logik** gehört nicht zu Archipelago.
 
-## Fortschritt der Erfassung
-
-Anteil der in einem **neuen Spiel** erfassten Räume, je Charakter und Schwierigkeit (siehe
-[Projekt unterstützen](#projekt-unterstützen)). Details in der [englischen Fassung](README.en.md#survey-progress).
-
-<img src="../images/progression_en.svg" alt="Fortschritt der Erfassung" width="800">
-
 ## Installation
 
 ### Windows
