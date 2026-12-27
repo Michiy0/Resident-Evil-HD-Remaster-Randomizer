@@ -37,8 +37,10 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
   faite pour la manette et le mode Jeu.
 - **9 langues** : français, anglais, allemand, italien, japonais, espagnol, portugais, russe et chinois (langue du système
   par défaut).
-- **Projet communautaire** : chaque joueur peut aider à relever les objets du jeu, grâce à un mode relevé
-  intégré.
+- **Projet communautaire** : chaque joueur peut aider à relever les ennemis du jeu, grâce à un mode relevé
+  intégré, ou signaler un problème.
+- **Tracker et sons** ([version de test](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases) pour l'instant) : un tracker en jeu avec carte, grille des objets et
+  menu de réglages, et les musiques et bruitages du jeu mélangés ou remplacés par les tiens.
 - **Archipelago (bêta)** : joue à Resident Evil HD Remaster dans une partie [Archipelago](https://archipelago.gg)
   multi-mondes, avec d'autres joueurs et d'autres jeux (voir [Archipelago](#archipelago-bêta)).
 
@@ -77,10 +79,10 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 | Pris en charge | À venir |
 |---|---|
 | **Chris, Très facile, Facile et Normal** (tout le jeu relevé, laboratoire compris ; Très facile par Arver, Normal par Nefer) ; **Chris, Expert** (*Une fois de plus* seulement, tout le jeu relevé par Nico) ; **Jill, Très facile et Normal** (tout le jeu relevé par Nefer ; logique des clés adaptée : crochet, briquet, lance-grenades ; option bouteilles vides du V-JOLT, aléatoires ou toujours avant la Plante 42) ; **Jill, Facile** (tout le jeu relevé par Arver) ; **Jill, Expert** (*Une fois de plus* seulement, tout le jeu relevé par Nico). Nouvelle partie et *Une fois de plus* | — |
-| 164 emplacements d'objets posés : munitions (pistolet, fusil et Magnum), herbes vertes, rouges et bleues, rubans encreurs, poignards, grenades aveuglantes, pistolet d'autodéfense, sprays et trousses de premiers secours | — |
+| Environ 260 emplacements d'objets posés par difficulté : munitions (pistolet, fusil et Magnum), herbes vertes, rouges et bleues, rubans encreurs, poignards, grenades aveuglantes, pistolet d'autodéfense, sprays et trousses de premiers secours | — |
 | Options **clés aléatoires** et **objets d'énigme aléatoires**, **avec logique** : la partie reste toujours finissable (une clé ne se retrouve jamais derrière la porte qu'elle ouvre). Chaque clé et chaque objet d'énigme se coche ou se décoche ; les 3 disques MO se choisissent un par un. Manoir, cour, résidence et laboratoire, énigmes comprises (statue du tigre, collier du chien, symboles de la tombe, aquarium, insecticide, filtre à diapos, terminaux MO, fusibles, capsule de carburant…) | Le spécimen d'abeille et le leurre sans hameçon de l'énigme de l'aquarium (l'énigme se bloque s'ils sont déplacés : ils restent à leur place) |
 | **Objets visibles par terre** : le nouvel objet s'affiche dans le décor et dans l'aperçu avant ramassage, y compris les objets lâchés ou révélés pendant la partie (collier du chien, symboles de la tombe), les objets obtenus en examinant quelque chose (emblème de la cheminée, hameçon) et ceux pris pendant une petite scène (machine de la capsule, salle d'Enrico) ; option **malle de départ aléatoire** (aussi en *Une fois de plus*) ; option **clé du placard dès le départ** | — |
-| Option **armes aléatoires**, avec le choix des armes à mélanger (pistolet, fusil, fusil d'assaut, Magnum ; lance-grenades avec Jill) et option **arme garantie au départ** (donnée dans l'inventaire au début, avec ses munitions ; avec Jill, elle remplace le pistolet de départ) ; option **couteau de départ aléatoire** (on peut commencer sans arme !) ; vrais modèles au sol (avec Chris et Jill) pour le couteau (celui de Jill avec Jill), le Samurai Edge illimité et le lance-roquettes illimité | Le lance-flammes comme arme ordinaire |
+| Option **armes aléatoires**, avec le choix des armes à mélanger (pistolet, fusil, fusil d'assaut, Magnum ; lance-grenades avec Jill) et option **arme garantie au départ** (donnée dans l'inventaire au début, avec ses munitions ; avec Jill, elle remplace le pistolet de départ) ; option **couteau de départ aléatoire** (on peut commencer sans arme !) ; vrais modèles au sol (avec Chris et Jill) pour le couteau (celui de Jill avec Jill), le Samurai Edge illimité et le lance-roquettes illimité | — |
 | **Ennemis aléatoires** (alpha, appli ordinateur sous Windows et Linux) : dans une vingtaine de pièces, les ennemis ordinaires sont remplacés. Choix des familles, une barre de fréquence par ennemi, nombre de Tyrants et de Lisa Trevor ; les boss et les ennemis des scènes restent en place. Les fichiers des ennemis sont extraits de ton propre jeu en un clic | Appli Steam Deck, Archipelago |
 | **Portes aléatoires** (alpha, appli ordinateur sous Windows et Linux, version de test pour l'instant) : chaque porte mène vers une autre pièce, dans tout le jeu, et une porte ramène toujours là d'où on vient. Trois niveaux (Facile, Normal, Difficile), et des options : **serrures aléatoires**, **pièce de départ aléatoire**, **porte de la salle des costumes**, **digicode de la salle médicale déjà ouvert** et, avec Chris, **sauver Rebecca sans compte à rebours**. La logique garde la partie finissable ; vérifié par calcul, pas encore fini en jeu | Appli Steam Deck, Archipelago |
 | **Retirer des objets** : les soins, les munitions, les rubans encreurs ou les objets de défense peuvent être retirés, d'autres objets ordinaires prennent leur place. **Pistolet d'autodéfense partout** (Chaos) : les familles choisies deviennent des pistolets à une seule balle. Les deux marchent aussi en Archipelago | — |
@@ -88,7 +90,9 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 | Onglet **Chaos**, en deux parties. **Fun** : **armes bonus** (Samurai Edge et lance-roquettes illimités, chacun à la place d'un objet au hasard). **Dangereux** : **capsule de carburant pleine au ramassage** (elle explose si on court, si on se fait attaquer ou si on tire !), objets importants dans la serre, **fusées de signalisation n'importe où**, **emblème doré mélangé**, **lance-flammes mélangé** (Chris : l'avoir sur soi avant de ramasser l'objet du passage du rocher, la porte se referme derrière soi), **pistolet d'autodéfense au départ possible** (avec l'arme garantie, le pistolet d'autodéfense, une seule balle, compte comme une arme de départ : il peut sortir comme une arme, mais jamais à la place du couteau ; s'il n'est pas tiré, il peut être n'importe où ailleurs, malle de départ comprise), **zombie très dangereux (Forest)** (le zombie bonus couvert de grenades : lui tirer dessus = game over immédiat ; retiré sinon, même si tu as débloqué le bonus), **fin garantie seulement** (seule la fin est vérifiée : des clés ou objets peuvent rester introuvables) et **sans logique** (hasard pur, la partie est presque toujours bloquée) | — |
 | Onglet **Indices** : où est chaque objet important (zone, puis pièce exacte) et si chaque pièce cache quelque chose, chaque indice caché jusqu'au clic, avec une barre de recherche. **Spoiler** avec un code couleur par type d'objet (clés, objets d'énigme, armes, soins, munitions, rubans), munitions des armes écrites en toutes lettres et inventaire de départ | — |
 | Onglet **Qualité de vie** : **saut des portes** (plus d'animation d'ouverture), **fenêtre sans bordure**, **90 / 120 images/s** (sans bordure ou fenêtré), **curseur de la souris caché**, **passer les logos et la vidéo de lancement** (écran titre direct), **passer l'introduction de début de partie** (Chris et Jill : plus de vidéo d'arrivée, plus de scènes dans le hall, plus de scène de Barry ; tu commences dans la salle à manger, prêt à jouer), et réglages d'affichage du jeu (résolution, fréquence de l'écran, synchronisation verticale) ; boutons **Lancer le jeu** et **Ajouter à Steam** (raccourci hors Steam avec ses propres images et, sur Steam Deck, ses propres contrôles : pad droit = souris, pad gauche = défilement) | — |
-| Windows et **Steam Deck** (testé en jeu sous Proton, carte SD comprise) ; Linux. **Application redessinée** (0.9.10) : barre latérale, tout sur une page, préréglages, démarrage rapide. **Application Steam Deck** : plein écran, faite pour la manette et le mode Jeu, se met à jour toute seule (voir [Application Steam Deck](#application-steam-deck)) | — |
+| **Sons et musiques** (version de test pour l'instant) : musiques, ambiances et bruitages du jeu mélangés, ou remplacés par tes fichiers ; packs de sons à partager | — |
+| **Interface en jeu** (version de test pour l'instant) : tracker sur la carte du jeu, grille des objets importants, plan de la pièce, messages et menu de réglages (voir [Interface en jeu et tracker](#interface-en-jeu-et-tracker)) | — |
+| Windows et **Steam Deck** (testé en jeu sous Proton, carte SD comprise) ; Linux. **Application Steam Deck** : plein écran, faite pour la manette et le mode Jeu, se met à jour toute seule (voir [Application Steam Deck](#application-steam-deck)) | — |
 | **[Archipelago](#archipelago-bêta)** (bêta) : Chris (Très facile, Facile, Normal, Expert en *Une fois de plus*) et Jill (Très facile, Facile, Normal, Expert en *Une fois de plus*) ; le monde s'installe depuis l'appli (qui indique s'il est à jour), le `.yaml` reprend les options solo, le client démarre avec le jeu ; les objets des autres joueurs ont le logo Archipelago et leur vrai nom, les objets reçus vont dans une malle à distance ; objets examinés (emblèmes, hameçon, joyaux, emblème doré), insecticide et armes bonus mélangés aussi ; arrivées et départs des joueurs annoncés en jeu ; **DeathLink** avec des messages de mort au hasard | Objets donnés par des scènes (comme le lance-grenades de Barry) |
 
 **Version du jeu requise** : la version Steam actuelle de `bhd.exe` (9 640 360 octets, SHA-256
@@ -99,13 +103,12 @@ autre version, le randomizer se met en veille et le jeu reste intact.
 
 Le randomizer est déjà jouable, mais il reste beaucoup de choses prévues. À peu près dans l'ordre :
 
-1. **[Archipelago](#archipelago-bêta)** (bêta) : une vraie partie à plusieurs, et les objets donnés par des
-   scènes.
+1. **[Archipelago](#archipelago-bêta)** (bêta) : les objets donnés par des scènes.
 2. **Le lance-flammes** (Chris seulement) : tester en jeu l'option de l'onglet *Chaos*.
 3. **Ennemis aléatoires** (alpha) : finir les relevés des ennemis, puis les ajouter à l'appli Steam Deck et à Archipelago.
 4. **Portes aléatoires** (alpha) : finir des parties entières avec, puis les ajouter à l'appli Steam Deck et à Archipelago.
 
-Tu peux aider dès maintenant en relevant les emplacements d'objets : voir [Aider le projet](#aider-le-projet).
+Tu peux aider dès maintenant en relevant les ennemis : voir [Aider le projet](#aider-le-projet).
 
 ## Archipelago (bêta)
 
@@ -120,7 +123,7 @@ l'application du randomizer.
 ### Mise en place
 
 1. **Installer le monde** (`re_hd_remaster.apworld`) : onglet *Archipelago* (*Préparer apworld / yaml*) de l'appli, **Installer le monde dans
-   Archipelago**. À la main : le fichier est dans le dossier de l'appli et sur la page des versions, à mettre dans
+   Archipelago**. À la main : le fichier est sur la page des versions, à mettre dans
    le dossier `custom_worlds` d'Archipelago. Seul celui qui génère la partie en a besoin (souvent l'hôte).
 2. **Créer ton `.yaml`** : choisis tes options dans les onglets du mode solo (personnage, difficulté, armes,
    clés et objets d'énigme, couteau et malle de départ, objets retirés…), indique ton nom de joueur dans l'onglet *Archipelago* (*Préparer apworld / yaml*),
@@ -172,7 +175,7 @@ Pour changer de seed : en générer une nouvelle, puis relancer le jeu.
 
 ### Mises à jour
 
-L'application se met à jour automatiquement depuis la **v0.7**. Elle vérifie au démarrage, puis toutes les
+L'application se met à jour automatiquement. Elle vérifie au démarrage, puis toutes les
 10 minutes tant qu'elle reste ouverte (ou tout de suite avec le bouton ⟳).
 
 > **SmartScreen / antivirus** : l'exe n'est pas signé (projet amateur). Windows peut afficher « Windows a
@@ -224,8 +227,7 @@ Mêmes pages que l'application PC (Accueil, Générer, Ma seed, Qualité de vie,
    de lancement à mettre une fois dans Steam (la même ligne que ci-dessus).
 
 **Mises à jour** : l'Accueil prévient quand une nouvelle version existe ; **Mettre à jour** la télécharge et redémarre
-l'application. La v0.9.13 et les versions Deck test 1 et 2 n'ont pas ce bouton : remplace le fichier à la main une
-fois, au même endroit.
+l'application.
 
 ### Revenir au jeu d'origine
 
@@ -300,9 +302,6 @@ Leur code, leurs images et leurs données n'ont pas été repris : tout a été 
 
 Des mods facultatifs qui rendent le jeu plus agréable avec le randomizer. Aucun n'est obligatoire.
 
-Le saut des portes, la fenêtre sans bordure, les 90 / 120 images/s et le curseur caché sont maintenant intégrés au
-randomizer (onglet **Qualité de vie**) : plus besoin d'un mod de confort à part.
-
 ### RESCALE 2.0
 
 [RESCALE 2.0](https://www.nexusmods.com/residentevilbiohazardhdremaster/mods/102) (Arcturium) restaure les
@@ -328,10 +327,9 @@ Les objets sont maintenant relevés dans toutes les difficultés ; il reste des 
 
 **Astuce : [BhdTool](https://github.com/eleval/BhdTool) fait gagner beaucoup de temps.** Cet outil d'eleval, fait pour l'entraînement
 au speedrun, s'installe en copiant son `dinput8.dll` (et `rooms.json`) dans le dossier du jeu ; il est
-compatible avec le randomizer. En jeu, **F5** ouvre son menu :
-- son outil pour **aller directement dans n'importe quelle pièce** permet de faire le tour du manoir en
-  quelques minutes, en mode relevé (reste toujours environ 2 secondes dans chaque pièce) ;
-- le **saut des portes** (*Door Skip*) supprime les animations d'ouverture de porte.
+compatible avec le randomizer. En jeu, **F5** ouvre son menu : son outil pour **aller directement dans n'importe quelle
+pièce** permet de faire le tour du manoir en quelques minutes, en mode relevé (reste toujours environ 2 secondes dans
+chaque pièce).
 
 Sur Steam Deck, coche aussi *Ajouter dinput8.dll* sous l'option de lancement de l'application.
 
@@ -373,7 +371,7 @@ DLL/                          la DLL (randomizer.c, xinput1_4.def) et ses script
 Randomizer/
   lancer.pyw                  point d'entrée de l'application (aussi le client Archipelago invisible : --archipelago)
   lancer_deck.py, deck/       l'application Steam Deck (pygame, manette, plein écran ; même cœur que l'appli PC)
-  appli/                      l'application (barre latérale, 7 pages, 9 langues) : fenetre.py, modele.py (chaque
+  appli/                      l'application (barre latérale, 8 pages, 9 langues) : fenetre.py, modele.py (chaque
                               option une seule fois), systeme.py (disque, préférences), widgets.py, theme.py, pages/
   mise_a_jour.py              mise à jour automatique depuis les Releases GitHub
   noms_jeu.py                 noms officiels des objets, lus dans les textes du jeu installé

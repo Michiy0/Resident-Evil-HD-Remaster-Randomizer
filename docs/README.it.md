@@ -39,8 +39,10 @@ tempi o strategie.
 - **Windows e Steam Deck**: un'app per Windows e un'app Linux nativa per Steam Deck. Inoltre un'**app per Steam Deck** pensata per il controller e la modalità Gioco, che si aggiorna da sola (archivio `…-steamdeck.tar.gz`).
 - **9 lingue**: inglese, francese, tedesco, italiano, giapponese, spagnolo, portoghese, russo e cinese (per
   impostazione predefinita, la lingua del sistema).
-- **Progetto della community**: ogni giocatore può aiutare a rilevare gli oggetti del gioco con la modalità
-  rilevamento integrata.
+- **Progetto della community**: ogni giocatore può aiutare a rilevare i nemici del gioco con la modalità
+  rilevamento integrata, o segnalare un problema.
+- **Tracker e suoni** (per ora nella [versione di prova](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases)): un tracker in gioco con mappa, griglia degli oggetti e
+  menu di impostazioni; musiche e suoni del gioco mescolati o sostituiti con i tuoi.
 - **Archipelago (beta)**: gioca a Resident Evil HD Remaster in un multimondo [Archipelago](https://archipelago.gg),
   con altri giocatori e altri giochi (vedi [Archipelago](#archipelago-beta)).
 
@@ -76,10 +78,10 @@ tempi o strategie.
 | Disponibile | In arrivo |
 |---|---|
 | **Chris, Molto facile, Facile e Normale** (tutto il gioco rilevato, laboratorio compreso; Molto facile da Arver, Normale da Nefer); **Chris, Esperto** (solo *Ancora una volta*, tutto il gioco rilevato da Nico); **Jill, Molto facile e Normale** (tutto il gioco rilevato da Nefer; logica delle chiavi adattata: grimaldello, accendino, lanciagranate; opzione bottiglie vuote del V-JOLT, casuali o sempre prima della Pianta 42); **Jill, Facile** (tutto il gioco rilevato da Arver); **Jill, Esperto** (solo *Ancora una volta*, tutto il gioco rilevato da Nico). Nuova partita e *Ancora una volta* | — |
-| 164 posizioni: munizioni (pistola, fucile e magnum), erbe verdi, rosse e blu, nastri, pugnali, granate accecanti, pistola di autodifesa, spray e kit di pronto soccorso | — |
+| Circa 260 posizioni per difficoltà: munizioni (pistola, fucile e magnum), erbe verdi, rosse e blu, nastri, pugnali, granate accecanti, pistola di autodifesa, spray e kit di pronto soccorso | — |
 | Opzioni **Chiavi casuali** e **Oggetti degli enigmi casuali**, **con logica**: la partita resta sempre completabile (una chiave non finisce mai dietro la porta che apre). Ogni oggetto si può spuntare o togliere; i 3 dischi MO uno per uno. Villa, cortile, residenza e laboratorio, enigmi compresi | Il campione d'ape e l'esca senza amo (l'enigma dell'acquario si blocca se vengono spostati) |
 | **Oggetti visibili a terra**: il nuovo oggetto appare nella stanza e nell'anteprima, anche gli oggetti lasciati cadere o rivelati durante la partita (collare del cane, stemmi della tomba), quelli ottenuti esaminando qualcosa (emblema del camino, amo) e quelli presi durante una breve scena; opzione **Baule iniziale casuale** (anche in *Ancora una volta*); opzione **Chiave dell'armadio fin dall'inizio** | — |
-| Opzione **Armi casuali**, scegliendo quali armi mescolare (pistola, fucile, fucile d'assalto, magnum; lanciagranate con Jill) e **Arma garantita all'inizio** (nell'inventario all'avvio, con le munizioni; con Jill sostituisce la pistola iniziale); opzione **Coltello iniziale casuale** (puoi iniziare senza armi!); veri modelli a terra per il coltello (con Jill il suo), la Samurai Edge e il lanciarazzi illimitati | Il lanciafiamme come arma normale |
+| Opzione **Armi casuali**, scegliendo quali armi mescolare (pistola, fucile, fucile d'assalto, magnum; lanciagranate con Jill) e **Arma garantita all'inizio** (nell'inventario all'avvio, con le munizioni; con Jill sostituisce la pistola iniziale); opzione **Coltello iniziale casuale** (puoi iniziare senza armi!); veri modelli a terra per il coltello (con Jill il suo), la Samurai Edge e il lanciarazzi illimitati | — |
 | **Nemici casuali** (alfa, app per PC su Windows e Linux): in una ventina di stanze i nemici comuni vengono sostituiti. Scelta delle famiglie, un cursore di frequenza per ogni nemico, numero di Tyrant e di Lisa Trevor; i boss e i nemici delle scene restano al loro posto. I file dei nemici vengono estratti dal tuo gioco con un clic | App Steam Deck, Archipelago |
 | **Porte casuali** (alfa, app per PC su Windows e Linux, per ora versione di prova): ogni porta conduce a un'altra stanza, in tutto il gioco, e una porta riporta sempre da dove si viene. Tre livelli (Facile, Normale, Difficile) e opzioni: **serrature casuali**, **stanza iniziale casuale**, **porta della stanza dei costumi**, **tastierino della sala medica già sbloccato** e, con Chris, **salvare Rebecca senza conto alla rovescia**. La logica mantiene la partita completabile; verificato con il calcolo, non ancora finito in gioco | App Steam Deck, Archipelago |
 | **Rimuovi oggetti**: si possono rimuovere cure, munizioni, nastri o oggetti di difesa; altri oggetti comuni prendono il loro posto. **Pistole di autodifesa ovunque** (Caos): le famiglie scelte diventano pistole con un solo colpo. Entrambe funzionano anche in Archipelago | — |
@@ -87,7 +89,9 @@ tempi o strategie.
 | Scheda **Caos**, in due parti. **Divertimento**: **armi bonus** (Samurai Edge e lanciarazzi con munizioni illimitate, ognuna al posto di un oggetto a caso). **Pericoloso**: **capsula di carburante già piena** (esplode se corri, vieni colpito o spari!), oggetti importanti nella serra, **razzi di segnalazione ovunque**, **emblema dorato mescolato**, **lanciafiamme mescolato** (Chris: tienilo con te prima di raccogliere l'oggetto del corridoio del masso, la porta si chiude dietro di te), **pistola di autodifesa possibile all'inizio** (con l'arma garantita, la pistola di autodifesa, con un solo colpo, conta come arma iniziale: può uscire come qualsiasi arma, ma mai al posto del coltello; se non esce, può trovarsi ovunque, baule iniziale compreso), **solo il finale garantito** e **senza logica** (caos puro, la partita è quasi sempre bloccata); **zombi molto pericoloso (Forest)** (lo zombi bonus coperto di granate: sparargli = game over immediato; altrimenti rimosso, anche se hai sbloccato il bonus) | — |
 | Scheda **Indizi**: dove si trova ogni oggetto importante (zona, poi stanza esatta) e se ogni stanza nasconde qualcosa, ogni indizio nascosto fino al clic, con barra di ricerca. **Spoiler** con un codice colore per tipo di oggetto (chiavi, oggetti degli enigmi, armi, cure, munizioni, nastri, oggetti di difesa), munizioni delle armi scritte per esteso e inventario iniziale | — |
 | Scheda **Qualità della vita**: **salto delle porte** (niente animazione di apertura), **finestra senza bordi**, **90 / 120 FPS** (senza bordi o in finestra), **cursore del mouse nascosto** e le impostazioni dello schermo del gioco (risoluzione, frequenza dello schermo, sincronizzazione verticale); pulsanti **Avvia il gioco** e **Aggiungi a Steam** (collegamento non Steam con le sue immagini e, su Steam Deck, i suoi comandi: trackpad destro = mouse, trackpad sinistro = scorrimento); **salta i loghi e il video iniziale** (subito alla schermata del titolo), **salta l'introduzione a inizio partita** (Chris e Jill: niente video di arrivo, niente scene nell'atrio, niente scena di Barry; inizi nella sala da pranzo, pronto a giocare) | — |
-| Windows e **Steam Deck** (testato in gioco con Proton, anche su scheda SD); Linux. **App ridisegnata** (0.9.10): barra laterale, tutto in una pagina, preimpostazioni, avvio rapido | — |
+| **Suoni e musica** (per ora versione di prova): musiche, ambienti ed effetti del gioco mescolati, o sostituiti con i tuoi file; pacchetti di suoni da condividere | — |
+| **Interfaccia in gioco** (per ora versione di prova): tracker sulla mappa del gioco, griglia degli oggetti importanti, pianta della stanza, messaggi e menu di impostazioni | — |
+| Windows e **Steam Deck** (testato in gioco con Proton, anche su scheda SD); Linux | — |
 | **[Archipelago](#archipelago-beta)** (beta): Chris (Molto facile, Facile, Normale, Esperto in *Ancora una volta*) e Jill (Molto facile, Facile, Normale, Esperto in *Ancora una volta*); il mondo si installa dall'app, il `.yaml` riprende le opzioni della modalità singola, il client si avvia con il gioco; gli oggetti degli altri giocatori mostrano il logo Archipelago e il loro vero nome, gli oggetti ricevuti vanno in un baule a distanza; **DeathLink** | Oggetti dati da una scena (come il lanciagranate di Barry) |
 
 **Versione del gioco richiesta**: il `bhd.exe` attuale di Steam (9.640.360 byte). L'app lo controlla; con
@@ -97,8 +101,7 @@ qualsiasi altra versione il randomizer resta inattivo e il gioco non viene tocca
 
 Il randomizer è già giocabile, ma c'è ancora molto in programma, più o meno in quest'ordine:
 
-1. **[Archipelago](#archipelago-beta)** (beta): una vera partita con più giocatori e gli oggetti dati da
-   una scena.
+1. **[Archipelago](#archipelago-beta)** (beta): gli oggetti dati da una scena.
 2. **Il lanciafiamme** (solo Chris): provare in gioco l'opzione della scheda *Caos*.
 3. **Nemici casuali** (alfa): completare il rilevamento dei nemici, poi portarli nell'app Steam Deck e in Archipelago.
 4. **Porte casuali** (alfa): finire partite intere con esse, poi portarle nell'app Steam Deck e in Archipelago.
@@ -116,7 +119,7 @@ randomizer.
 ### Preparazione
 
 1. **Installare il mondo** (`re_hd_remaster.apworld`): scheda *Archipelago* (*Prepara apworld / yaml*) dell'app, **Installa il mondo in
-   Archipelago**. A mano: il file è nella cartella dell'app e nella pagina delle versioni; va nella cartella
+   Archipelago**. A mano: il file è nella pagina delle versioni; va nella cartella
    `custom_worlds` di Archipelago. Serve solo a chi genera la partita (di solito l'host).
 2. **Creare il tuo `.yaml`**: scegli le opzioni nelle schede della modalità singola (personaggio, difficoltà, armi,
    chiavi e oggetti degli enigmi, coltello e baule iniziali…), inserisci il tuo nome giocatore nella scheda
@@ -254,9 +257,6 @@ Codice, immagini e dati non sono stati ripresi: tutto è stato scritto per quest
 - **Un'altra mod che installa una `xinput1_4.dll`**: incompatibile. L'app la rileva e non la tocca mai.
 
 ## Mod consigliate
-
-Salto delle porte, finestra senza bordi, 90 / 120 FPS e cursore nascosto ora sono integrati nel randomizer (scheda
-**Qualità della vita**): non serve più una mod di comodità a parte.
 
 ### RESCALE 2.0
 

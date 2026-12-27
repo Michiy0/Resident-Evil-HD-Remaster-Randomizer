@@ -38,8 +38,10 @@ estratégias.
 - **Windows e Steam Deck**: um app para Windows e um app Linux nativo para o Steam Deck. Além disso, um **app para Steam Deck** feito para o controle e o modo Jogo, que se atualiza sozinho (arquivo `…-steamdeck.tar.gz`).
 - **9 idiomas**: inglês, francês, alemão, italiano, japonês, espanhol, português, russo e chinês (por padrão,
   o idioma do sistema).
-- **Projeto comunitário**: qualquer jogador pode ajudar a levantar os itens do jogo com o modo levantamento
-  integrado.
+- **Projeto comunitário**: qualquer jogador pode ajudar a levantar os inimigos do jogo com o modo levantamento
+  integrado, ou relatar um problema.
+- **Tracker e sons** (por enquanto na [versão de teste](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases)): um tracker no jogo com mapa, grade de itens e menu de
+  configurações; as músicas e os sons do jogo misturados ou trocados pelos seus.
 - **Archipelago (beta)**: jogue Resident Evil HD Remaster num multimundo do [Archipelago](https://archipelago.gg),
   com outros jogadores e outros jogos (veja [Archipelago](#archipelago-beta)).
 
@@ -75,10 +77,10 @@ estratégias.
 | Disponível | Em breve |
 |---|---|
 | **Chris, Muito fácil, Fácil e Normal** (jogo inteiro levantado, laboratório incluído; Muito fácil por Arver, Normal por Nefer); **Chris, Especialista** (só *Mais uma vez*, jogo inteiro levantado por Nico); **Jill, Muito fácil e Normal** (jogo inteiro levantado por Nefer; lógica das chaves adaptada: gazua, isqueiro, lança-granadas; opção garrafas vazias do V-JOLT, aleatórias ou sempre antes da Planta 42); **Jill, Fácil** (jogo inteiro levantado por Arver); **Jill, Especialista** (só *Mais uma vez*, jogo inteiro levantado por Nico). Novo jogo e *Mais uma vez* | — |
-| 164 locais: munição (pistola, espingarda e magnum), ervas verdes, vermelhas e azuis, fitas, adagas, granadas de luz, pistola de autodefesa, sprays e kits de primeiros socorros | — |
+| Cerca de 260 locais por dificuldade: munição (pistola, espingarda e magnum), ervas verdes, vermelhas e azuis, fitas, adagas, granadas de luz, pistola de autodefesa, sprays e kits de primeiros socorros | — |
 | Opções **Chaves aleatórias** e **Itens de enigma aleatórios**, **com lógica**: o jogo sempre pode ser terminado (uma chave nunca fica atrás da porta que abre). Cada item pode ser marcado ou desmarcado; os 3 discos MO um por um. Mansão, pátio, residência e laboratório, enigmas incluídos | O espécime de abelha e a isca sem anzol (o enigma do aquário trava se forem movidos) |
 | **Itens visíveis no chão**: o novo item aparece na sala e na prévia, inclusive itens largados ou revelados durante o jogo (coleira do cão, emblemas do túmulo), itens obtidos ao examinar algo (emblema da lareira, anzol) e itens pegos durante uma cena curta; opção **Baú inicial aleatório** (também em *Mais uma vez*); opção **Chave do armário desde o início** | — |
-| Opção **Armas aleatórias**, escolhendo quais armas misturar (pistola, espingarda, espingarda de assalto, magnum; lança-granadas com Jill) e **Arma garantida no início** (no inventário ao começar, com munição; com Jill, substitui a pistola inicial); opção **Faca inicial aleatória** (você pode começar sem arma!); modelos reais no chão para a faca (a própria faca com Jill), a Samurai Edge e o lança-foguetes ilimitados | O lança-chamas como arma comum |
+| Opção **Armas aleatórias**, escolhendo quais armas misturar (pistola, espingarda, espingarda de assalto, magnum; lança-granadas com Jill) e **Arma garantida no início** (no inventário ao começar, com munição; com Jill, substitui a pistola inicial); opção **Faca inicial aleatória** (você pode começar sem arma!); modelos reais no chão para a faca (a própria faca com Jill), a Samurai Edge e o lança-foguetes ilimitados | — |
 | **Inimigos aleatórios** (alfa, aplicativo de PC no Windows e no Linux): em cerca de vinte salas, os inimigos comuns são substituídos. Escolha das famílias, um controle de frequência para cada inimigo, número de Tyrants e de Lisa Trevor; os chefes e os inimigos das cenas ficam no lugar. Os arquivos dos inimigos são extraídos do seu próprio jogo com um clique | Aplicativo do Steam Deck, Archipelago |
 | **Portas aleatórias** (alfa, aplicativo de PC no Windows e no Linux, por enquanto versão de teste): cada porta leva a outra sala, no jogo inteiro, e uma porta sempre leva de volta ao lugar de onde você veio. Três níveis (Fácil, Normal, Difícil) e opções: **fechaduras aleatórias**, **sala inicial aleatória**, **porta da sala de trajes**, **teclado da sala médica já aberto** e, com Chris, **salvar Rebecca sem contagem regressiva**. A lógica mantém o jogo possível de terminar; verificado por cálculo, ainda não terminado no jogo | Aplicativo do Steam Deck, Archipelago |
 | **Remover itens**: cura, munição, fitas ou itens de defesa podem ser removidos; outros itens comuns tomam o lugar. **Pistolas de autodefesa por toda parte** (Caos): as famílias escolhidas viram pistolas de uma bala só. As duas também funcionam no Archipelago | — |
@@ -86,7 +88,9 @@ estratégias.
 | Aba **Caos**, em duas partes. **Diversão**: **armas bônus** (Samurai Edge e lança-foguetes com munição ilimitada, cada uma no lugar de um item aleatório). **Perigoso**: **cápsula de combustível já cheia** (explode se você correr, for atingido ou atirar!), itens importantes na estufa, **sinalizadores em qualquer lugar**, **emblema dourado embaralhado**, **lança-chamas embaralhado** (Chris: tenha-o consigo antes de pegar o item do corredor da rocha, a porta se fecha atrás de você), **pistola de autodefesa possível no início** (com a arma garantida, a pistola de autodefesa, de uma só bala, conta como arma inicial: pode sair como qualquer arma, mas nunca no lugar da faca; se não sair, pode estar em qualquer outro lugar, baú inicial incluído), **só o final garantido** e **sem lógica** (caos puro, o jogo quase sempre trava); **zumbi muito perigoso (Forest)** (o zumbi bônus coberto de granadas: atirar nele = game over imediato; senão é removido, mesmo com o bônus desbloqueado) | — |
 | Aba **Dicas**: onde está cada item importante (área, depois sala exata) e se cada sala esconde algo, cada dica oculta até o clique, com barra de busca. **Spoiler** com um código de cores por tipo de item (chaves, itens de enigma, armas, cura, munição, fitas, itens de defesa), munição das armas escrita por extenso e inventário inicial | — |
 | Aba **Qualidade de vida**: **pular portas** (sem animação de abertura), **janela sem bordas**, **90 / 120 FPS** (sem bordas ou em janela), **cursor do mouse escondido** e as configurações de tela do jogo (resolução, taxa de atualização, sincronização vertical); botões **Iniciar o jogo** e **Adicionar à Steam** (atalho não Steam com imagens próprias e, no Steam Deck, controles próprios: trackpad direito = mouse, trackpad esquerdo = rolagem); **pular os logotipos e o vídeo de abertura** (direto para a tela de título), **pular a introdução do início do jogo** (Chris e Jill: sem vídeo de chegada, sem cenas no saguão, sem a cena de Barry; você começa na sala de jantar, pronto para jogar) | — |
-| Windows e **Steam Deck** (testado no jogo com Proton, inclusive no cartão SD); Linux. **App redesenhado** (0.9.10): barra lateral, tudo numa página, predefinições, início rápido | — |
+| **Sons e músicas** (por enquanto versão de teste): músicas, ambientes e efeitos do jogo misturados, ou trocados pelos seus arquivos; pacotes de sons para compartilhar | — |
+| **Interface no jogo** (por enquanto versão de teste): tracker no mapa do jogo, grade dos itens importantes, planta da sala, mensagens e menu de configurações | — |
+| Windows e **Steam Deck** (testado no jogo com Proton, inclusive no cartão SD); Linux | — |
 | **[Archipelago](#archipelago-beta)** (beta): Chris (Muito fácil, Fácil, Normal, Especialista em *Mais uma vez*) e Jill (Muito fácil, Fácil, Normal, Especialista em *Mais uma vez*); o mundo é instalado pelo app, o `.yaml` usa as opções do modo solo, o cliente inicia com o jogo; os itens de outros jogadores mostram o logo do Archipelago e o nome real, os itens recebidos vão para um baú à distância; **DeathLink** | Itens dados por uma cena (como o lança-granadas de Barry) |
 
 **Versão do jogo necessária**: o `bhd.exe` atual da Steam (9.640.360 bytes). O app verifica isso; com qualquer
@@ -96,8 +100,7 @@ outra versão, o randomizer fica inativo e o jogo não é alterado.
 
 O randomizer já pode ser jogado, mas ainda há muito previsto, mais ou menos nesta ordem:
 
-1. **[Archipelago](#archipelago-beta)** (beta): uma partida real com vários jogadores e os itens dados
-   por uma cena.
+1. **[Archipelago](#archipelago-beta)** (beta): os itens dados por uma cena.
 2. **O lança-chamas** (só Chris): testar no jogo a opção da aba *Caos*.
 3. **Inimigos aleatórios** (alfa): terminar o levantamento dos inimigos e levá-los ao aplicativo do Steam Deck e ao Archipelago.
 4. **Portas aleatórias** (alfa): terminar partidas inteiras com elas e levá-las ao aplicativo do Steam Deck e ao Archipelago.
@@ -115,7 +118,7 @@ o app do randomizer.
 ### Preparação
 
 1. **Instalar o mundo** (`re_hd_remaster.apworld`): aba *Archipelago* (*Preparar apworld / yaml*) do app, **Instalar o mundo no Archipelago**.
-   À mão: o arquivo está na pasta do app e na página de versões; vai na pasta `custom_worlds` do Archipelago. Só
+   À mão: o arquivo está na página de versões; vai na pasta `custom_worlds` do Archipelago. Só
    quem gera a partida precisa dele (normalmente o anfitrião).
 2. **Criar seu `.yaml`**: escolha as opções nas abas do modo solo (personagem, dificuldade, armas, chaves e itens
    de enigma, faca e baú iniciais…), informe seu nome de jogador na aba *Archipelago* (*Preparar apworld / yaml*) e clique em **Criar meu
@@ -256,9 +259,6 @@ O código, as imagens e os dados deles não foram reutilizados: tudo foi escrito
 - **Outro mod que instale um `xinput1_4.dll`**: incompatível. O app o detecta e nunca mexe nele.
 
 ## Mods recomendados
-
-Pular portas, janela sem bordas, 90 / 120 FPS e cursor escondido agora estão integrados ao randomizer (aba
-**Qualidade de vida**): não é mais preciso um mod de conforto à parte.
 
 ### RESCALE 2.0
 

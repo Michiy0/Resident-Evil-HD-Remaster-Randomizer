@@ -39,8 +39,10 @@ oder Strategien zu vergleichen.
 - **Windows und Steam Deck**: eine Windows-App und eine native Linux-App für das Steam Deck. Dazu eine **Steam-Deck-App** für Controller und Spielmodus, die sich selbst aktualisiert (Archiv `…-steamdeck.tar.gz`).
 - **9 Sprachen**: Englisch, Französisch, Deutsch, Italienisch, Japanisch, Spanisch, Portugiesisch, Russisch
   und Chinesisch (standardmäßig die Systemsprache).
-- **Gemeinschaftsprojekt**: Jeder Spieler kann mit dem eingebauten Erfassungsmodus helfen, die Gegenstände
-  des Spiels zu erfassen.
+- **Gemeinschaftsprojekt**: Jeder Spieler kann mit dem eingebauten Erfassungsmodus helfen, die Gegner des Spiels
+  zu erfassen, oder ein Problem melden.
+- **Tracker und Sounds** (vorerst [Testversion](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases)): ein Tracker im Spiel mit Karte, Gegenstandsraster und
+  Einstellungsmenü; Musik und Geräusche des Spiels gemischt oder durch eigene ersetzt.
 - **Archipelago (Beta)**: Spiele Resident Evil HD Remaster in einer [Archipelago](https://archipelago.gg)-Multiworld
   mit anderen Spielern und anderen Spielen (siehe [Archipelago](#archipelago-beta)).
 
@@ -76,10 +78,10 @@ oder Strategien zu vergleichen.
 | Unterstützt | Demnächst |
 |---|---|
 | **Chris, Sehr leicht, Leicht und Normal** (ganzes Spiel erfasst, Labor inklusive; Sehr leicht von Arver, Normal von Nefer); **Chris, Experte** (nur *Noch einmal*, ganzes Spiel von Nico erfasst); **Jill, Sehr leicht und Normal** (ganzes Spiel von Nefer erfasst; Schlüssellogik angepasst: Dietrich, Feuerzeug, Granatwerfer; Option leere V-JOLT-Flaschen, zufällig oder immer vor Pflanze 42); **Jill, Leicht** (ganzes Spiel von Arver erfasst); **Jill, Experte** (nur *Noch einmal*, ganzes Spiel von Nico erfasst). Neues Spiel und *Noch einmal* | — |
-| 164 Fundorte: Munition (Pistole, Gewehr, Magnum), grüne, rote und blaue Kräuter, Farbbänder, Dolche, Blendgranaten, Selbstverteidigungspistole, Erste-Hilfe-Sprays und -Kästen | — |
+| Etwa 260 Fundorte je Schwierigkeit: Munition (Pistole, Gewehr, Magnum), grüne, rote und blaue Kräuter, Farbbänder, Dolche, Blendgranaten, Selbstverteidigungspistole, Erste-Hilfe-Sprays und -Kästen | — |
 | Optionen **Zufällige Schlüssel** und **Zufällige Rätselgegenstände**, **mit Logik**: Das Spiel bleibt immer schaffbar (ein Schlüssel landet nie hinter der Tür, die er öffnet). Jeder Gegenstand lässt sich an- oder abwählen, die 3 MO-Disks einzeln. Villa, Hof, Wohnheim und Labor, Rätsel inklusive | Bienenpräparat und Köder ohne Haken (das Aquariumrätsel blockiert, wenn sie verschoben werden) |
 | **Gegenstände am Boden sichtbar**: Der neue Gegenstand erscheint im Raum und in der Vorschau, auch fallengelassene oder enthüllte Gegenstände (Hundehalsband, Grabsymbole), untersuchte Gegenstände (Emblem am Kamin, Angelhaken) und in kurzen Szenen erhaltene; Option **Zufällige Kiste am Start** (auch in *Noch einmal*); Option **Schrankschlüssel von Anfang an** | — |
-| Option **Zufällige Waffen**, mit Auswahl der Waffen (Pistole, Gewehr, Kampfgewehr, Magnum; Granatwerfer mit Jill) und Option **Garantierte Startwaffe** (zu Spielbeginn ins Inventar, mit Munition; mit Jill ersetzt sie die Startpistole); Option **Zufälliges Startmesser** (du kannst ohne Waffe beginnen!); echte Bodenmodelle für das Messer (mit Jill ihr eigenes), Samurai Edge und Raketenwerfer mit unendlicher Munition | Der Flammenwerfer als normale Waffe |
+| Option **Zufällige Waffen**, mit Auswahl der Waffen (Pistole, Gewehr, Kampfgewehr, Magnum; Granatwerfer mit Jill) und Option **Garantierte Startwaffe** (zu Spielbeginn ins Inventar, mit Munition; mit Jill ersetzt sie die Startpistole); Option **Zufälliges Startmesser** (du kannst ohne Waffe beginnen!); echte Bodenmodelle für das Messer (mit Jill ihr eigenes), Samurai Edge und Raketenwerfer mit unendlicher Munition | — |
 | **Zufällige Gegner** (Alpha, PC-App unter Windows und Linux): In etwa zwanzig Räumen werden die gewöhnlichen Gegner ersetzt. Auswahl der Familien, ein Häufigkeitsregler pro Gegner, Anzahl der Tyrants und Lisa Trevors; Bosse und Gegner aus Szenen bleiben an ihrem Platz. Die Gegnerdateien werden mit einem Klick aus deinem eigenen Spiel extrahiert | Steam-Deck-App, Archipelago |
 | **Zufällige Türen** (Alpha, PC-App unter Windows und Linux, vorerst Testversion): Jede Tür führt in einen anderen Raum, im ganzen Spiel, und eine Tür führt immer dorthin zurück, woher man kam. Drei Stufen (Leicht, Normal, Schwer) und Optionen: **zufällige Schlösser**, **zufälliger Startraum**, **Tür zum Kostümraum**, **Tastenfeld des Medizinraums bereits offen** und mit Chris **Rebecca ohne Countdown retten**. Die Logik hält das Spiel schaffbar; rechnerisch geprüft, im Spiel noch nicht durchgespielt | Steam-Deck-App, Archipelago |
 | **Gegenstände entfernen**: Heilung, Munition, Farbbänder oder Verteidigungsgegenstände lassen sich entfernen, andere gewöhnliche Gegenstände nehmen ihren Platz ein. **Überall Selbstverteidigungspistolen** (Chaos): Die gewählten Arten werden zu Pistolen mit nur einer Kugel. Beides geht auch in Archipelago | — |
@@ -87,7 +89,9 @@ oder Strategien zu vergleichen.
 | Tab **Chaos**, in zwei Teilen. **Spaß**: **Bonuswaffen** (Samurai Edge und Raketenwerfer mit unendlicher Munition, jeweils anstelle eines zufälligen Gegenstands). **Gefährlich**: **schon volle Treibstoffkapsel** (sie explodiert, wenn du rennst, getroffen wirst oder schießt!), wichtige Gegenstände im Gewächshaus, **Signalraketen überall**, **goldenes Emblem gemischt**, **Flammenwerfer gemischt** (Chris: vor dem Aufheben des Gegenstands im Felsgang mitnehmen, die Tür schließt sich hinter dir), **Selbstverteidigungspistole zu Beginn möglich** (mit der garantierten Startwaffe zählt die Selbstverteidigungspistole mit nur einer Kugel als Startwaffe: Sie kann wie jede Waffe gezogen werden, landet aber nie an der Stelle des Messers; wird sie nicht gezogen, kann sie überall sonst sein, auch in der Startkiste), **nur das Ende garantiert** und **ohne Logik** (reines Chaos, das Spiel ist fast immer blockiert); **ein sehr gefährlicher Zombie (Forest)** (der Bonus-Zombie voller Granaten: auf ihn schießen = sofort Game Over; sonst entfernt, auch wenn der Bonus freigeschaltet ist) | — |
 | Tab **Hinweise**: wo jeder wichtige Gegenstand ist (Bereich, dann genauer Raum) und ob ein Raum etwas verbirgt, jeder Hinweis bis zum Klick verborgen, mit Suchleiste. **Spoiler** mit Farbcode nach Art des Gegenstands (Schlüssel, Rätselgegenstände, Waffen, Heilung, Munition, Farbbänder, Verteidigungsgegenstände), Munition der Waffen ausgeschrieben und Startinventar | — |
 | Tab **Komfort**: **Türen überspringen** (keine Türanimationen mehr), **randloses Fenster**, **90 / 120 FPS** (randlos oder im Fenster), **ausgeblendeter Mauszeiger** und die Anzeigeeinstellungen des Spiels (Auflösung, Bildwiederholrate, vertikale Synchronisation); Knöpfe **Spiel starten** und **Zu Steam hinzufügen** (Nicht-Steam-Verknüpfung mit eigenen Bildern und, auf dem Steam Deck, eigener Steuerung: rechtes Trackpad = Maus, linkes Trackpad = Scrollen); **Logos und Startvideo überspringen** (direkt zum Titelbildschirm), **Einleitung zu Spielbeginn überspringen** (Chris und Jill: kein Ankunftsvideo, keine Szenen in der Eingangshalle, keine Barry-Szene; Start spielbereit im Speisesaal) | — |
-| Windows und **Steam Deck** (im Spiel unter Proton getestet, auch SD-Karte); Linux. **Neu gestaltete App** (0.9.10): Seitenleiste, alles auf einer Seite, Voreinstellungen, schneller Start | — |
+| **Sounds und Musik** (vorerst Testversion): Musik, Umgebungsgeräusche und Soundeffekte des Spiels gemischt oder durch eigene Dateien ersetzt; Soundpakete zum Teilen | — |
+| **Oberfläche im Spiel** (vorerst Testversion): Tracker auf der Spielkarte, Raster der wichtigen Gegenstände, Raumplan, Meldungen und Einstellungsmenü | — |
+| Windows und **Steam Deck** (im Spiel unter Proton getestet, auch SD-Karte); Linux | — |
 | **[Archipelago](#archipelago-beta)** (Beta): Chris (Sehr leicht, Leicht, Normal, Experte in *Noch einmal*) und Jill (Sehr leicht, Leicht, Normal, Experte in *Noch einmal*); die Welt wird aus der App installiert, die `.yaml` übernimmt die Solo-Optionen, der Client startet mit dem Spiel; Gegenstände anderer Spieler zeigen das Archipelago-Logo und ihren echten Namen, erhaltene Gegenstände landen in einer Kiste aus der Ferne; **DeathLink** | Durch Szenen erhaltene Gegenstände (wie Barrys Granatwerfer) |
 
 **Benötigte Spielversion**: die aktuelle Steam-`bhd.exe` (9.640.360 Bytes). Die App prüft das; bei jeder
@@ -97,8 +101,7 @@ anderen Version bleibt der Randomizer inaktiv und das Spiel unverändert.
 
 Der Randomizer ist schon spielbar, aber vieles ist noch geplant, ungefähr in dieser Reihenfolge:
 
-1. **[Archipelago](#archipelago-beta)** (Beta): ein echtes Spiel mit mehreren Spielern und die durch
-   Szenen erhaltenen Gegenstände.
+1. **[Archipelago](#archipelago-beta)** (Beta): die durch Szenen erhaltenen Gegenstände.
 2. **Der Flammenwerfer** (nur Chris): die Option im Tab *Chaos* im Spiel testen.
 3. **Zufällige Gegner** (Alpha): die Erfassung der Gegner abschließen, dann die Steam-Deck-App und Archipelago.
 4. **Zufällige Türen** (Alpha): ganze Spiele damit beenden, dann die Steam-Deck-App und Archipelago.
@@ -116,7 +119,7 @@ Randomizer-App.
 ### Einrichtung
 
 1. **Die Welt installieren** (`re_hd_remaster.apworld`): im Tab *Archipelago* (*apworld / yaml vorbereiten*) der App auf **Welt in Archipelago
-   installieren** klicken. Von Hand: Die Datei liegt im Ordner der App und auf der Release-Seite und gehört in den
+   installieren** klicken. Von Hand: Die Datei liegt auf der Release-Seite und gehört in den
    Ordner `custom_worlds` von Archipelago. Nur wer das Spiel generiert, braucht sie (meist der Host).
 2. **Deine `.yaml` erstellen**: Wähle deine Optionen in den Tabs des Solomodus (Charakter, Schwierigkeit, Waffen,
    Schlüssel und Rätselgegenstände, Startmesser und Startkiste…), gib im Tab *Archipelago* (*apworld / yaml vorbereiten*) deinen Spielernamen ein
@@ -258,9 +261,6 @@ Weder Code noch Bilder oder Daten wurden übernommen: Alles wurde für dieses Pr
 - **Ein anderer Mod, der eine `xinput1_4.dll` installiert**: nicht kompatibel. Die App erkennt ihn und rührt ihn nie an.
 
 ## Empfohlene Mods
-
-Türen überspringen, randloses Fenster, 90 / 120 FPS und ausgeblendeter Mauszeiger sind jetzt im Randomizer
-eingebaut (Tab **Komfort**): Ein eigener Komfort-Mod ist nicht mehr nötig.
 
 ### RESCALE 2.0
 
