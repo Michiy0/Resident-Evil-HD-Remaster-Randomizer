@@ -2,6 +2,7 @@
 
 Les modules métier de l'appli (Randomizer/*.py) sont importés tels quels, en lecture seule. Les plus lourds
 (generateur_seed tire openpyxl : ~0,5 s) ne sont chargés qu'à la demande, dans un fil, jamais au démarrage."""
+import array
 import atexit
 import hashlib
 import os
@@ -11,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -67,13 +69,16 @@ def ressource_logo(nom):
     return (ressource(f"{base}{_logo}{point}{fin}") if _logo else None) or ressource(nom)
 
 
-_sons = queue.Queue()                                         # (fichier, volume) ; None : fermer
+_sons = queue.Queue()                                         # (fichier, volume, suivi, canal) ; nombre : volume ; None : fermer
 _fil_sons = None
 
 
-def jouer_son(nom, volume=1.0):
-    """Joue un son livré avec l'appli (volume de 0 à 1) ; un nouveau son coupe le précédent. Tout se passe dans un fil :
-    ouvrir ou fermer la carte son peut prendre une demi-seconde. Fichier, module ou carte son absents : silence."""
+def jouer_son(nom, volume=1.0, suivi=None, canal=""):
+    """Joue un son livré avec l'appli (volume de 0 à 1) ; un nouveau son coupe le précédent du même canal, et
+    joue en même temps que ceux des autres canaux. Tout se passe dans un fil :
+    ouvrir ou fermer la carte son peut prendre une demi-seconde. Fichier, module ou carte son absents : silence.
+    « suivi » (dictionnaire) reçoit « duree » (secondes ; 0 si le son ne peut pas être joué) puis « debut »
+    (time.perf_counter), quand le son part vraiment."""
     global _fil_sons
     fichier = ressource(nom)
     if not fichier:
@@ -82,7 +87,13 @@ def jouer_son(nom, volume=1.0):
         _fil_sons = threading.Thread(target=_tenir_sons, daemon=True)
         _fil_sons.start()
         atexit.register(fermer_sons)
-    _sons.put((str(fichier), min(max(volume, 0.0), 1.0)))
+    _sons.put((str(fichier), min(max(volume, 0.0), 1.0), suivi, canal))
+
+
+def regler_sons(volume):
+    """Change le volume des sons en cours (0 à 1) ; par le fil des sons, seul à toucher à sa carte son."""
+    if _fil_sons and _fil_sons.is_alive():
+        _sons.put(min(max(float(volume), 0.0), 1.0))
 
 
 def fermer_sons():
@@ -92,23 +103,44 @@ def fermer_sons():
         _fil_sons.join(3)
 
 
+def _melanger(blocs, taille):
+    """Additionne des morceaux de son (16 bits), complétés par du silence jusqu'à « taille » octets."""
+    blocs = [b + bytes(taille - len(b)) for b in blocs]
+    if len(blocs) < 2:
+        return blocs[0] if blocs else bytes(taille)
+    return array.array("h", [max(-32768, min(32767, sum(v)))
+                             for v in zip(*(memoryview(b).cast("h") for b in blocs))]).tobytes()
+
+
 def _tenir_sons():
-    appareil, decodes, lu = None, {}, {"son": b"", "i": 0}
+    appareil, decodes, voix = None, {}, {}                   # voix : {canal: [son, position]}
 
     def lecture():
         n = yield b""
         while True:
-            son, i = lu["son"], lu["i"]
-            bloc = son[i:i + n * 4]                          # 2 voies de 16 bits
-            lu["i"] = i + len(bloc)
-            n = yield bloc + bytes(n * 4 - len(bloc))
+            blocs = []
+            for canal_, v in list(voix.items()):
+                bloc = v[0][v[1]:v[1] + n * 4]               # 2 voies de 16 bits
+                v[1] += len(bloc)
+                if bloc:
+                    blocs.append(bloc)
+                elif voix.get(canal_) is v:                  # son fini
+                    del voix[canal_]
+            n = yield _melanger(blocs, n * 4)
     while True:
         try:
             demande = _sons.get(timeout=6 if appareil else None)
         except queue.Empty:                                  # plus de clic depuis un moment : carte son rendue
-            if lu["i"] < len(lu["son"]):                      # … sauf si un son long joue encore
+            if voix:                                         # … sauf si un son long joue encore
                 continue
             demande = ()
+        if isinstance(demande, float):                       # la barre de volume a bougé
+            try:
+                if appareil:
+                    appareil.set_master_volume(demande)
+            except Exception:
+                pass
+            continue
         try:
             if not demande:
                 if appareil:
@@ -118,7 +150,7 @@ def _tenir_sons():
                     return
                 continue
             import miniaudio
-            fichier, volume = demande
+            fichier, volume, suivi, canal = demande
             if fichier not in decodes:
                 decodes[fichier] = miniaudio.decode_file(fichier, nchannels=2, sample_rate=44100).samples.tobytes()
             if appareil is None:
@@ -127,10 +159,15 @@ def _tenir_sons():
                 next(source)
                 appareil.start(source)
             appareil.set_master_volume(volume)
-            lu["son"], lu["i"] = b"", 0
-            lu["son"] = decodes[fichier]
+            voix[canal] = [decodes[fichier], 0]
+            if suivi is not None:
+                suivi["duree"] = len(decodes[fichier]) / (44100 * 4)
+                suivi["debut"] = time.perf_counter()
         except Exception:
             appareil = None
+            voix.clear()
+            if demande and demande[2] is not None:
+                demande[2].update(duree=0, debut=time.perf_counter())
 
 
 # ---------------------------------------------------------------- préférences
@@ -258,6 +295,19 @@ def ecrire_textes_discord(dossier, langue):
         pass
 
 
+_interface_faite, _verrou_interface = {}, threading.Lock()
+
+
+def ecrire_interface(dossier, langue):
+    """Textes et icônes de l'interface en jeu (menu, tracker, messages), sauf si le joueur l'a coupée. Dans un fil."""
+    with _verrou_interface:                  # appelée à chaque relecture de l'état du jeu : écrite une fois
+        if _interface_faite.get(str(dossier)) == langue or lire_ini(dossier, "MenuJeu") == "0":
+            return
+        import textes_interface
+        if textes_interface.ecrire(dossier, langue):
+            _interface_faite[str(dossier)] = langue
+
+
 class JeuLance(Exception):
     """Le jeu tourne : on ne touche pas à son dossier (il réécrit ses fichiers et garde la DLL ouverte)."""
 
@@ -376,11 +426,14 @@ def retirer_dll(dossier):
         raise JeuLance()
     import modele_archipelago
     import modeles_sol
+    import musiques_jeu
+    import sons_jeu
     dll = Path(dossier) / "xinput1_4.dll"
     if not est_notre_dll(dll):
         raise PermissionError("pas_notre_dll")
     dll.unlink()
-    for retire in (modeles_sol.retirer, modele_archipelago.retirer):
+    for retire in (modeles_sol.retirer, modele_archipelago.retirer, musiques_jeu.retirer,
+                   sons_jeu.retirer):
         try:
             retire(dossier)
         except OSError:

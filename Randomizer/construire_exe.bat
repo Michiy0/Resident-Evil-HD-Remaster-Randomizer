@@ -17,6 +17,8 @@ python "%ICI%creer_version_exe.py" "%TEMP%\rehdr_version_exe.txt"
 if errorlevel 1 exit /b 1
 rem musique de fond de l'appli (facultatif : sans ce module, l'appli marche sans musique)
 python -c "import miniaudio" 2>nul || python -m pip install --quiet miniaudio
+rem musiques des joueurs (onglet Sons et musiques) : lecture et conversion
+python -c "import soundfile, numpy" 2>nul || python -m pip install --quiet soundfile numpy
 python -m PyInstaller --noconfirm --clean --onefile --windowed --name "Resident Evil HD Remaster Randomizer" ^
     --version-file "%TEMP%\rehdr_version_exe.txt" ^
     --paths "%RES%." --collect-submodules appli ^
@@ -34,7 +36,7 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed --name "Resident 
     --add-data "%RES%avatar_nico.png;." --add-data "%RES%avatar_nefer.png;." --add-data "%RES%avatar_arver.png;." ^
     --add-data "%RES%avatar_bana.png;." --add-data "%RES%avatar_jojo.png;." --add-data "%RES%avatar_jojo_anime.png;." ^
     --add-data "%RES%nico_1.wav;." --add-data "%RES%nico_2.wav;." ^
-    --add-data "%RES%musique_aucun.ogg;." --add-data "%RES%musique_halloween.ogg;." --add-data "%RES%musique_noel.ogg;." --hidden-import _cffi_backend ^
+    --add-data "%RES%musique_aucun.ogg;." --add-data "%RES%musique_halloween.ogg;." --add-data "%RES%musique_noel.ogg;." --hidden-import _cffi_backend --collect-all soundfile --collect-all _soundfile_data --hidden-import _soundfile ^
     "%ICI%lancer.pyw"
 if errorlevel 1 (
     echo ECHEC de la construction.

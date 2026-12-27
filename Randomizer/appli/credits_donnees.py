@@ -17,7 +17,9 @@ REMERCIEMENTS = [("info_bhdtool", "https://github.com/eleval/BhdTool"), ("info_f
                  # lien vers le jeu de Benn Powell, pour le remercier (Jojo, 16/12/2026)
                  ("info_inspiration", "https://store.steampowered.com/app/1590850/DeadOS/")]
 # un clic sur l'avatar joue un de ces sons : [(fichier, chances)]
-SONS = {"Nico": [("nico_1.wav", 90), ("nico_2.wav", 10)]}
+SONS = {"Nico": [("nico_1.wav", 90), ("nico_2.wav", 10)], "Bana Tarbiflette": [("bana_noel.mp3", 100)]}
+# … et ce son fait traverser toute la fenêtre à un personnage (decor.Traversee) : {fichier du son: [(images, chances)]}
+TRAVERSEES = {"bana_noel.mp3": [("bana_noel.png", 99), ("bana_noel_2.png", 1)]}
 # petit poing dessiné après la citation (PNG 18 px) : pareil sous Windows et Linux, sans police d'emojis
 POINGS = {"Nico"}
 POING = (

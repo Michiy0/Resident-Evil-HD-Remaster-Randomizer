@@ -164,10 +164,7 @@ static DWORD g_fenetre_debut, g_fenetre_compte, g_messages;
 
 /* Messages affichés par-dessus l'image du jeu (messages_jeu.c, Archipelago, 07/12/2026). */
 typedef void (*FonctionJournal)(const char *fmt, ...);
-int  messages_demarrer(const char *dossier, FonctionJournal noter);
-void messages_limiter_images(int ips);
-void messages_ajouter(const char *utf8);
-void messages_piece(const char *nom, const char *numero);
+#include "interface_jeu.h"
 /* Activité sur le profil Discord (discord.c, 23/12/2026). */
 void discord_demarrer(const char *dossier, FonctionJournal noter, const char *bouton);
 void discord_activite(const char *ligne1, const char *ligne2);
@@ -193,8 +190,6 @@ static const char *texte_jeu(const char *cle, const char *defaut)
     fclose(f);
     return defaut;
 }
-void messages_lire_fichier(void);
-void messages_bilan(LONG *present, LONG *present_chaine, LONG *fin_scene);
 static int g_messages_jeu;               /* MessagesJeu=1 dans randomizer.ini */
 static int g_limite_images;              /* LimiteImages=90 : images par seconde au plus (0 = pas de limite) */
 
@@ -547,15 +542,15 @@ static void afficher_nom_piece(void)
     DWORD piece = 0;
     char numero[16];
     const char *nom;
-    if (hors_partie() || !piece_actuelle(&piece)) piece = 0;    /* 0 : menu ou chargement */
+    if ((g_interface && !g_reglages[R_PIECE]) || hors_partie() || !piece_actuelle(&piece)) piece = 0;   /* 0 : menu, chargement, coupé */
     if (piece == vue) return;
     vue = piece;
     if (!piece) { messages_piece(NULL, NULL); return; }
     nom = nom_de_piece(piece);
     _snprintf(numero, sizeof numero, nom ? "  (%lX)" : "(%lX)", (unsigned long)piece);
     numero[sizeof numero - 1] = 0;
-    messages_piece(nom, numero);
-    journal("NomPiece : %s %s", nom ? nom : "piece sans nom", numero);
+    messages_piece(nom, g_nom_piece || !nom ? numero : NULL);      /* le numéro : NomPiece=1 seulement */
+    if (g_nom_piece) journal("NomPiece : %s %s", nom ? nom : "piece sans nom", numero);
 }
 
 /* ------------------------------------------------- état du randomizer dans la sauvegarde (09/12/2026)
@@ -4106,6 +4101,7 @@ static void malle_touche(WORD boutons, int manette)
     DWORD pid = 0;
     if (manette) vie_touche();
     if (!g_ap && !g_malle_dev) return;
+    if (interface_clavier_bloque()) return;          /* menu de réglages ouvert */
     if (manette) {
         int b = g_boutons_malle && (boutons & g_boutons_malle) == g_boutons_malle;
         if (b && !avant_manette) appui = 1;
@@ -4899,6 +4895,655 @@ static void ecrire_ennemis_vus(void)
         }
         InterlockedIncrement(&g_ev_lu);
     }
+}
+
+/* ------------------------------------------------ tracker : objets restants sur la carte (27/12/2026)
+ *
+ * Réglé dans le menu en jeu (menu_jeu.h) : caché, points, importance, icônes et noms. Quand la carte du jeu est affichée, un point sur chaque objet pas encore ramassé, mélangé
+ * ou resté à sa place (sauf documents et cartes), dans les pièces déjà visitées de l'étage affiché ; touche T (ToucheTracker) pour cacher ou montrer. Idée venue de
+ * PopTracker et d'un mod de carte annotée ; aucun code repris.
+ *
+ * L'écran de carte appelle à chaque image, pour dessiner les pièces, une fonction du jeu (bhd.exe+153D98 du vidage : mov ecx,ebx ;
+ * call, ECX = l'écran). Cet appel passe par carte_entree, qui note l'étage affiché puis continue vers la fonction du
+ * jeu. Écran : +0x6268 zone, +0x626C étage, +0x629C 0 = carte (1 et 2 : malle), +0x6090/+0x6094 décalage de l'image.
+ * Drapeaux de la partie ([0xCF2FC8]+0x1F8, enregistrés avec la sauvegarde) : objets ramassés en +0xE4, pièces visitées en
+ * +0x144 ; le drapeau de chaque lieu est dans lieux_carte.h. */
+typedef struct {
+    WORD  piece;
+    DWORD empreinte0, empreinte3;
+    WORD  ancien, drapeau;
+    short x, y;
+    BYTE  zone, etage, case1, case2, scenarios;
+} LieuCarte;
+#include "lieux_carte.h"
+#define NB_LIEUX_CARTE ((int)(sizeof g_lieux_carte / sizeof *g_lieux_carte))
+#define DRAPEAUX_RAMASSES 0xE4u
+#define DRAPEAUX_VISITES  0x144u
+static int  g_touche_tracker = 0x54;
+static volatile LONG g_carte_vue;                     /* images à dessiner encore après le dernier passage dans la carte */
+static volatile LONG g_carte_cachee;
+static volatile DWORD g_carte_zone, g_carte_etage;
+static volatile float g_carte_dx, g_carte_dy;
+DWORD g_carte_suite;                                  /* fonction du jeu appelée ensuite */
+
+/* Objets qu'on repose plus tard (symboles, joyaux, fusil du mur, emblèmes…) : le jeu éteint alors leur drapeau. Une fois vus
+ * ramassés, ils sont retenus dans l'état de la partie (reserve[0], un bit chacun, dans cet ordre). */
+static const WORD g_drapeaux_reposes[] = { 110, 111, 112, 134, 135, 142, 143, 144, 207, 341, 343, 392, 393 };
+
+void __attribute__((used, fastcall)) carte_affichee(const BYTE *ecran)
+{
+    if (*(DWORD *)(ecran + 0x629C) != 0) { g_carte_vue = 0; return; }        /* écran de la malle */
+    g_carte_zone = *(DWORD *)(ecran + 0x6268);
+    g_carte_etage = *(DWORD *)(ecran + 0x626C);
+    g_carte_dx = *(float *)(ecran + 0x6090);
+    g_carte_dy = *(float *)(ecran + 0x6094);
+    g_carte_vue = 3;
+}
+
+void carte_entree(void);
+__asm__(".globl _carte_entree\n_carte_entree:\n\tpushal\n\tcall @carte_affichee@4\n\tpopal\n\tjmp *_g_carte_suite\n");
+
+static int drapeau_carte(DWORD bloc, DWORD groupe, int n)
+{
+    return *(DWORD *)(bloc + groupe + (n >> 5) * 4) >> (n & 31) & 1;
+}
+
+static DWORD bloc_drapeaux(void)
+{
+    DWORD o = lisible((void *)ADR_SCENE, 4, 0) ? *(DWORD *)ADR_SCENE : 0;
+    return o && lisible((void *)(o + 0x1F8), 0x1C0, 0) ? o + 0x1F8 : 0;
+}
+
+static int rang_repose(int drapeau)
+{
+    int k;
+    for (k = 0; k < (int)(sizeof g_drapeaux_reposes / sizeof *g_drapeaux_reposes); k++)
+        if (g_drapeaux_reposes[k] == drapeau) return k;
+    return -1;
+}
+
+/* Ce qu'il y a vraiment dans chaque lieu (niveaux 2 et 3) : objet de la seed, sinon celui du jeu ; dans Archipelago, objet, joueur
+ * et importance viennent de randomizer_ap_tracker.txt, écrit par le client à la connexion (les pièges y portent le nom et l'importance
+ * d'un vrai objet, comme au « Prendre ? »). Rempli une fois, au lancement. */
+static struct { WCHAR nom[80], joueur[32]; short id; BYTE importance; } g_contenu[NB_LIEUX_CARTE];
+
+static void remplir_contenu(void)
+{
+    char chemin[MAX_PATH], ligne[512];
+    FILE *f;
+    int i, j;
+    for (i = 0; i < NB_LIEUX_CARTE; i++) {
+        const LieuCarte *l = &g_lieux_carte[i];
+        DWORD id = l->ancien, qte = 0;
+        int importance;
+        for (j = 0; j < g_nb; j++)
+            if (g_seed[j].piece == l->piece && g_seed[j].ancien == l->ancien &&
+                (g_seed[j].obj ? g_seed[j].obj == l->drapeau : g_seed[j].empreinte[0] == l->empreinte0 && g_seed[j].empreinte[3] == l->empreinte3)) break;
+        if (j < g_nb) { id = g_seed[j].id; qte = g_seed[j].qte; }
+        else
+            for (j = 0; j < g_nb_examens; j++)
+                if (g_examens[j].piece == l->piece && g_examens[j].ancien == l->ancien) { id = g_examens[j].id; qte = g_examens[j].qte; break; }
+        if (!id) {
+            g_contenu[i].id = ID_AUTRE_JOUEUR;
+            lstrcpynW(g_contenu[i].nom, interface_texte("autre_joueur"), 80);
+            continue;
+        }
+        g_contenu[i].id = (short)id;
+        lstrcpynW(g_contenu[i].nom, interface_objet((int)id, &importance), 60);
+        g_contenu[i].importance = (BYTE)importance;
+        if (importance == O_ORDINAIRE && qte > 1)
+            _snwprintf(g_contenu[i].nom + wcslen(g_contenu[i].nom), 16, L" x%lu", (unsigned long)qte);
+    }
+    if (!g_ap) return;
+    _snprintf(chemin, MAX_PATH, "%srandomizer_ap_tracker.txt", g_dossier);
+    if ((f = fopen(chemin, "rb")) == NULL) return;
+    if (!fgets(ligne, sizeof ligne, f) || atol(ligne) != g_graine) { fclose(f); return; }        /* 1re ligne : la seed */
+    while (fgets(ligne, sizeof ligne, f)) {
+        unsigned long piece, e0, e3, ancien, importance, autre;
+        char *nom = strchr(ligne, '\t'), *joueur = nom ? strchr(nom + 1, '\t') : NULL, *fin = strpbrk(ligne, "\r\n");
+        if (fin) *fin = 0;
+        if (!joueur || sscanf(ligne, "%lX %lX:%lX/%lu %lu %lu", &piece, &e0, &e3, &ancien, &importance, &autre) != 6) continue;
+        *joueur++ = 0;
+        for (i = 0; i < NB_LIEUX_CARTE; i++) {
+            const LieuCarte *l = &g_lieux_carte[i];
+            if (l->piece != piece || l->ancien != ancien || (e0 && l->empreinte0 && (l->empreinte0 != e0 || l->empreinte3 != e3))) continue;
+            g_contenu[i].importance = (BYTE)(importance % 3);
+            if (!autre) continue;
+            g_contenu[i].id = ID_AUTRE_JOUEUR;
+            g_contenu[i].nom[0] = g_contenu[i].joueur[0] = 0;
+            MultiByteToWideChar(CP_UTF8, 0, nom + 1, -1, g_contenu[i].nom, 79);
+            MultiByteToWideChar(CP_UTF8, 0, joueur, -1, g_contenu[i].joueur, 31);
+        }
+    }
+    fclose(f);
+}
+
+/* Lieux encore à ramasser : numéros dans g_lieux_carte. piece = 0 : tous ceux de l'étage affiché, dans les pièces visitées. */
+static int lieux_restants(int *t, int max, DWORD piece)
+{
+    EtatPartie *e;
+    DWORD bloc, reposes;
+    LONG perso, difficulte;
+    int i, n = 0;
+    if (g_coupe || !bonne_difficulte() || !(bloc = bloc_drapeaux())) return 0;
+    perso = perso_jeu();
+    difficulte = difficulte_jeu();
+    if (perso < 0 || perso > 1 || difficulte < 0 || difficulte > 3) return 0;
+    e = etat_partie(0);
+    reposes = e ? e->reserve[0] : 0;
+    for (i = 0; i < NB_LIEUX_CARTE && n < max; i++) {
+        const LieuCarte *l = &g_lieux_carte[i];
+        int r;
+        if (!(l->scenarios >> (perso * 4 + difficulte) & 1) || drapeau_carte(bloc, DRAPEAUX_RAMASSES, l->drapeau)) continue;
+        if (piece ? l->piece != piece : l->zone != g_carte_zone || l->etage != g_carte_etage ||
+            !(drapeau_carte(bloc, DRAPEAUX_VISITES, l->case1) || drapeau_carte(bloc, DRAPEAUX_VISITES, l->case2))) continue;
+        r = rang_repose(l->drapeau);
+        if (r >= 0 && (reposes >> r & 1)) continue;
+        t[n++] = i;
+    }
+    return n;
+}
+
+/* Points à dessiner maintenant (appelée par le dessin, à chaque image). */
+static int points_carte(PointCarte *p, int max)
+{
+    int t[128], i, n;
+    if (g_carte_vue <= 0) return 0;
+    InterlockedDecrement(&g_carte_vue);
+    if (g_carte_cachee || g_reglages[R_TRACKER] == T_CACHE) return 0;
+    n = lieux_restants(t, max < 128 ? max : 128, 0);
+    for (i = 0; i < n; i++) {
+        const LieuCarte *l = &g_lieux_carte[t[i]];
+        p[i].x = l->x / 10.0f + g_carte_dx;
+        p[i].y = l->y / 10.0f + g_carte_dy;
+        p[i].nb = 1;
+        p[i].piece = l->piece;
+        p[i].id = g_contenu[t[i]].id;
+        p[i].importance = g_contenu[t[i]].importance;
+    }
+    return reunir_points(p, n);
+}
+
+/* Liste des noms, carte ouverte (niveau 3) : les plus importants d'abord, objets identiques réunis. -1 : pas de liste. */
+static int liste_carte(LigneListe *s, int max, WCHAR *titre, int taille)
+{
+    int t[128], i, j, k, n, nb = 0;
+    DWORD piece = 0;
+    if (g_carte_vue <= 0 || g_carte_cachee || g_reglages[R_TRACKER] != T_ICONES || g_reglages[R_LISTE] == L_AUCUNE ||
+        !bonne_difficulte()) return -1;
+    if (g_reglages[R_LISTE] == L_PIECE) {
+        const char *nom;
+        if (!piece_actuelle(&piece) || !piece) return -1;
+        nom = nom_de_piece(piece);
+        if (nom) MultiByteToWideChar(CP_UTF8, 0, nom, -1, titre, taille);
+        else _snwprintf(titre, taille, L"%lX", (unsigned long)piece);
+    } else lstrcpynW(titre, interface_texte("etage"), taille);
+    n = lieux_restants(t, 128, piece);
+    for (k = O_IMPORTANT; k >= 0; k--)
+        for (i = 0; i < n; i++) {
+            if (g_contenu[t[i]].importance != k) continue;
+            for (j = 0; j < nb; j++)
+                if (s[j].id == g_contenu[t[i]].id && !wcscmp(s[j].nom, g_contenu[t[i]].nom) && !wcscmp(s[j].joueur, g_contenu[t[i]].joueur)) break;
+            if (j < nb) { s[j].nb++; continue; }
+            if (nb >= max) return nb;
+            wcscpy(s[nb].nom, g_contenu[t[i]].nom);
+            wcscpy(s[nb].joueur, g_contenu[t[i]].joueur);
+            s[nb].importance = k;
+            s[nb].id = g_contenu[t[i]].id;
+            s[nb++].nb = 1;
+        }
+    return nb;
+}
+
+/* ---- pendant la partie : grille des objets (récupérés ou non) et plan de la pièce (idée de Jojo, 27/12/2026)
+ *
+ * Grille : clés, énigmes et armes de la partie. Récupéré = pris un jour (lieu ramassé, inventaire ou malle de départ, reçu
+ * d'Archipelago), même s'il a servi depuis. Dans Archipelago, la DLL ne sait pas où sont ses objets chez les autres : la
+ * liste est celle du jeu d'origine, plus ce qui a été obtenu. Calculée 4 fois par seconde, dessinée à chaque image. */
+#define CAPSULE_VIDE 111
+#define CAPSULE_PLEINE 31
+static CaseGrille g_grille[256];
+static volatile LONG g_nb_grille = -1;
+static volatile LONG g_grille_cachee;                 /* touche T hors de la carte */
+static volatile DWORD g_joueur_plan;
+
+/* Le joueur, comme adresse_joueur() (bhd.exe+EC600 : case [gest+26] de la table +8B0, contrôlée par son numéro), mais lu sans
+ * appeler le jeu : demandé tout le temps, donc aussi pendant les chargements. */
+static DWORD joueur_lu(void)
+{
+    DWORD gest, cle[2], c[2], etat;
+    if (!copier(ADR_GEST_JOUEUR, &gest, 4) || !gest || !copier(gest + 0x20, cle, 8) || (cle[1] >> 16) >= 0x40 ||
+        !copier(gest + 0x8B0 + (cle[1] >> 16) * 24, c, 8) || !c[0] || c[1] != cle[0] || !copier(c[0] + 0x0C, &etat, 4)) return 0;
+    return (etat & 7) == 1 || (etat & 7) == 2 ? c[0] : 0;
+}
+
+static void grille_ap(BYTE *pris, DWORD donnes)
+{
+    static BYTE recus[256];
+    static DWORD lu = 0xFFFFFFFF;
+    int i;
+    if (lu != donnes) {
+        char chemin[MAX_PATH], ligne[128];
+        DWORD v[5];
+        FILE *f = NULL;
+        memset(recus, 0, sizeof recus);
+        _snprintf(chemin, MAX_PATH, "%srandomizer_ap_objets.txt", g_dossier);
+        if (donnes && (f = fopen(chemin, "rb")) == NULL) return;
+        while (f && fgets(ligne, sizeof ligne, f)) {
+            int n = lire_nombres(ligne, v, 5);
+            if ((n == 3 || n == 4) && v[0] && v[0] <= donnes && v[1] < 256 && recus[v[1]] < 99) recus[v[1]]++;
+        }
+        if (f) fclose(f);
+        lu = donnes;
+    }
+    for (i = 0; i < 256; i++) pris[i] += recus[i];
+}
+
+static void grille_tour(void)
+{
+    CaseGrille t[256];
+    BYTE pris[256] = { 0 }, total[256] = { 0 };
+    int dehors = hors_partie(), i, k, n = 0;
+    LONG perso = dehors ? g_perso : perso_jeu(), difficulte = dehors ? g_difficulte : difficulte_jeu();
+    DWORD bloc = dehors ? 0 : bloc_drapeaux(), reposes;
+    EtatPartie *e = dehors ? NULL : etat_partie(0);
+    g_joueur_plan = dehors ? 0 : joueur_lu();
+    if (g_coupe || (!dehors && (!bonne_difficulte() || !bloc)) || perso < 0 || perso > 1 || difficulte < 0 || difficulte > 3) {
+        g_nb_grille = -1;
+        return;
+    }
+    reposes = e ? e->reserve[0] : 0;
+    for (i = 0; i < NB_LIEUX_CARTE; i++) {
+        const LieuCarte *l = &g_lieux_carte[i];
+        int id = g_contenu[i].id, r = rang_repose(l->drapeau);
+        if (!(l->scenarios >> (perso * 4 + difficulte) & 1)) continue;
+        if (g_ap) total[l->ancien & 255]++;
+        else if (id > 0) total[id & 255]++;
+        if (id > 0 && bloc && (drapeau_carte(bloc, DRAPEAUX_RAMASSES, l->drapeau) || (r >= 0 && (reposes >> r & 1)))) pris[id & 255]++;
+    }
+    /* objets de départ : ceux que la seed a mis dans l'inventaire et la malle */
+    for (i = 0; i < g_nb_inv; i++) { pris[g_inv[i].id & 255]++; if (!g_ap) total[g_inv[i].id & 255]++; }
+    for (i = 0; i < g_nb_malle; i++) { pris[g_malle[i].id & 255]++; if (!g_ap) total[g_malle[i].id & 255]++; }
+    if (g_depart_id) { pris[g_depart_id & 255]++; if (!g_ap) total[g_depart_id & 255]++; }
+    if (g_ap && e) grille_ap(pris, e->ap_recus);
+    if (g_ap && total[CAPSULE_VIDE] && pris[CAPSULE_PLEINE] > total[CAPSULE_PLEINE]) {      /* option « capsule pleine » */
+        pris[CAPSULE_VIDE] += pris[CAPSULE_PLEINE];
+        pris[CAPSULE_PLEINE] = 0;
+    }
+    for (k = O_IMPORTANT; k >= O_UTILE; k--)
+        for (i = 1; i < 256; i++) {
+            int importance;
+            interface_objet(i, &importance);
+            if (importance != k || !(total[i] || pris[i])) continue;
+            t[n].id = (BYTE)i;
+            t[n].importance = (BYTE)k;
+            t[n].pris = pris[i];
+            t[n++].total = total[i] > pris[i] ? total[i] : pris[i];
+        }
+    memcpy(g_grille, t, n * sizeof *t);
+    g_nb_grille = n;
+}
+
+/* Montrer quelque chose pendant la partie ? Pas sur la carte (elle a ses points et sa liste) ; toujours quand on le règle. */
+static int en_jeu_visible(void)
+{
+    if (interface_regle_tracker()) return 1;
+    return g_carte_vue <= 0 && !g_grille_cachee && g_joueur_plan;
+}
+
+static int grille_objets(CaseGrille *t, int max)
+{
+    int i, n = 0, nb = g_nb_grille;
+    if (nb <= 0 || !g_reglages[R_GRILLE] || !en_jeu_visible()) return -1;
+    for (i = 0; i < nb && n < max; i++)
+        if (g_grille[i].importance == O_IMPORTANT || g_reglages[R_GRILLE_QUOI]) t[n++] = g_grille[i];
+    return n;
+}
+
+/* Tables de la carte du jeu, lues en mémoire. 154 cases de 96 octets (bhd.exe+8C8E00) : +0/+4 place, +8/+C origine, +10/+14
+ * échelle, +18 zone, +1C étage, +48 page, +50 u, v, largeur, hauteur. Choix de la case comme le jeu (bhd.exe+F5740) : pièces
+ * réunies une fois l'autre partie vue, puis hauteur du joueur. */
+#define ADR_CASES     (BASE_JEU + 0x8C8E00u)
+#define ADR_REUNIES   (BASE_JEU + 0x830868u)          /* 3 fois : pièce, pièce, pièce réunie */
+#define ADR_AGRANDIES (BASE_JEU + 0x830820u)          /* 9 fois : pièce, pièce agrandie */
+#define ADR_NIVEAUX   (BASE_JEU + 0x8306D8u)          /* 27 fois : pièce, nombre, adresse de (hauteur, pièce) */
+static const BYTE g_premiere_case[6] = { 0, 37, 72, 104, 129, 154 };
+static int case_carte(DWORD piece)
+{
+    DWORD z = piece >> 8, n = piece & 255;
+    return z < 1 || z > 5 || g_premiere_case[z - 1] + n >= g_premiere_case[z] ? -1 : (int)(g_premiere_case[z - 1] + n);
+}
+
+static int tables_carte(void)                         /* le jeu a-t-il bien ces tables à ces endroits ? */
+{
+    static int etat;
+    const DWORD *r = (const DWORD *)ADR_REUNIES, *a = (const DWORD *)ADR_AGRANDIES, *v = (const DWORD *)ADR_NIVEAUX;
+    int i;
+    if (etat) return etat > 0;
+    etat = -1;
+    if (!lisible((void *)ADR_CASES, 154 * 96, 0) || !lisible(r, 36, 0) || !lisible(a, 72, 0) || !lisible(v, 27 * 12, 0)) return 0;
+    if (r[0] != 0x103 || r[1] != 0x104 || r[2] != 0x122 || a[0] != 0x10F || a[1] != 0x11E || v[0] != 0x101) return 0;
+    for (i = 0; i < 154; i++) {
+        const int *c = (const int *)(ADR_CASES + 96 * i);
+        if (c[18] < 0 || c[18] > 1 || c[20] < 0 || c[21] < 0 || c[22] < 0 || c[23] < 0 || c[20] + c[22] > 1024 || c[21] + c[23] > 1024) return 0;
+    }
+    for (i = 0; i < 27; i++) if (v[3 * i + 1] > 8 || !lisible((void *)v[3 * i + 2], v[3 * i + 1] * 8, 0)) return 0;
+    etat = 1;
+    return 1;
+}
+
+static DWORD piece_du_plan(DWORD piece, float y, DWORD bloc)
+{
+    const DWORD *t;
+    DWORD i, k;
+    int c;
+    #define VUE(p) ((c = case_carte(p)) >= 0 && drapeau_carte(bloc, DRAPEAUX_VISITES, c))
+    for (i = 0, t = (const DWORD *)ADR_REUNIES; i < 3; i++, t += 3)
+        if ((piece == t[0] || piece == t[1]) && VUE(t[2])) { piece = t[2]; break; }
+    for (i = 0, t = (const DWORD *)ADR_AGRANDIES; i < 9; i++, t += 2)
+        if (piece == t[0] && VUE(t[1])) { piece = t[1]; break; }
+    for (i = 0, t = (const DWORD *)ADR_NIVEAUX; i < 27; i++, t += 3)
+        if (piece == t[0]) {
+            const DWORD *n = (const DWORD *)t[2];
+            for (k = 0; k < t[1]; k++) if (y >= *(const float *)&n[2 * k]) { piece = n[2 * k + 1]; break; }
+            break;
+        }
+    if (piece == 0x104 && VUE(0x122)) piece = 0x122;
+    if (piece == 0x103 && y < 395) piece = 0x221;     /* Northern Corridor & Tea Room : escalier vers la cuisine */
+    if (piece == 0x40D && y < 700) piece = 0x415;     /* Aqua Ring Entry : 200 en bas, 800 et plus en haut (relevés des portes) */
+    #undef VUE
+    return piece;
+}
+
+static int plan_piece(PlanPiece *p)
+{
+    /* pièces en deux parties, pas encore réunies par le jeu : les deux moitiés */
+    static const WORD moities[4][2] = { { 0x103, 0x104 }, { 0x109, 0x113 }, { 0x111, 0x11D }, { 0x40D, 0x417 } };
+    static const short pages[5][2][2] = { { { 0, 0 } }, { { 1024, 0 } }, { { 0, 1024 }, { 1024, 2048 } }, { { 1024, 1024 } }, { { 0, 2048 } } };
+    DWORD piece, bloc = bloc_drapeaux(), choix[2] = { 0, 0 };
+    float pos[3] = { 0, 0, 0 };
+    int t[128], i, n;
+    memset(p, 0, sizeof *p);
+    if (!g_reglages[R_PLAN] || !en_jeu_visible() || !g_joueur_plan || !bloc || !tables_carte() || !piece_actuelle(&piece) || !piece ||
+        !copier(g_joueur_plan + 0x40, pos, sizeof pos)) return 0;
+    choix[0] = piece_du_plan(piece, pos[1], bloc);
+    for (i = 0; i < 4; i++) if (choix[0] == moities[i][0] || choix[0] == moities[i][1]) choix[1] = moities[i][choix[0] == moities[i][0]];
+    for (i = 0; i < 2; i++) {
+        int c = choix[i] ? case_carte(choix[i]) : -1, stade = (int)(choix[i] >> 8) - 1;
+        const int *r = (const int *)(ADR_CASES + 96 * c), *r0 = (const int *)(ADR_CASES + 96 * case_carte(choix[0]));
+        if (c < 0 || r[22] <= 0 || r[23] <= 0) continue;
+        if (i && (!p->nb || r[6] != r0[6] || r[7] != r0[7])) continue;              /* l'autre moitié : au même étage seulement */
+        p->morceaux[p->nb].x = 48 + 0.9f * r[0];
+        p->morceaux[p->nb].y = 36 + 0.9f * r[1];
+        p->morceaux[p->nb].l = r[22] * 0.9375f * 0.9f;
+        p->morceaux[p->nb].h = r[23] * 0.8035f * 0.9f;
+        p->morceaux[p->nb].u = r[20] + pages[stade][r[18]][0];
+        p->morceaux[p->nb].v = r[21] + pages[stade][r[18]][1];
+        p->morceaux[p->nb].lt = r[22];
+        p->morceaux[p->nb++].ht = r[23];
+        if (!i) {
+            const float *f = (const float *)r;
+            p->jx = 48 + 0.9f * (r[0] + r[2] + pos[0] * f[4] * 0.015f);
+            p->jy = 36 + 0.9f * (r[1] - r[3] + pos[2] * f[5] * 0.015f);
+            p->joueur = 1;
+        }
+    }
+    if (!p->nb) return 0;
+    if (g_reglages[R_TRACKER] != T_CACHE) {
+        const int *r0 = (const int *)(ADR_CASES + 96 * case_carte(choix[0]));
+        n = lieux_restants(t, 128, piece);
+        for (i = 0; i < n && p->nb_points < 32; i++) {
+            const LieuCarte *l = &g_lieux_carte[t[i]];
+            PointCarte *q = &p->points[p->nb_points];
+            if (l->zone != r0[6] || l->etage != r0[7]) continue;                       /* à l'autre niveau de la pièce */
+            q->x = l->x / 10.0f;
+            q->y = l->y / 10.0f;
+            q->nb = 1;
+            q->piece = l->piece;
+            q->id = g_contenu[t[i]].id;
+            q->importance = g_contenu[t[i]].importance;
+            p->nb_points++;
+        }
+    }
+    return 1;
+}
+
+/* 4 fois par seconde (surveillance) : retient les objets ramassés que le jeu fait reposer plus tard. */
+static void tracker_tour(void)
+{
+    DWORD bloc, vus = 0;
+    EtatPartie *e;
+    int k;
+    if (hors_partie() || !bonne_difficulte() || !(bloc = bloc_drapeaux())) return;
+    for (k = 0; k < (int)(sizeof g_drapeaux_reposes / sizeof *g_drapeaux_reposes); k++)
+        if (drapeau_carte(bloc, DRAPEAUX_RAMASSES, g_drapeaux_reposes[k])) vus |= 1u << k;
+    if (!vus) return;
+    e = etat_partie(1);
+    if (e && (e->reserve[0] & vus) != vus) e->reserve[0] |= vus;
+}
+
+/* Touche du clavier, lue à chaque image : sur la carte, ses points ; pendant la partie, la grille et le plan de la pièce. */
+static int points_et_touche(PointCarte *p, int max)
+{
+    static int avant;
+    int appui = 0;
+    DWORD pid = 0;
+    if ((g_carte_vue > 0 || ((g_reglages[R_GRILLE] || g_reglages[R_PLAN]) && g_joueur_plan)) && g_touche_tracker && g_reglages[R_TOUCHE]) {
+        GetWindowThreadProcessId(GetForegroundWindow(), &pid);
+        appui = pid == GetCurrentProcessId() && !interface_clavier_bloque() && (GetAsyncKeyState(g_touche_tracker) & 0x8000) != 0;
+        if (appui && !avant) {
+            volatile LONG *c = g_carte_vue > 0 ? &g_carte_cachee : &g_grille_cachee;
+            InterlockedExchange(c, !*c);
+        }
+        avant = appui;
+    }
+    return points_carte(p, max);
+}
+
+static void demarrer_tracker(void)
+{
+    static const BYTE motif[11] = { 0x8B, 0x83, 0xAC, 0x60, 0x00, 0x00, 0x83, 0xF8, 0x03, 0x0F, 0x84 };
+    static const BYTE debut[16] = { 0x81, 0xEC, 0x94, 0x00, 0x00, 0x00, 0x55, 0x8B, 0xE9, 0x56, 0x8B, 0x8D, 0x68, 0x62, 0x00, 0x00 };
+    DWORD m = chercher_code(motif, sizeof motif), ancienne, inutile;
+    BYTE *a = (BYTE *)(m + 0x18);                     /* 8B CB E8 ........ : mov ecx,ebx ; call */
+    if (!m || !lisible(a, 7, 0) || a[0] != 0x8B || a[1] != 0xCB || a[2] != 0xE8 ||
+        (g_carte_suite = (DWORD)a + 7 + *(DWORD *)(a + 3), !lisible((void *)g_carte_suite, sizeof debut, 0)) ||
+        memcmp((void *)g_carte_suite, debut, sizeof debut) != 0) {
+        journal("Tracker : ecran de carte introuvable dans le code du jeu, rien n'est affiche.");
+        return;
+    }
+    if (!VirtualProtect(a + 3, 4, PAGE_EXECUTE_READWRITE, &ancienne)) return;
+    InterlockedExchange((LONG *)(a + 3), (LONG)((DWORD)carte_entree - ((DWORD)a + 7)));
+    VirtualProtect(a + 3, 4, ancienne, &inutile);
+    FlushInstructionCache(GetCurrentProcess(), a, 7);
+    remplir_contenu();
+    messages_points(points_et_touche, liste_carte);
+    messages_grille(grille_objets, plan_piece);
+    journal("Tracker actif : %d lieux connus (bhd.exe+%lX).", NB_LIEUX_CARTE, (unsigned long)((DWORD)a - BASE_JEU));
+}
+
+/* « F1 : réglages de l'interface », une fois par lancement en arrivant dans une partie, tant que le menu n'a jamais été ouvert. */
+static void annoncer_interface(void)
+{
+    static int fait, tours;
+    DWORD piece;
+    if (fait) return;
+    if (hors_partie() || !piece_actuelle(&piece) || !piece) { tours = 0; return; }
+    if (++tours < 20) return;                         /* 5 secondes dans la partie */
+    fait = 1;
+    interface_annonce();
+}
+
+/* Menu de réglages ouvert : le jeu ne lit pas le clavier. Sa lecture (DirectInput et GetAsyncKeyState, bhd.exe+386AA0 du vidage,
+ * __thiscall, 1 argument) n'est appelée que d'un endroit, avec un état des touches remis à zéro juste avant : il suffit de ne pas
+ * l'appeler. Seul l'appel est détourné, pas la fonction : le BhdTool peut garder la sienne. */
+DWORD g_clavier_suite;
+int __attribute__((used, cdecl)) clavier_cache(void) { return interface_clavier_bloque(); }
+void clavier_entree(void);
+__asm__(".globl _clavier_entree\n_clavier_entree:\n\tpushal\n\tcall _clavier_cache\n\ttestl %eax, %eax\n\tpopal\n\tjnz 1f\n"
+        "\tjmp *_g_clavier_suite\n1:\tret $4\n");
+
+static void demarrer_menu(void)
+{
+    static const BYTE motif[20] = { 0x80, 0xB8, 0x51, 0x25, 0x00, 0x00, 0x00, 0x74, 0x0F, 0x80, 0xBF, 0x00, 0x0A, 0x00, 0x00, 0x00, 0x74, 0x06,
+                                    0x53, 0xE8 };
+    DWORD m = chercher_code(motif, sizeof motif), ancienne, inutile;
+    BYTE *a = (BYTE *)(m + 20);
+    if (!m || !lisible(a, 4, 0) || (g_clavier_suite = (DWORD)a + 4 + *(DWORD *)a, !lisible((void *)g_clavier_suite, 8, 0)) ||
+        !VirtualProtect(a, 4, PAGE_EXECUTE_READWRITE, &ancienne)) {
+        journal("Menu en jeu : lecture du clavier introuvable, le jeu lira aussi les touches pendant le menu.");
+        return;
+    }
+    InterlockedExchange((LONG *)a, (LONG)((DWORD)clavier_entree - ((DWORD)a + 4)));
+    VirtualProtect(a, 4, ancienne, &inutile);
+    FlushInstructionCache(GetCurrentProcess(), a, 4);
+    journal("Menu en jeu pret (clavier : bhd.exe+%lX).", (unsigned long)((DWORD)a - 1 - BASE_JEU));
+}
+
+/* ------------------------------------------------ musiques (27/12/2026)
+ *
+ * Chaque pièce a une fiche de musiques (STQR, version 2) : +0x08 nombre de musiques, +0x20 position du tableau, 36 octets par
+ * musique : position du chemin, taille du fichier, échantillons, canaux, fréquence, début et fin de boucle, type, 3. INT3 en
+ * bhd.exe+47345B du vidage (mov ebx,[ecx+8] ; ECX = la fiche, relue du disque à chaque fois), cherché par motif au
+ * lancement (le code du jeu a bougé par endroits depuis le vidage), juste après le contrôle de l'en-tête :
+ * la fiche est corrigée en mémoire d'après randomizer_musiques.txt (écrit par l'appli, musiques_jeu.py). Les noms ont tous
+ * 4 lettres (sg65, zr00) : le chemin « sound\bgm\wav\sg65\sg65 » est changé sur place. */
+static DWORD g_adr_musiques;                          /* 0 : pas trouvé */
+static const BYTE g_musiques_attendu[9] = { 0x8B, 0x59, 0x08, 0x89, 0x9E, 0x90, 0x00, 0x00, 0x00 };
+static volatile LONG g_musiques_pose;
+typedef struct { char nom[5], autre[5]; DWORD v[6]; volatile LONG vue; LONG notee; } Musique;
+#define MAX_MUSIQUES 128
+static Musique g_musiques[MAX_MUSIQUES];
+static int g_nb_musiques;
+
+static void lire_musiques(void)
+{
+    char chemin[MAX_PATH], ligne[256];
+    int absentes = 0;
+    FILE *f;
+    _snprintf(chemin, MAX_PATH, "%srandomizer_musiques.txt", g_dossier);
+    if ((f = fopen(chemin, "rb")) == NULL) return;
+    while (g_nb_musiques < MAX_MUSIQUES && fgets(ligne, sizeof ligne, f)) {
+        Musique *m = &g_musiques[g_nb_musiques];
+        WIN32_FILE_ATTRIBUTE_DATA a;
+        if (ligne[0] == '#') continue;
+        if (sscanf(ligne, "%4s %4s %lu %lu %lu %lu %ld %ld", m->nom, m->autre, &m->v[0], &m->v[1], &m->v[2], &m->v[3],
+                   (long *)&m->v[4], (long *)&m->v[5]) != 8 || strlen(m->nom) != 4 || strlen(m->autre) != 4) continue;
+        /* le fichier doit être là, avec la bonne taille : sinon le jeu garde sa musique */
+        _snprintf(chemin, MAX_PATH, "%snativePC\\sound\\bgm\\wav\\%s\\%s.sngw", g_dossier, m->autre, m->autre);
+        if (!GetFileAttributesExA(chemin, GetFileExInfoStandard, &a) || a.nFileSizeLow != m->v[0]) { absentes++; continue; }
+        g_nb_musiques++;
+    }
+    fclose(f);
+    journal("Musiques : %d changee(s) (randomizer_musiques.txt)%s", g_nb_musiques,
+            absentes ? ", des fichiers manquent ou n'ont pas la bonne taille : ces musiques restent celles du jeu." : ".");
+}
+
+static void changer_musiques(BYTE *fiche)             /* gestionnaire d'exceptions */
+{
+    static const char debut[] = "sound\\bgm\\wav\\";
+    const DWORD n = sizeof debut - 1;
+    DWORD i, nb, table;
+    if (!lisible(fiche, 0x38, 1)) return;
+    nb = *(DWORD *)(fiche + 8);
+    table = *(DWORD *)(fiche + 0x20);
+    if (nb > 64 || table > 0x10000 || !lisible(fiche + table, nb * 36, 1)) return;
+    for (i = 0; i < nb; i++) {
+        DWORD *e = (DWORD *)(fiche + table + i * 36);
+        char *c = (char *)fiche + e[0];
+        int k;
+        if (e[0] > 0x10000 || !lisible(c, n + 10, 1)) continue;
+        if (memcmp(c, debut, n) != 0 || c[n + 4] != '\\' || memcmp(c + n, c + n + 5, 4) != 0) continue;
+        /* sg51_J, annonces de la version japonaise : comme sg51 */
+        if (c[n + 9] != 0 && (!lisible(c, n + 12, 1) || memcmp(c + n + 9, "_J", 3) != 0)) continue;
+        for (k = 0; k < g_nb_musiques; k++) {
+            Musique *m = &g_musiques[k];
+            if (memcmp(c + n, m->nom, 4) != 0) continue;
+            memcpy(c + n, m->autre, 4);
+            memcpy(c + n + 5, m->autre, 4);
+            c[n + 9] = 0;
+            memcpy(e + 1, m->v, sizeof m->v);
+            InterlockedIncrement(&m->vue);
+            break;                                     /* une seule fois : jamais sg65 -> sg0e -> autre chose */
+        }
+    }
+}
+
+static void ecrire_musiques_vues(void)
+{
+    int k;
+    for (k = 0; k < g_nb_musiques; k++)
+        if (g_musiques[k].vue && !g_musiques[k].notee) {
+            g_musiques[k].notee = 1;
+            journal("Musique : %s jouee a la place de %s.", g_musiques[k].autre, g_musiques[k].nom);
+        }
+}
+
+/* ------------------------------------------------ bruitages (27/12/2026)
+ *
+ * En chargeant une banque de sons (SBKR, bhd.exe+4B8AD0 du vidage), le jeu lit le chemin de chaque son dans un tampon de 64
+ * octets sur la pile ([esp+0x44]), puis le demande. INT3 entre les deux (lea eax,[esp+0x44], cherché par motif) : on change
+ * le chemin d'après randomizer_sons.txt (écrit par l'appli, sons_jeu.py) : « em\\em00\\wav\\19 0123 » charge
+ * sound\\se\\zr\\wav\\0123 (nativePC, copie faite par l'appli) à la place de sound\\se\\em\\em00\\wav\\19. */
+static const BYTE g_bruitages_motif[21] = { 0x8A, 0x08, 0x40, 0x84, 0xC9, 0x75, 0xF9, 0x2B, 0xC2, 0x74, 0x35,
+                                            0x8B, 0x4C, 0x24, 0x14, 0x8D, 0x44, 0x24, 0x44, 0x8B, 0x3D };
+static DWORD g_adr_bruitages;                         /* 0 : pas trouvé */
+static volatile LONG g_bruitages_pose, g_bruitages_changes;
+typedef struct { char nom[36], autre[6]; } Bruitage;
+#define MAX_BRUITAGES 6000
+static Bruitage *g_bruitages;                         /* triés par nom */
+static int g_nb_bruitages;
+
+static int comparer_bruitages(const void *a, const void *b)
+{
+    return strcmp(((const Bruitage *)a)->nom, ((const Bruitage *)b)->nom);
+}
+
+static void lire_bruitages(void)
+{
+    char chemin[MAX_PATH], ligne[128];
+    int absents = 0;
+    FILE *f;
+    _snprintf(chemin, MAX_PATH, "%srandomizer_sons.txt", g_dossier);
+    if ((f = fopen(chemin, "rb")) == NULL) return;
+    g_bruitages = calloc(MAX_BRUITAGES, sizeof *g_bruitages);
+    while (g_bruitages && g_nb_bruitages < MAX_BRUITAGES && fgets(ligne, sizeof ligne, f)) {
+        Bruitage *b = &g_bruitages[g_nb_bruitages];
+        if (ligne[0] == '#' || sscanf(ligne, "%35s %4s", b->nom, b->autre) != 2 || strlen(b->autre) != 4) continue;
+        _snprintf(chemin, MAX_PATH, "%snativePC\\sound\\se\\zr\\wav\\%s.xsew", g_dossier, b->autre);
+        if (GetFileAttributesA(chemin) == INVALID_FILE_ATTRIBUTES) { absents++; continue; }
+        g_nb_bruitages++;
+    }
+    fclose(f);
+    if (g_nb_bruitages) qsort(g_bruitages, g_nb_bruitages, sizeof *g_bruitages, comparer_bruitages);
+    journal("Bruitages : %d change(s) (randomizer_sons.txt), %d fichier(s) absent(s) : ces sons restent ceux du jeu.",
+            g_nb_bruitages, absents);
+}
+
+static void changer_bruitage(char *chemin)            /* gestionnaire d'exceptions ; tampon de 64 octets */
+{
+    static const char debut[] = "sound\\se\\";
+    const size_t n = sizeof debut - 1;
+    Bruitage cle, *b;
+    if (!lisible(chemin, 64, 1) || memcmp(chemin, debut, n) != 0) return;
+    memcpy(cle.nom, chemin + n, sizeof cle.nom - 1);
+    cle.nom[sizeof cle.nom - 1] = 0;
+    b = bsearch(&cle, g_bruitages, g_nb_bruitages, sizeof *g_bruitages, comparer_bruitages);
+    if (!b) return;
+    memcpy(chemin + n, "zr\\wav\\", 7);
+    memcpy(chemin + n + 7, b->autre, 5);
+    InterlockedIncrement(&g_bruitages_changes);
+}
+
+static void ecrire_bruitages_vus(void)                /* quand le compte ne bouge plus : une ligne par chargement */
+{
+    static LONG avant, note;
+    LONG n = g_bruitages_changes;
+    if (n == avant && n != note) {
+        journal("Bruitages : %ld son(s) change(s) pour cette piece ou cet ennemi (%ld en tout).", (long)(n - note), (long)n);
+        note = n;
+    }
+    avant = n;
 }
 
 /* ------------------------------------------------ portes (18/12/2026)
@@ -5728,6 +6373,20 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
         return EXCEPTION_CONTINUE_EXECUTION;
     }
     if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
+        g_adr_musiques && (DWORD)ep->ExceptionRecord->ExceptionAddress == g_adr_musiques) {
+        if (g_musiques_pose && !g_coupe) changer_musiques((BYTE *)c->Ecx);
+        c->Ebx = *(DWORD *)(c->Ecx + 8);       /* l'instruction remplacée : mov ebx,[ecx+8] */
+        c->Eip = g_adr_musiques + 3;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
+        g_adr_bruitages && (DWORD)ep->ExceptionRecord->ExceptionAddress == g_adr_bruitages) {
+        if (g_bruitages_pose && !g_coupe) changer_bruitage((char *)(c->Esp + 0x44));
+        c->Eax = c->Esp + 0x44;                /* l'instruction remplacée : lea eax,[esp+0x44] */
+        c->Eip = g_adr_bruitages + 4;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
         (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_CACHETTE) {
         int finie = (c->Eax & 0xFF) != 0;      /* les instructions remplacées : test al,al ; je bhd.exe+20B7A4 */
         if (finie && !g_coupe && bonne_difficulte() && cachette_a_finir()) {
@@ -6115,6 +6774,23 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         poser_int3(ADR_PORTE_COPIE, g_porte_copie_attendu, sizeof g_porte_copie_attendu, &g_porte_copie_pose, 1,
                    "bhd.exe+7DF7B"))
         journal("Releve des portes : point d'arret pose en bhd.exe+7DF7B (fiches des portes au chargement d'une piece).");
+    lire_musiques();
+    if (g_nb_musiques) {
+        g_adr_musiques = chercher_code(g_musiques_attendu, sizeof g_musiques_attendu);
+        journal("Musiques : point d'arret %s (bhd.exe+%lX, vidage : +47345B).",
+                g_adr_musiques && poser_int3(g_adr_musiques, g_musiques_attendu, sizeof g_musiques_attendu, &g_musiques_pose, 1,
+                                             "musiques") ? "pose" : "NON pose",
+                (unsigned long)(g_adr_musiques ? g_adr_musiques - BASE_JEU : 0));
+    }
+    lire_bruitages();
+    if (g_nb_bruitages) {
+        DWORD m = chercher_code(g_bruitages_motif, sizeof g_bruitages_motif);
+        g_adr_bruitages = m ? m + 15 : 0;
+        journal("Bruitages : point d'arret %s (bhd.exe+%lX, vidage : +4B8C31).",
+                m && poser_int3(g_adr_bruitages, g_bruitages_motif + 15, 6, &g_bruitages_pose, 1, "bruitages") ? "pose" : "NON pose",
+                (unsigned long)(m ? g_adr_bruitages - BASE_JEU : 0));
+    }
+    if (g_interface) { demarrer_tracker(); demarrer_menu(); }
     if (g_examens_voulus && poser_examen(1))
         journal("Objets examines : point d'arret pose en bhd.exe+151284 (%d remplacement(s) prevu(s)).", g_nb_examens);
 
@@ -6127,6 +6803,10 @@ static DWORD WINAPI surveillance(LPVOID inutile)
                 poser_int3(ADR_MALLE_OBJET, g_malle_objet_attendu, sizeof g_malle_objet_attendu, &g_malle_objet_pose, 0, "");
             if (g_malle_etat4_pose)
                 poser_int3(ADR_MALLE_ETAT4, g_malle_etat4_attendu, sizeof g_malle_etat4_attendu, &g_malle_etat4_pose, 0, "");
+            if (g_musiques_pose)
+                poser_int3(g_adr_musiques, g_musiques_attendu, sizeof g_musiques_attendu, &g_musiques_pose, 0, "");
+            if (g_bruitages_pose)
+                poser_int3(g_adr_bruitages, g_bruitages_motif + 15, 6, &g_bruitages_pose, 0, "");
             if (g_placard_pose)
                 poser_int3(ADR_PLACARD, g_placard_attendu, sizeof g_placard_attendu, &g_placard_pose, 0, "");
             if (g_porte_copie_pose)
@@ -6174,6 +6854,8 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         if (g_malle_dev && !g_ap) malle_dev_tour();
         if (g_nb || g_ap) regler_forest();
         if (g_releve || g_test_ennemis || g_nb_test_porte) ecrire_portes_vues();
+        ecrire_musiques_vues();
+        ecrire_bruitages_vus();
         if (g_releve || g_test_ennemis || g_nb_test_ennemi || g_nb_ennemis_seed) ecrire_ennemis_vus();
         {
             static LONG vus;
@@ -6345,7 +7027,8 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         if (g_discord) discord_tour();
         if (g_messages_jeu) {
             messages_lire_fichier();
-            if (g_nom_piece) afficher_nom_piece();
+            if (g_nom_piece || g_interface) afficher_nom_piece();
+            if (g_interface && !g_coupe) { tracker_tour(); grille_tour(); annoncer_interface(); }
             static int mesures_fps;
             if (tour % 40 == 0 && mesures_fps < 8) {   /* ~10 s : images par seconde, première minute seulement */
                 static LONG avant_p = -1;
@@ -6687,6 +7370,17 @@ static void demarrer(void)
         g_messages_jeu = 1;
         journal("NomPiece actif : nom de la piece affiche en haut a droite.");
     }
+    /* MenuJeu (onglet Qualité de vie, 27/12/2026) : interface en jeu (tracker, messages, menu de réglages), active par défaut ;
+     * MenuJeu=0 : plus rien n'est affiché. */
+    g_interface = GetPrivateProfileIntA("Randomizer", "MenuJeu", 1, ini) != 0;
+    interface_demarrer(g_dossier, g_nom_piece);
+    if (g_interface) g_messages_jeu = 1;
+    else {
+        g_reglages[R_MESSAGES] = g_reglages[R_TRACKER] = 0;
+        if (!g_limite_images && !g_nom_piece) g_messages_jeu = 0;
+        journal("Interface en jeu coupee (MenuJeu=0).");
+    }
+    g_touche_tracker = GetPrivateProfileIntA("Randomizer", "ToucheTracker", 0x54, ini);
     g_test_malle = GetPrivateProfileIntA("Randomizer", "TestMalle", 0, ini);
     if (g_test_malle) journal("TestMalle : la structure de partie sera copiee au debut de la partie.");
     g_test_marque = GetPrivateProfileIntA("Randomizer", "TestMarque", 0, ini);
@@ -6828,6 +7522,10 @@ DWORD WINAPI XInputGetState(DWORD a, void *b)
     DWORD r;
     if (!f) f = (T_XInputGetState)vraie("XInputGetState");
     r = f ? f(a, b) : ERROR_DEVICE_NOT_CONNECTED;
+    if (g_interface && r == ERROR_SUCCESS && b) {        /* menu de réglages ouvert : le jeu voit une manette au repos */
+        BYTE *m = (BYTE *)b + 4;                         /* boutons, 2 gâchettes, 4 axes */
+        if (interface_manette(a, *(WORD *)m, *(SHORT *)(m + 4), *(SHORT *)(m + 6), m[2] > 30 || m[3] > 30)) memset(m, 0, 12);
+    }
     if (a == 0 && (g_ap || g_malle_dev)) malle_touche(r == ERROR_SUCCESS && b ? *(WORD *)((BYTE *)b + 4) : 0, 1);
     return r;
 }

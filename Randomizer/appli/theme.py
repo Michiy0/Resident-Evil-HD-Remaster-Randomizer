@@ -85,7 +85,7 @@ ICONES = {"accueil": ("", "⌂"), "generer": ("⚄", "⚄"), "seed": ("", 
           "alerte": ("", "!"), "steam": ("", "▣"), "copier": ("", "⧉"),
           "cle": ("", "⚿"), "langue": ("", "A"), "supprimer": ("", "✕"), "lien": ("", "→"),
           "chevron": ("", "›"), "oeil": ("", "◉"), "manette": ("", "▣"), "cafe": ("\uEC32", "\u2615"),
-          "son": ("\uE767", "\u266A"), "muet": ("\uE74F", "\u266A")}
+          "sons": ("\uE8D6", "\u266B"), "son": ("\uE767", "\u266A"), "muet": ("\uE74F", "\u266A")}
 
 
 class Polices:

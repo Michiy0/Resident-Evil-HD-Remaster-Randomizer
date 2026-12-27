@@ -650,6 +650,8 @@ class Appli:
             self._etat_en_cours = False
             if not isinstance(r, Exception):
                 self.etat = r
+                if r.trouve and r.dll == "ok":          # textes et icônes de l'interface en jeu
+                    self.executer(systeme.ecrire_interface, None, r.dossier, self.langue)
         self.executer(travail, fin)
 
     # --- boucle

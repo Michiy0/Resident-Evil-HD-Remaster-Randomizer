@@ -10,7 +10,9 @@ from ..style import C
 OPTIONS_CONFORT = (("DoorSkip", "qdv_door_skip", "qdv_note_door_skip"),
                    ("PasserOuverture", "qdv_passer_ouverture", "qdv_note_passer_ouverture"),
                    ("PasserIntro", "qdv_passer_intro", "qdv_note_passer_intro"),
-                   ("CurseurCache", "qdv_curseur", "qdv_note_curseur"))
+                   ("CurseurCache", "qdv_curseur", "qdv_note_curseur"),
+                   ("MenuJeu", "interface_activer", "interface_note"))
+ACTIVES = ("MenuJeu",)                    # active sans rien dans randomizer.ini : on n'écrit que le refus
 
 
 class Qualite(Page):
@@ -72,7 +74,8 @@ class Qualite(Page):
             modes = {"1280x800": ["90.00Hz", "60.00Hz"], **modes}   # 90 Hz : Deck OLED
         dossier = self.appli.etat.dossier
         for option in self.confort:
-            self.confort[option] = bool(dossier) and systeme.lire_ini(dossier, option) == "1"
+            valeur = systeme.lire_ini(dossier, option) if dossier else None
+            self.confort[option] = bool(dossier) and (valeur != "0" if option in ACTIVES else valeur == "1")
         if self.chemin is None:
             self.modes = modes
             return
@@ -131,7 +134,12 @@ class Qualite(Page):
         try:
             if not a.etat.dossier:
                 raise FileNotFoundError(t("qdv_pas_de_jeu"))
-            systeme.ecrire_ini(a.etat.dossier, option, "1" if voulu else None)
+            if option in ACTIVES:
+                systeme.ecrire_ini(a.etat.dossier, option, None if voulu else "0")
+                if voulu:
+                    a.executer(systeme.ecrire_interface, None, a.etat.dossier, a.langue)
+            else:
+                systeme.ecrire_ini(a.etat.dossier, option, "1" if voulu else None)
         except systeme.JeuLance:
             a.toast(t("qdv_jeu_lance_option"), "alerte")
             return

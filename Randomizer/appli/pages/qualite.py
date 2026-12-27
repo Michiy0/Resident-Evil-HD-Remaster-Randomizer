@@ -10,6 +10,9 @@ from ..widgets import Bouton, Carte, Defilable, Interrupteur, Segment, Texte
 from . import Page
 
 
+ACTIVES = ("Discord", "MenuJeu")          # options actives sans rien dans randomizer.ini
+
+
 class Qualite(Page):
     sous = "qdv_intro"
 
@@ -75,7 +78,7 @@ class Qualite(Page):
         self.etat.pack(side="left", fill="x", expand=True, padx=(16, 0))
 
         confort = Carte(self.droite, P, t("carte_qdv_confort"))
-        confort.pack(fill="both", expand=True)
+        confort.pack(fill="x")
         self.options = {}
         for i, (option, cle, note) in enumerate((("DoorSkip", "qdv_door_skip", "qdv_note_door_skip"),
                                                  ("CurseurCache", "qdv_curseur", "qdv_note_curseur"),
@@ -97,6 +100,18 @@ class Qualite(Page):
             self.options[option] = var
         self.etat_confort = Texte(confort.corps, P, t("qdv_note_confort"), fg=C["discret"], taille=9)
         self.etat_confort.pack(fill="x", pady=(6, 0))
+
+        # interface en jeu (27/12/2026) : à part, sous le confort ; cochée de base, tout le reste se règle en jeu (F1)
+        self.carte_tracker = Carte(self.droite, P, t("carte_interface"))
+        self.carte_tracker.pack(fill="both", expand=True, pady=(12, 0))
+        var = tk.BooleanVar(self)
+        Interrupteur(self.carte_tracker.corps, var).pack(side="right", anchor="n", padx=(16, 0))
+        txt = tk.Frame(self.carte_tracker.corps, bg=C["panneau"])
+        txt.pack(side="left", fill="x", expand=True)
+        tk.Label(txt, text=t("interface_activer"), font=P(10, "bold"), fg=C["texte"], bg=C["panneau"], anchor="w").pack(fill="x")
+        Texte(txt, P, t("interface_note"), taille=9).pack(fill="x")
+        var.trace_add("write", lambda *_: self.basculer("MenuJeu"))
+        self.options["MenuJeu"] = var
 
         # Discord : sous les deux tuiles, les deux réglages côte à côte (la page tient sans défiler)
         self.carte_discord = Carte(c, P, t("carte_discord"))
@@ -170,7 +185,7 @@ class Qualite(Page):
         self._chargement = True
         for option, var in self.options.items():
             valeur = systeme.lire_ini(dossier, option) if dossier else None
-            var.set(valeur != "0" if option == "Discord" else valeur == "1")
+            var.set(valeur != "0" if option in ACTIVES else valeur == "1")
         self._chargement = False
         actif = self.chemin is not None
         for w in (self.choix_res, self.choix_freq):
@@ -245,10 +260,12 @@ class Qualite(Page):
         try:
             if not dossier:
                 raise FileNotFoundError(self.t("qdv_pas_de_jeu"))
-            if option == "Discord":                         # active par défaut : on n'écrit que le refus
+            if option in ACTIVES:                           # active par défaut : on n'écrit que le refus
                 systeme.ecrire_ini(dossier, option, None if voulu else "0")
             else:
                 systeme.ecrire_ini(dossier, option, "1" if voulu else None)
+            if option == "MenuJeu" and voulu:
+                self.app.executer(systeme.ecrire_interface, None, dossier, self.app.langue)
         except systeme.JeuLance:
             self._annuler(var, voulu, self.t("qdv_jeu_lance_option"))
             return

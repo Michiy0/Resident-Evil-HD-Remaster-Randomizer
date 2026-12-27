@@ -4,6 +4,7 @@
   - les remerciements en grille de 4 tuiles (titre en gras, explication, lien) ;
   - licence et mention « projet de fan » en pied de page.
 Les listes sont dans credits_donnees.py (avant : lues dans application.py, qui disparaît)."""
+import os
 import random
 import re
 import tkinter as tk
@@ -14,7 +15,7 @@ from ..theme import C
 from ..widgets import Defilable, Texte
 from . import Page
 
-from ..credits_donnees import LOGO, POING, POINGS, REMERCIEMENTS, SONS
+from ..credits_donnees import LOGO, POING, POINGS, REMERCIEMENTS, SONS, TRAVERSEES
 
 
 def credits():
@@ -180,8 +181,18 @@ class Credits(Page):
             l.pack(**place)
             self.animer(l, nom)
             if nom in SONS:
-                l.bind("<ButtonRelease-1>", lambda _: systeme.jouer_son(
-                    random.choices(*zip(*SONS[nom]))[0], self.app.musique.volume() / 100))   # même volume que la musique
+                l.bind("<ButtonRelease-1>", lambda _: self.surprise(nom))
+
+    def surprise(self, nom):
+        """Clic sur un avatar : un de ses sons, au même volume que la musique (la barre le règle en direct) ; certains sons font aussi traverser la
+        fenêtre à un personnage, le temps du son. Les sons de deux personnes peuvent jouer ensemble."""
+        son = random.choices(*zip(*SONS[nom]))[0]
+        suivi = {}
+        if son in TRAVERSEES and systeme.ressource(son):
+            from ..decor import Traversee
+            images = os.environ.get("RANDOMIZER_TRAVERSEE")      # nom du fichier d'images : pour les essais
+            Traversee.lancer(self.app, images or random.choices(*zip(*TRAVERSEES[son]))[0], suivi)
+        systeme.jouer_son(son, self.app.musique.puissance(), suivi, canal=nom)
 
     def animer(self, etiquette, nom):
         """Avatar animé : avatar_<pseudo>_anime.png, images côte à côte (même taille que l'avatar fixe), 25 par

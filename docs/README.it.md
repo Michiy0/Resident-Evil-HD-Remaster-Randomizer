@@ -203,7 +203,7 @@ destro = mouse, trackpad sinistro = scorrimento). Il pulsante **Esci**, in alto 
 
 ## Utilizzo
 
-L'app ha una **barra laterale** a sinistra con sette pagine. In fondo alla barra: **Aggiungi a Steam**, gli
+L'app ha una **barra laterale** a sinistra con otto pagine. In fondo alla barra: **Aggiungi a Steam**, gli
 aggiornamenti (canale **Stabile** o **Test**) e la lingua («Automatico» = lingua del sistema, altrimenti inglese).
 Il pulsante ☰ riduce la barra alle sue icone. In alto in ogni pagina: lo stato del gioco (randomizer installato,
 seed installato) e il pulsante **Avvia il gioco**.
@@ -226,6 +226,9 @@ seed installato) e il pulsante **Avvia il gioco**.
 - **Qualità della vita** — le impostazioni video del gioco (risoluzione, frequenza, schermo intero / finestra /
   senza bordi, 30 / 60 / 90 / 120 FPS, sincronizzazione verticale), salto delle porte e cursore nascosto. Applicate al
   prossimo avvio del gioco.
+- **Suoni e musiche** — a parte dai seed; nulla cambia finché non installi la tua scelta. Mescola le musiche, gli ambienti e gli effetti del gioco
+  (nemici, armi, porte e scenari), oppure metti i tuoi file al loro posto (MP3, OGG, WAV, FLAC), a caso o uno per uno con *Scelgo io*.
+  Un pulsante ripristina i suoni originali. I tuoi file e i loro posti si condividono in un **pacchetto di suoni**, senza alcun suono del gioco.
 - **Archipelago** (beta) — quattro sottopagine: *Gioca* (connessione, DeathLink), *Prepara apworld / yaml*, *In
   gioco* (il baule a distanza e i suoi tasti) e *Registro* (vedi [Archipelago](#archipelago-beta)).
 - **Aiuta il progetto** — la modalità rilevamento (vedi sotto).
@@ -236,6 +239,21 @@ L'app non scrive nella cartella del gioco mentre il gioco è aperto.
 
 **Controller**: l'app non si usa più con il controller (mouse e tastiera). È disponibile un'app a parte fatta per
 Steam Deck (archivio `…-steamdeck.tar.gz`).
+
+### Interfaccia di gioco e tracker
+
+Attiva di base e vivamente consigliata, soprattutto con Archipelago (scheda **Qualità della vita** per disattivarla: non appare più nulla, nemmeno i
+messaggi di Archipelago). **F1**, o **LB + RB + Start** sul controller, apre un menu di impostazioni sopra il gioco. Il gioco non va in pausa.
+
+- **Tracker**, sulla mappa del gioco, nelle stanze già visitate (tranne documenti e mappe): nascosto, solo punti (di base), punti con importanza, o icona
+  dell'oggetto con un elenco dei nomi (con Archipelago, anche gli oggetti degli altri giocatori). Il tasto **T** lo nasconde o lo mostra.
+- **Durante il gioco**: una griglia leggermente trasparente di chiavi, oggetti degli enigmi e armi (a colori: già ottenuto; scuro: non ancora) e, sotto, una
+  piccola pianta della stanza in cui sei, con te e gli oggetti rimasti. Tutto si può regolare (anche posizionare liberamente griglia e pianta, insieme o separate, e poi bloccarle) o disattivare; **T** nasconde o mostra entrambi.
+- **Messaggi**: quali, frase intera o breve, luogo, icone, durata, dimensione, posizione.
+- **Nome della stanza**, in alto a destra (disattivato di base).
+
+L'idea è ispirata a [PopTracker](https://github.com/black-sliver/PopTracker) e alla [mod della mappa annotata](https://www.nexusmods.com/residentevilbiohazardhdremaster/mods/270).
+Codice, immagini e dati non sono stati ripresi: tutto è stato scritto per questo progetto.
 
 ### Compatibilità
 

@@ -206,7 +206,7 @@ entfernen).
 
 ## Benutzung
 
-Die App hat links eine **Seitenleiste** mit sieben Seiten. Unten in der Leiste: **Zu Steam hinzufügen**, die
+Die App hat links eine **Seitenleiste** mit acht Seiten. Unten in der Leiste: **Zu Steam hinzufügen**, die
 Updates (Kanal **Stabil** oder **Test**) und die Sprache („Automatisch“ = Systemsprache, sonst Englisch). Der Knopf ☰
 verkleinert die Leiste auf ihre Symbole. Oben auf jeder Seite: der Zustand des Spiels (Randomizer installiert, Seed
 installiert) und der Knopf **Spiel starten**.
@@ -230,6 +230,9 @@ installiert) und der Knopf **Spiel starten**.
 - **Komfort** — die Anzeigeeinstellungen des Spiels (Auflösung, Bildwiederholrate, Vollbild / Fenster / randlos,
   30 / 60 / 90 / 120 FPS, vertikale Synchronisation), Türen überspringen und versteckter Mauszeiger. Gilt ab dem
   nächsten Spielstart.
+- **Sounds & Musik** — unabhängig von den Seeds; nichts ändert sich, bis du deine Auswahl installierst. Mischt Musik, Umgebungsklänge und Geräusche des Spiels (Gegner,
+  Waffen, Türen und Umgebung) oder ersetzt sie durch deine eigenen Dateien (MP3, OGG, WAV, FLAC), zufällig oder einzeln mit *Ich wähle*.
+  Ein Knopf stellt die Originale wieder her. Deine Dateien und ihre Plätze lassen sich als **Sound-Paket** teilen; es enthält keine Sounds des Spiels.
 - **Archipelago** (Beta) — vier Unterseiten: *Spielen* (Verbindung, DeathLink), *apworld / yaml vorbereiten*,
   *Im Spiel* (die Kiste aus der Ferne und ihre Tasten) und *Protokoll* (siehe [Archipelago](#archipelago-beta)).
 - **Projekt unterstützen** — Erfassungsmodus (siehe unten).
@@ -240,6 +243,21 @@ Die App schreibt nichts in den Spielordner, solange das Spiel läuft.
 
 **Controller**: Die App wird nicht mehr mit dem Controller bedient (Maus und Tastatur). Eine eigene App für das
 Steam Deck ist verfügbar (Archiv `…-steamdeck.tar.gz`).
+
+### Oberfläche im Spiel und Tracker
+
+Standardmäßig an und sehr empfohlen, vor allem mit Archipelago (Tab **Komfort** zum Ausschalten: Dann wird nichts mehr angezeigt, auch keine
+Archipelago-Meldungen). **F1** oder **LB + RB + Start** am Controller öffnet ein Einstellungsmenü über dem Spiel. Das Spiel pausiert dabei nicht.
+
+- **Tracker** auf der Karte des Spiels, in bereits besuchten Räumen (außer Dokumenten und Karten): aus, nur Punkte (Standard), Punkte mit Wichtigkeit,
+  oder Symbol des Items mit Namensliste (mit Archipelago auch die Items der anderen Spieler). Die Taste **T** blendet ihn aus oder ein.
+- **Während des Spiels**: ein leicht transparentes Raster mit Schlüsseln, Rätsel-Items und Waffen (farbig: schon erhalten; dunkel: noch nicht), darunter ein
+  kleiner Plan des aktuellen Raums mit dir und den übrigen Items. Alles einstellbar (Raster und Raumplan auch einzeln frei platzierbar, danach gesperrt) und einzeln abschaltbar; **T** blendet beides aus oder ein.
+- **Meldungen**: welche, ganzer Satz oder kurz, Ort, Symbole, Dauer, Größe, Position.
+- **Raumname** oben rechts (standardmäßig aus).
+
+Die Idee ist von [PopTracker](https://github.com/black-sliver/PopTracker) und der [annotierten Karte (Mod)](https://www.nexusmods.com/residentevilbiohazardhdremaster/mods/270) inspiriert.
+Weder Code noch Bilder oder Daten wurden übernommen: Alles wurde für dieses Projekt geschrieben.
 
 ### Kompatibilität
 

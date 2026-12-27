@@ -67,6 +67,9 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 <td align="center"><img src="../images/appli_portes_fr.png" alt="Portes aléatoires : trois niveaux, et chaque option expliquée" width="420"><br><sub>Portes aléatoires : trois niveaux, et chaque option expliquée</sub></td>
 <td align="center"><img src="../images/appli_archipelago_jeu_fr.png" alt="Archipelago, En jeu : fonctionnement de la malle à distance et ses touches" width="420"><br><sub>Archipelago, En jeu : fonctionnement de la malle à distance et ses touches</sub></td>
 </tr>
+<tr>
+<td align="center" colspan="2"><img src="../images/appli_sons_fr.png" alt="Sons et musiques : les sons du jeu mélangés, ou les tiens" width="420"><br><sub>Sons et musiques : les sons du jeu mélangés, ou les tiens</sub></td>
+</tr>
 </table>
 
 ## État : version 0.9.14.1
@@ -175,7 +178,7 @@ Pourcentage de pièces relevées en **nouvelle partie** pour chaque personnage e
 | Jill | Normal | 118/118 (100 %) | 0 | 258 |
 | Jill | Difficile | 118/118 (100 %) | 0 | 263 |
 
-Armes bonus : 2/2 identifiées. Mis à jour le 25/12/2026.
+Armes bonus : 2/2 identifiées. Mis à jour le 27/12/2026.
 
 </details>
 
@@ -259,7 +262,7 @@ Dans l'application : **Désinstaller la DLL** (sur Steam Deck, retire aussi l'op
 
 ## Utilisation
 
-L'application a une **barre latérale** à gauche, avec sept pages. En bas de la barre : **Ajouter à Steam**, les
+L'application a une **barre latérale** à gauche, avec huit pages. En bas de la barre : **Ajouter à Steam**, les
 mises à jour (canal **Stable** ou **Test**) et la langue (« Automatique » = langue du système, anglais sinon). Le
 bouton ☰ réduit la barre à ses icônes. En haut de chaque page : l'état du jeu (randomizer installé, seed installée)
 et le bouton **Lancer le jeu**.
@@ -283,6 +286,9 @@ et le bouton **Lancer le jeu**.
   bordure, 30 / 60 / 90 / 120 images/s, synchronisation verticale), le saut des portes, le curseur caché, passer les logos et la vidéo de lancement, et passer
   l'introduction de début de partie. Pris en
   compte au prochain lancement du jeu.
+- **Sons et musiques** — à part des seeds ; rien ne change tant que tu n'installes pas ton choix. Mélange les musiques, les ambiances et les bruitages du jeu
+  (ennemis, armes, portes et décors), ou mets tes propres fichiers à la place (MP3, OGG, WAV, FLAC), au hasard ou un par un avec *Je choisis*.
+  Un bouton remet les sons d'origine. Tes ajouts et leurs places se partagent dans un **pack de sons**, qui ne contient aucun son du jeu.
 - **Archipelago** (bêta) — quatre sous-pages : *Jouer* (connexion, DeathLink), *Préparer apworld / yaml*, *En jeu*
   (la malle à distance et ses touches) et *Journal* (voir [Archipelago](#archipelago-bêta)).
 - **Aider le projet** — le mode relevé (voir plus bas).
@@ -293,6 +299,24 @@ seul. L'application refuse d'écrire dans le dossier du jeu tant que le jeu est 
 
 **Manette** : l'application PC ne se pilote plus à la manette (souris et clavier). Une application à part, faite
 pour le Steam Deck, est disponible : voir [Application Steam Deck](#application-steam-deck).
+
+### Interface en jeu et tracker
+
+Activée au départ et fortement recommandée, surtout avec Archipelago (onglet **Qualité de vie** pour la couper : plus rien ne s'affiche, messages
+Archipelago compris). **F1**, ou **LB + RB + Start** à la manette, ouvre un menu de réglages par-dessus le jeu : flèches ou croix, et chaque
+changement se voit tout de suite. Le jeu n'est pas en pause pendant ce menu, mais il ne reçoit plus tes touches.
+
+- **Tracker**, sur la carte du jeu, dans les pièces déjà visitées (sauf documents et cartes) : caché, points seuls (au départ), points avec leur
+  importance (clé ou énigme, arme, autre), ou icône de l'objet avec une liste des noms. Dans Archipelago, ce dernier niveau montre aussi les
+  objets des autres joueurs. Un nombre : plusieurs objets au même endroit. La touche **T** le cache ou le montre.
+- **Pendant la partie** : une grille un peu transparente des clés, objets d'énigme et armes (en couleur : déjà récupéré ; sombre : pas encore), et dessous
+  un petit plan de la pièce où tu es, avec toi et les objets qui restent. Contenu, position (à gauche, à droite ou placée librement puis verrouillée ; le plan de la pièce peut être placé à part), taille et transparence se règlent ; chaque partie peut être coupée,
+  et **T** cache ou montre les deux.
+- **Messages** : lesquels afficher (objets reçus, envoyés, trouvés, joueurs, DeathLink), phrase entière ou courte, lieu, icônes, durée, taille, position.
+- **Nom de la pièce**, en haut à droite (désactivé au départ).
+
+L'idée est inspirée de [PopTracker](https://github.com/black-sliver/PopTracker) et du [mod de carte annotée](https://www.nexusmods.com/residentevilbiohazardhdremaster/mods/270).
+Leur code, leurs images et leurs données n'ont pas été repris : tout a été écrit pour ce projet.
 
 ### Compatibilité
 

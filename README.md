@@ -63,6 +63,9 @@ or strategies.
 <td align="center"><img src="images/appli_portes_en.png" alt="Random doors: three levels, and each option explained" width="420"><br><sub>Random doors: three levels, and each option explained</sub></td>
 <td align="center"><img src="images/appli_archipelago_jeu_en.png" alt="Archipelago, In game: how the remote item box works and its keys" width="420"><br><sub>Archipelago, In game: how the remote item box works and its keys</sub></td>
 </tr>
+<tr>
+<td align="center" colspan="2"><img src="images/appli_sons_en.png" alt="Sounds &amp; Music: the game's sounds shuffled, or your own" width="420"><br><sub>Sounds &amp; Music: the game's sounds shuffled, or your own</sub></td>
+</tr>
 </table>
 
 ## Status: version 0.9.14.1
@@ -174,7 +177,7 @@ Percentage of rooms surveyed in a **new game**, for each character and difficult
 | Jill | Normal | 118/118 (100%) | 0 | 258 |
 | Jill | Hard | 118/118 (100%) | 0 | 263 |
 
-Bonus weapons: 2/2 identified. Updated 2026-12-25.
+Bonus weapons: 2/2 identified. Updated 2026-12-27.
 
 </details>
 
@@ -249,7 +252,7 @@ option). “Remove the installed seed” only removes the seed: without a seed, 
 
 ## Usage
 
-The app has a **sidebar** on the left with seven pages. At the bottom of the sidebar: **Add to Steam**, updates
+The app has a **sidebar** on the left with eight pages. At the bottom of the sidebar: **Add to Steam**, updates
 (**Stable** or **Test** channel) and the language (“Automatic” = system language, English otherwise). The ☰ button
 shrinks the sidebar to its icons. At the top of every page: the game status (randomizer installed, seed installed),
 whether Archipelago is enabled, and the **Launch the game** button.
@@ -270,6 +273,9 @@ whether Archipelago is enabled, and the **Launch the game** button.
 - **Quality of Life** — the game's display settings (resolution, refresh rate, fullscreen / windowed / borderless,
   30 / 60 / 90 / 120 FPS, vertical sync), door skip, hidden cursor, skip the logos and the startup video, and skip the new
   game introduction. Applied at the next game launch.
+- **Sounds & Music** — separate from seeds; nothing changes until you install your choice. Shuffle the game's music, ambience and sound effects (enemies,
+  weapons, doors and scenery), or put your own files in their place (MP3, OGG, WAV, FLAC), at random or one by one with *I choose*.
+  A button brings the original sounds back. Your additions and their places can be shared as a **sound pack**, which contains none of the game's sounds.
 - **Archipelago** (beta) — four sub-pages: *Play* (connect, DeathLink), *Prepare apworld / yaml*, *In game* (the
   remote item box and its keys) and *Log* (see [Archipelago](#archipelago-beta)).
 - **Help the project** — survey mode (see below).
@@ -280,6 +286,23 @@ app refuses to write to the game folder while the game is running.
 
 **Controller**: the PC app is no longer driven with a controller (mouse and keyboard). A separate app made for the
 Steam Deck is available: see [Steam Deck app](#steam-deck-app).
+
+### In-game interface and tracker
+
+On by default, and strongly recommended, above all with Archipelago (**Quality of Life** tab to turn it off: nothing is shown any more, Archipelago
+messages included). **F1**, or **LB + RB + Start** on a controller, opens a settings menu over the game: arrows or D-pad, and every change shows at once.
+The game does not pause behind this menu, but it no longer receives your keys.
+
+- **Tracker**, on the game's own map, in the rooms you have already visited (files and maps excepted): hidden, dots only (default), dots with their
+  importance (key or puzzle, weapon, other), or the item's icon with a list of names. With Archipelago, the last level also shows the other players'
+  items. A number: several items in the same spot. The **T** key hides or shows it.
+- **While playing**: a slightly transparent grid of keys, puzzle items and weapons (in colour: already obtained; dark: not yet), and below it a small plan of the
+  room you are in, with you and the items left. Content, position (left, right or placed freely, then locked; the room plan can be placed on its own), size and transparency can be changed; each part can be turned off, and **T** hides or shows both.
+- **Messages**: choose which ones you see (items received, sent, found, players, DeathLink), full sentence or short, location, icons, duration, size, corner.
+- **Room name**, top right (off by default).
+
+The idea was inspired by [PopTracker](https://github.com/black-sliver/PopTracker) and by the [annotated map mod](https://www.nexusmods.com/residentevilbiohazardhdremaster/mods/270).
+None of their code, images or data was reused: everything here was written for this project.
 
 ### Compatibility
 

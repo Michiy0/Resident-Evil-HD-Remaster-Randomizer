@@ -129,6 +129,53 @@ def fabriquer(dossier_jeu):
     return placees
 
 
+# Plan de la pièce (interface en jeu, 27/12/2026) : les formes des pièces, dessinées en blanc plein dans les cartes du jeu
+# (map_stNN.arc, pages stNN_1P), réunies sur une planche que la DLL colore. Les blocs DXT5 sont repris tels quels, avec leur
+# transparence ; seule leur couleur est mise en blanc.
+NOM_PLANS = "randomizer_plans.dds"
+ARCHIVE_PLANS = "nativePC/arc/id/e_rom/subscr/map_st{:02}.arc"
+LARGEUR_PLANS, HAUTEUR_PLANS = 2048, 3072
+# page -> place dans la planche et taille ; les mêmes places sont dans randomizer.c (plan_piece)
+PAGES_PLANS = {"st01_10": (0, 0, 1024, 1024), "st02_10": (1024, 0, 1024, 1024), "st03_10": (0, 1024, 1024, 1024),
+               "st04_10": (1024, 1024, 1024, 1024), "st05_10": (0, 2048, 1024, 512), "st03_11": (1024, 2048, 512, 1024)}
+
+
+def fabriquer_plans(dossier_jeu):
+    """Fabrique randomizer_plans.dds dans le dossier du jeu. Lève ValueError si une page manque ou a un autre format."""
+    rangee = LARGEUR_PLANS // 4 * 16                     # octets d'une rangée de blocs 4 x 4
+    planche, vues = bytearray(rangee * (HAUTEUR_PLANS // 4)), set()
+    for stade in range(1, 6):
+        for nom, donnees in modeles_sol.lire_arc(os.path.join(dossier_jeu, ARCHIVE_PLANS.format(stade))):
+            page = nom.replace("\\", "/").rsplit("/", 1)[-1][:7]
+            if page not in PAGES_PLANS or donnees[:4] != b"TEX\0":
+                continue
+            x, y, largeur, hauteur = PAGES_PLANS[page]
+            d2, d3 = struct.unpack_from("<II", donnees, 8)
+            if ((d2 >> 6) & 0x1FFF, (d2 >> 19) & 0x1FFF, d2 & 0x3F, (d3 >> 8) & 0xFF) != (largeur, hauteur, 1, 0x2B) \
+                    or len(donnees) != 20 + largeur * hauteur:
+                raise ValueError(f"page de carte d'un autre format : {page}")
+            pas = largeur // 4 * 16
+            for r in range(hauteur // 4):
+                i = (y // 4 + r) * rangee + x // 4 * 16
+                planche[i:i + pas] = donnees[20 + r * pas:20 + (r + 1) * pas]
+            vues.add(page)
+    if vues != set(PAGES_PLANS):
+        raise ValueError("pages de carte absentes")
+    blocs = len(planche) // 16
+    for k in range(8, 16):                               # couleur de chaque bloc : blanc
+        planche[k::16] = (b"\xff" if k < 12 else b"\0") * blocs
+    entete = struct.pack("<4s7I44x", b"DDS ", 124, 0x81007, HAUTEUR_PLANS, LARGEUR_PLANS, len(planche), 0, 1)
+    entete += struct.pack("<2I4s5I5I", 32, 4, b"DXT5", 0, 0, 0, 0, 0, 0x1000, 0, 0, 0, 0)
+    chemin = os.path.join(dossier_jeu, NOM_PLANS)
+    with open(chemin + ".tmp", "wb") as f:
+        f.write(entete + planche)
+    os.replace(chemin + ".tmp", chemin)
+
+
+def plans_presents(dossier_jeu):
+    return os.path.isfile(os.path.join(dossier_jeu, NOM_PLANS))
+
+
 def presente(dossier_jeu):
     return os.path.isfile(os.path.join(dossier_jeu, NOM_PLANCHE))
 

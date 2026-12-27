@@ -16,8 +16,8 @@ if [ -f ../Randomizer/generateur_seed.py ]; then RES="$(cd ../Randomizer && pwd)
 VENV="$HOME/.randomizer-venv"
 [ -x "$VENV/bin/python" ] || python3 -m venv "$VENV"
 # toujours vérifié, même si l'environnement existe déjà ; numpy : modèle au sol Archipelago (modele_archipelago.py)
-"$VENV/bin/pip" install --quiet openpyxl pyinstaller numpy miniaudio
-"$VENV/bin/python" -c "import miniaudio, numpy, openpyxl"
+"$VENV/bin/pip" install --quiet openpyxl pyinstaller numpy miniaudio soundfile
+"$VENV/bin/python" -c "import miniaudio, numpy, openpyxl, soundfile"
 
 "$VENV/bin/python" -m PyInstaller --noconfirm --clean --onefile --windowed --name "Resident Evil HD Remaster Randomizer" \
     --paths "$RES" --collect-submodules appli \
@@ -35,6 +35,6 @@ VENV="$HOME/.randomizer-venv"
     --add-data "$RES/avatar_nico.png:." --add-data "$RES/avatar_nefer.png:." --add-data "$RES/avatar_arver.png:." \
     --add-data "$RES/avatar_bana.png:." --add-data "$RES/avatar_jojo.png:." --add-data "$RES/avatar_jojo_anime.png:." \
     --add-data "$RES/nico_1.wav:." --add-data "$RES/nico_2.wav:." \
-    --add-data "$RES/musique_aucun.ogg:." --add-data "$RES/musique_halloween.ogg:." --add-data "$RES/musique_noel.ogg:." --hidden-import _cffi_backend \
+    --add-data "$RES/musique_aucun.ogg:." --add-data "$RES/musique_halloween.ogg:." --add-data "$RES/musique_noel.ogg:." --hidden-import _cffi_backend --collect-all soundfile --collect-all _soundfile_data --hidden-import _soundfile \
     "$ICI/lancer.pyw"
 echo "OK : $ICI/dist/Resident Evil HD Remaster Randomizer"

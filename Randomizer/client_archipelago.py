@@ -63,6 +63,15 @@ def balise(flags):
     return "prog" if flags & 1 else "utile" if flags & 2 else "piege" if flags & 4 else "objet"
 
 
+def importance(flags):
+    """Importance dans le tracker en jeu : 2 progression, 1 utile, 0 le reste."""
+    return 2 if flags & 1 else 1 if flags & 2 else 0
+
+
+def une_ligne(texte):
+    return " ".join(str(texte).split())
+
+
 # Modèles décoratifs qui montrent vraiment l'objet d'un emplacement (pièce, objet d'origine) : le fusil accroché au
 # mur du salon (116), qu'on prend sur le mur (0.9.9.3.4). Tout autre modèle du décor reste celui du jeu.
 DECORS_AP = {("116", 6)}
@@ -589,27 +598,41 @@ class Client(threading.Thread):
     def ecrire_noms_lieux(self, infos):
         """randomizer_ap_noms_lieux.txt : nom de l'objet (et son joueur) pour chaque lieu à objet d'un autre joueur."""
         encodages = encodages_jeu(self.dossier)
-        lignes = []
+        lignes, tracker = [], [f"{self.graine}\n"]
         # Pièges (11/12/2026, Jojo et Nefer : « Ice Trap (Jojo) » se lisait au « Prendre ? », on pouvait l'éviter) :
         # un piège prend le nom d'un vrai objet du même joueur (objets de cette partie, sinon du jeu), toujours le
         # même pour un lieu donné. On ne le découvre qu'après l'avoir pris.
         vrais = {}
         for it in infos:
             if not it["flags"] & 4 and it["player"] != self.moi:
-                vrais.setdefault(it["player"], set()).add(it["item"])
+                vrais.setdefault(it["player"], {})[it["item"]] = it["flags"]
         for it in infos:
             lieu = self.lieux.get(it["location"])
-            if not lieu or lieu.get("propre") or it["player"] == self.moi:
+            if not lieu or lieu.get("propre"):
+                continue
+            # tracker en jeu (27/12/2026) : importance, nom et joueur de l'objet de chaque lieu
+            emp = lieu.get("empreinte") or ()
+            emp = f"{emp[0]}:{emp[3]}".upper() if len(emp) == 8 else "0:0"     # 0:0 : objet donné par une scène
+            cle, flags = f"{lieu['piece'].upper()} {emp}/{lieu.get('objet_jeu') or 0}", it["flags"]
+            if it["player"] == self.moi:
+                tracker.append(f"{cle} {importance(flags)} 0\t\t\n")
                 continue
             jeu = self.jeux.get(it["player"], "")
             noms_jeu = self.noms_objets.get(jeu, {})
             objet = noms_jeu.get(it["item"], "?")
             if it["flags"] & 4:
-                choix = sorted(noms_jeu[i] for i in vrais.get(it["player"], ()) if i in noms_jeu)
+                sortes = {noms_jeu[i]: f for i, f in vrais.get(it["player"], {}).items() if i in noms_jeu}
+                choix = sorted(sortes)
                 if not choix:
                     choix = sorted(n for n in noms_jeu.values() if "trap" not in n.lower())
+                flags = 0
                 if choix:
                     objet = random.Random(f"{self.graine}-{it['location']}").choice(choix)
+                    flags = sortes.get(objet, 0)         # même importance que l'objet dont il prend le nom
+            tracker.append(f"{cle} {importance(flags)} 1\t{une_ligne(objet)}\t"
+                           f"{une_ligne(self.joueurs.get(it['player'], '?'))}\n")
+            if not lieu.get("empreinte"):
+                continue
             texte = f"{objet} ({self.joueurs.get(it['player'], '?')})"
             if len(texte) > LONGUEUR_NOM:
                 texte = texte[:LONGUEUR_NOM - 3] + "..."
@@ -625,6 +648,7 @@ class Client(threading.Thread):
                           f"{' '.join(noms)}\n")
         try:
             (self.dossier / FICHIER_NOMS_LIEUX).write_text("".join(lignes), encoding="ascii")
+            (self.dossier / FICHIER_TRACKER).write_text("".join(tracker), encoding="utf-8", newline="")
         except OSError:
             pass
 
@@ -723,6 +747,7 @@ def encodages_jeu(dossier):
 # d'un autre joueur, « PIECE EMPREINTE0 nom_langue1 nom_langue2 … » (hexadécimal, encodage de chaque langue du jeu,
 # même ordre que randomizer_ap_noms.txt ; « - » = garder « Objet Archipelago »). La DLL l'affiche à la place.
 FICHIER_NOMS_LIEUX = "randomizer_ap_noms_lieux.txt"
+FICHIER_TRACKER = "randomizer_ap_tracker.txt"      # ce qu'il y a dans chaque lieu, pour le tracker en jeu de la DLL
 LONGUEUR_NOM = 40
 
 

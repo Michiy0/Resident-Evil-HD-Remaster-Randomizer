@@ -205,7 +205,7 @@ de lanzamiento).
 
 ## Uso
 
-La aplicación tiene una **barra lateral** a la izquierda con siete páginas. Abajo de la barra: **Añadir a Steam**,
+La aplicación tiene una **barra lateral** a la izquierda con ocho páginas. Abajo de la barra: **Añadir a Steam**,
 las actualizaciones (canal **Estable** o **Prueba**) y el idioma («Automático» = idioma del sistema, inglés si no).
 El botón ☰ reduce la barra a sus iconos. Arriba de cada página: el estado del juego (randomizer instalado, seed
 instalada) y el botón **Iniciar el juego**.
@@ -228,6 +228,9 @@ instalada) y el botón **Iniciar el juego**.
 - **Calidad de vida** — los ajustes de imagen del juego (resolución, frecuencia, pantalla completa / ventana / sin
   bordes, 30 / 60 / 90 / 120 FPS, sincronización vertical), saltar puertas y cursor oculto. Se aplican en el próximo
   inicio del juego.
+- **Sonidos y música** — aparte de las seeds; nada cambia hasta que instalas tu elección. Mezcla la música, los ambientes y los efectos del juego
+  (enemigos, armas, puertas y decorados), o pon tus propios archivos en su lugar (MP3, OGG, WAV, FLAC), al azar o uno por uno con *Yo elijo*.
+  Un botón devuelve los sonidos originales. Tus archivos y sus lugares se comparten en un **pack de sonidos**, sin ningún sonido del juego.
 - **Archipelago** (beta) — cuatro subpáginas: *Jugar* (conexión, DeathLink), *Preparar apworld / yaml*, *En el
   juego* (el baúl a distancia y sus teclas) y *Registro* (ver [Archipelago](#archipelago-beta)).
 - **Ayudar al proyecto** — el modo de registro (ver más abajo).
@@ -238,6 +241,21 @@ aplicación no escribe en la carpeta del juego mientras el juego está abierto.
 
 **Mando**: la aplicación ya no se maneja con mando (ratón y teclado). Hay una aplicación aparte, hecha
 para la Steam Deck (archivo `…-steamdeck.tar.gz`).
+
+### Interfaz en el juego y tracker
+
+Activada por defecto y muy recomendable, sobre todo con Archipelago (pestaña **Calidad de vida** para desactivarla: no se muestra nada, tampoco los
+mensajes de Archipelago). **F1**, o **LB + RB + Start** en el mando, abre un menú de ajustes sobre el juego. El juego no se pausa.
+
+- **Tracker**, en el mapa del juego, en las salas ya visitadas (salvo documentos y mapas): oculto, solo puntos (por defecto), puntos con su importancia,
+  o icono del objeto con una lista de nombres (con Archipelago, también los objetos de otros jugadores). La tecla **T** lo oculta o lo muestra.
+- **Durante la partida**: una cuadrícula algo transparente de llaves, objetos de puzle y armas (en color: ya conseguido; oscuro: todavía no) y, debajo, un
+  pequeño plano de la sala en la que estás, contigo y los objetos que quedan. Todo se puede ajustar (también colocar la cuadrícula y el plano libremente, juntos o por separado, y bloquearlos) o desactivar; **T** oculta o muestra ambos.
+- **Mensajes**: cuáles, frase completa o corta, lugar, iconos, duración, tamaño, posición.
+- **Nombre de la sala**, arriba a la derecha (desactivado por defecto).
+
+La idea está inspirada en [PopTracker](https://github.com/black-sliver/PopTracker) y en el [mod de mapa anotado](https://www.nexusmods.com/residentevilbiohazardhdremaster/mods/270).
+No se ha reutilizado su código, sus imágenes ni sus datos: todo se ha escrito para este proyecto.
 
 ### Compatibilidad
 

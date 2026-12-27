@@ -11,9 +11,11 @@ import json
 import math
 import os
 import random
+import struct
 import threading
 import time
 import tkinter as tk
+import zlib
 from pathlib import Path
 
 from . import systeme
@@ -279,7 +281,18 @@ class NeigeFenetre:
 
     def __init__(self, app, sang=False):
         self.sang = sang
-        nombre = 55 if sang else 90
+        self._calque(app)
+        if sang:
+            self.sprites = {m: self._trait(m) for m in ((18, 1.4, .65), (24, 1.6, .75), (30, 1.7, .82), (38, 1.9, .9))}
+        else:
+            self.sprites = {r: self._sprite(r) for r in (1.2, 1.6, 2.0, 2.5, 3.0)}
+        self.flocons = []
+        self.nombre = 55 if sang else 90
+        self.actif = True
+        self.tour()
+
+    def _calque(self, app):
+        """Crée la fenêtre transparente (vide) dans la fenêtre de l'appli."""
         import ctypes
         from ctypes import wintypes as wt
         self.ct, self.wt, self.app = ctypes, wt, app
@@ -311,14 +324,6 @@ class NeigeFenetre:
         self.dc_ecran = self.u32.GetDC(None)
         self.dc = self.gdi.CreateCompatibleDC(self.dc_ecran)
         self.bits, self.taille, self.bitmap = None, (0, 0), None
-        if sang:
-            self.sprites = {m: self._trait(m) for m in ((18, 1.4, .65), (24, 1.6, .75), (30, 1.7, .82), (38, 1.9, .9))}
-        else:
-            self.sprites = {r: self._sprite(r) for r in (1.2, 1.6, 2.0, 2.5, 3.0)}
-        self.flocons = []
-        self.nombre = nombre
-        self.actif = True
-        self.tour()
 
     @staticmethod
     def _sprite(rayon):
@@ -443,6 +448,205 @@ class NeigeFenetre:
             self.u32.ReleaseDC(None, self.dc_ecran)
         except Exception:
             pass
+
+
+class _PersoWindows(NeigeFenetre):
+    """Petit calque transparent (même principe que la neige) de la taille d'un personnage, déplacé dans la fenêtre."""
+
+    def __init__(self, app, images, l, h):
+        self._calque(app)
+        self.flocons, self.nombre, self.actif = [], 0, True
+        self._preparer(l, h)
+        self.source, self.images, self.image = images, {}, None
+
+    def _bvra(self, nom):
+        """Image prête pour Windows (RVBA -> BVRA prémultiplié), calculée la première fois qu'elle sert."""
+        if nom not in self.images:
+            rvba = self.source(nom)
+            b = bytearray(len(rvba))
+            for i in range(0, len(rvba), 4):
+                a = rvba[i + 3]
+                if a:
+                    b[i], b[i + 1], b[i + 2], b[i + 3] = (rvba[i + 2] * a // 255, rvba[i + 1] * a // 255,
+                                                          rvba[i] * a // 255, a)
+            self.images[nom] = bytes(b)
+        return self.images[nom]
+
+    def placer(self, x, y, nom):
+        ct, wt = self.ct, self.wt
+        if nom != self.image:
+            self.image = nom
+            ct.memmove(self.bits, self._bvra(nom), self.taille[0] * self.taille[1] * 4)
+            self.u32.UpdateLayeredWindow(self.hwnd, self.dc_ecran, None, ct.byref(wt.SIZE(*self.taille)), self.dc,
+                                         ct.byref(wt.POINT(0, 0)), 0, (ct.c_ubyte * 4)(0, 0, 255, 1), 2)
+        # sans changer la taille ni prendre le focus ; montré et mis tout devant la première fois
+        self.u32.SetWindowPos(self.hwnd, None, x, y, 0, 0, 0x1 | 0x10 | (0x4 if self.montre else 0x40))
+        self.montre = True
+
+
+class _PersoLinux:
+    """Linux : une étiquette posée sur la fenêtre et découpée à la forme du personnage (extension SHAPE de X11)."""
+
+    def __init__(self, app, images, l, h):
+        import ctypes
+        import ctypes.util
+        self.ct = ctypes
+        self.x11 = ctypes.CDLL(ctypes.util.find_library("X11") or "libX11.so.6")
+        self.xext = ctypes.CDLL(ctypes.util.find_library("Xext") or "libXext.so.6")
+        vp, ent, lng = ctypes.c_void_p, ctypes.c_int, ctypes.c_ulong
+        self.x11.XOpenDisplay.argtypes, self.x11.XOpenDisplay.restype = (ctypes.c_char_p,), vp
+        self.x11.XFlush.argtypes = self.x11.XCloseDisplay.argtypes = (vp,)
+        self.xext.XShapeCombineRectangles.argtypes = (vp, lng, ent, ent, ent, vp, ent, ent, ent)
+        self.app, self.source, self.photos, self.formes = app, images, {}, {}
+        self.d = self.x11.XOpenDisplay(app.winfo_screen().encode())
+        if not self.d:
+            raise OSError("affichage refusé")
+        self.etiquette = tk.Label(app, borderwidth=0, highlightthickness=0, padx=0, pady=0, bg="#2a1512")
+        self.l, self.h, self.image = l, h, None
+        self._preparer(0)
+        self.etiquette.winfo_id()
+        self.etiquette.winfo_pointerxy()                        # aller-retour avec X11 : la fenêtre existe pour de bon
+
+    def _preparer(self, nom):
+        """Image et contour, calculés la première fois qu'ils servent."""
+        rvba, l, h, rects = self.source(nom), self.l, self.h, []
+        self.photos[nom] = tk.PhotoImage(master=self.app, data=_png_rvba(rvba, l, h))
+        for y in range(h):                                      # suites de points opaques de chaque ligne
+            alphas, x = rvba[y * l * 4 + 3:(y + 1) * l * 4:4], 0
+            while x < l:
+                debut = x
+                while x < l and alphas[x] > 127:
+                    x += 1
+                if x > debut:
+                    rects.append(struct.pack("hhHH", debut, y, x - debut, 1))
+                x += 1
+        self.formes[nom] = (b"".join(rects), len(rects))
+
+    def placer(self, x, y, nom):
+        e = self.etiquette
+        if nom != self.image:
+            if nom not in self.formes:
+                self._preparer(nom)
+            rects, n = self.formes[nom]
+            e.configure(image=self.photos[nom])
+            self.xext.XShapeCombineRectangles(self.d, e.winfo_id(), 0, 0, 0, rects, n, 0, 0)
+            self.x11.XFlush(self.d)
+        e.place(x=x, y=y, width=self.l, height=self.h)
+        if self.image is None:
+            e.lift()
+        self.image = nom
+
+    def fermer(self):
+        if self.d:
+            self.etiquette.destroy()
+            self.x11.XCloseDisplay(self.d)
+            self.d = None
+
+
+def _png_rvba(rvba, l, h):
+    def bloc(nom, x):
+        return struct.pack(">I", len(x)) + nom + x + struct.pack(">I", zlib.crc32(nom + x))
+    lignes = b"".join(b"\0" + rvba[y * l * 4:(y + 1) * l * 4] for y in range(h))
+    return (b"\x89PNG\r\n\x1a\n" + bloc(b"IHDR", struct.pack(">IIBBBBB", l, h, 8, 6, 0, 0, 0))
+            + bloc(b"IDAT", zlib.compress(lignes, 1)) + bloc(b"IEND", b""))
+
+
+class Traversee:
+    """Un personnage traverse toute la fenêtre pendant un son, exactement le temps du son : départ à gauche ou à droite et
+    hauteur tirés au hasard. Il glisse, tourne sur lui-même, puis sautille, aux mêmes moments de la chanson.
+    Images : 24 cases côte à côte dans un PNG RVBA sans filtre (outil privé assembler_bana.py), numérotées à partir de 0 :
+    0 à 9 vers la droite, puis deux tours sur elle-même."""
+    NOMBRE = 24
+    AVANCE = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 8, 7, 6, 5, 4, 3, 2, 1)      # en boucle quand elle ne tourne pas
+    CADENCE = 10                                                # images par seconde de cette boucle
+    # (seconde du son, image ; None : elle avance)
+    POSES = ((0, None), (6.66, 10), (6.76, 11), (6.85, 12), (6.93, 13), (7.0, 14), (7.06, 15), (7.14, 16), (7.23, 17),
+             (7.32, 18), (7.4, 19), (7.47, 20), (7.55, 21), (7.62, 22), (7.74, 23), (7.88, 12), (8.0, 13), (8.06, 14),
+             (8.13, 15), (8.2, 16), (8.27, 10), (8.36, 11), (8.46, 18), (8.53, 19), (8.6, 20), (8.67, None))
+    SAUTS = 8.73                                                # il sautille à partir de là
+    DUREE = 11.6                                                # si le son ne peut pas être joué
+    en_cours = None
+
+    @classmethod
+    def lancer(cls, app, fichier, suivi):
+        """Un nouveau clic recommence la traversée, à une autre place."""
+        if cls.en_cours:
+            cls.en_cours.fermer()
+        cls.en_cours = None
+        try:
+            cls.en_cours = cls(app, fichier, suivi)
+        except Exception:
+            pass                                                # pas de personnage plutôt qu'une erreur
+
+    def __init__(self, app, fichier, suivi):
+        from . import systeme
+        self.app, self.suivi, self.actif, self.perso = app, suivi, True, None
+        if systeme.SOUS_WINE:
+            return
+        images, self.l, self.h = self._lire(systeme.ressource(fichier))
+        self.vers_droite = random.random() < .5
+        self.hauteur = random.random()
+        self.perso = (_PersoWindows if systeme.SOUS_WINDOWS else _PersoLinux)(
+            app, lambda n: images[n] if self.vers_droite else self._miroir(images[n], self.l), self.l, self.h)
+        self.demande = time.perf_counter()
+        self.tour()
+
+    @classmethod
+    def _lire(cls, fichier):
+        donnees = fichier.read_bytes()
+        l, h = struct.unpack(">II", donnees[16:24])
+        n = struct.unpack(">I", donnees[33:37])[0]              # un seul bloc IDAT, juste après l'en-tête
+        brut, pas = zlib.decompress(donnees[41:41 + n]), l * 4 + 1
+        u = l // cls.NOMBRE
+        return [b"".join(brut[y * pas + 1 + i * u * 4:y * pas + 1 + (i + 1) * u * 4] for y in range(h))
+                for i in range(cls.NOMBRE)], u, h
+
+    @staticmethod
+    def _miroir(rvba, l):
+        m = memoryview(rvba).cast("I")
+        return b"".join(m[y:y + l][::-1].tobytes() for y in range(0, len(m), l))
+
+    def tour(self):
+        if not self.actif:
+            return
+        try:
+            if not self._avancer():
+                self.fermer()
+                return
+        except Exception:
+            self.fermer()                                       # jamais d'erreur à l'écran pour un décor
+            return
+        self.app.after(15, self.tour)
+
+    def _avancer(self):
+        maintenant = time.perf_counter()
+        debut = self.suivi.get("debut")
+        if debut is None:                                       # le son se prépare (carte son)
+            return maintenant - self.demande < 10
+        t, duree = maintenant - debut, self.suivi["duree"] or self.DUREE
+        if t >= duree:
+            return False
+        largeur, hauteur = self.app.winfo_width(), self.app.winfo_height()
+        x = round(-self.l + (largeur + self.l) * t / duree)
+        if not self.vers_droite:
+            x = largeur - self.l - x
+        y = 12 + self.hauteur * max(0, hauteur - self.h - 16)
+        if t > self.SAUTS:
+            y -= 11 * abs(math.sin((t - self.SAUTS) * math.pi / .27))
+        pose = [p for s, p in self.POSES if s <= t][-1]
+        if pose is None:
+            pose = self.AVANCE[int(t * self.CADENCE) % len(self.AVANCE)]
+        self.perso.placer(x, round(y), pose)
+        return True
+
+    def fermer(self):
+        if self.actif:
+            self.actif = False
+            try:
+                if self.perso:
+                    self.perso.fermer()
+            except Exception:
+                pass
 
 
 class Cliche:

@@ -16,9 +16,9 @@ from . import i18n, systeme, theme
 from .theme import C, icone
 from .widgets import Bouton, Defilable, Infobulle, Pastille, case_icone, logo_steam, logo_steam_officiel
 
-PAGES = ("accueil", "generer", "seed", "qualite", "archipelago", "projet", "credits")
+PAGES = ("accueil", "generer", "seed", "qualite", "sons", "archipelago", "projet", "credits")
 TITRES = {"accueil": "nav_accueil", "generer": "onglet_generer", "seed": "nav_seed", "qualite": "onglet_qualite",
-          "archipelago": "onglet_archipelago", "projet": "onglet_aide", "credits": "credits"}
+          "sons": "onglet_sons", "archipelago": "onglet_archipelago", "projet": "onglet_aide", "credits": "credits"}
 VERROUILLEES = {"generer", "seed"}                 # seulement avec la DLL installée et à jour
 VERIF_MAJ_MS = 10 * 60 * 1000
 
@@ -38,9 +38,10 @@ class Application(tk.Tk):
         self.title(f"{systeme.NOM_APPLI} v{systeme.VERSION}" + (" — prototype" if PROTOTYPE else ""))
         l, h = self.winfo_screenwidth(), self.winfo_screenheight()
         self.minsize(960, 600)
-        # plus large que haute (Jojo, 12/12/2026 : tuiles trop serrées en 1240) ; centrée, sans dépasser l'écran
+        # plus large que haute (Jojo, 12/12/2026 : tuiles trop serrées en 1240) et assez haute pour le danseur
+        # d'Halloween à sa pleine taille (27/12/2026 : 820 ne lui laissait que 20 px) ; centrée, sans dépasser l'écran
         # (Steam Deck 1280×800 : elle prend toute la largeur disponible)
-        largeur, hauteur = min(1480, l - 40), min(820, h - 80)
+        largeur, hauteur = min(1640, l - 40), min(920, h - 80)
         self.geometry(f"{largeur}x{hauteur}+{max(0, (l - largeur) // 2)}+{max(0, (h - hauteur) // 3)}")
         icone_ico = systeme.ressource_logo("icone.ico" if systeme.SOUS_WINDOWS else "icone.png")
         try:
@@ -206,6 +207,7 @@ class Application(tk.Tk):
         """Activité Discord (envoyée par la DLL) : ses textes suivent la langue de l'appli."""
         if self.etat.trouve and self.etat.dll == "ok":
             systeme.ecrire_textes_discord(self.etat.dossier, self.langue)
+            self.executer(systeme.ecrire_interface, None, self.etat.dossier, self.langue)
 
     def _bloquee(self, nom):
         """Page fermée : sans la DLL à jour ; et « Générer » tant que le mode relevé est coché (Nefer, 18/12/2026 :
@@ -258,26 +260,32 @@ class Application(tk.Tk):
         rail.pack_propagate(False)
         haut = self.rail_haut = tk.Frame(rail, bg=C["rail"])
         haut.pack(fill="x", padx=12, pady=(18, 22))
-        # bouton « ☰ » (comme sur mobile) : réduit la barre à ses icônes, ou la redéplie
-        self.bouton_rail = tk.Label(haut, text="\uE700" if P.icones else "☰", font=P.icone(13), fg=C["doux"],
-                                    bg=C["rail"], cursor="hand2", width=2, pady=6)
-        self.bouton_rail.pack(side="left")
+        # bouton « ☰ » (comme sur mobile) : réduit la barre à ses icônes, ou la redéplie. Dans la colonne des icônes (même
+        # case de 34) ; le logo commence dans celle des noms (Jojo, 27/12/2026 : il était décalé et collé au logo)
+        self.rail_bouton = tk.Frame(haut, bg=C["rail"], width=34, height=34)
+        self.rail_bouton.pack(side="left", padx=(15, 8))
+        self.bouton_rail = tk.Label(self.rail_bouton, text="\uE700" if P.icones else "☰", font=P.icone(13), fg=C["doux"],
+                                    bg=C["rail"], cursor="hand2")
+        self.bouton_rail.place(relx=0, rely=0, relwidth=1, relheight=1)
         self.bouton_rail.bind("<ButtonRelease-1>", lambda _: self.basculer_rail())
         self.bouton_rail.bind("<Enter>", lambda _: self.bouton_rail.configure(bg=C["panneau"], fg=C["texte"]))
         self.bouton_rail.bind("<Leave>", lambda _: self.bouton_rail.configure(bg=C["rail"], fg=C["doux"]))
         self.rail_marque = tk.Frame(haut, bg=C["rail"])
-        self.rail_marque.pack(side="left", padx=(8, 0))
+        self.rail_marque.pack(side="left")
         logo = systeme.ressource_logo("logo_entete.png")
         try:
             self._logo = tk.PhotoImage(file=str(logo)) if logo else None
         except tk.TclError:
             self._logo = None
         if self._logo:
-            tk.Label(self.rail_marque, image=self._logo, bg=C["rail"]).pack(side="left", padx=(0, 10))
+            tk.Label(self.rail_marque, image=self._logo, bg=C["rail"]).pack(side="left", padx=(0, 8))
         noms = tk.Frame(self.rail_marque, bg=C["rail"])
         noms.pack(side="left")
         tk.Label(noms, text="RE HD REMASTER", font=P(9, "bold"), fg=C["discret"], bg=C["rail"]).pack(anchor="w")
         tk.Label(noms, text="Randomizer", font=P(15, "bold", titre=True), fg=C["texte"], bg=C["rail"]).pack(anchor="w")
+        haut.update_idletasks()                      # hauteur gardée barre repliée : les icônes ne sautent pas
+        haut.configure(height=self.rail_marque.winfo_reqheight())
+        haut.pack_propagate(False)
 
         self.entrees, self.bulles_rail = {}, []
         for nom in PAGES:
@@ -654,16 +662,17 @@ class Application(tk.Tk):
 
     def _largeur_rail(self):
         """Largeur de la barre dépliée : 232, ou plus si un nom de page (avec son cadenas) n'y tient pas (espagnol,
-        portugais : Nico, 23/12/2026). Marges : 24 autour des lignes, 57 pour le liseré et l'icône."""
+        portugais : Nico, 23/12/2026). Marges : 24 autour des lignes, 57 pour le liseré et l'icône (le logo et le nom de
+        l'appli commencent aussi après)."""
         mesure = tkfont.Font(self, font=self.P.icone(9)).measure("\uE72E") + 26
-        return max([232] + [24 + 57 + lib.winfo_reqwidth() + (mesure if nom in VERROUILLEES else 4)
+        return max([232, 24 + 57 + self.rail_marque.winfo_reqwidth()] + [24 + 57 + lib.winfo_reqwidth() + (mesure if nom in VERROUILLEES else 4)
                             for nom, (_, _, _, lib, _) in self.entrees.items()])
 
     def _appliquer_rail(self):
         """Barre latérale dépliée (icônes + noms + réglages) ou réduite à ses icônes (choix mémorisé)."""
         reduit = self.prefs.get("rail_reduit") == "1"
         self.rail.configure(width=68 if reduit else self._largeur_rail())
-        self.bouton_rail.pack_configure(side="top" if reduit else "left")    # centré au-dessus des icônes
+        self.rail_bouton.pack_configure(padx=(6, 0) if reduit else (15, 8))    # au-dessus des icônes
         if reduit:
             self.rail_themes.pack_forget()           # barre repliée : un seul bouton, qui déplie la barre
             if not self.rail_themes_reduit.winfo_manager():
@@ -675,7 +684,7 @@ class Application(tk.Tk):
             self.rail_themes_reduit.pack_forget()
             if not self.rail_themes.winfo_manager():
                 self.rail_themes.pack(side="top", fill="x", padx=20, pady=(0, 12), before=self.entree_steam_ligne)
-            self.rail_marque.pack(side="left", padx=(8, 0))
+            self.rail_marque.pack(side="left")
             self.rail_bas_reduit.pack_forget()
             self.rail_bas.pack(side="bottom", fill="x", padx=20, pady=18)
         for nom, (ligne, barre, ic, lib, cadenas) in self.entrees.items():

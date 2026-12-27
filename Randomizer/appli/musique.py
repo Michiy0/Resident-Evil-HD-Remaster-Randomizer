@@ -39,6 +39,12 @@ class Musique:
         except (TypeError, ValueError):
             return VOLUME_DEFAUT
 
+    def puissance(self):
+        """Volume choisi, de 0 à 1, comme l'oreille l'entend (elle ne suit pas les nombres de façon régulière) ; pour la
+        musique et pour les autres sons de l'appli."""
+        v = getattr(self, "_volume_en_cours", None)
+        return ((self.volume() if v is None else v) / 100) ** 1.7
+
     def activer(self, oui):
         self.prefs.set("musique", "1" if oui else "0")
         self.actualiser()
@@ -47,6 +53,7 @@ class Musique:
         if garder:
             self.prefs.set("musique_volume", str(n))
         self._volume_en_cours = n
+        systeme.regler_sons(self.puissance())
         if self.appareil and self._fondu is None:
             self._appliquer(1.0)
 
@@ -115,10 +122,8 @@ class Musique:
     def _appliquer(self, gain):
         self.gain = gain
         if self.appareil:
-            v = getattr(self, "_volume_en_cours", None)
-            v = self.volume() if v is None else v
-            try:                               # l'oreille n'entend pas les volumes de façon régulière
-                self.appareil.set_master_volume(gain * (v / 100) ** 1.7)
+            try:
+                self.appareil.set_master_volume(gain * self.puissance())
             except miniaudio.MiniaudioError:
                 pass
 

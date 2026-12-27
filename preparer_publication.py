@@ -57,6 +57,9 @@ FICHIERS = {
     "DLL/messages_jeu.c": "DLL/messages_jeu.c",          # messages en jeu (Archipelago), compilé avec randomizer.c
     "DLL/discord.c": "DLL/discord.c",
     "DLL/noms_pieces.h": "DLL/noms_pieces.h",
+    "DLL/interface_jeu.h": "DLL/interface_jeu.h",
+    "DLL/menu_jeu.h": "DLL/menu_jeu.h",                  # menu de réglages en jeu
+    "DLL/lieux_carte.h": "DLL/lieux_carte.h",            # tracker : points des objets sur la carte
     "DLL/xinput1_4.def": "DLL/xinput1_4.def",
     "DLL/compiler.bat": "DLL/compiler.bat",
     "DLL/compiler.sh": "DLL/compiler.sh",
@@ -86,6 +89,10 @@ FICHIERS = {
     "Randomizer/appli/pages/projet.py": "Randomizer/appli/pages/projet.py",
     "Randomizer/appli/pages/qualite.py": "Randomizer/appli/pages/qualite.py",
     "Randomizer/appli/pages/seed.py": "Randomizer/appli/pages/seed.py",
+    "Randomizer/appli/pages/sons.py": "Randomizer/appli/pages/sons.py",
+    "Randomizer/pack_sons.py": "Randomizer/pack_sons.py",  # partager ses sons
+    "Randomizer/sons_jeu.py": "Randomizer/sons_jeu.py",  # bruitages aléatoires (pris dans le jeu du joueur)
+    "Randomizer/musiques_jeu.py": "Randomizer/musiques_jeu.py",  # musiques aléatoires et personnelles (mesures seulement)
     "Randomizer/generateur_seed.py": "Randomizer/generateur_seed.py",
     "Randomizer/importer_journal.py": "Randomizer/importer_journal.py",
     "Randomizer/progression.py": "Randomizer/progression.py",
@@ -93,6 +100,7 @@ FICHIERS = {
     "Randomizer/noms_objets.py": "Randomizer/noms_objets.py",
     "Randomizer/logique_cles.py": "Randomizer/logique_cles.py",
     "Randomizer/modeles_sol.py": "Randomizer/modeles_sol.py",
+    "Randomizer/textes_interface.py": "Randomizer/textes_interface.py",   # textes de l'interface en jeu
     "Randomizer/icones_jeu.py": "Randomizer/icones_jeu.py",  # planche d'icônes fabriquée depuis le jeu du joueur
     "Randomizer/qualite_vie.py": "Randomizer/qualite_vie.py",  # onglet Qualité de vie (réglages config.ini du jeu)
     "Randomizer/steam_raccourci.py": "Randomizer/steam_raccourci.py",  # bouton « Ajouter à Steam »
@@ -134,6 +142,8 @@ FICHIERS = {
     "images/appli_spoiler_en.png": "images/appli_spoiler_en.png",
     "images/appli_indices_fr.png": "images/appli_indices_fr.png",
     "images/appli_indices_en.png": "images/appli_indices_en.png",
+    "images/appli_sons_fr.png": "images/appli_sons_fr.png",
+    "images/appli_sons_en.png": "images/appli_sons_en.png",
     "images/appli_qualite_fr.png": "images/appli_qualite_fr.png",
     "images/appli_qualite_en.png": "images/appli_qualite_en.png",
     "images/appli_archipelago_fr.png": "images/appli_archipelago_fr.png",

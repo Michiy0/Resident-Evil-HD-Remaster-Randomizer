@@ -24,6 +24,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <math.h>
+#include "interface_jeu.h"
 
 typedef void (*FonctionJournal)(const char *fmt, ...);
 static FonctionJournal g_noter;
@@ -32,9 +34,8 @@ static FonctionJournal g_noter;
 
 #define MAX_SEGMENTS    12
 #define MAX_TEXTE       96      /* caractères par segment */
-#define MAX_VISIBLES    5
+#define MAX_VISIBLES    8       /* au plus ; nombre voulu : R_NOMBRE */
 #define MAX_ATTENTE     64
-#define DUREE_MS        7000
 #define ENTREE_MS       250
 #define SORTIE_MS       450
 #define MIN_AFFICHE_MS  1500    /* un message n'est poussé dehors qu'après ce temps */
@@ -61,8 +62,13 @@ typedef struct {
     int   largeur;
 } Segment;
 
+/* sorte de message, devinée d'après ses balises (réglages « Messages » du menu) */
+enum { G_INFO, G_RECU, G_ENVOYE, G_TROUVE, G_JOUEURS, G_MORT };
+
 typedef struct {
-    Segment seg[MAX_SEGMENTS];
+    Segment brut[MAX_SEGMENTS]; /* tel que reçu */
+    int     nb_brut, genre;
+    Segment seg[MAX_SEGMENTS];  /* tel qu'affiché, selon les réglages (habiller) */
     int     nb;
     int     accent;             /* couleur de la barre de gauche */
     int     largeur;            /* -1 : pas encore mesuré */
@@ -85,7 +91,7 @@ static void lire_balises(const WCHAR *ligne, Message *m)
     memset(m, 0, sizeof *m);
     m->largeur = -1;
     m->accent = -1;
-    while (*ligne && m->nb <= MAX_SEGMENTS) {
+    while (*ligne && m->nb_brut <= MAX_SEGMENTS) {
         if (*ligne == L'{') {
             const WCHAR *fin = wcschr(ligne, L'}');
             if (fin && fin - ligne <= 8) {
@@ -96,8 +102,8 @@ static void lire_balises(const WCHAR *ligne, Message *m)
                 for (i = 0; i < NB_COULEURS; i++) if (strcmp(nom, g_balises[i]) == 0) trouve = i;
                 if (nom[0] == '#' && nom[1] >= '0' && nom[1] <= '9') {     /* {#N} : icône de l'objet N */
                     int numero = atoi(nom + 1);
-                    if (numero > 0 && numero < 256 && m->nb < MAX_SEGMENTS) {
-                        Segment *icone = &m->seg[m->nb++];
+                    if (numero > 0 && numero < 256 && m->nb_brut < MAX_SEGMENTS) {
+                        Segment *icone = &m->brut[m->nb_brut++];
                         icone->icone = numero;
                         icone->couleur = couleur;
                     }
@@ -116,8 +122,8 @@ static void lire_balises(const WCHAR *ligne, Message *m)
             }
         }
         if (!s || n >= MAX_TEXTE - 1) {
-            if (m->nb == MAX_SEGMENTS) break;
-            s = &m->seg[m->nb++];
+            if (m->nb_brut == MAX_SEGMENTS) break;
+            s = &m->brut[m->nb_brut++];
             s->couleur = couleur;
             n = 0;
         }
@@ -125,13 +131,82 @@ static void lire_balises(const WCHAR *ligne, Message *m)
         s->texte[n] = 0;
     }
     if (m->accent < 0) m->accent = C_TEXTE;
+    {   /* « X t'envoie O », « tu as envoyé O à X (lieu) », « tu as trouvé O (lieu) », « X a rejoint » */
+        int vu[NB_COULEURS] = { 0 }, objet;
+        for (i = 0; i < m->nb_brut; i++) vu[m->brut[i].couleur] = 1;
+        objet = vu[C_PROG] || vu[C_UTILE] || vu[C_PIEGE] || vu[C_OBJET];
+        m->genre = vu[C_MORT] ? G_MORT : vu[C_LIEU] ? (vu[C_JOUEUR] ? G_ENVOYE : G_TROUVE) :
+                   vu[C_JOUEUR] ? (objet ? G_RECU : G_JOUEURS) :
+                   (vu[C_PROG] || vu[C_OBJET]) ? G_RECU : G_INFO;
+    }
 }
+
+/* Le message est-il voulu (menu) ? */
+static int message_voulu(const Message *m)
+{
+    static const int reglage[] = { R_MESSAGES, R_RECUS, R_ENVOYES, R_TROUVES, R_JOUEURS, R_MORTS };
+    return g_reglages[R_MESSAGES] && g_reglages[reglage[m->genre]];
+}
+
+static void ajouter_segment(Message *m, const Segment *s)
+{
+    if (m->nb < MAX_SEGMENTS) m->seg[m->nb++] = *s;
+}
+
+static void ajouter_mot(Message *m, const WCHAR *mot)
+{
+    Segment s = { { 0 }, C_TEXTE, 0, 0 };
+    wcscpy(s.texte, mot);
+    ajouter_segment(m, &s);
+}
+
+/* Forme voulue dans le menu : phrase entière, court (« objet ← joueur · lieu ») ou objet seul ; avec ou sans lieu et icônes. */
+static void habiller(Message *m)
+{
+    int style = m->genre == G_RECU || m->genre == G_ENVOYE || m->genre == G_TROUVE ? g_reglages[R_STYLE] : 0, i, objet = -1;
+    m->nb = 0;
+    for (i = 0; i < m->nb_brut && objet < 0; i++)
+        if (!m->brut[i].icone && m->brut[i].couleur >= C_PROG && m->brut[i].couleur <= C_OBJET) objet = i;
+    if (style && objet >= 0) {
+        for (i = 0; i < m->nb_brut; i++) if (m->brut[i].icone && g_reglages[R_ICONES]) ajouter_segment(m, &m->brut[i]);
+        ajouter_segment(m, &m->brut[objet]);
+        if (style == 2) return;
+        for (i = 0; i < m->nb_brut; i++)
+            if (m->brut[i].couleur == C_JOUEUR) {
+                ajouter_mot(m, m->genre == G_RECU ? L"  \x2190  " : L"  \x2192  ");
+                ajouter_segment(m, &m->brut[i]);
+            }
+        for (i = 0; i < m->nb_brut; i++)
+            if (m->brut[i].couleur == C_LIEU && g_reglages[R_LIEU]) {
+                ajouter_mot(m, L"  \x00B7  ");
+                ajouter_segment(m, &m->brut[i]);
+            }
+        return;
+    }
+    for (i = 0; i < m->nb_brut; i++) {
+        Segment s = m->brut[i];
+        if (s.icone && !g_reglages[R_ICONES]) continue;
+        if (!g_reglages[R_LIEU] && !s.icone) {              /* « … ({lieu}…{}) » : les parenthèses partent avec le lieu */
+            size_t n = wcslen(s.texte);
+            if (s.couleur == C_LIEU) continue;
+            if (i + 1 < m->nb_brut && m->brut[i + 1].couleur == C_LIEU)
+                while (n && (s.texte[n - 1] == L'(' || s.texte[n - 1] == 0xFF08 || s.texte[n - 1] == L' ')) s.texte[--n] = 0;
+            if (i && m->brut[i - 1].couleur == C_LIEU && (s.texte[0] == L')' || s.texte[0] == 0xFF09))
+                memmove(s.texte, s.texte + 1, n * sizeof *s.texte);
+            if (!s.texte[0]) continue;
+        }
+        ajouter_segment(m, &s);
+    }
+}
+
+static int g_pret;                                  /* verrou créé */
+
 
 void messages_ajouter(const char *utf8)
 {
     WCHAR large[MAX_SEGMENTS * MAX_TEXTE];
     Message *m;
-    int n = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, large, (int)(sizeof large / sizeof *large) - 1);
+    int n = !g_pret ? 0 : MultiByteToWideChar(CP_UTF8, 0, utf8, -1, large, (int)(sizeof large / sizeof *large) - 1);
     if (n <= 1) return;
     large[n - 1] = 0;
     EnterCriticalSection(&g_verrou);
@@ -141,7 +216,7 @@ void messages_ajouter(const char *utf8)
     }
     m = &g_attente[(g_debut_attente + g_nb_attente) % MAX_ATTENTE];
     lire_balises(large, m);
-    if (m->nb) g_nb_attente++;
+    if (m->nb_brut) g_nb_attente++;
     LeaveCriticalSection(&g_verrou);
 }
 
@@ -149,11 +224,11 @@ static int prendre_message(Message *m)
 {
     int ok = 0;
     EnterCriticalSection(&g_verrou);
-    if (g_nb_attente) {
+    while (g_nb_attente && !ok) {
         *m = g_attente[g_debut_attente];
         g_debut_attente = (g_debut_attente + 1) % MAX_ATTENTE;
         g_nb_attente--;
-        ok = 1;
+        ok = message_voulu(m);
     }
     LeaveCriticalSection(&g_verrou);
     return ok;
@@ -242,8 +317,12 @@ static WCHAR g_chemin_icones[MAX_PATH];     /* randomizer_icones.png, fabriquée
 
 static IDirect3DDevice9    *g_appareil;     /* appareil pour lequel les objets ci-dessous ont été créés */
 static ID3DXFont           *g_police;
+static ID3DXFont           *g_police_menu, *g_police_petite;       /* menu de réglages, liste du tracker */
+static ID3DXFont           *g_police_points;     /* nombre d'objets dans un point du tracker */
 static ID3DXSprite         *g_sprite;
 static IDirect3DStateBlock9 *g_etat;
+static WCHAR g_chemin_plans[MAX_PATH];       /* randomizer_plans.dds : formes des pièces, prises par l'appli dans le jeu du joueur */
+static IDirect3DTexture9   *g_plans;
 static IDirect3DTexture9   *g_icones;       /* NULL : pas de planche, les balises {#N} sont ignorées */
 static int    g_taille_icone;
 static UINT   g_hauteur_ecran;
@@ -263,21 +342,38 @@ static void liberer(void)
 {
     if (g_sprite) { ID3DXSprite_Release(g_sprite); g_sprite = NULL; }
     if (g_police) { ID3DXFont_Release(g_police); g_police = NULL; }
+    if (g_police_menu) { ID3DXFont_Release(g_police_menu); g_police_menu = NULL; }
+    if (g_police_petite) { ID3DXFont_Release(g_police_petite); g_police_petite = NULL; }
+    if (g_police_points) { ID3DXFont_Release(g_police_points); g_police_points = NULL; }
     if (g_etat)   { IDirect3DStateBlock9_Release(g_etat); g_etat = NULL; }
     if (g_icones) { IDirect3DTexture9_Release(g_icones); g_icones = NULL; }
+    if (g_plans) { IDirect3DTexture9_Release(g_plans); g_plans = NULL; }
     g_appareil = NULL;
+}
+
+static const float g_tailles[4];                 /* menu_jeu.h */
+static int g_taille_faite = -1;
+
+static ID3DXFont *police(IDirect3DDevice9 *dev, int taille, int gras)
+{
+    ID3DXFont *p = NULL;
+    return FAILED(g_creer_police(dev, taille, 0, gras, 1, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, ANTIALIASED_QUALITY,
+                                 DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI", &p)) ? NULL : p;
 }
 
 static int preparer(IDirect3DDevice9 *dev, UINT hauteur)
 {
     int taille;
-    if (dev != g_appareil || hauteur != g_hauteur_ecran) {
+    if (dev != g_appareil || hauteur != g_hauteur_ecran || g_taille_faite != g_reglages[R_TAILLE]) {
         liberer();
         g_hauteur_ecran = hauteur;
-        taille = (int)(hauteur * 0.027f);               /* ~29 pixels en 1080p */
-        if (taille < 14) taille = 14;
-        if (FAILED(g_creer_police(dev, taille, 0, FW_SEMIBOLD, 1, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
-                                  ANTIALIASED_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI", &g_police)) ||
+        taille = (int)(hauteur * 0.027f * g_tailles[g_reglages[R_TAILLE]]);               /* ~29 pixels en 1080p */
+        if (taille < 11) taille = 11;
+        g_taille_faite = g_reglages[R_TAILLE];
+        if (!(g_police = police(dev, taille, FW_SEMIBOLD)) ||
+            !(g_police_menu = police(dev, (int)(hauteur / 720.0f * 18 + 0.5f), FW_SEMIBOLD)) ||
+            !(g_police_petite = police(dev, (int)(hauteur / 720.0f * 15 + 0.5f), FW_SEMIBOLD)) ||
+            !(g_police_points = police(dev, (int)(hauteur / 720.0f * 13 + 0.5f), FW_BOLD)) ||
             FAILED(g_creer_sprite(dev, &g_sprite)) ||
             FAILED(IDirect3DDevice9_CreateStateBlock(dev, D3DSBT_ALL, &g_etat))) {
             liberer();
@@ -292,6 +388,12 @@ static int preparer(IDirect3DDevice9 *dev, UINT hauteur)
             g_icones = NULL;
             if (g_noter) g_noter("Messages en jeu : planche d'icones illisible (randomizer_icones.png).");
         }
+        if (g_creer_texture && GetFileAttributesW(g_chemin_plans) != INVALID_FILE_ATTRIBUTES &&
+            FAILED(g_creer_texture(dev, g_chemin_plans, D3DX_DEFAULT_NONPOW2, D3DX_DEFAULT_NONPOW2, 1, 0, D3DFMT_DXT5,
+                                   D3DPOOL_MANAGED, D3DX_FILTER_NONE, D3DX_FILTER_NONE, 0, NULL, NULL, &g_plans))) {
+            g_plans = NULL;
+            if (g_noter) g_noter("Plan de la piece : randomizer_plans.dds illisible.");
+        }
         g_appareil = dev;
         for (taille = 0; taille < g_nb_visibles; taille++) g_visibles[taille].largeur = -1;  /* à remesurer */
         g_piece.largeur = -1;
@@ -304,6 +406,7 @@ static void mesurer(Message *m)
     HDC dc = ID3DXFont_GetDC(g_police);
     int i;
     SIZE t;
+    habiller(m);
     m->largeur = 0;
     for (i = 0; i < m->nb; i++) {
         t.cx = 0;
@@ -358,22 +461,24 @@ static void etat_pour_rectangles(IDirect3DDevice9 *dev)
 static float lisser(float t) { if (t < 0) t = 0; if (t > 1) t = 1; return t * t * (3 - 2 * t); }
 
 /* Avance les messages dans le temps. Renvoie 0 s'il n'y a rien à dessiner. */
+static const DWORD g_durees[5];
+static const int g_nombres[3];
 static int animer(DWORD maintenant)
 {
-    int i, j;
+    int i, j, max = g_nombres[g_reglages[R_NOMBRE]];
     /* retire les messages sortis */
     for (i = j = 0; i < g_nb_visibles; i++)
         if (!(g_visibles[i].fin && maintenant - g_visibles[i].fin >= SORTIE_MS)) g_visibles[j++] = g_visibles[i];
     g_nb_visibles = j;
     /* fin naturelle */
     for (i = 0; i < g_nb_visibles; i++)
-        if (!g_visibles[i].fin && maintenant - g_visibles[i].debut >= DUREE_MS) g_visibles[i].fin = maintenant;
+        if (!g_visibles[i].fin && maintenant - g_visibles[i].debut >= g_durees[g_reglages[R_DUREE]]) g_visibles[i].fin = maintenant;
     /* place pour les messages en attente : le plus ancien sort plus tôt */
-    if (messages_en_attente() && g_nb_visibles == MAX_VISIBLES) {
+    if (messages_en_attente() && g_nb_visibles >= max) {
         for (i = 0; i < g_nb_visibles; i++) if (!g_visibles[i].fin) break;
         if (i < g_nb_visibles && maintenant - g_visibles[i].debut >= MIN_AFFICHE_MS) g_visibles[i].fin = maintenant;
     }
-    while (g_nb_visibles < MAX_VISIBLES && prendre_message(&g_visibles[g_nb_visibles])) {
+    while (g_nb_visibles < max && prendre_message(&g_visibles[g_nb_visibles])) {
         Message *m = &g_visibles[g_nb_visibles];
         m->debut = maintenant;
         m->fin = 0;
@@ -386,7 +491,7 @@ static int animer(DWORD maintenant)
 /* Nom de la pièce à afficher (UTF-8) et son numéro ; numero = NULL : plus rien (menu, chargement). */
 void messages_piece(const char *nom, const char *numero)
 {
-    if (!g_d3d9) return;
+    if (!g_pret) return;
     EnterCriticalSection(&g_verrou);
     g_piece_nom[0] = g_piece_num[0] = 0;
     if (nom) MultiByteToWideChar(CP_UTF8, 0, nom, -1, g_piece_nom, MAX_TEXTE - 1);
@@ -402,33 +507,479 @@ static int lire_piece(DWORD maintenant)
         EnterCriticalSection(&g_verrou);
         g_piece_lue = g_piece_version;
         memset(&g_piece, 0, sizeof g_piece);
-        if (g_piece_nom[0]) wcscpy(g_piece.seg[g_piece.nb++].texte, g_piece_nom);
+        if (g_piece_nom[0]) wcscpy(g_piece.brut[g_piece.nb_brut++].texte, g_piece_nom);
         if (g_piece_num[0]) {
-            g_piece.seg[g_piece.nb].couleur = C_OBJET;
-            wcscpy(g_piece.seg[g_piece.nb++].texte, g_piece_num);
+            g_piece.brut[g_piece.nb_brut].couleur = C_OBJET;
+            wcscpy(g_piece.brut[g_piece.nb_brut++].texte, g_piece_num);
         }
         LeaveCriticalSection(&g_verrou);
         g_piece.accent = C_LIEU;
         g_piece.largeur = -1;
         g_piece.debut = maintenant;
     }
-    return g_piece.nb > 0;
+    return g_piece.nb_brut > 0;
+}
+
+/* Tracker : points des objets restants sur la carte (randomizer.c, 27/12/2026). */
+#define MAX_POINTS 128
+#define MAX_LIGNES 22
+static int (*g_points)(PointCarte *, int);
+static int (*g_liste)(LigneListe *, int, WCHAR *, int);
+void messages_points(int (*points)(PointCarte *, int), int (*liste)(LigneListe *, int, WCHAR *, int))
+{
+    g_liste = liste;
+    g_points = points;
+}
+
+/* Disque au bord adouci : plein jusqu'à r, puis transparent en un pixel et demi. cotes = 4 : losange. */
+/* Opacité de tout ce qui suit (points, icônes, nombres) : 1, sauf pendant le dessin de la grille et du plan de la pièce. */
+static float g_voile = 1;
+static DWORD voile(DWORD argb, float a) { return ((DWORD)((argb >> 24) * a) << 24) | (argb & 0xFFFFFF); }
+
+static void forme(IDirect3DDevice9 *dev, float x, float y, float r, DWORD argb, int cotes)
+{
+    enum { N = 24 };
+    Sommet plein[N + 2], bord[2 * N + 2];
+    int i;
+    argb = voile(argb, g_voile);
+    plein[0].x = x; plein[0].y = y; plein[0].z = 0; plein[0].rhw = 1; plein[0].couleur = argb;
+    for (i = 0; i <= cotes; i++) {
+        float a = i * 6.2831853f / cotes, c = cosf(a), s = sinf(a);
+        Sommet v = { x + c * r, y + s * r, 0, 1, argb }, w = { x + c * (r + 1.5f), y + s * (r + 1.5f), 0, 1, argb & 0xFFFFFF };
+        plein[i + 1] = v;
+        bord[2 * i] = v;
+        bord[2 * i + 1] = w;
+    }
+    IDirect3DDevice9_DrawPrimitiveUP(dev, D3DPT_TRIANGLEFAN, cotes, plein, sizeof *plein);
+    IDirect3DDevice9_DrawPrimitiveUP(dev, D3DPT_TRIANGLESTRIP, 2 * cotes, bord, sizeof *bord);
+}
+static void disque(IDirect3DDevice9 *dev, float x, float y, float r, DWORD argb) { forme(dev, x, y, r, argb, 24); }
+
+/* Importance d'un objet : losange doré (clé, énigme), rond bleu (arme), rond clair (le reste). */
+static const DWORD g_teintes[3] = { 0xFFE4E4E0, 0xFF5AB4FF, 0xFFFFD228 };
+static void symbole(IDirect3DDevice9 *dev, float x, float y, float r, int importance)
+{
+    int losange = importance == O_IMPORTANT;
+    if (losange) r *= 1.35f;
+    forme(dev, x, y, r, 0xE0000000, losange ? 4 : 24);
+    forme(dev, x, y, r * (losange ? 0.70f : 0.74f), g_teintes[importance], losange ? 4 : 24);
+}
+
+/* Objet d'un autre joueur : six petits ronds de couleur en fleur, dessinés ici. */
+static void fleur(IDirect3DDevice9 *dev, float x, float y, float r)
+{
+    static const DWORD c[6] = { 0xFFC97682, 0xFF75C275, 0xFFCA94C2, 0xFFD9A07D, 0xFF767EBD, 0xFFEEE391 };
+    int i;
+    for (i = 0; i < 6; i++) disque(dev, x + r * 0.58f * cosf(i * 1.0472f - 1.5708f), y + r * 0.58f * sinf(i * 1.0472f - 1.5708f), r * 0.36f, c[i]);
+}
+
+static int debut_textes(IDirect3DDevice9 *dev)
+{
+    if (FAILED(ID3DXSprite_Begin(g_sprite, D3DXSPRITE_ALPHABLEND))) return 0;
+    IDirect3DDevice9_SetSamplerState(dev, 0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);   /* icônes réduites */
+    IDirect3DDevice9_SetSamplerState(dev, 0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+    IDirect3DDevice9_SetSamplerState(dev, 0, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
+    return 1;
+}
+
+static void icone(float x, float y, float taille, int n, DWORD teinte)       /* x, y : coin en haut à gauche */
+{
+    if (n == 66) n = 2;              /* couteau pris sur l'araignée : son image dans le jeu est une boîte */
+    RECT source = { (n % COLONNES_ICONES) * CASE_ICONE, (n / COLONNES_ICONES) * CASE_ICONE,
+                    (n % COLONNES_ICONES + 1) * CASE_ICONE, (n / COLONNES_ICONES + 1) * CASE_ICONE };
+    D3DXMATRIX t;
+    memset(&t, 0, sizeof t);
+    t._11 = t._22 = taille / CASE_ICONE;
+    t._33 = t._44 = 1;
+    t._41 = (float)(int)x;
+    t._42 = (float)(int)y;
+    ID3DXSprite_SetTransform(g_sprite, &t);
+    ID3DXSprite_Draw(g_sprite, g_icones, &source, NULL, NULL, voile(teinte, g_voile));
+    memset(&t, 0, sizeof t);
+    t._11 = t._22 = t._33 = t._44 = 1;
+    ID3DXSprite_SetTransform(g_sprite, &t);      /* le texte n'est pas agrandi */
+}
+
+/* D3DX ne connaît ni DT_NOPREFIX ni les points de suspension : un texte d'une ligne trop long est coupé ici. */
+static void ecrire(ID3DXFont *f, float x, float y, float l, float h, DWORD format, DWORD argb, const WCHAR *texte)
+{
+    RECT r = { (LONG)x, (LONG)y, (LONG)(x + l), (LONG)(y + h) };
+    WCHAR t[200];
+    SIZE m;
+    int n = (int)wcslen(texte);
+    if (format & DT_SINGLELINE) {
+        HDC dc = ID3DXFont_GetDC(f);
+        if (GetTextExtentPoint32W(dc, texte, n, &m) && m.cx > r.right - r.left) {
+            if (n > 198) n = 198;
+            while (n > 1) {
+                memcpy(t, texte, --n * sizeof *t);
+                t[n] = 0x2026;
+                if (GetTextExtentPoint32W(dc, t, n + 1, &m) && m.cx <= r.right - r.left) break;
+            }
+            t[n + 1] = 0;
+            texte = t;
+        }
+        format |= DT_NOCLIP;
+    }
+    ID3DXFont_DrawTextW(f, g_sprite, texte, -1, &r, format, argb);
+}
+
+/* Texte sur plusieurs lignes, coupé aux espaces (n'importe où en japonais et en chinois) : D3DX coupait après une apostrophe. */
+static void ecrire_lignes(ID3DXFont *f, float x, float y, float l, float pas, DWORD argb, const WCHAR *texte)
+{
+    HDC dc = ID3DXFont_GetDC(f);
+    while (*texte) {
+        WCHAR t[200];
+        SIZE m;
+        int n = 0, coupe = 0;
+        while (texte[n] && n < 199) {
+            if (texte[n] == L' ' || (n && texte[n] > 0x2E80 && !wcschr(L"、。，！？）」：”", texte[n]))) coupe = n;
+            if (GetTextExtentPoint32W(dc, texte, n + 1, &m) && m.cx > l) break;
+            n++;
+        }
+        if (texte[n] && coupe) n = coupe;
+        if (!n) n = 1;
+        memcpy(t, texte, n * sizeof *t);
+        t[n] = 0;
+        ecrire(f, x, y, l + 40, pas, DT_LEFT | DT_TOP | DT_SINGLELINE, argb, t);
+        texte += n;
+        while (*texte == L' ') texte++;
+        y += pas;
+    }
+}
+
+/* Objets d'une même pièce trop proches pour deux ronds : un seul point, avec leur nombre (27/12/2026, Jojo : les herbes de
+ * la serre, écartées une par une, débordaient sur le bar). Les deux points les plus proches d'abord, jusqu'à ce que plus rien
+ * ne se touche ; le point réuni reste sur la place du plus gros des deux, donc toujours dans la pièce. */
+#define ECART_POINTS 15.0f
+int reunir_points(PointCarte *p, int n)
+{
+    for (;;) {
+        static const float tailles[3] = { 0.8f, 1.0f, 1.3f };
+        float min = (g_reglages[R_TRACKER] == T_ICONES ? 25.0f : ECART_POINTS) * tailles[g_reglages[R_POINTS]];
+        int i, j, a = -1, b = -1;
+        min *= min;
+        for (i = 1; i < n; i++)
+            for (j = 0; j < i; j++) {
+                float dx = p[i].x - p[j].x, dy = p[i].y - p[j].y, d = dx * dx + dy * dy;
+                if (p[i].piece == p[j].piece && d < min) { min = d; a = j; b = i; }
+            }
+        if (a < 0) return n;
+        if (p[b].nb > p[a].nb) { p[a].x = p[b].x; p[a].y = p[b].y; }
+        if (p[b].importance > p[a].importance) { p[a].importance = p[b].importance; p[a].id = p[b].id; }
+        p[a].nb += p[b].nb;
+        p[b] = p[--n];
+    }
+}
+
+/* La carte du jeu est dessinée sur une image de 1280 x 720 : la même, centrée dans la fenêtre. */
+typedef struct { float e, x0, y0; } RepereCarte;
+static RepereCarte repere_carte(const D3DSURFACE_DESC *d)
+{
+    RepereCarte r = { d->Width / 1280.0f, 0, 0 };
+    if (d->Height / 720.0f < r.e) r.e = d->Height / 720.0f;
+    r.x0 = (d->Width - 1280 * r.e) / 2;
+    r.y0 = (d->Height - 720 * r.e) / 2;
+    return r;
+}
+
+static const float g_tailles_points[3] = { 0.8f, 1.0f, 1.3f };
+
+/* Niveau 1 : un rond doré par point. Niveau 2 : forme et couleur selon l'importance. Niveau 3 : l'icône de l'objet sur un rond
+ * sombre, cerclé de cette couleur. Plusieurs objets : leur nombre. nombres = 1 : pendant le dessin des textes. */
+static void dessiner_points(IDirect3DDevice9 *dev, const D3DSURFACE_DESC *d, const PointCarte *p, int n, int nombres)
+{
+    RepereCarte c = repere_carte(d);
+    int i, niveau = g_reglages[R_TRACKER];
+    float e = c.e * g_tailles_points[g_reglages[R_POINTS]];
+    for (i = 0; i < n; i++) {
+        float x = c.x0 + p[i].x * c.e, y = c.y0 + p[i].y * c.e, r = (p[i].nb > 1 ? 7.0f : 6.0f) * e;
+        int image = niveau == T_ICONES && (p[i].id == ID_AUTRE_JOUEUR || (g_icones && p[i].id > 0));
+        float bx = x + 8.5f * e, by = y + 8.5f * e;             /* pastille du nombre, sur une icône */
+        if (!nombres) {
+            if (image) {
+                disque(dev, x, y, 12.5f * e, 0xE0000000);
+                disque(dev, x, y, 11.6f * e, g_teintes[p[i].importance]);
+                disque(dev, x, y, 10.2f * e, 0xFF17171C);
+                if (p[i].id == ID_AUTRE_JOUEUR) fleur(dev, x, y, 9.0f * e);
+            } else if (niveau >= T_IMPORTANCE) {
+                symbole(dev, x, y, r, p[i].importance);
+            } else {
+                disque(dev, x, y, r, 0xE0000000);
+                disque(dev, x, y, r - 1.6f * e, 0xFFFFD228);
+            }
+            continue;
+        }
+        if (image && p[i].id > 0) icone(x - 9.5f * e, y - 9.5f * e, 19 * e, p[i].id, 0xFFFFFFFF);
+        if (p[i].nb > 1) {
+            WCHAR t[8];
+            _snwprintf(t, 8, L"%d", p[i].nb);
+            t[7] = 0;
+            if (image) {
+                ID3DXSprite_Flush(g_sprite);                    /* pastille par-dessus l'icône, sous le nombre */
+                etat_pour_rectangles(dev);
+                disque(dev, bx, by, 6.6f * e, 0xFF000000);
+                disque(dev, bx, by, 5.6f * e, 0xFFF4F4F4);
+                ID3DXSprite_End(g_sprite);
+                debut_textes(dev);
+            } else { bx = x; by = y; }
+            {
+                RECT z = { (LONG)(bx - 20 * e), (LONG)(by - 20 * e + 0.5f), (LONG)(bx + 20 * e + 0.5f), (LONG)(by + 20 * e) };
+                ID3DXFont_DrawTextW(g_police_points, g_sprite, t, -1, &z, DT_CENTER | DT_VCENTER | DT_NOCLIP | DT_SINGLELINE,
+                                    voile(0xFF101010, g_voile));
+            }
+        }
+    }
+}
+
+/* Liste des noms (niveau 3) : cadre à droite de la carte (aucun étage ne va jusque-là) ou à gauche. n = 0 : il ne reste rien. */
+static void dessiner_liste(IDirect3DDevice9 *dev, const D3DSURFACE_DESC *d, const LigneListe *t, int n, const WCHAR *titre, float haut, int textes)
+{
+    RepereCarte c = repere_carte(d);
+    int vues = n > MAX_LIGNES - 1 ? MAX_LIGNES - 1 : n, lignes = vues < n ? vues + 1 : vues ? vues : 1, i;
+    float e = c.e, l = 330 * e, pas = 21 * e, h = 34 * e + lignes * pas, x = c.x0 + (g_reglages[R_COTE] ? 16 : 934) * e, y = c.y0 + 96 * e;
+    if (y < haut) y = haut;                       /* sous les messages du même côté */
+    if (y > d->Height - h - 8 * e) y = d->Height - h - 8 * e;
+    if (!textes) {
+        rectangle(dev, x, y, l, h, 0xD80A0A0E);
+        rectangle(dev, x, y, 3 * e, h, 0xFFFFD228);
+        for (i = 0; i < vues; i++) {
+            float cx = x + 20 * e, cy = y + 28 * e + (i + 0.5f) * pas;
+            if (t[i].id == ID_AUTRE_JOUEUR) fleur(dev, cx, cy, 8 * e);
+            else if (!g_icones) symbole(dev, cx, cy, 5 * e, t[i].importance);
+        }
+        return;
+    }
+    ecrire(g_police_petite, x + 12 * e, y + 4 * e, l - 20 * e, 22 * e, DT_LEFT | DT_VCENTER | DT_SINGLELINE, 0xFFFFFFFF, titre);
+    for (i = 0; i < lignes; i++) {
+        WCHAR s[160];
+        DWORD teinte = 0xFFB4B4BC;
+        if (!n) wcscpy(s, L""), wcsncat(s, interface_texte("liste_vide"), 100);
+        else if (i == vues) _snwprintf(s, 159, interface_texte("liste_plus"), n - vues);
+        else {
+            WCHAR nb[12] = L"";
+            if (t[i].nb > 1) _snwprintf(nb, 11, L"  (%d)", t[i].nb);
+            _snwprintf(s, 159, t[i].joueur[0] ? L"%ls \x2014 %ls%ls" : L"%ls%ls%ls", t[i].nom, t[i].joueur[0] ? t[i].joueur : nb,
+                       t[i].joueur[0] ? nb : L"");
+            teinte = g_teintes[t[i].importance];
+            if (t[i].id > 0 && g_icones) icone(x + 10 * e, y + 28 * e + i * pas, 20 * e, t[i].id, 0xFFFFFFFF);
+        }
+        s[159] = 0;
+        ecrire(g_police_petite, x + (n && i < vues ? 36 : 12) * e, y + 28 * e + i * pas, l - (n && i < vues ? 42 : 20) * e, pas,
+               DT_LEFT | DT_VCENTER | DT_SINGLELINE, teinte, s);
+    }
+}
+
+static int (*g_grille_objets)(CaseGrille *, int);
+static int (*g_plan_piece)(PlanPiece *);
+void messages_grille(int (*grille)(CaseGrille *, int), int (*plan)(PlanPiece *)) { g_grille_objets = grille; g_plan_piece = plan; }
+
+#include "menu_jeu.h"
+
+/* Un morceau de la planche des pièces, agrandi ou réduit. */
+static void morceau_plan(float x, float y, float l, float h, int u, int v, int lt, int ht, DWORD teinte)
+{
+    RECT source = { u, v, u + lt, v + ht };
+    D3DXMATRIX t;
+    memset(&t, 0, sizeof t);
+    t._11 = l / lt;
+    t._22 = h / ht;
+    t._33 = t._44 = 1;
+    t._41 = x;
+    t._42 = y;
+    ID3DXSprite_SetTransform(g_sprite, &t);
+    ID3DXSprite_Draw(g_sprite, g_plans, &source, NULL, NULL, teinte);
+    memset(&t, 0, sizeof t);
+    t._11 = t._22 = t._33 = t._44 = 1;
+    ID3DXSprite_SetTransform(g_sprite, &t);
+}
+
+/* Grille des objets et, dessous, plan de la pièce : une colonne sur un côté de l'écran, au milieu de la hauteur ; ou chacun
+ * à l'endroit choisi par le joueur. */
+#define COLONNES_GRILLE 6
+#define MAX_GRILLE 160
+static void dessiner_grille(IDirect3DDevice9 *dev, const D3DSURFACE_DESC *d, const CaseGrille *t, int n, PlanPiece *p)
+{
+    RepereCarte c = repere_carte(d);
+    float a = g_opacites[g_reglages[R_GRILLE_FOND]], b = g_opacites[g_reglages[R_GRILLE_ICONES]], e = c.e * g_tailles_grille[g_reglages[R_GRILLE_TAILLE]];
+    int lignes = n > 0 ? (n + COLONNES_GRILLE - 1) / COLONNES_GRILLE : 0, i;
+    float hg = lignes ? lignes * 32 + 8.0f : g_placement && g_reglages[R_GRILLE] ? 300.0f : 0, l = COLONNES_GRILLE * 32 + 8.0f, h, x, y, plx, ply;
+    float hp = p || (g_placement && g_reglages[R_PLAN]) ? 150.0f : 0;         /* en mode placement, un cadre même sans rien à montrer */
+    int separe = g_reglages[R_PLAN_COTE] && hp > 0;
+    h = hg + (separe ? 0 : hp + (hg > 0 && hp > 0 ? 6 : 0));
+    if (h > 0 && h * e > d->Height - 16 * c.e) e = (d->Height - 16 * c.e) / h;
+    for (i = 0; i < 2; i++) {
+        float hb = i ? hp : h;
+        g_boites[i].l = i ? (hp > 0 ? l * e : 0) : hg > 0 ? l * e : 0;
+        g_boites[i].h = hb * e;
+        g_boites[i].ecran_l = d->Width;
+        g_boites[i].ecran_h = d->Height;
+        g_boites[i].libre_x = d->Width - l * e - 20 * c.e;
+        g_boites[i].libre_y = d->Height - hb * e - 16 * c.e;
+    }
+    x = 10 * c.e + g_boites[0].libre_x * (g_reglages[R_GRILLE_COTE] == 2 ? g_pos[B_GRILLE][0] / 1000 : !g_reglages[R_GRILLE_COTE]);
+    y = 8 * c.e + g_boites[0].libre_y * (g_reglages[R_GRILLE_COTE] == 2 ? g_pos[B_GRILLE][1] / 1000 : 0.5f);
+    plx = separe ? 10 * c.e + g_boites[1].libre_x * g_pos[B_PLAN][0] / 1000 : x;
+    ply = separe ? 8 * c.e + g_boites[1].libre_y * g_pos[B_PLAN][1] / 1000 : y + (h - hp) * e;
+    g_boites[0].x = x;
+    g_boites[0].y = y;
+    g_boites[1].x = plx;
+    g_boites[1].y = ply;
+    g_voile = b;
+    etat_pour_rectangles(dev);
+    if (lignes) rectangle(dev, x, y, l * e, hg * e, voile(0xD00A0A0E, a));
+    for (i = 0; i < n && g_icones; i++)            /* récupéré : case claire, soulignée de la couleur de l'importance */
+        if (t[i].pris) {
+            float cx = x + (5 + i % COLONNES_GRILLE * 32) * e, cy = y + (5 + i / COLONNES_GRILLE * 32) * e;
+            rectangle(dev, cx, cy, 30 * e, 30 * e, voile(0xD0626672, b));
+            rectangle(dev, cx, cy + 28 * e, 30 * e, 2 * e, voile(g_teintes[t[i].importance], b));
+        }
+    if (lignes && !g_icones) {                     /* sans la planche d'icônes : les symboles d'importance */
+        for (i = 0; i < n; i++) {
+            float sx = x + (20 + i % COLONNES_GRILLE * 32) * e, sy = y + (20 + i / COLONNES_GRILLE * 32) * e;
+            if (t[i].pris) symbole(dev, sx, sy, 8 * e, t[i].importance);
+            else forme(dev, sx, sy, 8 * e, 0x80606068, 24);
+        }
+    }
+    if (p) rectangle(dev, plx, ply, l * e, hp * e, voile(0xD00A0A0E, a));
+    if (lignes && debut_textes(dev)) {
+        for (i = 0; i < n; i++) {
+            float ix = x + (5 + i % COLONNES_GRILLE * 32) * e, iy = y + (5 + i / COLONNES_GRILLE * 32) * e;
+            int tout = t[i].pris >= t[i].total;
+            if (g_icones) icone(ix, iy, 30 * e, t[i].id, t[i].pris ? 0xFFFFFFFF : 0xC0787880);
+            if (t[i].total > 1) {
+                WCHAR s[12];
+                RECT z = { (LONG)(ix - 20 * e), (LONG)(iy + 14 * e), (LONG)(ix + 31 * e), (LONG)(iy + 32 * e) }, o;
+                _snwprintf(s, 11, L"%d/%d", t[i].pris, t[i].total);
+                s[11] = 0;
+                o = z;
+                OffsetRect(&o, 1, 1);
+                ID3DXFont_DrawTextW(g_police_points, g_sprite, s, -1, &o, DT_RIGHT | DT_BOTTOM | DT_NOCLIP | DT_SINGLELINE, voile(0xFF000000, b));
+                ID3DXFont_DrawTextW(g_police_points, g_sprite, s, -1, &z, DT_RIGHT | DT_BOTTOM | DT_NOCLIP | DT_SINGLELINE,
+                                    voile(tout ? 0xFF7CE07C : t[i].pris ? 0xFFFFFFFF : 0xFFA0A0A8, b));
+            }
+        }
+        ID3DXSprite_End(g_sprite);
+    }
+    if (p) {
+        /* la pièce entière tient dans le cadre ; jamais plus grande que 1,5 fois la carte du jeu */
+        float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f, k, px, py, marge = 14;
+        for (i = 0; i < p->nb; i++) {
+            if (p->morceaux[i].x < x0) x0 = p->morceaux[i].x;
+            if (p->morceaux[i].y < y0) y0 = p->morceaux[i].y;
+            if (p->morceaux[i].x + p->morceaux[i].l > x1) x1 = p->morceaux[i].x + p->morceaux[i].l;
+            if (p->morceaux[i].y + p->morceaux[i].h > y1) y1 = p->morceaux[i].y + p->morceaux[i].h;
+        }
+        k = (l - 2 * marge) / (x1 - x0);
+        if ((hp - 2 * marge) / (y1 - y0) < k) k = (hp - 2 * marge) / (y1 - y0);
+        if (k > 1.5f) k = 1.5f;
+        k *= e;
+        px = plx + (l * e - (x1 - x0) * k) / 2;
+        py = ply + hp / 2 * e - (y1 - y0) * k / 2;
+        if (debut_textes(dev)) {
+            for (i = 0; i < p->nb; i++)
+                morceau_plan(px + (p->morceaux[i].x - x0) * k, py + (p->morceaux[i].y - y0) * k, p->morceaux[i].l * k, p->morceaux[i].h * k,
+                             p->morceaux[i].u, p->morceaux[i].v, p->morceaux[i].lt, p->morceaux[i].ht, voile(0xFF5E8E8A, b));
+            ID3DXSprite_End(g_sprite);
+        }
+        etat_pour_rectangles(dev);
+        for (i = 0; i < p->nb_points; i++) {           /* dans l'image de 1280 x 720 de dessiner_points */
+            p->points[i].x = (px + (p->points[i].x - x0) * k - c.x0) / c.e;
+            p->points[i].y = (py + (p->points[i].y - y0) * k - c.y0) / c.e;
+        }
+        p->nb_points = reunir_points(p->points, p->nb_points);
+        dessiner_points(dev, d, p->points, p->nb_points, 0);
+        if (p->joueur && p->jx > x0 - 12 && p->jx < x1 + 12 && p->jy > y0 - 12 && p->jy < y1 + 12) {
+            float jx = px + (p->jx - x0) * k, jy = py + (p->jy - y0) * k;
+            disque(dev, jx, jy, 5.5f * e, 0xFF000000);
+            disque(dev, jx, jy, 4.2f * e, 0xFFFF4438);       /* rouge : aucun objet n'a cette couleur */
+        }
+        if (debut_textes(dev)) {
+            dessiner_points(dev, d, p->points, p->nb_points, 1);
+            ID3DXSprite_End(g_sprite);
+        }
+    }
+    g_voile = 1;
+}
+
+/* Messages d'exemple pendant qu'on règle les messages : un de chaque sorte, moins ceux que le joueur a coupés. */
+static Message g_exemples[MAX_VISIBLES];
+static int g_nb_exemples;
+static void preparer_exemples(DWORD maintenant)
+{
+    static const char *const cles[5] = { "ex_recu", "ex_envoye", "ex_trouve", "ex_joueur", "ex_mort" };
+    int i;
+    g_nb_exemples = 0;
+    for (i = 0; i < 5 && g_nb_exemples < g_nombres[g_reglages[R_NOMBRE]]; i++) {
+        Message *m = &g_exemples[g_nb_exemples];
+        lire_balises(interface_texte(cles[i]), m);
+        if (!m->nb_brut || !message_voulu(m)) continue;
+        m->debut = maintenant - 10000;                       /* déjà en place, sans glisser */
+        m->y = (float)g_nb_exemples++;
+    }
+}
+/* Place et transparence d'un message (ou du nom de la pièce) à cet instant. */
+typedef struct { float x, y, l, h, a; } Place;
+static Place place_message(const D3DSURFACE_DESC *d, const Message *m, DWORD maintenant, int avec_piece)
+{
+    float marge = d->Height * 0.035f, rembourrage = g_hauteur_ligne * 0.45f;
+    float pas = g_hauteur_ligne + rembourrage * 2 + g_hauteur_ligne * 0.25f;
+    float entree = lisser((maintenant - m->debut) / (float)ENTREE_MS), glisse = (1 - entree) * g_hauteur_ligne * 1.5f;
+    int coin = m == &g_piece ? 1 : g_reglages[R_COIN];
+    Place p;
+    p.l = m->largeur + rembourrage * 2.6f;
+    p.h = g_hauteur_ligne + rembourrage * 2;
+    p.a = entree * (m->fin ? 1 - lisser((maintenant - m->fin) / (float)SORTIE_MS) : 1);
+    p.x = m == &g_piece ? d->Width - marge - p.l : coin & 1 ? d->Width - marge - p.l + glisse : marge - glisse;
+    p.y = coin & 2 ? d->Height - marge - p.h - m->y * pas : marge + (m->y + (coin == 1 && m != &g_piece && avec_piece)) * pas;
+    return p;
 }
 
 static void dessiner(IDirect3DDevice9 *dev)
 {
+    PointCarte points[MAX_POINTS];
+    static LigneListe liste[MAX_POINTS];
+    WCHAR titre[96] = L"";
+    int nb_points = g_points ? g_points(points, MAX_POINTS) : 0;
+    int nb_liste = g_liste ? g_liste(liste, MAX_POINTS, titre, 95) : -1;
+    static CaseGrille grille[MAX_GRILLE];
+    static PlanPiece plan;
+    int nb_grille = -1, nb_plan = 0;
     IDirect3DSurface9 *arriere = NULL, *ancienne = NULL;
     D3DSURFACE_DESC desc;
     DWORD maintenant = GetTickCount(), dt;
-    float marge, pas, rembourrage;
-    int i, rang, nb;         /* nb : messages de gauche, plus le nom de la pièce s'il y en a un (le dernier) */
+    Message *gauche = g_visibles;
+    float rembourrage, haut = 0;
+    int i, nb, nb_messages, piece, exemples;
 
     dt = g_derniere_image ? maintenant - g_derniere_image : 16;
-    if (dt > 100) dt = 100;
     g_derniere_image = maintenant;
-    animer(maintenant);
-    nb = g_nb_visibles + lire_piece(maintenant);
-    if (!nb) return;
+    menu_tour(maintenant);
+    exemples = menu_exemples();
+    if (g_menu_ouvert && !g_placement && menu_a_gauche() == g_reglages[R_COTE]) nb_liste = -1;      /* elle dépasserait sous le panneau */
+    {                                                /* placement « à droite » ou « à gauche » : pas sous le panneau */
+        int cache = g_menu_ouvert && !g_placement && menu_a_gauche() == g_reglages[R_GRILLE_COTE];
+        if (g_grille_objets && !cache) nb_grille = g_grille_objets(grille, MAX_GRILLE);
+        if (g_plan_piece && (!cache || g_reglages[R_PLAN_COTE])) nb_plan = g_plan_piece(&plan);
+    }
+    if (exemples) {                                  /* les vrais messages attendent la fin des réglages */
+        for (i = 0; i < g_nb_visibles; i++) {
+            g_visibles[i].debut += dt;
+            if (g_visibles[i].fin) g_visibles[i].fin += dt;
+        }
+        preparer_exemples(maintenant);
+        gauche = g_exemples;
+        nb_messages = g_nb_exemples;
+    } else nb_messages = animer(maintenant);
+    if (g_menu_refait) {
+        g_menu_refait = 0;
+        for (i = 0; i < g_nb_visibles; i++) g_visibles[i].largeur = -1;
+        g_piece.largeur = -1;
+    }
+    if (dt > 100) dt = 100;
+    piece = lire_piece(maintenant);
+    nb = nb_messages + piece;            /* messages, plus le nom de la pièce s'il y en a un (le dernier) */
+    if (!nb && !nb_points && nb_liste < 0 && nb_grille <= 0 && !nb_plan && !g_menu_ouvert) return;
 
     if (FAILED(IDirect3DDevice9_GetBackBuffer(dev, 0, 0, D3DBACKBUFFER_TYPE_MONO, &arriere))) return;
     IDirect3DSurface9_GetDesc(arriere, &desc);
@@ -445,82 +996,70 @@ static void dessiner(IDirect3DDevice9 *dev)
     IDirect3DStateBlock9_Capture(g_etat);
     IDirect3DDevice9_GetRenderTarget(dev, 0, &ancienne);
     IDirect3DDevice9_SetRenderTarget(dev, 0, arriere);       /* remet aussi la zone d'affichage à tout l'écran */
-
-    marge = desc.Height * 0.035f;
     rembourrage = g_hauteur_ligne * 0.45f;
-    pas = g_hauteur_ligne + rembourrage * 2 + g_hauteur_ligne * 0.25f;
 
     if (SUCCEEDED(IDirect3DDevice9_BeginScene(dev))) {
         /* positions : chaque message glisse vers son rang */
-        for (i = 0, rang = 0; i < g_nb_visibles; i++) {
-            Message *m = &g_visibles[i];
+        for (i = 0; i < nb_messages; i++) {
             float k = dt * 0.012f;
             if (k > 1) k = 1;
-            m->y += ((float)rang - m->y) * k;
-            rang++;
-            if (m->largeur < 0) mesurer(m);
+            gauche[i].y += ((float)i - gauche[i].y) * k;
+            if (gauche[i].largeur < 0) mesurer(&gauche[i]);
         }
-        if (nb > g_nb_visibles && g_piece.largeur < 0) mesurer(&g_piece);
+        if (piece && g_piece.largeur < 0) mesurer(&g_piece);
+        for (i = 0; i < nb; i++) {
+            Message *m = i < nb_messages ? &gauche[i] : &g_piece;
+            Place p = place_message(&desc, m, maintenant, piece);
+            int droite = m == &g_piece || (g_reglages[R_COIN] & 1), bas = m != &g_piece && (g_reglages[R_COIN] & 2);
+            if (!bas && droite == !g_reglages[R_COTE] && p.y + p.h * 1.15f > haut) haut = p.y + p.h * 1.15f;
+        }
+        nb_plan = nb_plan && g_plans;
+        if (nb_grille > 0 || nb_plan || g_placement) dessiner_grille(dev, &desc, grille, nb_grille, nb_plan ? &plan : NULL);
         /* cadres */
         etat_pour_rectangles(dev);
-        for (i = 0; i < nb; i++) {
-            Message *m = i < g_nb_visibles ? &g_visibles[i] : &g_piece;
-            float entree = lisser((maintenant - m->debut) / (float)ENTREE_MS);
-            float a = entree * (m->fin ? 1 - lisser((maintenant - m->fin) / (float)SORTIE_MS) : 1);
-            float x = marge - (1 - entree) * g_hauteur_ligne * 1.5f, y = marge + m->y * pas;
-            float l = m->largeur + rembourrage * 2.6f, h = g_hauteur_ligne + rembourrage * 2;
-            float barre = g_hauteur_ligne * 0.16f;
-            if (m == &g_piece) x = desc.Width - marge - l;
-            rectangle(dev, x, y, l, h, ((DWORD)(a * 0xB4) << 24) | 0x0A0A0E);
-            rectangle(dev, x, y, barre, h, ((DWORD)(a * 0xFF) << 24) | g_couleurs[m->accent]);
+        dessiner_points(dev, &desc, points, nb_points, 0);
+        if (nb_liste >= 0) dessiner_liste(dev, &desc, liste, nb_liste, titre, haut, 0);
+        for (i = 0; i < nb && g_reglages[R_FOND]; i++) {
+            Message *m = i < nb_messages ? &gauche[i] : &g_piece;
+            Place p = place_message(&desc, m, maintenant, piece);
+            rectangle(dev, p.x, p.y, p.l, p.h, ((DWORD)(p.a * g_fonds[g_reglages[R_FOND]]) << 24) | 0x0A0A0E);
+            rectangle(dev, p.x, p.y, g_hauteur_ligne * 0.16f, p.h, ((DWORD)(p.a * 0xFF) << 24) | g_couleurs[m->accent]);
         }
         /* textes */
-        if (SUCCEEDED(ID3DXSprite_Begin(g_sprite, D3DXSPRITE_ALPHABLEND))) {
-            IDirect3DDevice9_SetSamplerState(dev, 0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);   /* icônes réduites */
-            IDirect3DDevice9_SetSamplerState(dev, 0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
-            IDirect3DDevice9_SetSamplerState(dev, 0, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
+        if (debut_textes(dev)) {
+            dessiner_points(dev, &desc, points, nb_points, 1);
+            if (nb_liste >= 0) dessiner_liste(dev, &desc, liste, nb_liste, titre, haut, 1);
             for (i = 0; i < nb; i++) {
-                Message *m = i < g_nb_visibles ? &g_visibles[i] : &g_piece;
-                float entree = lisser((maintenant - m->debut) / (float)ENTREE_MS);
-                float a = entree * (m->fin ? 1 - lisser((maintenant - m->fin) / (float)SORTIE_MS) : 1);
-                float x = marge - (1 - entree) * g_hauteur_ligne * 1.5f + rembourrage * 1.6f;
-                float y = marge + m->y * pas + rembourrage;
+                Message *m = i < nb_messages ? &gauche[i] : &g_piece;
+                Place p = place_message(&desc, m, maintenant, piece);
+                float x = p.x + rembourrage * 1.6f, y = p.y + rembourrage;
                 int s, ombre = g_hauteur_ligne / 14 + 1;
-                if (m == &g_piece) x = desc.Width - marge - m->largeur - rembourrage;     /* cadre + 1,6 rembourrage */
                 for (s = 0; s < m->nb; s++) {
                     if (m->seg[s].icone) {
-                        if (g_icones) {
-                            int n = m->seg[s].icone;
-                            RECT source = { (n % COLONNES_ICONES) * CASE_ICONE, (n / COLONNES_ICONES) * CASE_ICONE,
-                                            (n % COLONNES_ICONES + 1) * CASE_ICONE, (n / COLONNES_ICONES + 1) * CASE_ICONE };
-                            float echelle = g_taille_icone / (float)CASE_ICONE;
-                            D3DXMATRIX t;
-                            memset(&t, 0, sizeof t);
-                            t._11 = t._22 = echelle;
-                            t._33 = t._44 = 1;
-                            t._41 = (float)(int)x;
-                            t._42 = (float)(int)(y + (g_hauteur_ligne - g_taille_icone) / 2.0f);
-                            ID3DXSprite_SetTransform(g_sprite, &t);
-                            ID3DXSprite_Draw(g_sprite, g_icones, &source, NULL, NULL, ((DWORD)(a * 0xFF) << 24) | 0xFFFFFF);
-                            memset(&t, 0, sizeof t);
-                            t._11 = t._22 = t._33 = t._44 = 1;
-                            ID3DXSprite_SetTransform(g_sprite, &t);      /* le texte n'est pas agrandi */
-                        }
-                        x += m->seg[s].largeur;
-                        continue;
+                        if (g_icones) icone(x, y + (g_hauteur_ligne - g_taille_icone) / 2.0f, (float)g_taille_icone, m->seg[s].icone,
+                                            ((DWORD)(p.a * 0xFF) << 24) | 0xFFFFFF);
+                    } else {
+                        RECT r = { (LONG)x, (LONG)y, (LONG)x + m->seg[s].largeur + 50, (LONG)y + g_hauteur_ligne * 2 };
+                        RECT o = { r.left + ombre, r.top + ombre, r.right + ombre, r.bottom + ombre };
+                        ID3DXFont_DrawTextW(g_police, g_sprite, m->seg[s].texte, -1, &o, DT_LEFT | DT_TOP | DT_NOCLIP |
+                                            DT_SINGLELINE, (DWORD)(p.a * 0xC0) << 24);
+                        ID3DXFont_DrawTextW(g_police, g_sprite, m->seg[s].texte, -1, &r, DT_LEFT | DT_TOP | DT_NOCLIP |
+                                            DT_SINGLELINE, ((DWORD)(p.a * 0xFF) << 24) | g_couleurs[m->seg[s].couleur]);
                     }
-                    {
-                    RECT r = { (LONG)x, (LONG)y, (LONG)x + m->seg[s].largeur + 50, (LONG)y + g_hauteur_ligne * 2 };
-                    RECT o = { r.left + ombre, r.top + ombre, r.right + ombre, r.bottom + ombre };
-                    ID3DXFont_DrawTextW(g_police, g_sprite, m->seg[s].texte, -1, &o, DT_LEFT | DT_TOP | DT_NOCLIP |
-                                        DT_SINGLELINE, (DWORD)(a * 0xC0) << 24);
-                    ID3DXFont_DrawTextW(g_police, g_sprite, m->seg[s].texte, -1, &r, DT_LEFT | DT_TOP | DT_NOCLIP |
-                                        DT_SINGLELINE, ((DWORD)(a * 0xFF) << 24) | g_couleurs[m->seg[s].couleur]);
                     x += m->seg[s].largeur;
-                    }
                 }
             }
             ID3DXSprite_End(g_sprite);
+        }
+        if (g_menu_ouvert) {                         /* le menu, par-dessus tout */
+            etat_pour_rectangles(dev);
+            if (g_placement) placement_dessiner(dev, &desc, 0);
+            else menu_dessiner(dev, &desc, maintenant, 0);
+            if (debut_textes(dev)) {
+                if (g_placement) placement_dessiner(dev, &desc, 1);
+                else menu_dessiner(dev, &desc, maintenant, 1);
+                ID3DXSprite_End(g_sprite);
+            }
         }
         IDirect3DDevice9_EndScene(dev);
     }
@@ -779,6 +1318,7 @@ int messages_demarrer(const char *dossier, FonctionJournal noter)
 
     g_noter = noter;
     InitializeCriticalSection(&g_verrou);
+    g_pret = 1;
     _snprintf(g_fichier, MAX_PATH, "%srandomizer_messages.txt", dossier);
 
     g_d3d9 = GetModuleHandleA("d3d9.dll");
@@ -793,6 +1333,8 @@ int messages_demarrer(const char *dossier, FonctionJournal noter)
     g_creer_texture = (T_CreerTexture)GetProcAddress(d3dx, "D3DXCreateTextureFromFileExW");
     MultiByteToWideChar(CP_ACP, 0, dossier, -1, g_chemin_icones, MAX_PATH - 24);
     wcscat(g_chemin_icones, L"randomizer_icones.png");
+    MultiByteToWideChar(CP_ACP, 0, dossier, -1, g_chemin_plans, MAX_PATH - 24);
+    wcscat(g_chemin_plans, L"randomizer_plans.dds");
     if (!g_creer_police || !g_creer_sprite) {
         noter("Messages en jeu : fonctions de d3dx9_43.dll introuvables, pas d'affichage.");
         g_d3d9 = NULL;

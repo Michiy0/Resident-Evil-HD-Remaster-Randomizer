@@ -139,6 +139,7 @@ def liens(paires, serrures=None, personnage="Chris", bassin=False):
 _Porte = namedtuple("_Porte", "piece vers")
 HORS_CHEMIN = {"malle", "crypte", "chirurgien"}
 MOITIES = {n: p.lower() for p, (n, _) in COUPEES.items()}
+VERROUS = {f"vu_{n}" for n in MOITIES}                            # porte du milieu : ne s'ouvre que de l'autre côté
 
 
 def liens_de_seed(portes, personnage="Chris"):
@@ -166,7 +167,8 @@ def liens_de_seed(portes, personnage="Chris"):
 
 def chemin(portes, depart, arrivee, court=False, personnage="Chris"):
     """Chemin d'une pièce à une autre : [(pièce, pièce suivante, conditions, porte)], ou None. Le moins de portes qui demandent
-    quelque chose, puis le plus court ; court : l'inverse. Dans une pièce coupée en deux, on part du côté qui ne s'ouvre pas."""
+    quelque chose, puis le plus court ; court : l'inverse. Dans une pièce coupée en deux, on part du côté qui ne s'ouvre pas ;
+    sa porte du milieu, fermée de ce côté, n'est proposée que s'il n'y a pas d'autre chemin (27/12/2026)."""
     sorties = defaultdict(list)
     for a, b, c, porte in liens_de_seed(portes, personnage):
         sorties[a].append((b, (logique_cles.VIEILLE_CLE,) if c == "vieille" else c or (), porte))
@@ -185,6 +187,8 @@ def chemin(portes, depart, arrivee, court=False, personnage="Chris"):
             k = (1, bool(besoin)) if court else (bool(besoin), 1)
             if "bassin" in besoin:
                 k = (1000, 1)                                    # dernier recours
+            elif VERROUS & set(besoin):
+                k = (100, 1)                                     # avant-dernier : impossible à ouvrir d'ici
             n += 1
             heapq.heappush(file, ((cout[0] + k[0], cout[1] + k[1]), n, b, pas + ((a, b, besoin, porte),)))
     return None
