@@ -14,6 +14,7 @@ from tkinter import font as tkfont, ttk
 
 from . import i18n, systeme, theme
 from .theme import C, icone
+from .version import MISES_A_JOUR
 from .widgets import Bouton, Defilable, Infobulle, Pastille, case_icone, logo_steam, logo_steam_officiel
 
 PAGES = ("accueil", "generer", "seed", "qualite", "sons", "archipelago", "projet", "credits")
@@ -81,8 +82,9 @@ class Application(tk.Tk):
         self.executer(self._charger_metier, self._metier_pret)
         from . import discord_linux
         discord_linux.demarrer(lambda: self.etat.dossier if self.etat.trouve else "")
-        self.executer(self._chercher_maj, self._maj_recue)
-        self.after(VERIF_MAJ_MS, self._verif_reguliere)
+        if MISES_A_JOUR:
+            self.executer(self._chercher_maj, self._maj_recue)
+            self.after(VERIF_MAJ_MS, self._verif_reguliere)
         # la molette ne change jamais le choix d'un menu déroulant fermé (Jojo, 22/12/2026 : langue changée par erreur) ;
         # elle fait défiler la page, comme partout ailleurs
         for evenement in ("<MouseWheel>", "<Shift-MouseWheel>", "<Button-4>", "<Button-5>", "<Shift-Button-4>",
@@ -362,6 +364,8 @@ class Application(tk.Tk):
             return cadre, lib
         self.maj_case_reduit, self.maj_icone_reduit = case("", C["doux"])
         self.bulle_maj_reduit = Infobulle(self.maj_icone_reduit, P, "", cote="droite")
+        if not MISES_A_JOUR:
+            self.maj_case_reduit.pack_forget()
         # version disponible sous l'icône : affichée seulement s'il y en a une (vide, elle laissait un grand trou)
         self.maj_point = tk.Label(reduit, text="", font=P(8, "bold"), fg=C["accent"], bg=C["rail"])
         _, lang = case(icone(P, "langue"), C["doux"])
@@ -375,7 +379,8 @@ class Application(tk.Tk):
         #                   v0.9.9.3.9        [Stable | Test]
         #   [ Mise à jour v… ]   (seulement s'il y en a une)
         maj = tk.Frame(bas, bg=C["rail"])
-        maj.pack(fill="x", pady=(0, 18))
+        if MISES_A_JOUR:
+            maj.pack(fill="x", pady=(0, 18))
         haut_maj = tk.Frame(maj, bg=C["rail"])
         haut_maj.pack(fill="x")
         self.maj_icone = tk.Label(haut_maj, font=P.icone(13), bg=C["rail"], fg=C["doux"], width=2)
@@ -989,6 +994,8 @@ class Application(tk.Tk):
 
     def _afficher_maj(self):
         """Icône, texte et bouton de la zone des mises à jour, selon la dernière réponse de GitHub et le canal."""
+        if not MISES_A_JOUR:
+            return
         maj = self._maj_courante()
         for valeur, mot in self.mots_canal.items():
             choisi = valeur == self.choix_canal.get()

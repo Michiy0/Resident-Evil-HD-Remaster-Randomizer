@@ -190,6 +190,8 @@ O app tem uma **versão Linux nativa** (sem Proton); o jogo continua rodando com
    Se você usa o **BhdTool** (ou outro mod em `dinput8.dll`), marque *Carregar também dinput8.dll*.
 4. **Gerar a seed** e iniciar o jogo.
 
+Opcional: execute `sh install.sh` na pasta extraída para adicionar o aplicativo ao menu de aplicativos (sem `sudo`; `uninstall.sh` o remove).
+
 Para usar o app no **modo jogo**, clique em **Adicionar à Steam** na parte de baixo do app (com a Steam fechada):
 ele é adicionado como jogo não Steam, com imagens e controles próprios (os botões controlam o app, trackpad
 direito = mouse, trackpad esquerdo = rolagem). O botão **Sair**, no canto superior direito, fecha o app

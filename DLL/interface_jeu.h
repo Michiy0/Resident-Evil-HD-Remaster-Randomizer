@@ -6,7 +6,7 @@
 
 /* Réglages : valeur = rang du choix dans le tableau de menu_jeu.h (même ordre). */
 enum { R_TRACKER, R_POINTS, R_LISTE, R_COTE, R_TOUCHE,
-       R_GRILLE, R_GRILLE_QUOI, R_PLAN, R_GRILLE_COTE, R_PLAN_COTE, R_GRILLE_TAILLE, R_GRILLE_FOND, R_GRILLE_ICONES,
+       R_GRILLE, R_GRILLE_QUOI, R_PLAN, R_GRILLE_COTE, R_PLAN_COTE, R_GRILLE_TAILLE, R_GRILLE_FOND, R_GRILLE_ICONES, R_GRILLE_PRIS,
        R_MESSAGES, R_RECUS, R_ENVOYES, R_TROUVES, R_JOUEURS, R_MORTS,
        R_STYLE, R_LIEU, R_ICONES, R_DUREE, R_TAILLE, R_COIN, R_NOMBRE, R_FOND,
        R_PIECE, R_OUVRIR, R_MANETTE, NB_REGLAGES };
@@ -24,8 +24,8 @@ int  reunir_points(PointCarte *p, int n);                            /* points t
 /* Ligne de la liste des noms ; nb : exemplaires. */
 typedef struct { WCHAR nom[80], joueur[32]; int importance, id, nb; } LigneListe;
 
-/* Grille des objets, pendant la partie : pris sur total. */
-typedef struct { BYTE id, importance, pris, total; } CaseGrille;
+/* Grille des objets, pendant la partie : pris sur total ; usages : serrures qu'une clé peut encore ouvrir (-1 : pas une clé portée). */
+typedef struct { BYTE id, importance, pris, total; signed char usages; } CaseGrille;
 /* Plan de la pièce actuelle : 1 ou 2 morceaux de la carte du jeu (place et taille dans l'image de 1280 x 720 ; endroit dans la
  * planche randomizer_plans.dds), objets restants, joueur. */
 typedef struct {
@@ -56,4 +56,5 @@ int  interface_ouverte(void);
 int  interface_regle_tracker(void);                                 /* menu ouvert sur la page du tracker */
 int  interface_clavier_bloque(void);                                /* le jeu ne doit pas lire le clavier */
 int  interface_manette(DWORD numero, WORD boutons, SHORT x, SHORT y, int gachettes);   /* 1 : à cacher au jeu */
+WORD interface_boutons(DWORD numero, WORD boutons);     /* menu fermé : boutons à donner au jeu (Back + Start) */
 #endif

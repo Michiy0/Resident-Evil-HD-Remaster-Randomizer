@@ -5139,6 +5139,22 @@ static void grille_ap(BYTE *pris, DWORD donnes)
     for (i = 0; i < 256; i++) pris[i] += recus[i];
 }
 
+/* Clés à compter : la quantité d'une clé est le nombre de serrures qu'elle peut encore ouvrir (bhd.exe+EF7A0 la baisse à chaque porte ;
+ * 7 pour l'armure, 4 pour le casque…). Somme des exemplaires de l'inventaire et de la malle ; -1 : aucun (pas encore trouvée, ou jetée).
+ * Le crochet de Jill (43) ne s'use pas. */
+static int usages_cle(int id)
+{
+    static const BYTE cles[] = { 44, 45, 46, 47, 48, 49, 50, 54, 55, 110, 30 };
+    DWORD partie, cases[10][2], malle[NB_CASES_MALLE][2], n = 0;
+    int i, nb, vue = 0;
+    if (!memchr(cles, id, sizeof cles) || !copier(ADR_PTR_PARTIE, &partie, 4) || !partie || !copier(partie + 0x38, cases, sizeof cases) ||
+        !copier(partie + 0x88, malle, sizeof malle) || !copier(partie + 0x5110, &nb, 4)) return -1;
+    nb = nb == 1 ? 8 : 6;
+    for (i = 0; i < nb; i++) if ((int)cases[i][0] == id && cases[i][1] < 100) { n += cases[i][1]; vue = 1; }
+    for (i = 0; i < NB_CASES_MALLE; i++) if ((int)malle[i][0] == id && malle[i][1] < 100) { n += malle[i][1]; vue = 1; }
+    return vue ? (n > 99 ? 99 : (int)n) : -1;
+}
+
 static void grille_tour(void)
 {
     CaseGrille t[256];
@@ -5178,6 +5194,7 @@ static void grille_tour(void)
             t[n].id = (BYTE)i;
             t[n].importance = (BYTE)k;
             t[n].pris = pris[i];
+            t[n].usages = (signed char)(dehors || !pris[i] ? -1 : usages_cle(i));
             t[n++].total = total[i] > pris[i] ? total[i] : pris[i];
         }
     memcpy(g_grille, t, n * sizeof *t);
@@ -5214,22 +5231,39 @@ static int case_carte(DWORD piece)
     return z < 1 || z > 5 || g_premiere_case[z - 1] + n >= g_premiere_case[z] ? -1 : (int)(g_premiere_case[z - 1] + n);
 }
 
-static int tables_carte(void)                         /* le jeu a-t-il bien ces tables à ces endroits ? */
+/* Comme lisible(), mais page par page : Windows coupe les données du jeu en morceaux (pages déjà écrites ou non), et une table à
+ * cheval sur deux morceaux était refusée (plan de la pièce absent chez Nefer, 27/12/2026). */
+static int zone_lisible(DWORD adr, DWORD taille)
 {
-    static int etat;
+    DWORD fin = adr + taille, a = adr, b;
+    if (!taille) return 1;
+    for (; a < fin; a = b) {
+        b = (a & ~0xFFFu) + 0x1000;
+        if (!lisible((void *)a, (b < fin ? b : fin) - a, 0)) return 0;
+    }
+    return 1;
+}
+
+static int tables_verifiees(void)                         /* le jeu a-t-il bien ces tables à ces endroits ? */
+{
     const DWORD *r = (const DWORD *)ADR_REUNIES, *a = (const DWORD *)ADR_AGRANDIES, *v = (const DWORD *)ADR_NIVEAUX;
     int i;
-    if (etat) return etat > 0;
-    etat = -1;
-    if (!lisible((void *)ADR_CASES, 154 * 96, 0) || !lisible(r, 36, 0) || !lisible(a, 72, 0) || !lisible(v, 27 * 12, 0)) return 0;
+    if (!zone_lisible(ADR_CASES, 154 * 96) || !zone_lisible((DWORD)r, 36) || !zone_lisible((DWORD)a, 72) || !zone_lisible((DWORD)v, 27 * 12)) return 0;
     if (r[0] != 0x103 || r[1] != 0x104 || r[2] != 0x122 || a[0] != 0x10F || a[1] != 0x11E || v[0] != 0x101) return 0;
     for (i = 0; i < 154; i++) {
         const int *c = (const int *)(ADR_CASES + 96 * i);
         if (c[18] < 0 || c[18] > 1 || c[20] < 0 || c[21] < 0 || c[22] < 0 || c[23] < 0 || c[20] + c[22] > 1024 || c[21] + c[23] > 1024) return 0;
     }
-    for (i = 0; i < 27; i++) if (v[3 * i + 1] > 8 || !lisible((void *)v[3 * i + 2], v[3 * i + 1] * 8, 0)) return 0;
-    etat = 1;
+    for (i = 0; i < 27; i++) if (v[3 * i + 1] > 8 || !zone_lisible(v[3 * i + 2], v[3 * i + 1] * 8)) return 0;
     return 1;
+}
+
+static int tables_carte(void)                         /* vérifiées une fois */
+{
+    static volatile LONG etat, dit;
+    if (!etat) etat = tables_verifiees() ? 1 : -1;
+    if (etat < 0 && !InterlockedExchange(&dit, 1)) journal("Plan de la piece : tables de la carte du jeu non reconnues, pas de plan.");
+    return etat > 0;
 }
 
 static DWORD piece_du_plan(DWORD piece, float y, DWORD bloc)
@@ -5566,6 +5600,72 @@ typedef struct { DWORD piece, n, dest, camera; float pos[3], angle; } TestPorte;
 static TestPorte g_test_porte[MAX_TEST_PORTES];
 static int g_nb_test_porte;
 
+/* Fusil du mur de Mansion 1F - Living Room (116), portes aléatoires (Nefer, 27/12/2026 : mur vide, sortie bloquée). Le fusil n'est
+ * « en place » (g1 n.0x6D) que depuis la première visite de Mansion 1F - Marble Room (115) : son code (bhd.exe+4AB31C) allume
+ * g1 n.0x6C (pièce déjà vue) et n.0x6D. Arrivé au salon par une autre porte, le jeu croyait le fusil déjà pris. On allume les deux
+ * d'avance, dès la première pièce ; n.0x6C déjà allumé : plus rien à faire, le jeu suit seul la suite (fusil pris, fusil cassé). */
+static volatile LONG g_fusil_mur_pose;
+
+/* Serrures de la seed dans le journal (Nefer, 27/12/2026 : Residence 1F - Room 002 (406) -> Mansion - Main Hall (106), clé de l'armure,
+ * franchie sans la clé puis fermée au retour) : à l'entrée d'une pièce, ses portes à clé et l'état de leur drapeau ; puis chaque
+ * drapeau qui s'allume (groupe 4, n. 0x80 et suivants, bloc + 0x124). */
+/* Porte à clé franchie sans la clé (Nefer : 406 -> 106) : bhd.exe+47D706 fait passer le personnage par une porte demandée par une
+ * scène ([scène+0x680]) sans regarder la serrure ; au retour, elle était fermée. Drapeau à allumer pour le passage avant -> piece,
+ * ou 0 : rien si une porte sans clé y mène aussi, si l'une des serrures est déjà ouverte, ou s'il y en a plusieurs. */
+static DWORD serrure_franchie(DWORD avant, DWORD piece, const DWORD *mots)
+{
+    DWORD drapeau = 0;
+    int k;
+    for (k = 0; k < g_nb_portes_seed; k++) {
+        const PorteSeed *p = &g_portes_seed[k];
+        if (p->piece != avant || p->dest != piece) continue;
+        if (p->drapeau < 128 || p->drapeau > 255 || p->serrure == 255 || (drapeau && drapeau != p->drapeau)) return 0;
+        if (mots[(p->drapeau - 128) >> 5] >> (p->drapeau & 31) & 1) return 0;
+        drapeau = p->drapeau;
+    }
+    return drapeau;
+}
+
+static void noter_serrures(void)                      /* fil de surveillance */
+{
+    static DWORD piece_avant, avant[4];
+    static int nb, connu;
+    DWORD piece = 0, bloc = bloc_drapeaux(), mots[4];
+    int i, k;
+    if (!g_nb_portes_seed || g_coupe || !bloc || hors_partie() || !bonne_difficulte() || !piece_actuelle(&piece) || !piece) { connu = 0; piece_avant = 0; return; }
+    if (!copier(bloc + 0x124 + 0x10, mots, sizeof mots)) return;
+    for (i = 0; i < 128 && connu && nb < 400; i++)
+        if ((mots[i >> 5] & ~avant[i >> 5]) >> (i & 31) & 1) {
+            nb++;
+            journal("Serrure ouverte : drapeau %d (piece %lX).", 128 + i, (unsigned long)piece);
+        }
+    memcpy(avant, mots, sizeof avant);
+    connu = 1;
+    if (piece == piece_avant) return;
+    if (piece_avant && (i = (int)serrure_franchie(piece_avant, piece, mots)) != 0 && lisible((void *)(bloc + 0x124 + (i >> 5) * 4), 4, 1)) {
+        InterlockedOr((volatile LONG *)(bloc + 0x124 + (i >> 5) * 4), (LONG)(1u << (i & 31)));
+        mots[(i - 128) >> 5] |= 1u << (i & 31);
+        memcpy(avant, mots, sizeof avant);
+        journal("Porte a cle franchie sans la cle : %lX -> %lX, drapeau %d allume pour pouvoir revenir.", (unsigned long)piece_avant, (unsigned long)piece, i);
+    }
+    piece_avant = piece;
+    for (k = 0; k < g_nb_portes_seed && nb < 400; k++) {
+        const PorteSeed *p = &g_portes_seed[k];
+        if (p->piece != piece || p->drapeau < 128 || p->serrure == 255) continue;
+        nb++;
+        journal("Porte a cle : piece %lX n %lu -> %lX, serrure %lu, drapeau %lu %s.", (unsigned long)piece, (unsigned long)p->n,
+                (unsigned long)p->dest, (unsigned long)p->serrure, (unsigned long)p->drapeau,
+                mots[(p->drapeau - 128) >> 5] >> (p->drapeau & 31) & 1 ? "allume (ouverte)" : "eteint (fermee)");
+    }
+}
+static void poser_fusil_mur(void)                     /* gestionnaire d'exceptions */
+{
+    DWORD bloc = bloc_drapeaux(), *mot = (DWORD *)(bloc + 0x24 + (0x6C >> 5) * 4);
+    if (!bloc || !lisible(mot, 4, 1) || (*mot & 1u << (0x6C & 31))) return;
+    *mot |= 1u << (0x6C & 31) | 1u << (0x6D & 31);
+    InterlockedExchange(&g_fusil_mur_pose, 1);
+}
+
 static void porte_copiee(CONTEXT *c)                  /* gestionnaire d'exceptions */
 {
     DWORD piece = 0;
@@ -5573,7 +5673,8 @@ static void porte_copiee(CONTEXT *c)                  /* gestionnaire d'exceptio
     BYTE *o = (BYTE *)c->Esi;
     if (!lisible(o, 0x4C, 1)) return;
     piece_actuelle(&piece);
-    if (g_nb_portes_seed && !g_coupe && bonne_difficulte())
+    if (g_nb_portes_seed && !g_coupe && bonne_difficulte()) {
+        if (piece != 0x115) poser_fusil_mur();
         for (k = 0; k < g_nb_portes_seed; k++) {
             const PorteSeed *p = &g_portes_seed[k];
             if (p->piece != piece || p->n != c->Ebx) continue;
@@ -5586,6 +5687,7 @@ static void porte_copiee(CONTEXT *c)                  /* gestionnaire d'exceptio
             memcpy(o + 0x48, &p->angle, 4);
             modifiee = 2;
         }
+    }
     for (k = 0; k < g_nb_test_porte; k++) {
         const TestPorte *t = &g_test_porte[k];
         if (t->piece != piece || t->n != c->Ebx) continue;
@@ -5606,8 +5708,48 @@ static void porte_copiee(CONTEXT *c)                  /* gestionnaire d'exceptio
     }
 }
 
+/* Ascenseurs avec les portes aléatoires (Nico et Nefer, 27/12/2026 : la cabine ramène à son point de départ). Le code de ces pièces
+ * choisit le sens d'après la pièce d'avant ([partie+0xE4720] stage, +0xE4724 pièce) : Mansion - Kitchen Elevator (200) ne monte que si
+ * l'on vient de Mansion B1 - Kitchen (21C), Laboratory - Elevator to Main Laboratory (515) ne descend que si l'on vient de
+ * Laboratory B3 - Elevator Entry (50C) ; sinon, c'est l'autre sens. Juste après que le jeu a noté la pièce d'avant
+ * (bhd.exe+8B308, avant le chargement), on y met la pièce d'origine de ce côté de la cabine, reconnue à la position d'arrivée
+ * ([edi+0x250] position, +0x264 stage, +0x268 pièce). Sans portes mélangées, la valeur est déjà la bonne. */
+#define ADR_PIECE_AVANT (BASE_JEU + 0x8B30Du)
+static const BYTE g_piece_avant_attendu[6] = { 0x8B, 0x0D, 0x28, 0x2F, 0xCF, 0x00 };
+static volatile LONG g_piece_avant_pose, g_ascenseur_note;
+static const struct { DWORD piece, origine; float x, z; } g_cabines[] = {
+    { 0x200, 0x21C, 108.36f, -111.52f }, { 0x200, 0x213, 113.56f, -104.96f },
+    { 0x515, 0x50C, -13.35f, 32.78f },   { 0x515, 0x514, -8.58f, 35.44f } };
+
+static DWORD origine_cabine(DWORD piece, float x, float z)     /* 0 : pas une cabine, ou position inconnue */
+{
+    int k;
+    for (k = 0; k < (int)(sizeof g_cabines / sizeof *g_cabines); k++) {
+        float dx = x - g_cabines[k].x, dz = z - g_cabines[k].z;
+        if (g_cabines[k].piece == piece && dx * dx + dz * dz < 1.0f) return g_cabines[k].origine;
+    }
+    return 0;
+}
+
+static void piece_avant_notee(const CONTEXT *c)       /* gestionnaire d'exceptions */
+{
+    DWORD partie, origine, *avant;
+    const BYTE *o = (const BYTE *)c->Edi;
+    if (!g_nb_portes_seed || g_coupe || !bonne_difficulte() || !lisible((void *)(o + 0x250), 0x1C, 0)) return;
+    origine = origine_cabine(*(const DWORD *)(o + 0x264) * 256u + *(const DWORD *)(o + 0x268), *(const float *)(o + 0x250),
+                             *(const float *)(o + 0x258));
+    partie = *(DWORD *)ADR_PTR_PARTIE;
+    avant = (DWORD *)(partie + 0xE4720u);
+    if (!origine || !partie || !lisible(avant, 8, 1)) return;
+    avant[0] = origine >> 8;
+    avant[1] = origine & 0xFF;
+    InterlockedExchange(&g_ascenseur_note, (LONG)origine);
+}
+
 static void ecrire_portes_vues(void)
 {
+    DWORD origine = (DWORD)InterlockedExchange(&g_ascenseur_note, 0);
+    if (origine) journal("Ascenseur : le jeu croit venir de %lX (sens de la cabine, portes melangees).", (unsigned long)origine);
     while (g_pv_lu < g_pv_ecrit) {
         const PorteVue *v = &g_portes_vues[g_pv_lu % MAX_PORTES_VUES];
         const BYTE *o = v->o;
@@ -6266,6 +6408,13 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
         return EXCEPTION_CONTINUE_EXECUTION;
     }
     if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
+        (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_PIECE_AVANT) {
+        if (g_piece_avant_pose) piece_avant_notee(c);
+        c->Ecx = *(DWORD *)ADR_PTR_PARTIE;     /* l'instruction remplacée : mov ecx,[0xCF2F28] */
+        c->Eip = ADR_PIECE_AVANT + 6;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
         (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_PORTE_COPIE) {
         if (g_porte_copie_pose) porte_copiee(c);
         c->Eax = *(DWORD *)(c->Edi + 8);       /* l'instruction remplacée : mov eax,[edi+8] */
@@ -6774,6 +6923,8 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         poser_int3(ADR_PORTE_COPIE, g_porte_copie_attendu, sizeof g_porte_copie_attendu, &g_porte_copie_pose, 1,
                    "bhd.exe+7DF7B"))
         journal("Releve des portes : point d'arret pose en bhd.exe+7DF7B (fiches des portes au chargement d'une piece).");
+    if (g_nb_portes_seed)
+        poser_int3(ADR_PIECE_AVANT, g_piece_avant_attendu, sizeof g_piece_avant_attendu, &g_piece_avant_pose, 1, "bhd.exe+8B30D");
     lire_musiques();
     if (g_nb_musiques) {
         g_adr_musiques = chercher_code(g_musiques_attendu, sizeof g_musiques_attendu);
@@ -6809,6 +6960,8 @@ static DWORD WINAPI surveillance(LPVOID inutile)
                 poser_int3(g_adr_bruitages, g_bruitages_motif + 15, 6, &g_bruitages_pose, 0, "");
             if (g_placard_pose)
                 poser_int3(ADR_PLACARD, g_placard_attendu, sizeof g_placard_attendu, &g_placard_pose, 0, "");
+            if (g_piece_avant_pose)
+                poser_int3(ADR_PIECE_AVANT, g_piece_avant_attendu, sizeof g_piece_avant_attendu, &g_piece_avant_pose, 0, "");
             if (g_porte_copie_pose)
                 poser_int3(ADR_PORTE_COPIE, g_porte_copie_attendu, sizeof g_porte_copie_attendu, &g_porte_copie_pose, 0,
                            "");
@@ -6853,7 +7006,9 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         if (g_diagnostic || g_releve) diagnostic_periodique();
         if (g_malle_dev && !g_ap) malle_dev_tour();
         if (g_nb || g_ap) regler_forest();
-        if (g_releve || g_test_ennemis || g_nb_test_porte) ecrire_portes_vues();
+        if (g_releve || g_test_ennemis || g_nb_test_porte || g_nb_portes_seed) ecrire_portes_vues();
+        noter_serrures();
+        if (InterlockedExchange(&g_fusil_mur_pose, 0)) journal("Portes aleatoires : fusil du mur (116) mis en place.");
         ecrire_musiques_vues();
         ecrire_bruitages_vus();
         if (g_releve || g_test_ennemis || g_nb_test_ennemi || g_nb_ennemis_seed) ecrire_ennemis_vus();
@@ -7525,6 +7680,7 @@ DWORD WINAPI XInputGetState(DWORD a, void *b)
     if (g_interface && r == ERROR_SUCCESS && b) {        /* menu de réglages ouvert : le jeu voit une manette au repos */
         BYTE *m = (BYTE *)b + 4;                         /* boutons, 2 gâchettes, 4 axes */
         if (interface_manette(a, *(WORD *)m, *(SHORT *)(m + 4), *(SHORT *)(m + 6), m[2] > 30 || m[3] > 30)) memset(m, 0, 12);
+        else *(WORD *)m = interface_boutons(a, *(WORD *)m);
     }
     if (a == 0 && (g_ap || g_malle_dev)) malle_touche(r == ERROR_SUCCESS && b ? *(WORD *)((BYTE *)b + 4) : 0, 1);
     return r;

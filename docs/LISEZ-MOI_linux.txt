@@ -19,6 +19,11 @@ INSTALLER (une seule fois)
    copier (elle est cochée d'office si le fichier est détecté). La ligne devient :
        WINEDLLOVERRIDES="xinput1_4=n,b;dinput8=n,b" %command%
 
+FACULTATIF : METTRE L'APPLICATION DANS LE MENU DES APPLICATIONS
+Dans le dossier extrait, ouvre un terminal et lance :   sh install.sh
+L'application est copiée dans ~/.local/opt et ajoutée au menu, avec son icône. Sans sudo, et tes
+réglages sont gardés. Pour l'enlever :   sh ~/.local/opt/ResidentEvilHDRemasterRandomizer/uninstall.sh
+
 JOUER
 1. Page « Générer une seed » : choisis tes options, puis « Générer la seed ».
 2. Lance le jeu : NOUVELLE PARTIE avec CHRIS, en difficulté FACILE.

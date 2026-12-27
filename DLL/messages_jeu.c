@@ -351,7 +351,7 @@ static void liberer(void)
     g_appareil = NULL;
 }
 
-static const float g_tailles[4];                 /* menu_jeu.h */
+static const float g_tailles[6];                 /* menu_jeu.h */
 static int g_taille_faite = -1;
 
 static ID3DXFont *police(IDirect3DDevice9 *dev, int taille, int gras)
@@ -368,7 +368,7 @@ static int preparer(IDirect3DDevice9 *dev, UINT hauteur)
         liberer();
         g_hauteur_ecran = hauteur;
         taille = (int)(hauteur * 0.027f * g_tailles[g_reglages[R_TAILLE]]);               /* ~29 pixels en 1080p */
-        if (taille < 11) taille = 11;
+        if (taille < 9) taille = 9;
         g_taille_faite = g_reglages[R_TAILLE];
         if (!(g_police = police(dev, taille, FW_SEMIBOLD)) ||
             !(g_police_menu = police(dev, (int)(hauteur / 720.0f * 18 + 0.5f), FW_SEMIBOLD)) ||
@@ -394,6 +394,8 @@ static int preparer(IDirect3DDevice9 *dev, UINT hauteur)
             g_plans = NULL;
             if (g_noter) g_noter("Plan de la piece : randomizer_plans.dds illisible.");
         }
+        if (g_noter && GetFileAttributesW(g_chemin_plans) == INVALID_FILE_ATTRIBUTES)
+            g_noter("Plan de la piece : randomizer_plans.dds absent, pas de plan (ouvrir l'appli une fois, jeu ferme).");
         g_appareil = dev;
         for (taille = 0; taille < g_nb_visibles; taille++) g_visibles[taille].largeur = -1;  /* à remesurer */
         g_piece.largeur = -1;
@@ -801,7 +803,8 @@ static void morceau_plan(float x, float y, float l, float h, int u, int v, int l
 static void dessiner_grille(IDirect3DDevice9 *dev, const D3DSURFACE_DESC *d, const CaseGrille *t, int n, PlanPiece *p)
 {
     RepereCarte c = repere_carte(d);
-    float a = g_opacites[g_reglages[R_GRILLE_FOND]], b = g_opacites[g_reglages[R_GRILLE_ICONES]], e = c.e * g_tailles_grille[g_reglages[R_GRILLE_TAILLE]];
+    float a = g_opacites[g_reglages[R_GRILLE_FOND]], b = g_opacites[g_reglages[R_GRILLE_ICONES]],
+          r = g_opacites[g_reglages[R_GRILLE_PRIS]], e = c.e * g_tailles_grille[g_reglages[R_GRILLE_TAILLE]];
     int lignes = n > 0 ? (n + COLONNES_GRILLE - 1) / COLONNES_GRILLE : 0, i;
     float hg = lignes ? lignes * 32 + 8.0f : g_placement && g_reglages[R_GRILLE] ? 300.0f : 0, l = COLONNES_GRILLE * 32 + 8.0f, h, x, y, plx, ply;
     float hp = p || (g_placement && g_reglages[R_PLAN]) ? 150.0f : 0;         /* en mode placement, un cadre même sans rien à montrer */
@@ -831,22 +834,37 @@ static void dessiner_grille(IDirect3DDevice9 *dev, const D3DSURFACE_DESC *d, con
     for (i = 0; i < n && g_icones; i++)            /* récupéré : case claire, soulignée de la couleur de l'importance */
         if (t[i].pris) {
             float cx = x + (5 + i % COLONNES_GRILLE * 32) * e, cy = y + (5 + i / COLONNES_GRILLE * 32) * e;
-            rectangle(dev, cx, cy, 30 * e, 30 * e, voile(0xD0626672, b));
-            rectangle(dev, cx, cy + 28 * e, 30 * e, 2 * e, voile(g_teintes[t[i].importance], b));
+            rectangle(dev, cx, cy, 30 * e, 30 * e, voile(0xD0626672, r));
+            rectangle(dev, cx, cy + 28 * e, 30 * e, 2 * e, voile(g_teintes[t[i].importance], r));
         }
     if (lignes && !g_icones) {                     /* sans la planche d'icônes : les symboles d'importance */
         for (i = 0; i < n; i++) {
             float sx = x + (20 + i % COLONNES_GRILLE * 32) * e, sy = y + (20 + i / COLONNES_GRILLE * 32) * e;
+            g_voile = t[i].pris ? r : b;
             if (t[i].pris) symbole(dev, sx, sy, 8 * e, t[i].importance);
             else forme(dev, sx, sy, 8 * e, 0x80606068, 24);
         }
     }
+    g_voile = b;
     if (p) rectangle(dev, plx, ply, l * e, hp * e, voile(0xD00A0A0E, a));
     if (lignes && debut_textes(dev)) {
         for (i = 0; i < n; i++) {
             float ix = x + (5 + i % COLONNES_GRILLE * 32) * e, iy = y + (5 + i / COLONNES_GRILLE * 32) * e;
             int tout = t[i].pris >= t[i].total;
+            float o_ = t[i].pris ? r : b;          /* ramassé ou non : chacun sa transparence */
+            g_voile = o_;
             if (g_icones) icone(ix, iy, 30 * e, t[i].id, t[i].pris ? 0xFFFFFFFF : 0xC0787880);
+            if (t[i].usages >= 0) {                /* clé portée : serrures qu'elle peut encore ouvrir, en haut à droite */
+                WCHAR s[8];
+                RECT z = { (LONG)(ix - 20 * e), (LONG)(iy - 2 * e), (LONG)(ix + 31 * e), (LONG)(iy + 16 * e) }, o;
+                _snwprintf(s, 7, L"\x00D7%d", t[i].usages);
+                s[7] = 0;
+                o = z;
+                OffsetRect(&o, 1, 1);
+                ID3DXFont_DrawTextW(g_police_points, g_sprite, s, -1, &o, DT_RIGHT | DT_TOP | DT_NOCLIP | DT_SINGLELINE, voile(0xFF000000, o_));
+                ID3DXFont_DrawTextW(g_police_points, g_sprite, s, -1, &z, DT_RIGHT | DT_TOP | DT_NOCLIP | DT_SINGLELINE,
+                                    voile(t[i].usages ? 0xFFFFD228 : 0xFFFF8A78, o_));
+            }
             if (t[i].total > 1) {
                 WCHAR s[12];
                 RECT z = { (LONG)(ix - 20 * e), (LONG)(iy + 14 * e), (LONG)(ix + 31 * e), (LONG)(iy + 32 * e) }, o;
@@ -854,13 +872,14 @@ static void dessiner_grille(IDirect3DDevice9 *dev, const D3DSURFACE_DESC *d, con
                 s[11] = 0;
                 o = z;
                 OffsetRect(&o, 1, 1);
-                ID3DXFont_DrawTextW(g_police_points, g_sprite, s, -1, &o, DT_RIGHT | DT_BOTTOM | DT_NOCLIP | DT_SINGLELINE, voile(0xFF000000, b));
+                ID3DXFont_DrawTextW(g_police_points, g_sprite, s, -1, &o, DT_RIGHT | DT_BOTTOM | DT_NOCLIP | DT_SINGLELINE, voile(0xFF000000, o_));
                 ID3DXFont_DrawTextW(g_police_points, g_sprite, s, -1, &z, DT_RIGHT | DT_BOTTOM | DT_NOCLIP | DT_SINGLELINE,
-                                    voile(tout ? 0xFF7CE07C : t[i].pris ? 0xFFFFFFFF : 0xFFA0A0A8, b));
+                                    voile(tout ? 0xFF7CE07C : t[i].pris ? 0xFFFFFFFF : 0xFFA0A0A8, o_));
             }
         }
         ID3DXSprite_End(g_sprite);
     }
+    g_voile = b;
     if (p) {
         /* la pièce entière tient dans le cadre ; jamais plus grande que 1,5 fois la carte du jeu */
         float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f, k, px, py, marge = 14;

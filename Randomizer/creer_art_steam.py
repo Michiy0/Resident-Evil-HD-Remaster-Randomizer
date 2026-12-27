@@ -8,7 +8,6 @@ Faites à partir du logo de Bana (creer_logo.py : le dé mordu), sans rien du je
 
     python creer_art_steam.py     (nécessite Pillow ; à refaire seulement si le dessin change)
 """
-import random
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -16,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 import creer_logo
 
 ICI = Path(__file__).resolve().parent
-FOND, ROUGE, ROUGE_SOMBRE, CLAIR = (16, 17, 21), (179, 38, 46), (96, 18, 24), (226, 222, 214)
+FOND, ROUGE, CLAIR = (17, 18, 23), (214, 57, 66), (236, 232, 226)
 POLICES_TITRE = ("georgiab.ttf", "timesbd.ttf", "DejaVuSerif-Bold.ttf")
 POLICES_SOUS = ("segoeuisb.ttf", "seguisb.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf")
 
@@ -30,39 +29,15 @@ def police(noms, taille):
     return ImageFont.load_default()
 
 
-def fond(largeur, hauteur, graine=7):
-    """Fond sombre : dégradé, lueur rouge en bas, coulures de sang discrètes en haut, vignette."""
+def fond(largeur, hauteur):
+    """Fond sombre uni, léger halo rouge en haut, fin trait rouge en bas (Jojo, 27/12/2026 : plus de sang qui coule)."""
     im = Image.new("RGB", (largeur, hauteur), FOND)
-    d = ImageDraw.Draw(im)
-    for y in range(hauteur):
-        t = y / hauteur
-        c = tuple(round(a + (b - a) * t) for a, b in zip((24, 25, 31), (10, 10, 13)))
-        d.line([(0, y), (largeur, y)], fill=c)
-    lueur = Image.new("RGB", (largeur, hauteur), (0, 0, 0))
-    ImageDraw.Draw(lueur).ellipse((-largeur * 0.2, hauteur * 0.7, largeur * 1.2, hauteur * 1.5), fill=ROUGE_SOMBRE)
-    lueur = lueur.filter(ImageFilter.GaussianBlur(max(largeur, hauteur) / 8))
-    im = Image.blend(im, Image.eval(lueur, lambda v: v), 0.35)
-    # coulures en haut
-    hasard = random.Random(graine)
-    sang = Image.new("RGBA", (largeur, hauteur), (0, 0, 0, 0))
-    ds = ImageDraw.Draw(sang)
-    unite = min(largeur, hauteur) / 100
-    ds.rectangle((0, 0, largeur, unite * 1.6), fill=ROUGE_SOMBRE + (255,))
-    x = 0
-    while x < largeur:
-        x += hasard.uniform(4, 14) * unite
-        long = hasard.uniform(2, 18) * unite
-        epais = hasard.uniform(0.8, 2.2) * unite
-        ds.rounded_rectangle((x - epais / 2, 0, x + epais / 2, long), radius=epais / 2, fill=ROUGE_SOMBRE + (255,))
-        ds.ellipse((x - epais * 0.9, long - epais * 0.9, x + epais * 0.9, long + epais * 0.9), fill=ROUGE_SOMBRE + (255,))
-    im = im.convert("RGBA")
-    im.alpha_composite(sang)
-    # vignette
-    vignette = Image.new("L", (largeur, hauteur), 0)
-    ImageDraw.Draw(vignette).rectangle((largeur * 0.06, hauteur * 0.06, largeur * 0.94, hauteur * 0.94), fill=255)
-    vignette = vignette.filter(ImageFilter.GaussianBlur(min(largeur, hauteur) / 6))
-    noir = Image.new("RGBA", (largeur, hauteur), (0, 0, 0, 255))
-    return Image.composite(im, noir, vignette).convert("RGBA")
+    halo = Image.new("L", (largeur, hauteur), 0)
+    ImageDraw.Draw(halo).ellipse((largeur * 0.15, -hauteur * 0.52, largeur * 0.85, hauteur * 0.44), fill=46)
+    halo = halo.filter(ImageFilter.GaussianBlur(max(largeur, hauteur) / 9))
+    im.paste(Image.new("RGB", im.size, (150, 34, 42)), (0, 0), halo)
+    ImageDraw.Draw(im).rectangle((0, hauteur - max(4, hauteur // 135), largeur, hauteur), fill=(170, 40, 48))
+    return im.convert("RGBA")
 
 
 def embleme(taille):
@@ -115,7 +90,7 @@ def titre(im, x, y, largeur_max, echelle=1.0, centre=True):
 
 
 def jaquette():
-    im = fond(600, 900, graine=3)
+    im = fond(600, 900)
     e = embleme(330)
     im.alpha_composite(e, ((600 - 330) // 2, 210))
     titre(im, 30, 600, 540, echelle=0.62)
@@ -123,7 +98,7 @@ def jaquette():
 
 
 def banniere():
-    im = fond(920, 430, graine=5)
+    im = fond(920, 430)
     e = embleme(270)
     im.alpha_composite(e, (60, (430 - 270) // 2 + 10))
     titre(im, 360, 150, 520, echelle=0.62, centre=False)
@@ -131,7 +106,7 @@ def banniere():
 
 
 def fond_page():
-    im = fond(1920, 620, graine=11)
+    im = fond(1920, 620)
     # le dé, grand et effacé, à droite : le logo de Steam se pose à gauche
     e = embleme(560).filter(ImageFilter.GaussianBlur(2))
     e.putalpha(e.getchannel("A").point(lambda v: v * 0.35))

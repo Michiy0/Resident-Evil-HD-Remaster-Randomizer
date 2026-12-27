@@ -19,6 +19,11 @@ INSTALLING (only once)
    (it is ticked automatically if the file is found). The line becomes:
        WINEDLLOVERRIDES="xinput1_4=n,b;dinput8=n,b" %command%
 
+OPTIONAL: ADD THE APP TO YOUR APPLICATIONS MENU
+In the extracted folder, open a terminal and run:   sh install.sh
+It copies the app to ~/.local/opt and adds it to the menu, with its icon. No sudo needed, your
+settings are kept. To remove it:   sh ~/.local/opt/ResidentEvilHDRemasterRandomizer/uninstall.sh
+
 PLAYING
 1. "Generate a seed" page: pick your options, then "Generate seed".
 2. Start the game: NEW GAME with CHRIS, on EASY difficulty.

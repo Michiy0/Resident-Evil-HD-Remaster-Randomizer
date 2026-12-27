@@ -200,6 +200,9 @@ toujours avec Proton.
    s'il est détecté) : la ligne devient `WINEDLLOVERRIDES="xinput1_4=n,b;dinput8=n,b" %command%`.
 4. **Générer la seed**, puis lance le jeu.
 
+Facultatif : lance `sh install.sh` dans le dossier extrait pour mettre l'application dans le menu des applications
+(sans `sudo` ; `uninstall.sh` l'enlève).
+
 Pour utiliser l'application en **mode Jeu**, clique sur **Ajouter à Steam** en bas de l'application (Steam
 fermé) : elle est ajoutée comme jeu hors Steam, avec ses propres images et ses propres contrôles (les boutons
 pilotent l'appli, pad droit = souris, pad gauche = défilement). Le bouton **Quitter**, en haut à droite, la

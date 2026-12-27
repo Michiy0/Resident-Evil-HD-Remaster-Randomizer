@@ -25,6 +25,7 @@ static const Reglage g_table[NB_REGLAGES] = {
     { "grille_taille", 0, 1, 4, { "=75 %", "=100 %", "=125 %", "=150 %" } },
     { "grille_fond", 0, 2, 6, { "=0 %", "=15 %", "=30 %", "=50 %", "=70 %", "=85 %" } },
     { "grille_icones", 0, 3, 6, { "=0 %", "=15 %", "=30 %", "=50 %", "=70 %", "=85 %" } },
+    { "grille_pris", 0, 3, 6, { "=0 %", "=15 %", "=30 %", "=50 %", "=70 %", "=85 %" } },
     { "messages",  1, 1, OUI_NON },
     { "recus",     1, 1, OUI_NON },
     { "envoyes",   1, 1, OUI_NON },
@@ -35,7 +36,7 @@ static const Reglage g_table[NB_REGLAGES] = {
     { "lieu",      2, 1, OUI_NON },
     { "icones",    2, 1, OUI_NON },
     { "duree",     2, 2, 5, { "=3 s", "=5 s", "=7 s", "=10 s", "=15 s" } },
-    { "taille",    2, 1, 4, { "=80 %", "=100 %", "=125 %", "=150 %" } },
+    { "taille",    2, 3, 6, { "=50 %", "=65 %", "=80 %", "=100 %", "=125 %", "=150 %" } },
     { "coin",      2, 0, 4, { "haut_gauche", "haut_droite", "bas_gauche", "bas_droite" } },
     { "nombre",    2, 1, 3, { "=3", "=5", "=8" } },
     { "fond",      2, 2, 4, { "aucun", "leger", "normal", "fonce" } },
@@ -47,7 +48,7 @@ static const Reglage g_table[NB_REGLAGES] = {
 static const BYTE g_touches_ouvrir[5] = { VK_F1, VK_F2, VK_F3, VK_F4, VK_F6 };
 static const WORD g_boutons_ouvrir[3] = { 0x0310, 0x0030, 0 };
 static const DWORD g_durees[5] = { 3000, 5000, 7000, 10000, 15000 };
-static const float g_tailles[4] = { 0.8f, 1.0f, 1.25f, 1.5f };
+static const float g_tailles[6] = { 0.5f, 0.65f, 0.8f, 1.0f, 1.25f, 1.5f };
 static const int g_nombres[3] = { 3, 5, 8 };
 static const float g_tailles_grille[4] = { 0.75f, 1.0f, 1.25f, 1.5f }, g_opacites[6] = { 1.0f, 0.85f, 0.70f, 0.50f, 0.30f, 0.15f };
 static const BYTE g_fonds[4] = { 0, 0x60, 0xB4, 0xE8 };
@@ -77,7 +78,7 @@ static const TexteMenu g_francais[] = {
     { "r_touche_t", "Touche T : cacher ou montrer" }, { "d_touche_t", "Carte ouverte : les points. Pendant la partie : la grille et le plan de la pièce." },
     { "sec_carte", "Sur la carte du jeu" }, { "sec_jeu", "Pendant la partie" },
     { "r_grille", "Objets récupérés ou non" }, { "d_grille", "Une grille d'icônes : en couleur, déjà récupéré ; sombre, pas encore. Elle ne dit pas où ils sont." },
-    { "r_grille_quoi", "Contenu de la grille" }, { "d_grille_quoi", "Un nombre : exemplaires récupérés sur le total." },
+    { "r_grille_quoi", "Contenu de la grille" }, { "d_grille_quoi", "En bas : exemplaires récupérés sur le total. En haut, « ×3 » : portes que la clé peut encore ouvrir." },
     { "cles_seules", "Clés et énigmes" }, { "cles_armes", "Clés, énigmes, armes" },
     { "r_plan", "Plan de la pièce" }, { "d_plan", "La pièce où tu es, en petit, avec toi (rouge) et les objets qui restent, montrés comme sur la carte." },
     { "r_grille_cote", "Position de la grille" }, { "d_grille_cote", "« Placement libre » : l'endroit choisi avec « Placer où tu veux »." },
@@ -91,7 +92,8 @@ static const TexteMenu g_francais[] = {
     { "place_manette", "Croix ou stick gauche : déplacer   ·   LB / RB : grille ou plan   ·   A : verrouiller   ·   B : annuler" },
     { "r_grille_taille", "Taille" }, { "d_grille_taille", "Réduite toute seule si elle ne tient pas dans l'écran." },
     { "r_grille_fond", "Transparence du fond" }, { "d_grille_fond", "Le cadre sombre derrière la grille et le plan de la pièce." },
-    { "r_grille_icones", "Transparence des icônes" }, { "d_grille_icones", "Icônes, nombres et plan de la pièce : pour voir ce que tu vises ou ramasses derrière." },
+    { "r_grille_icones", "Transparence des icônes" }, { "d_grille_icones", "Objets pas encore ramassés et plan de la pièce : pour voir ce que tu vises ou ramasses derrière." },
+    { "r_grille_pris", "Transparence des objets ramassés" }, { "d_grille_pris", "Les objets déjà ramassés dans la grille : leur case, leur icône et leurs nombres." },
     { "r_messages", "Afficher les messages" }, { "d_messages", "Surtout pour Archipelago : objets, joueurs, DeathLink, connexion." },
     { "r_recus", "Objets reçus" }, { "d_recus", "Un autre joueur t'envoie un objet." },
     { "r_envoyes", "Objets envoyés" }, { "d_envoyes", "Tu ramasses l'objet d'un autre joueur." },
@@ -178,6 +180,11 @@ void interface_demarrer(const char *dossier, int nom_piece)
     FILE *f;
     int i;
     _snprintf(g_ini_interface, MAX_PATH, "%srandomizer_interface.ini", dossier);
+    if (!GetPrivateProfileIntA("Interface", "taille_v2", 0, g_ini_interface)) {     /* 50 et 65 % ajoutés devant (Nico, 27/12/2026) */
+        int v = GetPrivateProfileIntA("Interface", "taille", -1, g_ini_interface);
+        if (v >= 0 && v < 4) ecrire_reglage("taille", v + 2);
+        ecrire_reglage("taille_v2", 1);
+    }
     for (i = 0; i < NB_REGLAGES; i++) {
         int v = GetPrivateProfileIntA("Interface", g_table[i].cle, i == R_PIECE ? nom_piece : g_table[i].defaut, g_ini_interface);
         g_reglages[i] = v < 0 || v >= g_table[i].nb ? g_table[i].defaut : v;
@@ -249,6 +256,8 @@ static int menu_vivant(void) { return g_interface && g_derniere_image && (int)(G
 int interface_ouverte(void) { return g_menu_ouvert && menu_vivant(); }
 int interface_clavier_bloque(void) { return (g_menu_ouvert || g_clavier_attend) && menu_vivant(); }
 
+static WORD g_retenu[4];                        /* Back ou Start en attente (interface_boutons) */
+
 int interface_manette(DWORD n, WORD b, SHORT x, SHORT y, int gachettes)
 {
     static WORD avant[4];
@@ -258,6 +267,7 @@ int interface_manette(DWORD n, WORD b, SHORT x, SHORT y, int gachettes)
     if (!menu_vivant()) { avant[n] = b; g_manette_lue[n] = 0; return 0; }
     if (voulu && (b & voulu) == voulu && (avant[n] & voulu) != voulu) {
         g_manette_attend[n] = 1;
+        g_retenu[n] = 0;                        /* raccourci fait : ne rien rendre au jeu */
         g_menu_par_manette = 1;
         InterlockedExchange(&g_menu_bascule, 1);
     }
@@ -283,6 +293,35 @@ int interface_manette(DWORD n, WORD b, SHORT x, SHORT y, int gachettes)
         g_manette_attend[n] = 0;
     }
     return 0;
+}
+
+/* Raccourci Back + Start (Nefer, 27/12/2026) : Back seul ouvre ou ferme déjà un écran du jeu, avant que Start arrive. Quand ce
+ * raccourci est choisi, Back ou Start seul attend 150 ms ; relâché avant, il est rendu au jeu un court instant. */
+#define M_ATTENTE 150
+WORD interface_boutons(DWORD n, WORD b)
+{
+    static WORD rendu[4];
+    static DWORD depuis[4], fin[4];
+    static BYTE libre[4];
+    DWORD t = GetTickCount();
+    WORD seul = b & 0x0030;
+    if (n > 3) return b;
+    if (g_boutons_ouvrir[g_reglages[R_MANETTE]] != 0x0030 || !menu_vivant() || g_menu_ouvert) {
+        g_retenu[n] = rendu[n] = 0;
+        libre[n] = 0;
+        return b;
+    }
+    if (seul) {
+        if (!g_retenu[n]) { g_retenu[n] = seul; depuis[n] = t; libre[n] = 0; }
+        if (!libre[n] && t - depuis[n] < M_ATTENTE) return b & ~0x0030;
+        libre[n] = 1;
+        return b;
+    }
+    if (g_retenu[n] && !libre[n]) { rendu[n] = g_retenu[n]; fin[n] = t + 80; }
+    g_retenu[n] = 0;
+    if (rendu[n] && (int)(fin[n] - t) > 0) return b | rendu[n];
+    rendu[n] = 0;
+    return b;
 }
 
 static LONG touches_clavier(void)
@@ -520,6 +559,7 @@ static int ligne_grise(int i)
     if (i == R_GRILLE || i == R_PLAN || i == R_TOUCHE) return 0;
     if (i == R_GRILLE_QUOI) return !g_reglages[R_GRILLE];
     if (i == R_PLAN_COTE) return !g_reglages[R_PLAN];
+    if (i == R_GRILLE_PRIS) return !g_reglages[R_GRILLE];
     if (i >= R_GRILLE_COTE && i <= R_GRILLE_ICONES) return !g_reglages[R_GRILLE] && !g_reglages[R_PLAN];
     if (g_table[i].page == 0 && i != R_TRACKER)
         return g_reglages[R_TRACKER] == T_CACHE || ((i == R_LISTE || i == R_COTE) && g_reglages[R_TRACKER] != T_ICONES);
@@ -529,7 +569,7 @@ static int ligne_grise(int i)
 }
 
 /* Page du tracker : deux parties, chacune avec son titre, et la légende entre les deux. */
-#define PAS_TRACKER 27.0f
+#define PAS_TRACKER 25.0f
 static float place_ligne(int i) { return g_menu_page ? i * 32.0f : i <= R_TOUCHE ? 24 + i * PAS_TRACKER : 24 + 5 * PAS_TRACKER + 30 + 26 + (i - R_GRILLE) * PAS_TRACKER; }
 
 /* Mode placement : cadre jaune autour de ce qui bouge (gris : l'autre), consigne du côté où il n'est pas, pointeur si Windows n'en montre pas. */

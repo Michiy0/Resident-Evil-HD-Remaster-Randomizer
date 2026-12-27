@@ -195,6 +195,9 @@ The app has a **native Linux** version (no Proton needed for it); the game itsel
    automatically when it is found): the line becomes `WINEDLLOVERRIDES="xinput1_4=n,b;dinput8=n,b" %command%`.
 4. **Generate seed**, then start the game.
 
+Optional: run `sh install.sh` in the extracted folder to add the app to your applications menu (no `sudo` needed;
+`uninstall.sh` removes it).
+
 To use the app in **Game Mode**, click **Add to Steam** at the bottom of the app (Steam closed): it is added
 as a non-Steam game with its own artwork and its own controls (buttons drive the app, right trackpad =
 mouse, left trackpad = scroll). The **Quit** button, at the top right, closes it cleanly.

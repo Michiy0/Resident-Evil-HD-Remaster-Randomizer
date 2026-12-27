@@ -191,6 +191,7 @@ CONDITIONS_EMPLACEMENT = {
     # s'ouvre que de l'autre côté ; son objet (munitions de Magnum, 25) se prend en revenant de la réserve (410), donc après la
     # salle de contrôle. L'autre objet (herbe, 34) est du côté de l'entrée : libre.
     ("40d", 25): (110,),
+    ("307", 34): (61,),                 # herbe derrière le mur à tourner (manivelle hexagonale ; Nico, 27/12/2026)
     ("412", 30): (110,),                # clé de la galerie : bassin du requin (prudence : salle de contrôle)
     # Crypte (enregistrée comme le cimetière, 10B ; joueur, 18 et 25/11/2026) : ouverte avec la pointe de la flèche
     # dorée (flèche 21 examinée) ; le Grimoire y est posé dès la première visite ; les 4 masques libèrent un boss qui

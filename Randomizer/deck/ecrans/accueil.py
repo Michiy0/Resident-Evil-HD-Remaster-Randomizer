@@ -3,6 +3,7 @@ dossier, installer la DLL, créer une seed ou lancer le jeu), puis les autres ac
 from pathlib import Path
 
 from appli import systeme
+from appli.version import MISES_A_JOUR
 
 from .. import TEST, VERSION, VERSION_AFFICHEE
 from ..elements import Action, Heros, Section, Selecteur, Tuiles
@@ -48,12 +49,13 @@ class Accueil(Page):
             Action(lambda: t("deck_choisir_dossier"), self.choisir_dossier,
                    valeur=lambda: Path(e().dossier).name if e().trouve else "", note=lambda: e().dossier or None),
             Action(lambda: t("deck_chercher_jeu"), self.chercher),
-            Section(lambda: t("deck_maj_section")),
+            Section(lambda: t("deck_maj_section"), si=lambda: MISES_A_JOUR),
             Action(lambda: t("maj_verifier"), lambda: self.chercher_maj(True), valeur=self._maj_valeur,
-                   actif=lambda: self.maj_etat not in ("cherche", "charge"), note=self._maj_note),
+                   actif=lambda: self.maj_etat not in ("cherche", "charge"), note=self._maj_note,
+                   si=lambda: MISES_A_JOUR),
             Selecteur(lambda: t("deck_maj_canal"), lambda: [(False, t("deck_maj_stables")), (True, t("deck_maj_tests"))],
                       self._canal, self._changer_canal,
-                      note=lambda: t("info_versions_test") if self._canal() else None),
+                      note=lambda: t("info_versions_test") if self._canal() else None, si=lambda: MISES_A_JOUR),
         ]
 
     # ------------------------------------------------------------------ état
@@ -109,7 +111,7 @@ class Accueil(Page):
 
     def montrer(self):
         self.appli.rafraichir_etat()
-        if not self.maj_cherchee:                      # une fois, au démarrage
+        if MISES_A_JOUR and not self.maj_cherchee:                      # une fois, au démarrage
             self.maj_cherchee = True
             self.chercher_maj()
 

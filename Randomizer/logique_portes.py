@@ -27,8 +27,8 @@ COTES = {
     # bassin du jardin, vidé puis rempli : passage qui se referme, jamais compté
     ("301", "302"): (False, False), ("302", "301"): (False, False),
     ("302", "307"): ((60, "vu_301"), _PAREIL),                 # cascade à arrêter
-    ("305", "500"): ((51, 52), _PAREIL),
-    ("307", "30B"): ((61,), _PAREIL), ("30B", "307"): ((61,), _PAREIL),
+    # médaillons : posés en haut de la fontaine, donc d'abord y être venu par là (Nefer, 27/12/2026 : bloqué en bas)
+    ("305", "500"): ((51, 52, "vu_305"), _PAREIL),
     ("309", "316"): ((122, 123, "vu_309"), _PAREIL), ("316", "309"): ((122, 123, "vu_309"), _PAREIL),
     ("30C", "30D"): (("coupe_toile",), _PAREIL),               # toile : couteau ou lance-flammes (Jojo, 23/12/2026)
     ("30D", "30F"): ((12,), None),                             # Chris seulement (voir _cote)
@@ -54,26 +54,34 @@ def regler_digicode(ouvert):
     digicode_ouvert = bool(ouvert)
 
 
-# Pièces coupées en deux : (pièce, pièces d'à côté) -> nom du second côté ; de ce côté, on ouvre la porte du milieu pour
-# toujours
-COUPEES = {"103": ("103b", {"10E", "10D", "10C", "101"}), "40D": ("40db", {"410"})}
+# Pièces coupées : pièce -> [(nom de l'autre côté, pièces d'à côté dans le jeu d'origine)] ; de ce côté-là, on ouvre le passage
+# du milieu pour toujours.
+# Rochers (Nefer, seed 389411, 27/12/2026) : 30B ne s'ouvre qu'en venant de 307, 30F qu'en venant de 30D. Côté 40E de 40D :
+# l'eau vidée, on ne rejoint plus l'échelle (406) ; ce côté n'est jamais relié aux autres.
+# Murs à tourner (Nico, seed 130782, 27/12/2026) : la manivelle hexagonale (61) ne se pose que d'un côté, celui de 302 et 308
+# dans 307, celui de 30D dans 30F (zones d'action et collisions du jeu).
+COUPEES = {"103": [("103b", {"10E", "10D", "10C", "101"})], "40D": [("40db", {"410"}), ("40dc", {"40E"})],
+           "30B": [("30bb", {"307"})], "30F": [("30fb", {"30D"})], "307": [("307b", {"302", "308"})]}
+S_OUVRE = ("103b", "40db", "30bb", "30fb", "307b")
+MUR_A_TOURNER = {n: (61,) for n in ("30fb", "307b")}         # ce qu'il faut pour ouvrir le passage du milieu
+MOITIES = {n: p.lower() for p, cotes in COUPEES.items() for n, _ in cotes}
 DONS_EN_PLUS = [("411", "eau_videe", ()), (None, "codes_mo", (93, 94, 95, "vu_507", "vu_50a", "vu_510"))] + [
     (None, "coupe_toile", (x,)) for x in (12,) + logique_cles.IDS_COUTEAUX] + [
-    (p, f"vu_{p}", ()) for p in ("301", "302", "309", "404", "50f", "507", "50a", "510", "103b", "40db")]
+    (p, f"vu_{p}", ()) for p in ("301", "302", "305", "309", "404", "50f", "507", "50a", "510", "40dc") + S_OUVRE]
 # Liens de la logique qui ne sont pas des portes mélangées
 LIENS_FIXES = [("206", "207", None), ("50d", "303", None), ("10b", "crypte", None), ("crypte", "10b", None),
-               ("507", "chirurgien", None), ("chirurgien", "507", None), ("107", "11c", (62,)), ("11c", "107", None),
-               ("103b", "103", None), ("103", "103b", ("vu_103b",)), ("40db", "40d", None),
-               ("40d", "40db", ("vu_40db",))] + [(p, "malle", None) for p in logique_cles.PIECES_MALLE]
-# Pièces d'où l'on doit pouvoir revenir au départ sans rien : sérum (100), chute de la petite bibliothèque (207)
-RETOUR_LIBRE = {"100", "207"}
+               ("507", "chirurgien", None), ("chirurgien", "507", None), ("107", "11c", (62,)), ("11c", "107", None)] + [
+    x for n in S_OUVRE for x in ((n, MOITIES[n], MUR_A_TOURNER.get(n)),
+                                   (MOITIES[n], n, (f"vu_{n}",) + MUR_A_TOURNER.get(n, ())))] + [
+    (p, "malle", None) for p in logique_cles.PIECES_MALLE]
+# Pièces d'où l'on doit pouvoir revenir au départ sans rien : sérum (100), chute de la petite bibliothèque (207),
+# côté 40E de 40D (on y passe avant de vider l'eau, plus après)
+RETOUR_LIBRE = {"100", "207", "40dc"}
 FUITE_MAX = 8                         # pièces à traverser, au plus, du labo principal à l'ascenseur de l'héliport
 
 
 def _noeud(piece, vers):
-    if piece in COUPEES and vers in COUPEES[piece][1]:
-        return COUPEES[piece][0]
-    return piece.lower()
+    return next((n for n, voisines in COUPEES.get(piece, ()) if vers in voisines), piece.lower())
 
 
 def _cote(c, personnage):
@@ -138,8 +146,7 @@ def liens(paires, serrures=None, personnage="Chris", bassin=False):
 # --------------------------------------------------------------------- recherche de chemin (Ma seed ; Jojo, 25/12/2026)
 _Porte = namedtuple("_Porte", "piece vers")
 HORS_CHEMIN = {"malle", "crypte", "chirurgien"}
-MOITIES = {n: p.lower() for p, (n, _) in COUPEES.items()}
-VERROUS = {f"vu_{n}" for n in MOITIES}                            # porte du milieu : ne s'ouvre que de l'autre côté
+VERROUS = {f"vu_{n}" for n in S_OUVRE}                            # porte du milieu : ne s'ouvre que de l'autre côté
 
 
 def liens_de_seed(portes, personnage="Chris"):
@@ -293,8 +300,7 @@ PART_GARDEE = 0.25                    # part des emplacements possibles gardée 
 
 def pieces_ouvertes(liste, depart):
     """Vraies pièces où l'on va sans rien trouver (une pièce coupée en deux compte une fois ; ni la malle, ni la crypte)."""
-    moities = {n: p.lower() for p, (n, _) in COUPEES.items()}
-    return {moities.get(p, p) for p in _distances(_voisins(liste), depart)} - {"malle", "crypte", "chirurgien"}
+    return {MOITIES.get(p, p) for p in _distances(_voisins(liste), depart)} - {"malle", "crypte", "chirurgien"}
 
 
 def sans_serrures(liste):
@@ -477,10 +483,15 @@ def installer(paires, serrures, depart, personnage="Chris", niveau="normal"):
     lc.ARETES = aretes(paires, serrures, personnage)
     lc.DEPART = depart
     lc.DONS = [d for d in lc.DONS_JEU if d[1] != "terminal_mo"] + DONS_EN_PLUS + [(None, "capsule_pleine", (31,))]
-    lc.EMPLACEMENTS_COTES = {("40d", 25): "40db"}
+    lc.EMPLACEMENTS_COTES = {("40d", 25): "40db", ("307", 68): "307b", ("307", 36): "307b"}
+    lc.CONDITIONS.pop(("307", 34), None)       # du côté de 30B, devant la porte
+    lc.CONDITIONS[("306", 123)] = (61,)        # derrière la statue, tournée avec la manivelle hexagonale
     lc.CONDITIONS.pop(("40d", 25), None)
     lc.CONDITIONS.pop(("30b", 12), None)       # on ressort toujours par la porte de la toile (voir defauts)
     lc.CONDITIONS[("412", 30)] = EAU
+    # de quel côté du rocher ou de l'eau sont ces objets ? Pas vérifié en jeu : comptés une fois les deux côtés atteints
+    for place, cote in ((("30b", 18), "30bb"), (("30b", 12), "30bb"), (("30f", 101), "30fb"), (("40d", 34), "40dc")):
+        lc.CONDITIONS[place] = lc.CONDITIONS.get(place, ()) + (f"vu_{cote}",) + MUR_A_TOURNER.get(cote, ())
     if niveau in NIVEAUX:
         lc.PREFERER = preference(niveau)
 

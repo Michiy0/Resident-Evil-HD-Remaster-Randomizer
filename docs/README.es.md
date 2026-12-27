@@ -191,6 +191,8 @@ La aplicación tiene una **versión Linux nativa** (sin Proton); el juego sigue 
    Si usas **BhdTool** (u otro mod en `dinput8.dll`), marca *Cargar también dinput8.dll*.
 4. **Generar la seed** e iniciar el juego.
 
+Opcional: ejecuta `sh install.sh` en la carpeta extraída para añadir la aplicación al menú de aplicaciones (sin `sudo`; `uninstall.sh` la quita).
+
 Para usar la aplicación en el **modo juego**, haz clic en **Añadir a Steam** abajo en la aplicación (con Steam
 cerrado): se añade como juego ajeno a Steam, con sus propias imágenes y sus propios controles (los botones
 manejan la aplicación, trackpad derecho = ratón, trackpad izquierdo = desplazamiento). El botón **Salir**, arriba

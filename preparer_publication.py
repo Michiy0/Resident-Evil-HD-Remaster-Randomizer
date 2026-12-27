@@ -10,8 +10,11 @@ seeds générées ne peuvent pas partir par erreur. Le tableur publié n'a pas l
 L'exe du zip est construit à partir de ces fichiers publiés (donc avec le tableur publié).
 
     python preparer_publication.py
+    python preparer_publication.py --nexus     archives « …-nexus… » sans aucune mise à jour automatique (Nexus Mods la
+                                               refuse) ; ne touche pas à publication/depot
 """
 import io
+import re
 import shutil
 import subprocess
 import sys
@@ -19,6 +22,7 @@ import tarfile
 import tempfile
 import time
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "Randomizer"))
@@ -152,6 +156,8 @@ FICHIERS = {
     "Randomizer/creer_icone.py": "Randomizer/creer_icone.py",
     "Randomizer/construire_exe.bat": "Randomizer/construire_exe.bat",
     "Randomizer/construire_linux.sh": "Randomizer/construire_linux.sh",
+    "Randomizer/linux/install.sh": "Randomizer/linux/install.sh",
+    "Randomizer/linux/uninstall.sh": "Randomizer/linux/uninstall.sh",
     # appli Steam Deck (0.9.11, 17/12/2026) : pygame, manette, plein écran ; même cœur que l'appli ordinateur
     "Randomizer/lancer_deck.py": "Randomizer/lancer_deck.py",
     "Randomizer/construire_deck_linux.sh": "Randomizer/construire_deck_linux.sh",
@@ -319,38 +325,82 @@ def main():
     nettoyer_tableur(DEPOT / "donnees_randomizer_RE1.xlsx")
     print(f"Dépôt prêt : {DEPOT} ({len(FICHIERS)} fichiers)")
 
-    exe = construire_exe(DEPOT)
-    archive = SORTIE / f"ResidentEvilHDRemasterRandomizer-v{VERSION}-windows.zip"
+    archiver(DEPOT)
+
+
+def sans_mise_a_jour(depot):
+    """Version pour Nexus Mods : réglage coupé et module de mise à jour retiré, l'appli ne peut rien télécharger."""
+    version = depot / "Randomizer" / "appli" / "version.py"
+    texte = version.read_bytes()
+    if texte.count(b"MISES_A_JOUR = True") != 1:
+        sys.exit("Réglage MISES_A_JOUR introuvable dans appli/version.py")
+    version.write_bytes(texte.replace(b"MISES_A_JOUR = True", b"MISES_A_JOUR = False"))
+    (depot / "Randomizer" / "mise_a_jour.py").unlink()
+    # les lisez-moi des archives ne promettent pas de mise à jour automatique
+    for fichier in (*(depot / "docs").glob("LISEZ-MOI_*.txt"), *(depot / "docs").glob("README_*.txt")):
+        titre, texte = (("MISES À JOUR", "Les nouvelles versions sont à télécharger sur la page Nexus Mods du projet.")
+                        if fichier.name.startswith("LISEZ") else
+                        ("UPDATES", "Download new versions from the project's Nexus Mods page."))
+        contenu, n = re.subn(rf"^{titre}\n.*?\n\n", lambda _: f"{titre}\n{texte}\n\n",
+                             fichier.read_text(encoding="utf-8"), flags=re.M | re.S)
+        if n != 1:
+            sys.exit(f"Partie « {titre} » introuvable dans {fichier.name}")
+        fichier.write_text(contenu, encoding="utf-8", newline="\n")
+
+
+def main_nexus():
+    verifier_liste()
+    with tempfile.TemporaryDirectory(prefix="rehdr_nexus_") as tmp:
+        depot = Path(tmp) / "depot"
+        for src, dst in FICHIERS.items():
+            (depot / dst).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ICI / src, depot / dst)
+        nettoyer_tableur(depot / "donnees_randomizer_RE1.xlsx")
+        sans_mise_a_jour(depot)
+        archiver(depot, "-nexus")
+
+
+def archiver(depot, marque=""):
+    """Construit les programmes et les range dans leurs archives (marque : « -nexus » à la fin du nom : la
+    mise à jour automatique de l'appli normale ne prend jamais ces archives-là). Windows et Linux en même temps."""
+    with ThreadPoolExecutor(2) as ex:
+        linux = ex.submit(construire_linux, depot)
+        exe = construire_exe(depot)
+        binaire = linux.result()
+    archive = SORTIE / f"ResidentEvilHDRemasterRandomizer-v{VERSION}-windows{marque}.zip"
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
         z.write(exe, "Resident Evil HD Remaster Randomizer.exe")
-        z.write(ICI / "docs" / "LISEZ-MOI_windows.txt", "LISEZ-MOI.txt")
-        z.write(ICI / "docs" / "README_windows.txt", "README.txt")
+        z.write(depot / "docs" / "LISEZ-MOI_windows.txt", "LISEZ-MOI.txt")
+        z.write(depot / "docs" / "README_windows.txt", "README.txt")
     exe.unlink()
     print(f"Archive prête : {archive} ({archive.stat().st_size // 1024} Ko)")
 
-    binaire = construire_linux(DEPOT)
     if binaire:
-        archive_linux = SORTIE / f"ResidentEvilHDRemasterRandomizer-v{VERSION}-linux.tar.gz"
+        archive_linux = SORTIE / f"ResidentEvilHDRemasterRandomizer-v{VERSION}-linux{marque}.tar.gz"
         with tarfile.open(archive_linux, "w:gz") as tar:          # tar.gz : garde le droit d'exécution
             ajouter_tar(tar, "ResidentEvilHDRemasterRandomizer/Resident Evil HD Remaster Randomizer", binaire.read_bytes(), 0o755)
-            ajouter_tar(tar, "ResidentEvilHDRemasterRandomizer/LISEZ-MOI.txt", (ICI / "docs" / "LISEZ-MOI_linux.txt").read_bytes(), 0o644)
-            ajouter_tar(tar, "ResidentEvilHDRemasterRandomizer/README.txt", (ICI / "docs" / "README_linux.txt").read_bytes(), 0o644)
+            ajouter_tar(tar, "ResidentEvilHDRemasterRandomizer/LISEZ-MOI.txt", (depot / "docs" / "LISEZ-MOI_linux.txt").read_bytes(), 0o644)
+            ajouter_tar(tar, "ResidentEvilHDRemasterRandomizer/README.txt", (depot / "docs" / "README_linux.txt").read_bytes(), 0o644)
+            # installation facultative dans le menu des applications (demande de ViliHun609, GitHub)
+            for nom in ("install.sh", "uninstall.sh"):
+                ajouter_tar(tar, f"ResidentEvilHDRemasterRandomizer/{nom}", (depot / "Randomizer" / "linux" / nom).read_bytes(), 0o755)
+            ajouter_tar(tar, "ResidentEvilHDRemasterRandomizer/icon.png", (depot / "Randomizer" / "icone.png").read_bytes(), 0o644)
         binaire.unlink()
         print(f"Archive Linux prête : {archive_linux} ({archive_linux.stat().st_size // 1024} Ko)")
         # appli Steam Deck (0.9.11) : archive à part (nom sans « -linux.tar.gz » : la mise à jour automatique de
         # l'appli Linux ne la prend pas pour elle)
         deck = SORTIE / "Resident Evil HD Remaster Randomizer Deck"
-        archive_deck = SORTIE / f"ResidentEvilHDRemasterRandomizer-v{VERSION}-steamdeck.tar.gz"
+        archive_deck = SORTIE / f"ResidentEvilHDRemasterRandomizer-v{VERSION}-steamdeck{marque}.tar.gz"
         with tarfile.open(archive_deck, "w:gz") as tar:
             ajouter_tar(tar, "ResidentEvilHDRemasterRandomizerDeck/Resident Evil HD Remaster Randomizer Deck",
                         deck.read_bytes(), 0o755)
             ajouter_tar(tar, "ResidentEvilHDRemasterRandomizerDeck/LISEZ-MOI.txt",
-                        (ICI / "docs" / "LISEZ-MOI_deck.txt").read_bytes(), 0o644)
+                        (depot / "docs" / "LISEZ-MOI_deck.txt").read_bytes(), 0o644)
             ajouter_tar(tar, "ResidentEvilHDRemasterRandomizerDeck/README.txt",
-                        (ICI / "docs" / "README_deck.txt").read_bytes(), 0o644)
+                        (depot / "docs" / "README_deck.txt").read_bytes(), 0o644)
         deck.unlink()
         print(f"Archive Steam Deck prête : {archive_deck} ({archive_deck.stat().st_size // 1024} Ko)")
 
 
 if __name__ == "__main__":
-    main()
+    main_nexus() if "--nexus" in sys.argv else main()

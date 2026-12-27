@@ -141,11 +141,16 @@ PAGES_PLANS = {"st01_10": (0, 0, 1024, 1024), "st02_10": (1024, 0, 1024, 1024), 
 
 
 def fabriquer_plans(dossier_jeu):
-    """Fabrique randomizer_plans.dds dans le dossier du jeu. Lève ValueError si une page manque ou a un autre format."""
+    """Fabrique randomizer_plans.dds dans le dossier du jeu. Une page absente ou d'un autre format (jeu modifié) reste vide :
+    seules ses pièces n'ont pas de plan. Lève ValueError si aucune page ne va."""
     rangee = LARGEUR_PLANS // 4 * 16                     # octets d'une rangée de blocs 4 x 4
     planche, vues = bytearray(rangee * (HAUTEUR_PLANS // 4)), set()
     for stade in range(1, 6):
-        for nom, donnees in modeles_sol.lire_arc(os.path.join(dossier_jeu, ARCHIVE_PLANS.format(stade))):
+        try:
+            pages = list(modeles_sol.lire_arc(os.path.join(dossier_jeu, ARCHIVE_PLANS.format(stade))))
+        except Exception:                                # archive absente ou illisible
+            continue
+        for nom, donnees in pages:
             page = nom.replace("\\", "/").rsplit("/", 1)[-1][:7]
             if page not in PAGES_PLANS or donnees[:4] != b"TEX\0":
                 continue
@@ -153,13 +158,13 @@ def fabriquer_plans(dossier_jeu):
             d2, d3 = struct.unpack_from("<II", donnees, 8)
             if ((d2 >> 6) & 0x1FFF, (d2 >> 19) & 0x1FFF, d2 & 0x3F, (d3 >> 8) & 0xFF) != (largeur, hauteur, 1, 0x2B) \
                     or len(donnees) != 20 + largeur * hauteur:
-                raise ValueError(f"page de carte d'un autre format : {page}")
+                continue
             pas = largeur // 4 * 16
             for r in range(hauteur // 4):
                 i = (y // 4 + r) * rangee + x // 4 * 16
                 planche[i:i + pas] = donnees[20 + r * pas:20 + (r + 1) * pas]
             vues.add(page)
-    if vues != set(PAGES_PLANS):
+    if not vues:
         raise ValueError("pages de carte absentes")
     blocs = len(planche) // 16
     for k in range(8, 16):                               # couleur de chaque bloc : blanc
