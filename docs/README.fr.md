@@ -169,7 +169,7 @@ Tout est sur la page **[Releases](https://github.com/Michiy0/Resident-Evil-HD-Re
 |---|---|---|
 | **Windows** | `ResidentEvilHDRemasterRandomizer-v…-windows.zip` | `ResidentEvilHDRemasterRandomizer-v…-windows-simple.zip` |
 | **Linux** | `ResidentEvilHDRemasterRandomizer-v…-linux.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-linux-simple.tar.gz` |
-| **Steam Deck** (alpha) | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` | une seule version |
+| **Steam Deck** (alpha) | — | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` |
 
 ⚠️ L'appli Steam Deck est en **ALPHA** : ses nouveautés n'ont pas encore été testées sur une vraie Steam Deck.
 

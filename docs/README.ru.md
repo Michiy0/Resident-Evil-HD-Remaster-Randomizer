@@ -164,7 +164,7 @@
 |---|---|---|
 | **Windows** | `ResidentEvilHDRemasterRandomizer-v…-windows.zip` | `ResidentEvilHDRemasterRandomizer-v…-windows-simple.zip` |
 | **Linux** | `ResidentEvilHDRemasterRandomizer-v…-linux.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-linux-simple.tar.gz` |
-| **Steam Deck** (альфа) | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` | только одна версия |
+| **Steam Deck** (альфа) | — | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` |
 
 ⚠️ Приложение для Steam Deck — **АЛЬФА**: его новые функции ещё не проверены на настоящем Steam Deck.
 

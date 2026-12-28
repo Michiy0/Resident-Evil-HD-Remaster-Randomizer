@@ -145,7 +145,7 @@ Steam Deck 上玩同一局游戏，比较用时或打法。
 |---|---|---|
 | **Windows** | `ResidentEvilHDRemasterRandomizer-v…-windows.zip` | `ResidentEvilHDRemasterRandomizer-v…-windows-simple.zip` |
 | **Linux** | `ResidentEvilHDRemasterRandomizer-v…-linux.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-linux-simple.tar.gz` |
-| **Steam Deck** (Alpha 版) | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` | 仅一个版本 |
+| **Steam Deck** (Alpha 版) | — | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` |
 
 ⚠️ Steam Deck 应用处于 **ALPHA 版**：其新功能尚未在真正的 Steam Deck 上测试。
 

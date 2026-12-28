@@ -159,7 +159,7 @@
 |---|---|---|
 | **Windows** | `ResidentEvilHDRemasterRandomizer-v…-windows.zip` | `ResidentEvilHDRemasterRandomizer-v…-windows-simple.zip` |
 | **Linux** | `ResidentEvilHDRemasterRandomizer-v…-linux.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-linux-simple.tar.gz` |
-| **Steam Deck** (アルファ版) | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` | 1 種類のみ |
+| **Steam Deck** (アルファ版) | — | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` |
 
 ⚠️ Steam Deck 用アプリは**アルファ版**です。新機能は実機の Steam Deck でまだテストされていません。
 
