@@ -35,10 +35,13 @@ ICI = Path(__file__).resolve().parent
 SORTIE = ICI / "publication"
 DEPOT = SORTIE / "depot"
 
+LEGAL = ("LICENSE", "NOTICE")          # licence et mention d'auteur, jointes à chaque archive
+
 # source (dans ce dossier)  ->  destination (dans le dépôt)
 FICHIERS = {
     "README.md": "README.md",
     "LICENSE": "LICENSE",
+    "NOTICE": "NOTICE",                                  # mention d'auteur à garder (GPLv3, article 7(b))
     ".gitignore": ".gitignore",
     # le README dans les autres langues (en et fr tirés de README.md par readmes_separes()) et les lisez-moi
     # mis dans les archives
@@ -302,7 +305,7 @@ def readmes_separes():
     (modifiée à la main)."""
     anglais = (ICI / "README.md").read_text(encoding="utf-8")
     anglais = anglais.replace("](docs/", "](").replace('src="images/', 'src="../images/')
-    anglais = anglais.replace("](LICENSE)", "](../LICENSE)").replace("](images/", "](../images/")
+    anglais = anglais.replace("](LICENSE)", "](../LICENSE)").replace("](NOTICE)", "](../NOTICE)").replace("](images/", "](../images/")
     (ICI / "docs").mkdir(exist_ok=True)
     (ICI / "docs" / "README.en.md").write_text(anglais, encoding="utf-8", newline="\n")
 
@@ -413,6 +416,8 @@ def archiver(depot, marque=""):
         z.write(exe, "Resident Evil HD Remaster Randomizer.exe")
         z.write(depot / "docs" / "LISEZ-MOI_windows.txt", "LISEZ-MOI.txt")
         z.write(depot / "docs" / "README_windows.txt", "README.txt")
+        for nom in LEGAL:
+            z.write(depot / nom, f"{nom}.txt")
     exe.unlink()
     print(f"Archive prête : {archive} ({archive.stat().st_size // 1024} Ko)")
 
@@ -422,6 +427,8 @@ def archiver(depot, marque=""):
             ajouter_tar(tar, "ResidentEvilHDRemasterRandomizer/Resident Evil HD Remaster Randomizer", binaire.read_bytes(), 0o755)
             ajouter_tar(tar, "ResidentEvilHDRemasterRandomizer/LISEZ-MOI.txt", (depot / "docs" / "LISEZ-MOI_linux.txt").read_bytes(), 0o644)
             ajouter_tar(tar, "ResidentEvilHDRemasterRandomizer/README.txt", (depot / "docs" / "README_linux.txt").read_bytes(), 0o644)
+            for nom in LEGAL:
+                ajouter_tar(tar, f"ResidentEvilHDRemasterRandomizer/{nom}", (depot / nom).read_bytes(), 0o644)
             # installation facultative dans le menu des applications (demande de ViliHun609, GitHub)
             for nom in ("install.sh", "uninstall.sh"):
                 ajouter_tar(tar, f"ResidentEvilHDRemasterRandomizer/{nom}", (depot / "Randomizer" / "linux" / nom).read_bytes(), 0o755)
@@ -441,6 +448,8 @@ def archiver(depot, marque=""):
                         (depot / "docs" / "LISEZ-MOI_deck.txt").read_bytes(), 0o644)
             ajouter_tar(tar, "ResidentEvilHDRemasterRandomizerDeck/README.txt",
                         (depot / "docs" / "README_deck.txt").read_bytes(), 0o644)
+            for nom in LEGAL:
+                ajouter_tar(tar, f"ResidentEvilHDRemasterRandomizerDeck/{nom}", (depot / nom).read_bytes(), 0o644)
         deck.unlink()
         print(f"Archive Steam Deck prête : {archive_deck} ({archive_deck.stat().st_size // 1024} Ko)")
 

@@ -325,3 +325,5 @@ Siehe die [englische Fassung](README.en.md#for-developers) (Funktionsweise, Inha
 ## Lizenz
 
 GPLv3 — siehe [LICENSE](../LICENSE).
+
+Du darfst dieses Projekt frei nutzen, ändern und teilen. Im Gegenzug muss jede Kopie oder geänderte Version die Autorenangabe (**Jojo / Michiyo** und Mitwirkende) und einen Link zu dieser Seite behalten: siehe [NOTICE](../NOTICE).

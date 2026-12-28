@@ -34,6 +34,7 @@ put() { cp -- "$1" "$2.new"; chmod "$3" "$2.new"; mv -f -- "$2.new" "$2"; }
 put "$HERE/$NAME" "$DEST/$NAME" 755
 put "$HERE/uninstall.sh" "$DEST/uninstall.sh" 755
 put "$HERE/icon.png" "$DEST/icon.png" 644
+for f in LICENSE NOTICE; do if [ -f "$HERE/$f" ]; then put "$HERE/$f" "$DEST/$f" 644; fi; done
 put "$HERE/icon.png" "$ICON" 644
 
 # Seeds and Archipelago files made with the portable app are next to it: bring them along, never overwrite.

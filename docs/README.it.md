@@ -322,3 +322,5 @@ Vedi la [versione inglese](README.en.md#for-developers) (funzionamento, contenut
 ## Licenza
 
 GPLv3 — vedi [LICENSE](../LICENSE).
+
+Puoi usare, modificare e condividere liberamente questo progetto. In cambio, ogni copia o versione modificata deve mantenere l'indicazione dell'autore (**Jojo / Michiyo** e collaboratori) e un link a questa pagina: vedi [NOTICE](../NOTICE).

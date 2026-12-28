@@ -26,7 +26,7 @@ VSVersionInfo(
         StringStruct('FileDescription', 'Resident Evil HD Remaster Randomizer'),
         StringStruct('FileVersion', '{version}'),
         StringStruct('InternalName', 'Resident Evil HD Remaster Randomizer'),
-        StringStruct('LegalCopyright', 'GPL-3.0 - fan project, not affiliated with Capcom'),
+        StringStruct('LegalCopyright', '(C) 2026 Jojo / Michiyo (Michiy0) and contributors - GPL-3.0 - fan project, not affiliated with Capcom'),
         StringStruct('OriginalFilename', 'Resident Evil HD Remaster Randomizer.exe'),
         StringStruct('ProductName', 'Resident Evil HD Remaster Randomizer'),
         StringStruct('ProductVersion', '{version}'),

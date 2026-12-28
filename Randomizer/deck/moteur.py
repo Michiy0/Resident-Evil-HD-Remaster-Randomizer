@@ -717,7 +717,7 @@ class Appli:
 
     def menu(self):
         """Menu Start : lancer le jeu, langue, quitter."""
-        self.dialogue(self.t("deck_menu"), f"{systeme.NOM_APPLI}  {VERSION_AFFICHEE}",
+        self.dialogue(self.t("deck_menu"), f"{systeme.NOM_APPLI}  {VERSION_AFFICHEE}\n{self.t('info_licence')}",
                       [(self.t("lancer_jeu"), self.lancer_jeu, "primaire"),
                        (lambda: f"{self.t('deck_langue')} : {i18n.LANGUES.get(self.langue, self.langue)}",
                         self.choisir_langue, "normal"),

@@ -426,3 +426,5 @@ The code, file names and command-line options are in French (the project's worki
 ## License
 
 GPLv3 — see [LICENSE](../LICENSE).
+
+You are free to use, modify and share this project. In return, any copy or modified version must keep the author attribution (**Jojo / Michiyo** and contributors) and a link to this page: see [NOTICE](../NOTICE).

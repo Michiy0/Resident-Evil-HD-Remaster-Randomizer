@@ -281,3 +281,5 @@ Steam Deck 上玩同一局游戏，比较用时或打法。
 ## 许可证
 
 GPLv3 — 见 [LICENSE](../LICENSE)。
+
+你可以自由使用、修改和分享本项目。但任何副本或修改版都必须保留作者署名（**Jojo / Michiyo** 及贡献者）和指向本页面的链接：见 [NOTICE](../NOTICE)。

@@ -447,3 +447,5 @@ preparer_publication.py       prépare le dépôt, le zip Windows, les archives 
 ## Licence
 
 GPLv3 — voir [LICENSE](../LICENSE).
+
+Tu peux utiliser, modifier et partager ce projet librement. En échange, toute copie ou version modifiée doit garder la mention d'auteur (**Jojo / Michiyo** et contributeurs) et un lien vers cette page : voir [NOTICE](../NOTICE).
