@@ -200,6 +200,10 @@ class Page:
     def titre_affiche(self):
         return self.appli.t(self.titre)
 
+    def titre_rail(self):
+        """Nom dans la barre de gauche, si le titre est trop long pour elle."""
+        return self.titre_affiche()
+
     def sous_titre(self):
         return None
 
@@ -444,7 +448,7 @@ class Dialogue(Page):
                 style.boite(surface, r, C.survol, 16)
             e.dessiner(surface, r, i == self.choix)
             if i == self.choix:
-                style.boite(surface, r, None, 16, C.accent if val(e.genre) != "primaire" else BLANC, 3)
+                style.boite(surface, r, None, 16, C.accent if val(getattr(e, "genre", "")) != "primaire" else BLANC, 3)
             y += 82
 
 
@@ -772,8 +776,8 @@ class Appli:
             choisi = i == self.onglet
             if p.icone:
                 style.icone(s, p.icone, (66, y + 36), 30, C.accent if choisi else C.doux)
-            nom = p.titre_affiche()
-            taille = 27 if style.largeur_texte(nom, 27, True) < RAIL - 130 else 23
+            nom = p.titre_rail()
+            taille = next((n for n in (27, 23, 22, 21) if style.largeur_texte(nom, n, True) <= RAIL - 130), 20)
             style.texte(s, nom, (106, y + 36), taille, BLANC if choisi else C.doux, True, "midleft")
         y = HAUTEUR - HAUT_BARRE - 70
         x = 34 + style.glyphe(s, "LB", (34 + 29, y), 40)

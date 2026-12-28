@@ -40,9 +40,34 @@ def nom_touche(code):
         return chr(code)
     if 0x60 <= code <= 0x69:
         return f"Num {code - 0x60}"
+    if 0x6A <= code <= 0x6F:
+        return "Num " + "*+,-./"[code - 0x6A]
     if 0x70 <= code <= 0x87:
         return f"F{code - 0x6F}"
+    if (0xBA <= code <= 0xC0 or 0xDB <= code <= 0xDF or code == 0xE2) and systeme.SOUS_WINDOWS:     # choisie en jeu
+        import ctypes
+        signe = ctypes.windll.user32.MapVirtualKeyW(code, 2) & 0xFFFF
+        if signe > 32:
+            return chr(signe)
     return next((n for c, n in SPECIALES.values() if c == code), f"0x{code:02X}")
+
+
+# touches qui servent dans le menu en jeu : refusées pour l'ouvrir (les mêmes que touche_permise dans menu_jeu.h)
+DU_MENU = (0x08, 0x09, 0x0D, 0x1B, 0x20, 0x21, 0x22, 0x25, 0x26, 0x27, 0x28)
+
+
+def touches_interface(dossier):
+    """Touches du menu en jeu et du tracker, choisies en jeu ou ici ; mêmes valeurs de départ que la DLL."""
+    def lire(cle, defaut, ou=systeme.INTERFACE):
+        try:
+            return int(systeme.lire_ini(dossier, cle, ou) or "", 0) if dossier else defaut
+        except ValueError:
+            return defaut
+    anciennes, n = (0x70, 0x71, 0x72, 0x73, 0x75), lire("ouvrir", 0)
+    malle = ("randomizer.ini", "Randomizer")
+    return {"touche_menu": lire("touche_menu", anciennes[n] if 0 <= n < 5 else 0x70),
+            "touche_tracker": lire("touche_tracker", lire("ToucheTracker", 0x54, malle)),
+            "malle": lire("ToucheMalle", 0x42, malle)}
 
 
 class Archipelago(Page):
@@ -502,18 +527,21 @@ class Archipelago(Page):
         self.etat_touches.configure(text=self.t("ap_touches_enregistrees"), fg=C["ok"])
 
     def capturer(self):
-        if self.capture is not None:
+        if self.capture is not None or getattr(self.app, "capture_touche", False):
             return
+        self.app.capture_touche = True
         self.b_touche.texte("…")
         self.etat_touches.configure(text=self.t("ap_touche_attente"), fg=C["ambre"])
 
         def touche(e):
             self.app.unbind_all("<KeyPress>")
-            self.capture = None
+            self.capture, self.app.capture_touche = None, False
             if e.keysym != "Escape":
                 code = vk(e.keysym)
                 if code is None:
                     self.etat_touches.configure(text=self.t("ap_touche_invalide"), fg=C["ambre"])
+                elif code in [v for k, v in touches_interface(self.app.dossier_jeu.get()).items() if k != "malle"]:
+                    self.etat_touches.configure(text=self.t("touche_prise"), fg=C["ambre"])
                 else:
                     self._ecrire_touche("ToucheMalle", code)
             self.afficher_touches()

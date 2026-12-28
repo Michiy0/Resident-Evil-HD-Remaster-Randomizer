@@ -39,7 +39,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
   par défaut).
 - **Projet communautaire** : chaque joueur peut aider à relever les ennemis du jeu, grâce à un mode relevé
   intégré, ou signaler un problème.
-- **Tracker et sons** ([version de test](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases) pour l'instant) : un tracker en jeu avec carte, grille des objets et
+- **Tracker et sons** : un tracker en jeu avec carte, grille des objets et
   menu de réglages, et les musiques et bruitages du jeu mélangés ou remplacés par les tiens.
 - **Archipelago (bêta)** : joue à Resident Evil HD Remaster dans une partie [Archipelago](https://archipelago.gg)
   multi-mondes, avec d'autres joueurs et d'autres jeux (voir [Archipelago](#archipelago-bêta)).
@@ -74,7 +74,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 </tr>
 </table>
 
-## État : version 0.9.14.1
+## État : version 0.9.15
 
 | Pris en charge | À venir |
 |---|---|
@@ -83,15 +83,15 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 | Options **clés aléatoires** et **objets d'énigme aléatoires**, **avec logique** : la partie reste toujours finissable (une clé ne se retrouve jamais derrière la porte qu'elle ouvre). Chaque clé et chaque objet d'énigme se coche ou se décoche ; les 3 disques MO se choisissent un par un. Manoir, cour, résidence et laboratoire, énigmes comprises (statue du tigre, collier du chien, symboles de la tombe, aquarium, insecticide, filtre à diapos, terminaux MO, fusibles, capsule de carburant…) | Le spécimen d'abeille et le leurre sans hameçon de l'énigme de l'aquarium (l'énigme se bloque s'ils sont déplacés : ils restent à leur place) |
 | **Objets visibles par terre** : le nouvel objet s'affiche dans le décor et dans l'aperçu avant ramassage, y compris les objets lâchés ou révélés pendant la partie (collier du chien, symboles de la tombe), les objets obtenus en examinant quelque chose (emblème de la cheminée, hameçon) et ceux pris pendant une petite scène (machine de la capsule, salle d'Enrico) ; option **malle de départ aléatoire** (aussi en *Une fois de plus*) ; option **clé du placard dès le départ** | — |
 | Option **armes aléatoires**, avec le choix des armes à mélanger (pistolet, fusil, fusil d'assaut, Magnum ; lance-grenades avec Jill) et option **arme garantie au départ** (donnée dans l'inventaire au début, avec ses munitions ; avec Jill, elle remplace le pistolet de départ) ; option **couteau de départ aléatoire** (on peut commencer sans arme !) ; vrais modèles au sol (avec Chris et Jill) pour le couteau (celui de Jill avec Jill), le Samurai Edge illimité et le lance-roquettes illimité | — |
-| **Ennemis aléatoires** (alpha, appli ordinateur sous Windows et Linux) : dans une vingtaine de pièces, les ennemis ordinaires sont remplacés. Choix des familles, une barre de fréquence par ennemi, nombre de Tyrants et de Lisa Trevor ; les boss et les ennemis des scènes restent en place. Les fichiers des ennemis sont extraits de ton propre jeu en un clic | Appli Steam Deck, Archipelago |
-| **Portes aléatoires** (alpha, appli ordinateur sous Windows et Linux, version de test pour l'instant) : chaque porte mène vers une autre pièce, dans tout le jeu, et une porte ramène toujours là d'où on vient. Trois niveaux (Facile, Normal, Difficile), et des options : **serrures aléatoires**, **pièce de départ aléatoire**, **porte de la salle des costumes**, **digicode de la salle médicale déjà ouvert** et, avec Chris, **sauver Rebecca sans compte à rebours**. La logique garde la partie finissable ; vérifié par calcul, pas encore fini en jeu | Appli Steam Deck, Archipelago |
+| **Ennemis aléatoires** (alpha, Windows, Linux et Steam Deck) : dans une vingtaine de pièces, les ennemis ordinaires sont remplacés. Choix des familles, une barre de fréquence par ennemi, nombre de Tyrants et de Lisa Trevor ; les boss et les ennemis des scènes restent en place. Les fichiers des ennemis sont extraits de ton propre jeu en un clic | Archipelago |
+| **Portes aléatoires** (alpha, Windows, Linux et Steam Deck) : chaque porte mène vers une autre pièce, dans tout le jeu, et une porte ramène toujours là d'où on vient. Trois niveaux (Facile, Normal, Difficile), et des options : **serrures aléatoires**, **pièce de départ aléatoire**, **porte de la salle des costumes**, **digicode de la salle médicale déjà ouvert** et, avec Chris, **sauver Rebecca sans compte à rebours**. La logique garde la partie finissable ; vérifié par calcul, pas encore fini en jeu | Archipelago |
 | **Retirer des objets** : les soins, les munitions, les rubans encreurs ou les objets de défense peuvent être retirés, d'autres objets ordinaires prennent leur place. **Pistolet d'autodéfense partout** (Chaos) : les familles choisies deviennent des pistolets à une seule balle. Les deux marchent aussi en Archipelago | — |
 | **Gourde** : gourde aléatoire (toujours trouvable) et gourde remplie au ramassage (2 charges) | — |
 | Onglet **Chaos**, en deux parties. **Fun** : **armes bonus** (Samurai Edge et lance-roquettes illimités, chacun à la place d'un objet au hasard). **Dangereux** : **capsule de carburant pleine au ramassage** (elle explose si on court, si on se fait attaquer ou si on tire !), objets importants dans la serre, **fusées de signalisation n'importe où**, **emblème doré mélangé**, **lance-flammes mélangé** (Chris : l'avoir sur soi avant de ramasser l'objet du passage du rocher, la porte se referme derrière soi), **pistolet d'autodéfense au départ possible** (avec l'arme garantie, le pistolet d'autodéfense, une seule balle, compte comme une arme de départ : il peut sortir comme une arme, mais jamais à la place du couteau ; s'il n'est pas tiré, il peut être n'importe où ailleurs, malle de départ comprise), **zombie très dangereux (Forest)** (le zombie bonus couvert de grenades : lui tirer dessus = game over immédiat ; retiré sinon, même si tu as débloqué le bonus), **fin garantie seulement** (seule la fin est vérifiée : des clés ou objets peuvent rester introuvables) et **sans logique** (hasard pur, la partie est presque toujours bloquée) | — |
 | Onglet **Indices** : où est chaque objet important (zone, puis pièce exacte) et si chaque pièce cache quelque chose, chaque indice caché jusqu'au clic, avec une barre de recherche. **Spoiler** avec un code couleur par type d'objet (clés, objets d'énigme, armes, soins, munitions, rubans), munitions des armes écrites en toutes lettres et inventaire de départ | — |
 | Onglet **Qualité de vie** : **saut des portes** (plus d'animation d'ouverture), **fenêtre sans bordure**, **90 / 120 images/s** (sans bordure ou fenêtré), **curseur de la souris caché**, **passer les logos et la vidéo de lancement** (écran titre direct), **passer l'introduction de début de partie** (Chris et Jill : plus de vidéo d'arrivée, plus de scènes dans le hall, plus de scène de Barry ; tu commences dans la salle à manger, prêt à jouer), et réglages d'affichage du jeu (résolution, fréquence de l'écran, synchronisation verticale) ; boutons **Lancer le jeu** et **Ajouter à Steam** (raccourci hors Steam avec ses propres images et, sur Steam Deck, ses propres contrôles : pad droit = souris, pad gauche = défilement) | — |
-| **Sons et musiques** (version de test pour l'instant) : musiques, ambiances et bruitages du jeu mélangés, ou remplacés par tes fichiers ; packs de sons à partager | — |
-| **Interface en jeu** (version de test pour l'instant) : tracker sur la carte du jeu, grille des objets importants, plan de la pièce, messages et menu de réglages (voir [Interface en jeu et tracker](#interface-en-jeu-et-tracker)) | — |
+| **Sons et musiques** : musiques, ambiances et bruitages du jeu mélangés, ou remplacés par tes fichiers ; packs de sons à partager | — |
+| **Interface en jeu** : tracker sur la carte du jeu, grille des objets importants, plan de la pièce, messages et menu de réglages (voir [Interface en jeu et tracker](#interface-en-jeu-et-tracker)) | — |
 | Windows et **Steam Deck** (testé en jeu sous Proton, carte SD comprise) ; Linux. **Application Steam Deck** : plein écran, faite pour la manette et le mode Jeu, se met à jour toute seule (voir [Application Steam Deck](#application-steam-deck)) | — |
 | **[Archipelago](#archipelago-bêta)** (bêta) : Chris (Très facile, Facile, Normal, Expert en *Une fois de plus*) et Jill (Très facile, Facile, Normal, Expert en *Une fois de plus*) ; le monde s'installe depuis l'appli (qui indique s'il est à jour), le `.yaml` reprend les options solo, le client démarre avec le jeu ; les objets des autres joueurs ont le logo Archipelago et leur vrai nom, les objets reçus vont dans une malle à distance ; objets examinés (emblèmes, hameçon, joyaux, emblème doré), insecticide et armes bonus mélangés aussi ; arrivées et départs des joueurs annoncés en jeu ; **DeathLink** avec des messages de mort au hasard | Objets donnés par des scènes (comme le lance-grenades de Barry) |
 
@@ -105,8 +105,8 @@ Le randomizer est déjà jouable, mais il reste beaucoup de choses prévues. À 
 
 1. **[Archipelago](#archipelago-bêta)** (bêta) : les objets donnés par des scènes.
 2. **Le lance-flammes** (Chris seulement) : tester en jeu l'option de l'onglet *Chaos*.
-3. **Ennemis aléatoires** (alpha) : finir les relevés des ennemis, puis les ajouter à l'appli Steam Deck et à Archipelago.
-4. **Portes aléatoires** (alpha) : finir des parties entières avec, puis les ajouter à l'appli Steam Deck et à Archipelago.
+3. **Ennemis aléatoires** (alpha) : finir les relevés des ennemis, puis les ajouter à Archipelago.
+4. **Portes aléatoires** (alpha) : finir des parties entières avec, puis les ajouter à Archipelago.
 
 Tu peux aider dès maintenant en relevant les ennemis : voir [Aider le projet](#aider-le-projet).
 
@@ -160,6 +160,18 @@ l'application du randomizer.
 - L'option **Sans logique** ne fait pas partie d'Archipelago.
 
 ## Installation
+
+### Quel fichier télécharger ?
+
+Tout est sur la page **[Releases](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases)**. Choisis un seul fichier :
+
+| | Appli complète | Appli simplifiée |
+|---|---|---|
+| **Windows** | `ResidentEvilHDRemasterRandomizer-v…-windows.zip` | `ResidentEvilHDRemasterRandomizer-v…-windows-simple.zip` |
+| **Linux** | `ResidentEvilHDRemasterRandomizer-v…-linux.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-linux-simple.tar.gz` |
+| **Steam Deck** | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-steamdeck-simple.tar.gz` |
+
+Le randomizer est exactement le même dans les deux. L'appli complète a en plus des thèmes de saison, une musique de fond et des animations ; l'appli simplifiée n'en a pas. Chacune se met à jour avec ses propres fichiers. `re_hd_remaster.apworld` ne sert qu'à installer le monde Archipelago à la main.
 
 ### Windows
 
@@ -219,7 +231,8 @@ ferme proprement.
 Une application à part, faite **uniquement pour la manette et le mode Jeu** : plein écran 1280 × 800, croix ou stick
 pour se déplacer, **A** pour valider, **B** pour revenir, **LB / RB** pour changer de page, **LT / RT** pour changer d'onglet, **Start** pour
 le menu.
-Mêmes pages que l'application PC (Accueil, Générer, Ma seed, Qualité de vie, Archipelago) et mêmes seeds.
+Mêmes pages que l'application PC (Accueil, Générer, Ma seed, Qualité de vie, Archipelago) et mêmes seeds. La page **Sons** mélange les musiques et
+les bruitages du jeu ; choisir les sons un par un et ajouter ses propres fichiers restent sur l'application PC (ou l'application Linux en mode Bureau).
 
 1. En **mode Bureau**, télécharge `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` sur la
    [dernière version](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest) et extrais-le.
@@ -281,7 +294,8 @@ pour le Steam Deck, est disponible : voir [Application Steam Deck](#application-
 
 Activée au départ et fortement recommandée, surtout avec Archipelago (onglet **Qualité de vie** pour la couper : plus rien ne s'affiche, messages
 Archipelago compris). **F1**, ou **LB + RB + Start** à la manette, ouvre un menu de réglages par-dessus le jeu : flèches ou croix, et chaque
-changement se voit tout de suite. Le jeu n'est pas en pause pendant ce menu, mais il ne reçoit plus tes touches.
+changement se voit tout de suite. Le jeu n'est pas en pause pendant ce menu, mais il ne reçoit plus tes touches. Les deux touches, **F1** et **T**
+(plus bas), se changent : dans ce menu, ou dans la page « Qualité de vie ».
 
 - **Tracker**, sur la carte du jeu, dans les pièces déjà visitées (sauf documents et cartes) : caché, points seuls (au départ), points avec leur
   importance (clé ou énigme, arme, autre), ou icône de l'objet avec une liste des noms. Dans Archipelago, ce dernier niveau montre aussi les

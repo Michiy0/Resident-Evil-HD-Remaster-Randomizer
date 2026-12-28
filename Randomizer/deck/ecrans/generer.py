@@ -1,6 +1,8 @@
 """Générer une seed, en onglets (Jojo, 22/12/2026) : LT / RT passent d'un onglet à l'autre. « Partie » : personnage,
 partie, préréglage, graine ; puis les options rangées comme dans l'appli ordinateur. X génère et installe depuis
-n'importe quel onglet. Les sous-listes (armes, clés, objets d'énigme, armes bonus) s'ouvrent en plein écran."""
+n'importe quel onglet. Les sous-listes (armes, clés, objets d'énigme, armes bonus, ennemis) s'ouvrent en plein écran."""
+import math
+
 import pygame
 
 import textes as _textes
@@ -151,6 +153,26 @@ class Generer(Page):
         if i == self.ici or not 0 <= i < len(ONGLETS):
             self.appli.son("bord")
             return
+        cle, a = ONGLETS[i][1], self.appli
+        acceptees = a.__dict__.setdefault("alpha_acceptees", set())
+        if cle in ch.ALERTE_ALPHA and cle not in acceptees and a.prefs.get("alerte_alpha_" + cle) != "1":
+            plus, fin = [False], a.temps + ch.ALERTE_SECONDES       # en alpha : accord demandé, une fois par lancement
+
+            def accepter():
+                acceptees.add(cle)
+                if plus[0]:
+                    a.prefs.set("alerte_alpha_" + cle, "1")
+                self.aller_onglet(i)
+
+            def continuer():                           # secondes restantes comptées sur le bouton
+                reste = math.ceil(fin - a.temps)
+                return a.t("alerte_alpha_oui") + (f" ({reste})" if reste > 0 else "")
+            d = a.dialogue(a.t("alerte_alpha_titre", nom=a.t(cle)), a.t("alerte_alpha"),
+                           [(continuer, accepter, "danger"), (a.t("alerte_alpha_non"), None, "annuler")])
+            d.elements[0].actif = lambda: a.temps >= fin
+            d.elements.insert(1, Interrupteur(a.t("alerte_alpha_plus"), lambda: plus[0], lambda v: plus.__setitem__(0, v)))
+            d.garder(0.4)
+            return
         self.places[self.ici] = self.choix
         self.ici = i
         self.elements = self.contenus[i]
@@ -172,10 +194,13 @@ class Generer(Page):
     def montrer(self):
         if self.m is None:
             self.appli.avec_generateur(self._pret)
+        elif not self.ennemis_occupe and self.appli.etat.trouve:
+            self._lire_ennemis()
 
     def _pret(self, gen):
         self.gen = gen
-        self.m = ch.Modele(None, gen, deck=True)
+        self.m = ch.Modele(None, gen)
+        self.m.fichiers_ennemis_ok = False
         self._remplir()
 
     # ------------------------------------------------------------------ éléments
@@ -237,11 +262,13 @@ class Generer(Page):
                     el.append(Action(lambda o=o: "      " + t(o.texte), lambda o=o: self.ouvrir_liste(o),
                                      valeur=lambda o=o: self._compte_liste(o), aide=lambda: t("deck_ouvrir"),
                                      si=lambda o=o: m.vars[o.var].get() and m.disponible(o.var)))
+            if section == "carte_ennemis":
+                el += self._fichiers_ennemis()
         return el
 
     def _option(self, o):
         m, t = self.m, self.appli.t
-        a_venir = m.a_venir(o) or o.fichiers_ennemis   # pas encore d'extraction des fichiers des ennemis ici
+        a_venir = m.a_venir(o)
         note = (lambda: t("note_arme_depart_jill" if m.personnage.get() == "Jill" else "note_arme_depart")) \
             if o.var == "arme_depart" else ((lambda: t(o.note)) if o.note and not a_venir else None)
         texte = (lambda: t(o.texte) + (f"  · {t('a_venir')}" if a_venir else ""))
@@ -331,6 +358,8 @@ class Generer(Page):
             return [(t(cle), m.bonus_coches[ident], True) for cle, ident, _ in gen.ARMES_BONUS]
         if nom == "autodefense":
             return [(t(f"legende_{gen.FAMILLES_LEGENDE[f]}"), v, True) for f, v in m.autodefense_coches.items()]
+        if nom == "ennemis":
+            return [(t(cle), m.ennemis_coches[ident], True) for cle, ident, _ in gen.ENNEMIS_CHOIX]
         choix = logique_cles.CLES_CHOIX if nom == "cles" else logique_cles.ENIGMES_CHOIX
         cochees = m.cles_cochees if nom == "cles" else m.enigmes_cochees
         cases, mo = [], False
@@ -356,12 +385,112 @@ class Generer(Page):
 
     def ouvrir_liste(self, o):
         from .liste import ListeCases
+        if o.liste == "ennemis":
+            self.appli.ouvrir(ListeCases(self.appli, self.appli.t(o.texte), self._reglages_ennemis()))
+            return
         self.appli.ouvrir(ListeCases(self.appli, self.appli.t(o.texte),
                                      [Interrupteur(texte, v.get, v.set, actif=lambda a=actif: a)
                                       for texte, v, actif in self._cases(o.liste)]))
 
+    def _reglages_ennemis(self):
+        """Chaque ennemi : sa case, puis sa fréquence (0 à 100 %) ou, pour Lisa et Tyrant, leur nombre dans la seed."""
+        t, m, gen = self.appli.t, self.m, self.gen
+        hasard = [("hasard", t("ennemis_hasard"))]
+        frequences = [(str(n), f"{n} %") for n in range(0, 101, 5)] + hasard
+        nombres = [(str(n), str(n)) for n in range(1, gen.melange_ennemis.NOMBRE_MAX + 1)] + hasard
+        lignes = []
+        for cle, ident, _ in gen.ENNEMIS_CHOIX:
+            coche = m.ennemis_coches[ident]
+            lignes.append(Interrupteur(t(cle), coche.get, coche.set, note=t("note_ennemis_types")))
+            for variables, choix, nom, note in ((m.ennemis_frequences, frequences, "deck_frequence", "note_ennemis_types"),
+                                                (m.ennemis_nombres, nombres, "deck_nombre", "note_ennemis_nombres")):
+                if ident in variables:
+                    lignes.append(Selecteur("      " + t(nom), choix, variables[ident].get, variables[ident].set,
+                                            note=t(note), si=coche.get))
+        lignes.append(Action(t("ennemis_depart"), m.ennemis_depart))
+        return lignes
+
+    # ------------------------------------------------------------------ fichiers des ennemis
+    def _fichiers_ennemis(self):
+        """Extraits du jeu du joueur, comme l'appli ordinateur (fichiers_ennemis.py) ; sans eux, l'option est grisée."""
+        a, t, m = self.appli, self.appli.t, self.m
+        self.ennemis_lus, self.ennemis_etat, self.ennemis_occupe = None, None, False     # dossier lu, (présents, total)
+        self.ennemis_fait = (0, 0)
+        libre = lambda: a.etat.trouve and not self.ennemis_occupe and bool(self.ennemis_etat)      # noqa: E731
+
+        def texte():
+            if self.ennemis_occupe:
+                return t("ennemis_en_cours", n=self.ennemis_fait[0], total=self.ennemis_fait[1] or "…")
+            if not a.etat.trouve:
+                return t("dossier_introuvable")
+            n, total = self.ennemis_etat or (0, 0)
+            return t("ennemis_etat_absent") if not n else t("ennemis_etat_ok", n=n) if n >= total else \
+                t("ennemis_etat_partiel", n=n, total=total)
+
+        def couleur():
+            n, total = self.ennemis_etat or (0, 0)
+            return C.doux if self.ennemis_occupe or not n else C.ok if n >= total else C.ambre
+        return [Texte(lambda: t("note_ennemis_provisoire"), 21, lambda: C.ambre,
+                      si=lambda: m.vars["ennemis"].get() and m.disponible("ennemis")),
+                Section(lambda: t("ennemis_fichiers_titre")),
+                Texte(texte, 24, couleur, gras=True),
+                Action(lambda: t("ennemis_extraire"), self.extraire_ennemis, note=lambda: t("ennemis_fichiers_note"),
+                       genre=lambda: "normal" if m.fichiers_ennemis_ok else "primaire",
+                       actif=lambda: libre() and self.ennemis_etat[0] < self.ennemis_etat[1]),
+                Action(lambda: t("ennemis_retirer"), self.retirer_ennemis, genre="danger",
+                       actif=lambda: libre() and self.ennemis_etat[0] > 0)]
+
+    def _lire_ennemis(self):
+        """Des milliers de fichiers à vérifier : dans un fil."""
+        dossier = self.ennemis_lus = self.appli.etat.dossier
+
+        def fin(r):
+            if dossier == self.appli.etat.dossier and not self.ennemis_occupe:
+                self.ennemis_etat = None if isinstance(r, Exception) else r
+                n, total = self.ennemis_etat or (0, 1)
+                self.m.fichiers_ennemis_ok = n >= total
+        self.appli.executer(systeme.etat_fichiers_ennemis, fin, dossier)
+
+    def _sur_ennemis(self, travail, message):
+        """travail(dossier) dans un fil, option grisée pendant ce temps ; message(résultat) à la fin."""
+        a, t = self.appli, self.appli.t
+        if systeme.jeu_lance():
+            a.toast(t("install_jeu_lance"), "danger")
+            return
+        self.ennemis_occupe, self.ennemis_fait, self.m.fichiers_ennemis_ok = True, (0, 0), False
+
+        def fin(r):
+            self.ennemis_occupe = False
+            if isinstance(r, systeme.JeuLance):
+                a.toast(t("install_jeu_lance"), "danger")
+            elif isinstance(r, Exception):
+                a.toast(str(r), "danger")
+            else:
+                a.toast(*message(r))
+            self._lire_ennemis()
+        a.executer(travail, fin, a.etat.dossier)
+
+    def extraire_ennemis(self):
+        t = self.appli.t
+
+        def progres(n, total):                         # (fil) simples valeurs, relues à chaque image
+            self.ennemis_fait = (n, total)
+        self._sur_ennemis(lambda d: systeme.installer_fichiers_ennemis(d, progres),
+                          lambda r: (t("ennemis_erreurs", n=len(r["erreurs"])), "alerte") if r["erreurs"] else
+                          (t("ennemis_extraits", n=r["crees"]), "ok"))
+
+    def retirer_ennemis(self):
+        a, t = self.appli, self.appli.t
+        a.dialogue(t("ennemis_retirer"), t("ennemis_confirmer_retirer"),
+                   [(t("ennemis_retirer"), lambda: self._sur_ennemis(systeme.retirer_fichiers_ennemis,
+                                                                     lambda n: (t("ennemis_retires", n=n), "ok")), "danger"),
+                    (t("annuler"), None, "annuler")])
+
     # ------------------------------------------------------------------ génération
     def tic(self, dt):
+        if self.m is not None and not self.ennemis_occupe and self.appli.etat.trouve and \
+                self.ennemis_lus != self.appli.etat.dossier:       # jeu trouvé après coup, ou autre dossier choisi
+            self._lire_ennemis()
         if getattr(self, "suite", None) and self.fenetre.finie():
             suite, self.suite = self.suite, None
             suite()

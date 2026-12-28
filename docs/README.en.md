@@ -35,7 +35,7 @@ or strategies.
 - **9 languages**: English, French, German, Italian, Japanese, Spanish, Portuguese, Russian and Chinese (system language
   by default).
 - **Community project**: every player can help survey the game's enemies with the built-in survey mode, or report a problem.
-- **Tracker and sounds** ([test version](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases) for now): an in-game tracker with a map, item grid and settings menu, and the
+- **Tracker and sounds**: an in-game tracker with a map, item grid and settings menu, and the
   game's music and sounds shuffled or replaced with your own.
 - **Archipelago (beta)**: play Resident Evil HD Remaster in an [Archipelago](https://archipelago.gg) multiworld,
   with other players and other games (see [Archipelago](#archipelago-beta)).
@@ -70,7 +70,7 @@ or strategies.
 </tr>
 </table>
 
-## Status: version 0.9.14.1
+## Status: version 0.9.15
 
 | Supported | Coming |
 |---|---|
@@ -79,15 +79,15 @@ or strategies.
 | **Random keys** and **random puzzle items** options, **with logic**: the game always stays completable (a key never ends up behind the door it opens). Each key and puzzle item can be ticked or unticked; the 3 MO disks can be chosen one by one. Mansion, courtyard, residence and laboratory, including puzzles (tiger statue, dog collar, grave crests, fish tank, insecticide, slide filter, MO terminals, fuse, fuel capsule…) | The bee specimen and the hookless lure of the fish tank puzzle (the puzzle locks up if they are moved, so they stay in place) |
 | **Items visible on the ground**: the new item appears in the room and in the preview before pickup, including items dropped or revealed during the game (dog collar, grave crests), items obtained by examining something (fireplace emblem, fish hook) and items taken during a short scene (fuel capsule machine, Enrico's room); **random starting item box** option (also in *Once Again*); **Closet Key from the start** option | — |
 | **Random weapons** option, with a choice of which weapons to shuffle (handgun, shotgun, assault shotgun, magnum; grenade launcher with Jill) and a **guaranteed starting weapon** option (given in the inventory at the start, with its ammo; with Jill, it replaces the starting handgun); **random starting knife** option (you may start with no weapon!); real ground models for the knife (Jill's own knife with Jill), the unlimited Samurai Edge and the unlimited rocket launcher (with Chris and Jill) | — |
-| **Random enemies** (alpha, PC app on Windows and Linux): in about twenty rooms, the ordinary enemies are replaced. Choice of families, a frequency slider for each enemy, number of Tyrants and Lisa Trevors; bosses and enemies from scenes stay in place. The enemy files are extracted from your own game in one click | Steam Deck app, Archipelago |
-| **Random doors** (alpha, PC app on Windows and Linux, test version for now): every door leads to another room, across the whole game, and a door always takes you back where you came from. Three levels (Easy, Normal, Hard), and options for **random locks**, a **random starting room**, the **costume room door**, the **medical room keypad already unlocked** and, with Chris, **saving Rebecca without a countdown**. The logic keeps the game completable; checked by calculation, not finished in game yet | Steam Deck app, Archipelago |
+| **Random enemies** (alpha, Windows, Linux and Steam Deck): in about twenty rooms, the ordinary enemies are replaced. Choice of families, a frequency slider for each enemy, number of Tyrants and Lisa Trevors; bosses and enemies from scenes stay in place. The enemy files are extracted from your own game in one click | Archipelago |
+| **Random doors** (alpha, Windows, Linux and Steam Deck): every door leads to another room, across the whole game, and a door always takes you back where you came from. Three levels (Easy, Normal, Hard), and options for **random locks**, a **random starting room**, the **costume room door**, the **medical room keypad already unlocked** and, with Chris, **saving Rebecca without a countdown**. The logic keeps the game completable; checked by calculation, not finished in game yet | Archipelago |
 | **Remove items**: healing, ammo, ink ribbons or defense items can be removed, other ordinary items take their place. **Self-defense guns everywhere** (Chaos): the families you choose become one-bullet self-defense guns. Both also work in Archipelago | — |
 | **Fuel canteen**: random canteen (always findable) and canteen already filled (2 charges) | — |
 | **Chaos** tab, in two parts. **Fun**: **bonus weapons** (unlimited Samurai Edge and rocket launcher, each replacing a random item). **Dangerous**: **fuel capsule already full** (it explodes if you run, get hit or shoot!), important items in the greenhouse, **signal rockets anywhere**, **golden emblem shuffled**, **flamethrower shuffled** (Chris: have it on you before picking up the item in the boulder passage, the door closes behind you), **self-defense gun possible at the start** (with the guaranteed starting weapon, the one-bullet self-defense gun counts as a starting weapon: it can be drawn like any weapon, but never lands in place of the knife; if it is not drawn, it can be anywhere else, starting item box included), **One Dangerous Zombie (Forest)** (the bonus zombie covered in grenades: shoot him and it is instant game over; removed otherwise, even if you unlocked the bonus), **ending guaranteed only** (only the ending is checked: some keys or items may never be found) and **no logic** (pure chaos, the game is almost always blocked) | — |
 | **Hints** tab: where is each important item (area, then exact room) and does each room hide something, every hint hidden until you click it, with a search bar. **Spoiler** with a colour code by kind of item (keys, puzzle items, weapons, healing, ammo, ink ribbons), weapon ammo spelled out and the starting inventory | — |
 | **Quality of Life** tab: **door skip** (no door-opening animations), **borderless window**, **90 / 120 FPS** (borderless or windowed), **hidden mouse cursor**, **skip the logos and the startup video** (straight to the title screen), **skip the new game introduction** (Chris and Jill: no arrival video, no scenes in the main hall, no Barry scene; you start in the dining room, ready to play), and the game's display settings (resolution, refresh rate, vertical sync); **Launch the game** and **Add to Steam** buttons (non-Steam shortcut with its own artwork and, on Steam Deck, its own controls: right trackpad = mouse, left trackpad = scroll) | — |
-| **Sounds & Music** (test version for now): the game's music, ambience and sound effects shuffled, or replaced with your own files; sound packs to share | — |
-| **In-game interface** (test version for now): tracker on the game's map, grid of important items, plan of the room, messages and settings menu (see [In-game interface and tracker](#in-game-interface-and-tracker)) | — |
+| **Sounds & Music**: the game's music, ambience and sound effects shuffled, or replaced with your own files; sound packs to share | — |
+| **In-game interface**: tracker on the game's map, grid of important items, plan of the room, messages and settings menu (see [In-game interface and tracker](#in-game-interface-and-tracker)) | — |
 | Windows and **Steam Deck** (tested in game under Proton, SD card included); Linux. **Steam Deck app**: full screen, made for the controller and Game mode, updates itself (see [Steam Deck app](#steam-deck-app)) | — |
 | **[Archipelago](#archipelago-beta)** (beta): Chris (Very Easy, Easy, Normal, Expert in *Once Again*) and Jill (Very Easy, Easy, Normal, Expert in *Once Again*); the world installs from the app (the app shows whether it is up to date), the `.yaml` uses the solo options, the client starts with the game; other players' items show the Archipelago logo and their real name, received items go to a remote item box; examined items (emblems, fish hook, jewels, golden emblem), insecticide and bonus weapons are shuffled too; players joining and leaving are announced in game; **DeathLink** with random death messages | Items given by scenes (such as Barry's grenade launcher) |
 
@@ -101,8 +101,8 @@ The randomizer is already playable, but a lot is still planned. Roughly in order
 
 1. **[Archipelago](#archipelago-beta)** (beta): the items given by scenes.
 2. **The flamethrower** (Chris only): test the option of the *Chaos* tab in game.
-3. **Random enemies** (alpha): finish the enemy surveys, then bring them to the Steam Deck app and Archipelago.
-4. **Random doors** (alpha): finish full games with them, then bring them to the Steam Deck app and Archipelago.
+3. **Random enemies** (alpha): finish the enemy surveys, then bring them to Archipelago.
+4. **Random doors** (alpha): finish full games with them, then bring them to Archipelago.
 
 You can help right now by surveying enemies: see [Help the project](#help-the-project).
 
@@ -160,6 +160,18 @@ randomizer app.
 
 ## Installing
 
+### Which file to download?
+
+Everything is on the **[Releases](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases)** page. Pick one file:
+
+| | Full app | Simplified app |
+|---|---|---|
+| **Windows** | `ResidentEvilHDRemasterRandomizer-v…-windows.zip` | `ResidentEvilHDRemasterRandomizer-v…-windows-simple.zip` |
+| **Linux** | `ResidentEvilHDRemasterRandomizer-v…-linux.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-linux-simple.tar.gz` |
+| **Steam Deck** | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-steamdeck-simple.tar.gz` |
+
+The randomizer is exactly the same in both. The full app also has seasonal themes, background music and animations; the simplified app has none of them. Each one updates itself with its own files. `re_hd_remaster.apworld` is only needed to install the Archipelago world by hand.
+
 ### Windows
 
 1. Download `ResidentEvilHDRemasterRandomizer-v…-windows.zip` from the
@@ -212,7 +224,8 @@ mouse, left trackpad = scroll). The **Quit** button, at the top right, closes it
 
 A separate app made **only for the controller and Game Mode**: full screen 1280 × 800, d-pad or stick to move,
 **A** to confirm, **B** to go back, **LB / RB** to change page, **LT / RT** to change tab, **Start** for the menu. Same pages as the PC app
-(Home, Generate, My seed, Quality of Life, Archipelago) and the same seeds.
+(Home, Generate, My seed, Quality of Life, Archipelago) and the same seeds. The **Sounds** page shuffles the game's music and
+sound effects; choosing sounds one by one and adding your own files stay on the PC app (or the Linux app in Desktop Mode).
 
 1. In **Desktop Mode**, download `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` from the
    [latest release](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases/latest) and extract it.
@@ -268,7 +281,8 @@ Steam Deck is available: see [Steam Deck app](#steam-deck-app).
 
 On by default, and strongly recommended, above all with Archipelago (**Quality of Life** tab to turn it off: nothing is shown any more, Archipelago
 messages included). **F1**, or **LB + RB + Start** on a controller, opens a settings menu over the game: arrows or D-pad, and every change shows at once.
-The game does not pause behind this menu, but it no longer receives your keys.
+The game does not pause behind this menu, but it no longer receives your keys. Both keys, **F1** and **T** (below), can be changed: in this menu, or on the
+"Quality of life" page.
 
 - **Tracker**, on the game's own map, in the rooms you have already visited (files and maps excepted): hidden, dots only (default), dots with their
   importance (key or puzzle, weapon, other), or the item's icon with a list of names. With Archipelago, the last level also shows the other players'

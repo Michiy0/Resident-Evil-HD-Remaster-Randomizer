@@ -32,3 +32,4 @@ SECTIONS, TOUTES, PRESETS = _modele.SECTIONS, _modele.TOUTES, _modele.PRESETS
 DIFFICULTES, DIFFICULTES_DISPO, VIEILLES_CLES, DISQUES_MO = (_modele.DIFFICULTES, _modele.DIFFICULTES_DISPO,
                                                              _modele.VIEILLES_CLES, _modele.DISQUES_MO)
 presets_perso = _modele.presets_perso
+ALERTE_ALPHA, ALERTE_SECONDES = _modele.ALERTE_ALPHA, _modele.ALERTE_SECONDES

@@ -1,6 +1,7 @@
 """Sous-liste plein écran (armes, clés, objets d'énigme, armes bonus) : une case par objet. A coche / décoche,
-X coche tout, Y décoche tout, B revient à la page Générer."""
+X coche tout, Y décoche tout, B revient à la page Générer. D'autres lignes (fréquence d'un ennemi…) peuvent s'y mêler."""
 from .. import style
+from ..elements import Interrupteur
 from ..moteur import MARGE, Page
 from ..style import C, LARGEUR
 
@@ -9,11 +10,12 @@ class ListeCases(Page):
     plein_ecran = True
 
     def __init__(self, appli, titre, cases):
-        self.titre_l, self.cases = titre, cases
+        self.titre_l, self.lignes = titre, cases
+        self.cases = [c for c in cases if isinstance(c, Interrupteur)]
         super().__init__(appli)
 
     def construire(self):
-        self.elements = self.cases
+        self.elements = self.lignes
 
     def recevoir(self, nom):
         a = self.appli

@@ -12,6 +12,7 @@ import webbrowser
 
 from .. import systeme
 from ..theme import C
+from ..version import SIMPLE
 from ..widgets import Defilable, Texte
 from . import Page
 
@@ -75,7 +76,7 @@ class Credits(Page):
         self.surtitre(logo, "Logo")
         tk.Label(logo, text=LOGO[0], font=P(15, "bold", titre=True), fg=C["texte"], bg=C["panneau"],
                  anchor="w").pack(fill="x")
-        tk.Label(logo, text=t(LOGO[1]), font=P(10), fg=C["doux"], bg=C["panneau"], anchor="w",
+        tk.Label(logo, text=self.role(LOGO[1]), font=P(10), fg=C["doux"], bg=C["panneau"], anchor="w",
                  justify="left").pack(fill="x", pady=(2, 0))
 
         def disposer(e=None):                                    # fenêtre étroite : l'auteur et le logo passent dessous
@@ -157,7 +158,7 @@ class Credits(Page):
         if complet:
             Texte(noms, P, complet, fg=C["discret"], bg=C["carte"], taille=9).pack(fill="x")     # passe à la ligne
         if role:
-            Texte(f, P, t(role), fg=C["doux"], bg=C["carte"], taille=9).pack(fill="x", pady=(2, 0))
+            Texte(f, P, self.role(role), fg=C["doux"], bg=C["carte"], taille=9).pack(fill="x", pady=(2, 0))
         if mot:
             ligne = tk.Frame(f, bg=C["carte"])
             ligne.pack(fill="x", pady=(2, 0))
@@ -167,6 +168,10 @@ class Credits(Page):
                 self._poing = tk.PhotoImage(master=self, data=POING)
                 tk.Label(ligne, image=self._poing, bg=C["carte"], borderwidth=0).pack(side="left", padx=(4, 0))
         return f
+
+    def role(self, cle):
+        """Version simplifiée : sans la deuxième ligne, qui parle des thèmes de saison."""
+        return self.t(cle).split("\n")[0] if SIMPLE else self.t(cle)
 
     def avatar(self, parent, nom, **place):
         """Avatar rond d'une personne (avatar_<premier mot du pseudo>.png, livré avec l'appli) ; rien s'il manque."""
@@ -179,8 +184,9 @@ class Credits(Page):
             l = tk.Label(parent, image=image, bg=parent["bg"], borderwidth=0)
             l.image = image                                      # gardée tant que l'étiquette existe
             l.pack(**place)
-            self.animer(l, nom)
-            if nom in SONS:
+            if not SIMPLE:
+                self.animer(l, nom)
+            if nom in SONS and not SIMPLE:
                 l.bind("<ButtonRelease-1>", lambda _: self.surprise(nom))
 
     def surprise(self, nom):

@@ -16,7 +16,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from .version import NOM_APPLI, VERSION  # noqa: F401  (réexportés : systeme.VERSION, systeme.NOM_APPLI)
+from .version import NOM_APPLI, SIMPLE, VERSION  # noqa: F401  (réexportés : systeme.VERSION, systeme.NOM_APPLI)
 
 FIGE = getattr(sys, "frozen", False)                         # exe (PyInstaller) ou script Python
 ICI = Path(__file__).resolve().parent.parent                 # dossier du point d'entrée (lancer.pyw)
@@ -62,6 +62,8 @@ def ressource_logo(nom):
     """Image du logo (« icone.png », « logo_entete.png »…). Une ouverture sur mille, l'autre version du logo (« _2 »),
     une petite surprise de Bana, qui l'a créé. Tiré une fois par lancement, à part : les seeds n'en dépendent pas."""
     global _logo
+    if SIMPLE:
+        return ressource(nom)
     if _logo is None:
         force = os.environ.get("RANDOMIZER_LOGO")             # « 1 » ou « 2 » : pour les essais
         _logo = "_2" if force == "2" or (not force and random.SystemRandom().randrange(1000) == 0) else ""
@@ -235,8 +237,11 @@ class Preferences:
 
 
 # ---------------------------------------------------------------- randomizer.ini (lu par la DLL au lancement)
-def lire_ini(dossier, cle):
-    ini = Path(dossier) / "randomizer.ini"
+INTERFACE = ("randomizer_interface.ini", "Interface")        # réglages du menu en jeu, écrits aussi par la DLL
+
+
+def lire_ini(dossier, cle, ou=("randomizer.ini", "Randomizer")):
+    ini, entete = Path(dossier) / ou[0], f"[{ou[1]}]"
     section = False
     try:
         lignes = ini.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -245,20 +250,20 @@ def lire_ini(dossier, cle):
     for ligne in lignes:
         l = ligne.strip()
         if l.startswith("["):
-            section = l.lower() == "[randomizer]"
+            section = l.lower() == entete.lower()
         elif section and not l.startswith(";") and "=" in l and l.split("=", 1)[0].strip().lower() == cle.lower():
             return l.split("=", 1)[1].strip()
     return None
 
 
-def ecrire_ini(dossier, cle, valeur):
-    """Règle (ou retire si None) une option de [Randomizer], le reste du fichier intact (fins de ligne CRLF)."""
+def ecrire_ini(dossier, cle, valeur, ou=("randomizer.ini", "Randomizer")):
+    """Règle (ou retire si None) une option de [Randomizer] (ou d'un autre fichier : « ou »), le reste du fichier intact (fins de ligne CRLF)."""
     if jeu_lance():
         raise JeuLance()
-    ini = Path(dossier) / "randomizer.ini"
+    ini, entete = Path(dossier) / ou[0], f"[{ou[1]}]"
     lignes = ini.read_text(encoding="utf-8", errors="replace").splitlines() if ini.exists() else []
-    if not any(l.strip().lower() == "[randomizer]" for l in lignes):
-        lignes = ["[Randomizer]"] + lignes
+    if not any(l.strip().lower() == entete.lower() for l in lignes):
+        lignes = [entete] + lignes
     sortie, section, fait = [], False, False
     for ligne in lignes:
         l = ligne.strip()
@@ -266,7 +271,7 @@ def ecrire_ini(dossier, cle, valeur):
             if section and not fait and valeur is not None:
                 sortie.append(f"{cle}={valeur}")
                 fait = True
-            section = l.lower() == "[randomizer]"
+            section = l.lower() == entete.lower()
         elif section and not l.startswith(";") and "=" in l and l.split("=", 1)[0].strip().lower() == cle.lower():
             if valeur is not None and not fait:
                 sortie.append(f"{cle}={valeur}")

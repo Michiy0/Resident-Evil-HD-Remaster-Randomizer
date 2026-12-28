@@ -29,11 +29,14 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+from appli.version import SIMPLE
+
 DEPOT = "Michiy0/Resident-Evil-HD-Remaster-Randomizer"
 API = f"https://api.github.com/repos/{DEPOT}/releases?per_page=20"
 AGENT = "ResidentEvilHDRemasterRandomizer-maj"
 SOUS_WINDOWS = sys.platform == "win32"
-SUFFIXE = "-windows.zip" if SOUS_WINDOWS else "-linux.tar.gz"
+# la version simplifiée ne se met à jour qu'avec ses propres archives, l'appli complète qu'avec les siennes
+SUFFIXE = ("-windows" if SOUS_WINDOWS else "-linux") + ("-simple" if SIMPLE else "") + (".zip" if SOUS_WINDOWS else ".tar.gz")
 HOTES_PERMIS = ("github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com")
 
 
@@ -186,7 +189,7 @@ def chercher_deck(version_locale, delai=6):
     locale, resultat = version_deck(version_locale), {"stable": None, "test": None}
     trouvees = [(version_deck(v.get("tag_name")), v) for v in versions if isinstance(v, dict) and not v.get("draft")]
     for numero, rel in sorted((x for x in trouvees if x[0] and x[0] > locale), key=lambda x: x[0], reverse=True):
-        info = _info(rel, "-steamdeck.tar.gz")
+        info = _info(rel, "-steamdeck-simple.tar.gz" if SIMPLE else "-steamdeck.tar.gz")
         if info:
             resultat["test"] = resultat["test"] or info
             if not info["test"]:

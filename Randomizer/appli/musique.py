@@ -6,17 +6,18 @@ s'arrête pendant que le jeu tourne."""
 import atexit
 
 from . import systeme
+from .version import SIMPLE
 
 try:
     import miniaudio
 except ImportError:
     miniaudio = None
 
-VOLUME_DEFAUT = 30
+VOLUME_DEFAUT = 70 if SIMPLE else 30             # version simplifiée : la barre ne règle que les aperçus
 
 
 def possible():
-    return miniaudio is not None
+    return miniaudio is not None and not SIMPLE
 
 
 class Musique:
@@ -24,6 +25,7 @@ class Musique:
         self.app, self.prefs = app, app.prefs
         self.appareil = None
         self.joue = None                       # thème de la musique chargée
+        self.ecoute = None                     # aperçu de l'onglet Sons et musiques : suit la même barre
         self.pause = False                     # le jeu tourne
         self.gain, self._fondu = 0.0, None
         atexit.register(self.fermer)           # une carte son ouverte empêcherait le programme de se terminer
@@ -45,6 +47,11 @@ class Musique:
         v = getattr(self, "_volume_en_cours", None)
         return ((self.volume() if v is None else v) / 100) ** 1.7
 
+    def volume_apercus(self):
+        """Pour les aperçus de l'onglet Sons et musiques, de 0 à 1 ; plus fort que la musique de fond : on les écoute."""
+        v = getattr(self, "_volume_en_cours", None)
+        return (self.volume() if v is None else v) / 100
+
     def activer(self, oui):
         self.prefs.set("musique", "1" if oui else "0")
         self.actualiser()
@@ -54,6 +61,8 @@ class Musique:
             self.prefs.set("musique_volume", str(n))
         self._volume_en_cours = n
         systeme.regler_sons(self.puissance())
+        if self.ecoute:
+            self.ecoute.regler_volume()
         if self.appareil and self._fondu is None:
             self._appliquer(1.0)
 

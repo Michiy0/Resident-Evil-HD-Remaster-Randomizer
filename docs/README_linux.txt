@@ -26,11 +26,20 @@ settings are kept. To remove it:   sh ~/.local/opt/ResidentEvilHDRemasterRandomi
 
 PLAYING
 1. "Generate a seed" page: pick your options, then "Generate seed".
-2. Start the game: NEW GAME with CHRIS, on EASY difficulty.
-   At the question "What is your play style?", pick the 2nd answer: "II. Gamer".
-   From a cleared save ("Once Again"): pick "Easy".
-   On any other difficulty, the seed is not applied.
+2. Start the game: NEW GAME, with the character and difficulty of your seed.
+   At the question "What is your play style?": "I. Old school" for Normal, "II. Gamer" for Easy.
+   From a cleared save ("Once Again"): pick the difficulty by its name.
+   With another character or difficulty, the seed is not applied.
 3. The "My seed" page, "Spoiler" view, shows the full list of changes.
+
+IN GAME: TRACKER AND SETTINGS MENU
+On by default ("Quality of life" page to turn it off: nothing is shown any more, Archipelago messages
+included).
+- F1, or LB + RB + Start on a controller, opens a settings menu over the game. The game is not paused
+  behind it. F1 and T (hides or shows the tracker) can be changed in this menu or in "Quality of life".
+- On the game's own map: a mark where items are left, in the rooms you have already visited.
+- While playing: a grid of keys, puzzle items and weapons, and a small plan of the room you are in.
+- In the menu: what is shown, its size, place and transparency, the messages and the room name.
 
 UPDATES
 The app updates itself: it offers the new version when it starts.

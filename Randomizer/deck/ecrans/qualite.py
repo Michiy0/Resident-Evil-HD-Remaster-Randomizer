@@ -19,6 +19,9 @@ class Qualite(Page):
     titre = "deck_qualite"
     icone = "qualite"
 
+    def titre_rail(self):
+        return self.appli.t("deck_qualite_rail")
+
     def sous_titre(self):
         return self.appli.t("deck_qdv_sous")
 

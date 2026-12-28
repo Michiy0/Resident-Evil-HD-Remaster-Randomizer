@@ -36,6 +36,9 @@ _NOMS = {
              "cantarellbold", "liberationsansbold", "arialbold"),
     "cjk": ("yugothicui", "msgothic", "microsoftyahei", "notosanscjkjp", "notosanscjksc", "notosanscjk",
             "droidsansfallback", "wenquanyimicrohei"),
+    # chinois simplifié : les polices japonaises de Windows n'ont pas tous ses signes (carrés à la place)
+    "zh": ("microsoftyahei", "notosanscjksc", "notosanscjkjp", "notosanscjk", "droidsansfallback", "wenquanyimicrohei",
+           "yugothicui", "msgothic"),
 }
 _cache = {}
 
@@ -48,11 +51,11 @@ def _chemin(famille):
     return None
 
 
-def police(taille, gras=False, cjk=False):
-    """Police mise en cache ; cjk : pour le japonais et le chinois (les polices latines n'ont pas ces signes)."""
+def police(taille, gras=False, cjk=None):
+    """Police mise en cache ; cjk : « cjk » (japonais) ou « zh » (chinois), les polices latines n'ont pas ces signes."""
     cle = (taille, gras, cjk)
     if cle not in _cache:
-        chemin = (_chemin("cjk") if cjk else None) or _chemin("gras" if gras else "normal")
+        chemin = (_chemin(cjk) if cjk else None) or _chemin("gras" if gras else "normal")
         f = pygame.font.Font(chemin, taille)
         if gras and chemin and "bold" not in chemin.lower() and "semibold" not in chemin.lower() and "bd" not in chemin.lower():
             f.set_bold(True)                       # pas de fichier gras : gras simulé
@@ -60,13 +63,13 @@ def police(taille, gras=False, cjk=False):
     return _cache[cle]
 
 
-LANGUE_CJK = {"ja", "zh"}
+LANGUE_CJK = {"ja": "cjk", "zh": "zh"}
 langue_courante = "fr"
 
 
 def P(taille, gras=False):
     """Police pour la langue de l'interface."""
-    return police(taille, gras, langue_courante in LANGUE_CJK)
+    return police(taille, gras, LANGUE_CJK.get(langue_courante))
 
 
 def _a_cjk(chaine):
@@ -75,7 +78,7 @@ def _a_cjk(chaine):
 
 def police_pour(chaine, taille, gras=False):
     """Police de la langue, ou police japonaise / chinoise si le texte en contient (noms des langues…)."""
-    return police(taille, gras, True) if _a_cjk(chaine) and langue_courante not in LANGUE_CJK else P(taille, gras)
+    return police(taille, gras, "zh") if _a_cjk(chaine) and langue_courante not in LANGUE_CJK else P(taille, gras)
 
 
 def largeur_texte(chaine, taille, gras=False):
@@ -219,6 +222,11 @@ def icone(surface, nom, centre, taille, couleur):
                 a = i * math.pi / 4
                 pygame.draw.line(img, couleur, (x + math.cos(a) * r * .62, y + math.sin(a) * r * .62),
                                  (x + math.cos(a) * r, y + math.sin(a) * r), round(e * 1.4))
+        elif nom == "sons":                               # deux croches
+            for dx in (-.55, .7):
+                pygame.draw.circle(img, couleur, (round(x + dx * r), round(y + r * .68)), round(r * .3))
+                pygame.draw.line(img, couleur, (x + dx * r + r * .2, y + r * .68), (x + dx * r + r * .2, y - r * .8), e)
+            pygame.draw.line(img, couleur, (x - r * .35, y - r * .8), (x + r * .9, y - r * .8), round(e * 1.8))
         elif nom == "ap":
             pygame.draw.circle(img, couleur, (x, y), r, e)
             pygame.draw.ellipse(img, couleur, (x - r * .46, y - r, r * .92, 2 * r), e)

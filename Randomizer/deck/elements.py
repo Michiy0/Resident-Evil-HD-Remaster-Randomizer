@@ -103,7 +103,8 @@ class Tuiles(Element):
             style.boite(surface, r, C.panneau, 20, C.bord)
             style.texte(surface, str(titre).upper(), (r.x + 24, r.y + 20), 19, C.discret, True)
             style.pastille(surface, (r.x + 34, r.y + 74), 9, couleur)
-            style.texte(surface, etat, (r.x + 54, r.y + 74), 29, C.texte, True, "midleft")
+            taille = next((n for n in range(29, 20, -1) if style.largeur_texte(etat, n, True) <= w - 70), 20)
+            style.texte(surface, etat, (r.x + 54, r.y + 74), taille, C.texte, True, "midleft")
             lignes = style.couper(detail, 19, w - 44)
             style.texte(surface, lignes[0] if lignes else "", (r.x + 24, r.y + 102), 19, C.doux)
 

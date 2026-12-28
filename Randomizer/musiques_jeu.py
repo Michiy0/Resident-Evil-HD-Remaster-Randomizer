@@ -366,6 +366,11 @@ def lieux(nom):
     return [PIECES[p] for p in OU.get(nom, "").split()]
 
 
+def pieces(nom):
+    """« Mansion - Main Hall (106) » : les mêmes pièces, avec leur numéro."""
+    return [f"{PIECES[p]} ({p.upper()})" for p in OU.get(nom, "").split()]
+
+
 def fichier_du_jeu(dossier, nom):
     return Path(dossier) / DOSSIER_JEU / nom / f"{nom}.sngw"
 

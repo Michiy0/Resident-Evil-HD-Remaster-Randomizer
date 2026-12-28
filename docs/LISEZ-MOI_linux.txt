@@ -26,11 +26,20 @@ réglages sont gardés. Pour l'enlever :   sh ~/.local/opt/ResidentEvilHDRemaste
 
 JOUER
 1. Page « Générer une seed » : choisis tes options, puis « Générer la seed ».
-2. Lance le jeu : NOUVELLE PARTIE avec CHRIS, en difficulté FACILE.
-   À la question « Quel est votre style de jeu ? », choisis la 2e réponse : « II. Gamer ».
-   Depuis une sauvegarde de jeu terminé (« Une fois de plus ») : choisis « Facile ».
-   Dans une autre difficulté, la seed ne s'applique pas.
+2. Lance le jeu : NOUVELLE PARTIE, avec le personnage et la difficulté de ta seed.
+   À la question « Quel est votre style de jeu ? » : « I. Old school » pour Normal, « II. Gamer » pour Facile.
+   Depuis une sauvegarde de jeu terminé (« Une fois de plus ») : choisis la difficulté par son nom.
+   Avec un autre personnage ou une autre difficulté, la seed ne s'applique pas.
 3. La page « Ma seed », vue « Spoiler », montre la liste complète des changements.
+
+EN JEU : TRACKER ET MENU DE RÉGLAGES
+Activé au départ (page « Qualité de vie » pour le couper : plus rien ne s'affiche, messages Archipelago
+compris).
+- F1, ou LB + RB + Start à la manette, ouvre un menu de réglages par-dessus le jeu. Le jeu n'est pas en
+  pause derrière. F1 et T (cache ou montre le tracker) se changent dans ce menu ou dans « Qualité de vie ».
+- Sur la carte du jeu : un repère là où il reste des objets, dans les pièces déjà visitées.
+- Pendant la partie : une grille des clés, objets d'énigme et armes, et un petit plan de la pièce où tu es.
+- Dans le menu : ce qui s'affiche, sa taille, sa place et sa transparence, les messages et le nom de la pièce.
 
 MISES À JOUR
 L'application se met à jour toute seule : elle propose la nouvelle version au démarrage.

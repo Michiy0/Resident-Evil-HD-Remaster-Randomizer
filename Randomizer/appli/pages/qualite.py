@@ -8,6 +8,7 @@ from .. import systeme
 from ..theme import C
 from ..widgets import Bouton, Carte, Defilable, Interrupteur, Segment, Texte
 from . import Page
+from .archipelago import DU_MENU, nom_touche, touches_interface, vk
 
 
 ACTIVES = ("Discord", "MenuJeu")          # options actives sans rien dans randomizer.ini
@@ -105,11 +106,23 @@ class Qualite(Page):
         self.carte_tracker = Carte(self.droite, P, t("carte_interface"))
         self.carte_tracker.pack(fill="both", expand=True, pady=(12, 0))
         var = tk.BooleanVar(self)
-        Interrupteur(self.carte_tracker.corps, var).pack(side="right", anchor="n", padx=(16, 0))
-        txt = tk.Frame(self.carte_tracker.corps, bg=C["panneau"])
+        haut = tk.Frame(self.carte_tracker.corps, bg=C["panneau"])
+        haut.pack(fill="x")
+        Interrupteur(haut, var).pack(side="right", anchor="n", padx=(16, 0))
+        txt = tk.Frame(haut, bg=C["panneau"])
         txt.pack(side="left", fill="x", expand=True)
         tk.Label(txt, text=t("interface_activer"), font=P(10, "bold"), fg=C["texte"], bg=C["panneau"], anchor="w").pack(fill="x")
-        Texte(txt, P, t("interface_note"), taille=9).pack(fill="x")
+        self.note_interface = Texte(txt, P, t("interface_note"), taille=9)
+        self.note_interface.pack(fill="x")
+        # touches du clavier (Jojo, 28/12/2026) : aussi réglables en jeu, dans le menu ; ici, utile si F1 est déjà prise
+        r = tk.Frame(self.carte_tracker.corps, bg=C["panneau"])
+        r.pack(fill="x", pady=(10, 0))
+        self.b_touches, self.capture = {}, None
+        for i, (cle, texte) in enumerate((("touche_menu", "touche_menu"), ("touche_tracker", "touche_tracker"))):
+            tk.Label(r, text=t(texte), font=P(10), fg=C["texte"], bg=C["panneau"], anchor="w").grid(row=i, column=0, sticky="w", pady=2)
+            b = self.b_touches[cle] = Bouton(r, P, "", lambda c=cle: self.capturer(c), icone_="clavier")
+            b.grid(row=i, column=1, sticky="w", padx=(16, 0), pady=2)
+        self.etat_touches = Texte(self.carte_tracker.corps, P, "", fg=C["discret"], taille=9)
         var.trace_add("write", lambda *_: self.basculer("MenuJeu"))
         self.options["MenuJeu"] = var
 
@@ -187,6 +200,7 @@ class Qualite(Page):
             valeur = systeme.lire_ini(dossier, option) if dossier else None
             var.set(valeur != "0" if option in ACTIVES else valeur == "1")
         self._chargement = False
+        self.afficher_touches()
         actif = self.chemin is not None
         for w in (self.choix_res, self.choix_freq):
             w.state(["!disabled", "readonly"] if actif else ["disabled"])
@@ -273,6 +287,56 @@ class Qualite(Page):
             self._annuler(var, voulu, str(e))
             return
         self.etat_confort.configure(text=self.t("qdv_enregistre"), fg=C["ok"])
+
+    # ------------------------------------------------------------------ touches du menu en jeu et du tracker
+    def afficher_touches(self):
+        touches = touches_interface(self.app.dossier_jeu.get())
+        for cle, b in self.b_touches.items():
+            b.texte(nom_touche(touches[cle]))
+        self.note_interface.configure(text=self.t("interface_note").replace("F1", nom_touche(touches["touche_menu"])))
+
+    def _dire_touches(self, cle, couleur):
+        self.etat_touches.configure(text=self.t(cle), fg=C[couleur])
+        self.etat_touches.pack(fill="x", pady=(6, 0))
+
+    def capturer(self, cle):
+        if self.capture is not None or getattr(self.app, "capture_touche", False):
+            return
+        if not self.app.dossier_jeu.get():
+            self._dire_touches("qdv_pas_de_jeu", "ambre")
+            return
+        self.app.capture_touche = True
+        self.b_touches[cle].texte("…")
+        self._dire_touches("ap_touche_attente", "ambre")
+
+        def touche(e):
+            self.app.unbind_all("<KeyPress>")
+            self.capture, self.app.capture_touche = None, False
+            if not self.winfo_exists():
+                return "break"
+            if e.keysym == "Escape":
+                self.etat_touches.pack_forget()
+            else:
+                self._choisir_touche(cle, vk(e.keysym))
+            self.afficher_touches()
+            return "break"
+        self.capture = self.app.bind_all("<KeyPress>", touche)
+
+    def _choisir_touche(self, cle, code):
+        dossier = self.app.dossier_jeu.get()
+        if code is None or code in DU_MENU:
+            self._dire_touches("touche_refusee", "ambre")
+        elif code in [v for k, v in touches_interface(dossier).items() if k != cle]:
+            self._dire_touches("touche_prise", "ambre")
+        else:
+            try:
+                systeme.ecrire_ini(dossier, cle, str(code), systeme.INTERFACE)
+                self._dire_touches("ap_touches_enregistrees", "ok")
+            except systeme.JeuLance:
+                self._dire_touches("qdv_jeu_lance_option", "ambre")
+            except OSError as e:
+                self.etat_touches.configure(text=str(e), fg=C["ambre"])
+                self.etat_touches.pack(fill="x", pady=(6, 0))
 
     def _annuler(self, var, voulu, message):
         self._chargement = True

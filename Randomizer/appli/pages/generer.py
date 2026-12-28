@@ -8,7 +8,7 @@ import textes
 
 from .. import systeme
 from .. import modele
-from ..modele import DIFFICULTES, DIFFICULTES_DISPO, PRESETS, SECTIONS, TOUTES, VIEILLES_CLES
+from ..modele import ALERTE_ALPHA, ALERTE_SECONDES, DIFFICULTES, DIFFICULTES_DISPO, PRESETS, SECTIONS, TOUTES, VIEILLES_CLES
 from ..theme import C, DIFFICULTE_COULEURS, TONS, melange
 from ..widgets import (Barre, Bouton, Carte, Case, Defilable, EtiquetteIcone, Flux, Infobulle, Interrupteur, Pastille, Segment,
                        Texte, demander_texte, dialogue, ecrire, image_rond, journal)
@@ -84,7 +84,7 @@ class Generer(Page):
                               font=P(10, "bold"), fg=C["texte"],
                               bg=C["carte"], cursor="hand2", padx=14, pady=6, highlightthickness=1,
                               highlightbackground=C["bord"], highlightcolor=C["bord"])
-            onglet.bind("<ButtonRelease-1>", lambda _, k=cle: self.montrer_section(k))
+            onglet.bind("<ButtonRelease-1>", lambda _, k=cle: self.ouvrir_section(k))
             onglet.bind("<Enter>", lambda _, k=cle: k != self.m.section_active and
                         self.onglets_sections[k].configure(bg=C["survol"]))
             onglet.bind("<Leave>", lambda _, k=cle: k != self.m.section_active and
@@ -531,6 +531,22 @@ class Generer(Page):
     def _statut(self, texte, ton=None):
         """Dernier message, sur une ligne, sous la tuile (le détail reste dans le journal)."""
         self.statut.configure(text=texte.split("\n")[0], fg=TONS.get(ton, C["discret"]) if ton else C["discret"])
+
+    def ouvrir_section(self, cle):
+        """Clic sur un onglet : une section en alpha s'ouvre seulement après accord (une fois par lancement,
+        ou plus jamais pour cette section si la case est cochée)."""
+        if cle in ALERTE_ALPHA and cle != self.m.section_active:
+            acceptees = self.app.__dict__.setdefault("alpha_acceptees", set())
+            if cle not in acceptees and self.app.prefs.get("alerte_alpha_" + cle) != "1":
+                plus = tk.BooleanVar(self, False)
+                if not dialogue(self.app, self.t("alerte_alpha_titre", nom=self.t(cle)), self.t("alerte_alpha"),
+                                self.t("alerte_alpha_oui"), self.t("alerte_alpha_non"), ton="danger",
+                                attente=ALERTE_SECONDES, case=(self.t("alerte_alpha_plus"), plus)):
+                    return
+                acceptees.add(cle)
+                if plus.get():
+                    self.app.prefs.set("alerte_alpha_" + cle, "1")
+        self.montrer_section(cle)
 
     def montrer_section(self, cle):
         """N'affiche que la section choisie ; son onglet s'allume en rouge."""

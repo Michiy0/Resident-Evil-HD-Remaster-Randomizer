@@ -4051,7 +4051,7 @@ static volatile LONG g_malle_etat4_pose, g_malle_objet_pose;
 static volatile LONG g_malle_demande;   /* GetTickCount() de la demande, 0 sinon */
 static volatile LONG g_malle_vue;       /* une vraie malle a été vue (gestionnaire -> surveillance) */
 static volatile LONG g_malle_ouverte;   /* la malle a été ouverte (pour le journal) */
-static int g_touche_malle = 0x42;       /* B (ToucheMalle, code de touche Windows ; F5 est pris par BHD Tool) */
+int g_touche_malle = 0x42;       /* B (ToucheMalle, code de touche Windows ; F5 est pris par BHD Tool) */
 static int g_boutons_malle = 0xC0;      /* L3 + R3 (BoutonsMalle, masque XInput) */
 /* MalleDev=1 (tests, 18/12/2026) : la malle à distance marche partout et tout le temps, en solo comme en Archipelago,
  * avec ou sans seed, jamais coupée. */
@@ -4919,7 +4919,6 @@ typedef struct {
 #define NB_LIEUX_CARTE ((int)(sizeof g_lieux_carte / sizeof *g_lieux_carte))
 #define DRAPEAUX_RAMASSES 0xE4u
 #define DRAPEAUX_VISITES  0x144u
-static int  g_touche_tracker = 0x54;
 static volatile LONG g_carte_vue;                     /* images à dessiner encore après le dernier passage dans la carte */
 static volatile LONG g_carte_cachee;
 static volatile DWORD g_carte_zone, g_carte_etage;
@@ -7528,6 +7527,7 @@ static void demarrer(void)
     /* MenuJeu (onglet Qualité de vie, 27/12/2026) : interface en jeu (tracker, messages, menu de réglages), active par défaut ;
      * MenuJeu=0 : plus rien n'est affiché. */
     g_interface = GetPrivateProfileIntA("Randomizer", "MenuJeu", 1, ini) != 0;
+    g_touche_tracker = GetPrivateProfileIntA("Randomizer", "ToucheTracker", 0x54, ini);      /* avant le choix fait dans le menu */
     interface_demarrer(g_dossier, g_nom_piece);
     if (g_interface) g_messages_jeu = 1;
     else {
@@ -7535,7 +7535,6 @@ static void demarrer(void)
         if (!g_limite_images && !g_nom_piece) g_messages_jeu = 0;
         journal("Interface en jeu coupee (MenuJeu=0).");
     }
-    g_touche_tracker = GetPrivateProfileIntA("Randomizer", "ToucheTracker", 0x54, ini);
     g_test_malle = GetPrivateProfileIntA("Randomizer", "TestMalle", 0, ini);
     if (g_test_malle) journal("TestMalle : la structure de partie sera copiee au debut de la partie.");
     g_test_marque = GetPrivateProfileIntA("Randomizer", "TestMarque", 0, ini);

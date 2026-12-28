@@ -14,7 +14,7 @@ from tkinter import font as tkfont, ttk
 
 from . import i18n, systeme, theme
 from .theme import C, icone
-from .version import MISES_A_JOUR
+from .version import MISES_A_JOUR, SIMPLE
 from .widgets import Bouton, Defilable, Infobulle, Pastille, case_icone, logo_steam, logo_steam_officiel
 
 PAGES = ("accueil", "generer", "seed", "qualite", "sons", "archipelago", "projet", "credits")
@@ -260,6 +260,8 @@ class Application(tk.Tk):
         rail = self.rail = tk.Frame(self.racine, bg=C["rail"], width=232)
         rail.pack(side="left", fill="y")
         rail.pack_propagate(False)
+        self.rail_caches, self.rail_serre, self.rail_attente = [], False, None
+        rail.bind("<Configure>", lambda e: self._ajuster_rail_bientot())
         haut = self.rail_haut = tk.Frame(rail, bg=C["rail"])
         haut.pack(fill="x", padx=12, pady=(18, 22))
         # bouton « ☰ » (comme sur mobile) : réduit la barre à ses icônes, ou la redéplie. Dans la colonne des icônes (même
@@ -298,6 +300,7 @@ class Application(tk.Tk):
             case, ic = case_icone(ligne, P, nom, 13, 34, 24, bg=C["rail"])
             case.pack(side="left", padx=(12, 8), pady=6)
             ic.case = case
+            ic.ligne = ligne
             lib = tk.Label(ligne, text=self.t(TITRES[nom]), font=P(10, "bold"), bg=C["rail"], anchor="w")
             # cadenas placé avant le libellé : un nom long ne le recouvre plus (Nico, 23/12/2026)
             cadenas = tk.Label(ligne, text="", font=P.icone(9), bg=C["rail"], fg=C["grise"])
@@ -312,12 +315,13 @@ class Application(tk.Tk):
             self.bulles_rail.append((Infobulle(ic, P, "", cote="droite"), self.t(TITRES[nom])))
 
         # pied de la barre : « Ajouter à Steam » (une action, présentée comme une entrée), puis les réglages
-        pied_rail = tk.Frame(rail, bg=C["rail"])
+        pied_rail = self.rail_pied = tk.Frame(rail, bg=C["rail"])
         pied_rail.pack(side="bottom", fill="x")
         ligne = tk.Frame(pied_rail, bg=C["rail"], cursor="hand2")
         # trait de séparation au-dessus d'« Ajouter à Steam » (Jojo, 12/12/2026) : il sépare les pages des actions
         tk.Frame(pied_rail, bg=C["bord"], height=1).pack(side="top", fill="x", padx=16, pady=(0, 10))
-        self.construire_themes(pied_rail)            # trois boutons de thème, au-dessus d'« Ajouter à Steam »
+        if not SIMPLE:
+            self.construire_themes(pied_rail)            # trois boutons de thème, au-dessus d'« Ajouter à Steam »
         ligne.pack(side="top", fill="x", padx=12, pady=(0, 4))
         tk.Frame(ligne, bg=C["rail"], width=3).pack(side="left", fill="y")
         # logo dessiné dans l'esprit de celui de Steam (deux images : fond de la barre et fond au survol)
@@ -372,13 +376,13 @@ class Application(tk.Tk):
         Infobulle(lang, P, self.t("langue"), cote="droite")
         # café sous la langue : page Ko-fi directement (Jojo, 18/12/2026)
         import webbrowser
-        _, cafe = case(icone(P, "cafe"), C["accent"], lambda: webbrowser.open(systeme.URL_KOFI))
+        self.cafe_reduit, cafe = case(icone(P, "cafe"), C["accent"], lambda: webbrowser.open(systeme.URL_KOFI))
         Infobulle(cafe, P, self.t("soutenir_kofi"), cote="droite")
         # mises à jour (refaites, Jojo 12/12/2026) : plus de boîte, alignées sur les entrées de la barre.
         #   [icône d'état]  À jour / v… disponible                ⟳
         #                   v0.9.9.3.9        [Stable | Test]
         #   [ Mise à jour v… ]   (seulement s'il y en a une)
-        maj = tk.Frame(bas, bg=C["rail"])
+        maj = self.rail_maj = tk.Frame(bas, bg=C["rail"])
         if MISES_A_JOUR:
             maj.pack(fill="x", pady=(0, 18))
         haut_maj = tk.Frame(maj, bg=C["rail"])
@@ -424,7 +428,7 @@ class Application(tk.Tk):
         choix.pack(fill="x")
         choix.bind("<<ComboboxSelected>>", lambda _: self.changer_langue(choix.current()))
         # « Soutenir sur Ko-fi » sous le choix de langue (Jojo, 18/12/2026), comme la tasse de la barre repliée
-        kofi = tk.Frame(bas, bg=C["rail"], cursor="hand2")
+        kofi = self.rail_kofi = tk.Frame(bas, bg=C["rail"], cursor="hand2")
         kofi.pack(fill="x", pady=(10, 0))
         # icône + texte centrés ensemble, comme « Ajouter à Steam » : chacun prend la moitié de la place libre
         ick = tk.Label(kofi, text=icone(P, "cafe"), font=P.icone(13), fg=C["accent"], bg=C["rail"], pady=4)
@@ -458,7 +462,7 @@ class Application(tk.Tk):
                 Neige(rail).pack(fill="both", expand=True, pady=(8, 8))
             else:
                 Traineau(rail).pack(fill="both", expand=True, pady=(0, 8))
-        else:                                        # sans thème : le duel survivant / zombie (Jojo, 17/12/2026)
+        elif not SIMPLE:                             # sans thème : le duel survivant / zombie (Jojo, 17/12/2026)
             from .decor import Duel
             Duel(rail).pack(fill="both", expand=True, pady=(0, 8))
 
@@ -467,10 +471,23 @@ class Application(tk.Tk):
         """Haut-parleur (activer / couper) et petite barre de volume, sous Ko-fi ; barre repliée : le haut-parleur."""
         from . import musique
         from .widgets import Volume
+        P, m = self.P, self.musique
+        if SIMPLE and musique.miniaudio:             # pas de musique : la barre règle les aperçus de Sons et musiques
+            hp = tk.Label(pied, text=icone(P, "son" if m.volume() else "muet"), font=P.icone(11), bg=C["rail"],
+                          fg=C["doux"], width=2)
+
+            def regler(n, garder=True):
+                m.regler_volume(n, garder)
+                hp.configure(text=icone(P, "son" if n else "muet"))
+            volume = Volume(pied, m.volume(), regler, lambda: None)
+            volume.actif(True)
+            volume.pack(side="right")
+            hp.pack(side="right", padx=(0, 4))
+            Infobulle(volume, P, self.t("apercus_volume"))
         if not musique.possible():
             return
-        P, m = self.P, self.musique
-        volume = Volume(pied, m.volume(), m.regler_volume, lambda: m.active() or basculer())
+        volume = Volume(pied, m.volume(), m.regler_volume,
+                        lambda: m.active() or m.pause or basculer())      # aperçu en cours : la musique reste coupée
         volume.pack(side="right")
         hp = tk.Label(pied, font=P.icone(11), bg=C["rail"], cursor="hand2", width=2)
         hp.pack(side="right", padx=(0, 4))
@@ -502,6 +519,8 @@ class Application(tk.Tk):
         """Thème au lancement. Un choix fait pendant la période en cours est gardé ; sinon la saison décide
         (Halloween du 10/10 au 2/11, Noël du 1/12 au 6/01), sauf si le joueur a déjà refusé ce thème (« Aucun thème »
         pendant sa saison) : il ne revient plus tout seul, seulement s'il le rechoisit."""
+        if SIMPLE:
+            return "aucun"
         import datetime
         jour = datetime.date.today()
         if self.prefs.get("theme_choisi") and self.prefs.get("theme_choisi_saison") == theme.id_saison(jour):
@@ -531,6 +550,7 @@ class Application(tk.Tk):
         for w in self.rail_themes.winfo_children():
             w.destroy()
         self._remplir_themes(self.rail_themes)
+        self._ajuster_rail_bientot()
         self.update_idletasks()
 
     def _regler_neige(self):
@@ -675,19 +695,22 @@ class Application(tk.Tk):
 
     def _appliquer_rail(self):
         """Barre latérale dépliée (icônes + noms + réglages) ou réduite à ses icônes (choix mémorisé)."""
+        self._rail_entier()
         reduit = self.prefs.get("rail_reduit") == "1"
         self.rail.configure(width=68 if reduit else self._largeur_rail())
         self.rail_bouton.pack_configure(padx=(6, 0) if reduit else (15, 8))    # au-dessus des icônes
         if reduit:
-            self.rail_themes.pack_forget()           # barre repliée : un seul bouton, qui déplie la barre
-            if not self.rail_themes_reduit.winfo_manager():
+            if not SIMPLE:
+                self.rail_themes.pack_forget()       # barre repliée : un seul bouton, qui déplie la barre
+            if not SIMPLE and not self.rail_themes_reduit.winfo_manager():
                 self.rail_themes_reduit.pack(side="top", fill="x", padx=12, pady=(0, 4), before=self.entree_steam_ligne)
             self.rail_marque.pack_forget()
             self.rail_bas.pack_forget()
             self.rail_bas_reduit.pack(side="bottom", fill="x", pady=(0, 12))
         else:
-            self.rail_themes_reduit.pack_forget()
-            if not self.rail_themes.winfo_manager():
+            if not SIMPLE:
+                self.rail_themes_reduit.pack_forget()
+            if not SIMPLE and not self.rail_themes.winfo_manager():
                 self.rail_themes.pack(side="top", fill="x", padx=20, pady=(0, 12), before=self.entree_steam_ligne)
             self.rail_marque.pack(side="left")
             self.rail_bas_reduit.pack_forget()
@@ -712,6 +735,70 @@ class Application(tk.Tk):
         for bulle, texte in self.bulles_rail:          # nom de la page en bulle quand il n'est plus écrit
             bulle.cacher()
             bulle.texte = texte if reduit else ""
+        self._ajuster_rail_bientot()
+
+    # Petite fenêtre (28/12/2026) : le bas de la barre (langue, mises à jour, volume) était coupé sous 760 pixels de haut
+    def _ajuster_rail_bientot(self):
+        if self.rail_attente is None:
+            self.rail_attente = self.after_idle(self._ajuster_rail)
+
+    def _ajuster_rail(self):
+        """Barre trop haute pour la fenêtre : on resserre les lignes, puis on cache le moins utile d'abord, jusqu'à ce que
+        tout tienne. Tout revient dès qu'il y a la place."""
+        self.rail_attente = None
+        rail = self.rail
+        if not rail.winfo_exists() or not rail.winfo_ismapped():
+            return
+        self._rail_entier()
+        place = rail.winfo_height()
+        if self._hauteur_rail() <= place:
+            return
+        self._serrer_rail(True)
+        reduit = self.prefs.get("rail_reduit") == "1"
+        themes = [] if SIMPLE else [self.rail_themes_reduit] if reduit else [self.rail_themes.winfo_children()[0]]
+        # Ko-fi est aussi dans la page « Aider le projet » ; Steam ne sert qu'une fois
+        moins_utiles = themes + ([self.cafe_reduit] if reduit else [self.rail_kofi] + ([] if SIMPLE else [self.rail_themes])) + [
+            self.entree_steam_ligne]
+        for w in moins_utiles:
+            if self._hauteur_rail() <= place:
+                return
+            if w.winfo_manager():
+                voisins = w.master.pack_slaves()
+                suivant = voisins[voisins.index(w) + 1:][:1]
+                self.rail_caches.append((w, {k: v for k, v in w.pack_info().items() if k != "in"}, suivant))
+                w.pack_forget()
+
+    def _hauteur_rail(self):
+        self.rail.update_idletasks()
+        lignes = [self.rail_haut] + [e[2].ligne for e in self.entrees.values()]
+        marges = 0
+        for w in lignes:
+            y = w.pack_info()["pady"]
+            marges += sum(y) if isinstance(y, tuple) else 2 * int(y)
+        return marges + sum(w.winfo_reqheight() for w in lignes) + self.rail_pied.winfo_reqheight()
+
+    def _serrer_rail(self, oui):
+        if oui == self.rail_serre:
+            return
+        self.rail_serre = oui
+        self.rail_haut.pack_configure(pady=(8, 8) if oui else (18, 22))
+        for e in self.entrees.values():
+            e[2].case.pack_configure(pady=2 if oui else 6)
+        if self.rail_bas.winfo_manager():
+            self.rail_bas.pack_configure(pady=8 if oui else 18)
+        if self.rail_maj.winfo_manager():
+            self.rail_maj.pack_configure(pady=(0, 8 if oui else 18))
+        if not SIMPLE and self.rail_themes.winfo_manager():
+            self.rail_themes.pack_configure(pady=(0, 6 if oui else 12))
+
+    def _rail_entier(self):
+        """Remet tout ce qui a été caché ou resserré."""
+        while self.rail_caches:
+            w, info, suivant = self.rail_caches.pop()
+            if w.winfo_exists():
+                suivant = [s for s in suivant if s.winfo_exists() and s.winfo_manager()]
+                w.pack(**info, **({"before": suivant[0]} if suivant else {}))
+        self._serrer_rail(False)
 
     def construire_entete(self, parent):
         P = self.P
@@ -1029,6 +1116,7 @@ class Application(tk.Tk):
             self.bouton_maj.pack_forget()
             self.maj_point.configure(text="")
             self.maj_point.pack_forget()
+        self._ajuster_rail_bientot()
 
     def _mettre_a_jour(self):
         """Comme l'appli actuelle (mise_a_jour.py) : l'exe compilé se télécharge, se remplace et se relance ;

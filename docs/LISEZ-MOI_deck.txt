@@ -25,6 +25,19 @@ PREMIÈRE FOIS DANS L'APPLI
    Resident Evil HD > Propriétés > Options de lancement (une seule fois).
 3. Page Générer : choisis tes options, puis X pour générer et installer la seed.
 4. Lance le jeu : NOUVELLE PARTIE, avec le personnage et la difficulté de la seed.
+5. Perdu dans une seed à portes aléatoires ? Page Ma seed, vue Pièces et portes : choisis la pièce où tu es
+   et celle où tu veux aller, l'appli donne les portes à prendre.
+
+EN JEU : TRACKER ET MENU DE RÉGLAGES
+Activé au départ (page Qualité de vie pour le couper : plus rien ne s'affiche, messages Archipelago compris).
+- LB + RB + Start ouvre un menu de réglages par-dessus le jeu, croix pour se déplacer et changer. Le jeu n'est
+  pas en pause derrière.
+- Sur la carte du jeu : un repère là où il reste des objets, dans les pièces déjà visitées.
+- Pendant la partie : une grille des clés, objets d'énigme et armes, et un petit plan de la pièce où tu es.
+- Dans le menu : ce qui s'affiche, sa taille, sa place et sa transparence, les messages et le nom de la pièce.
+
+SONS ET MUSIQUES
+Page Sons : mélange les musiques et les bruitages du jeu, ou remets ceux d'origine.
 
 MISES À JOUR
 L'appli te prévient sur l'Accueil quand une nouvelle version existe : « Mettre à jour » la télécharge et

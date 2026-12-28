@@ -16,6 +16,7 @@ from noms_objets import nom_officiel
 from ..theme import C, barre_titre_sombre
 from ..widgets import Bouton, Carte, Defilable, Infobulle, Interrupteur, Segment, Texte, dialogue
 from . import Page
+from .seed import sans_accents
 
 try:
     import miniaudio
@@ -28,6 +29,7 @@ class Ecoute:
 
     def __init__(self, app):
         self.app, self.appareil, self.ident = app, None, None
+        app.musique.ecoute = self              # la barre de son règle aussi les aperçus
         atexit.register(self.fermer)           # une carte son ouverte empêcherait le programme de se terminer
 
     def lancer(self, ident, fichier, fin):
@@ -36,8 +38,7 @@ class Ecoute:
         self.app.executer(lambda: self._ouvrir(fichier, lambda: self.app.file.put((lambda _: self._finie(ident, fin), None))),
                           lambda r: self._ouvert(ident, r, fin))
 
-    @staticmethod
-    def _ouvrir(fichier, au_bout):
+    def _ouvrir(self, fichier, au_bout):
         import soundfile
         if callable(fichier):                              # son à prendre dans une archive du jeu
             fichier = io.BytesIO(fichier())
@@ -63,8 +64,16 @@ class Ecoute:
             au_bout()
         lecture = lire()
         next(lecture)
+        appareil.set_master_volume(self.app.musique.volume_apercus())
         appareil.start(lecture)
         return appareil
+
+    def regler_volume(self):
+        if self.appareil:
+            try:
+                self.appareil.set_master_volume(self.app.musique.volume_apercus())
+            except miniaudio.MiniaudioError:
+                pass
 
     def _ouvert(self, ident, r, fin):
         if isinstance(r, Exception):                       # pas de carte son
@@ -73,6 +82,7 @@ class Ecoute:
             self.app.executer(r.close)
         else:
             self.appareil = r
+            self.regler_volume()                           # la barre a pu bouger pendant l'ouverture
 
     def _finie(self, ident, fin):
         if ident == self.ident:
@@ -173,9 +183,12 @@ class Vue(tk.Frame):
         for g, lignes in self.grilles:
             g.columnconfigure(0, weight=1, uniform="places" if colonnes == 2 else "")
             g.columnconfigure(1, weight=colonnes - 1, uniform="places" if colonnes == 2 else "")
-            for i, l in enumerate(lignes):
+            for i, l in enumerate(self._montrees(lignes)):
                 l.grid(row=i // colonnes, column=i % colonnes, sticky="new", pady=4,
                        padx=((0, 14) if i % 2 == 0 else (14, 0)) if colonnes == 2 else 0)
+
+    def _montrees(self, lignes):
+        return lignes
 
     # ------------------------------------------------------------------ un par un
     def _mode_change(self, defiler=True):
@@ -231,6 +244,7 @@ class Vue(tk.Frame):
         if bulle:
             Infobulle(lib, P, bulle)
         tk.Label(txt, text=detail, font=P(9), fg=C["discret"], bg=C["panneau"], anchor="w", width=1).pack(fill="x")
+        l.titre, l.textes = lib, txt
         self.places[son] = tk.Label(txt, font=P(9, "bold"), fg=C["ok"], bg=C["panneau"], anchor="w", width=1)
         return l
 
@@ -413,7 +427,18 @@ class Musiques(Vue):
         return self.grilles[0][1][6]
 
     def remplir_choix(self):
-        """Où passe chaque musique, son titre et sa durée."""
+        """Où passe chaque musique (toutes ses pièces : Nico ne trouvait pas la sienne, 23/12/2026), son titre et sa durée."""
+        barre = tk.Frame(self.carte_choix.corps, bg=C["panneau"])
+        barre.pack(fill="x", pady=(0, 4))
+        tk.Label(barre, text=self.t("sons_chercher_piece"), font=self.P(10, "bold"), fg=C["texte"], bg=C["panneau"]).pack(side="left")
+        champ = tk.Frame(barre, bg=C["carte"], padx=10)
+        champ.pack(side="left", padx=(12, 0))
+        tk.Label(champ, text="\uE721" if self.P.icones else "⌕", font=self.P.icone(10), fg=C["discret"], bg=C["carte"]).pack(side="left")
+        self.cherche = tk.StringVar(self)
+        tk.Entry(champ, textvariable=self.cherche, font=self.P(10), bg=C["carte"], fg=C["texte"], relief="flat",
+                 insertbackground=C["texte"], width=28, highlightthickness=0).pack(side="left", ipady=6, padx=(8, 0))
+        self.trouvees = tk.Label(barre, font=self.P(9), fg=C["discret"], bg=C["panneau"])
+        self.trouvees.pack(side="left", padx=12)
         for famille in ("musique", "scene"):
             if self.grilles:
                 tk.Frame(self.carte_choix.corps, bg=C["bord"], height=1).pack(fill="x", pady=(10, 0))
@@ -424,13 +449,36 @@ class Musiques(Vue):
             lignes = []
             for nom in musiques_jeu.OU_CHOISIR:
                 if musiques_jeu.famille(nom) == famille:
-                    lieux = musiques_jeu.lieux(nom) or [self.t("sons_ecran_fin")]
+                    lieux = musiques_jeu.pieces(nom) or [self.t("sons_ecran_fin")]
                     titre, m = musiques_jeu.MUSIQUES[nom][7], musiques_jeu.MUSIQUES[nom]
-                    lignes.append(self.ligne(g, nom, lieux[0], (f"{titre}  ·  " if titre else "") + self.duree(m[2] / m[4]),
-                                             f"  +{len(lieux) - 1}" if len(lieux) > 1 else "", "\n".join(lieux)))
+                    l = self.ligne(g, nom, lieux[0], (f"{titre}  ·  " if titre else "") + self.duree(m[2] / m[4]))
+                    l.lieux, l.cles = lieux, sans_accents(f"{titre} " + " ".join(lieux))
+                    l.autres = Texte(l.textes, self.P, "  ·  ".join(lieux[1:]), taille=9)
+                    if lieux[1:]:
+                        l.autres.pack(fill="x")
+                    lignes.append(l)
             self.grilles.append((g, lignes))
         self._ranger()
         self.peindre_places()
+        self.cherche.trace_add("write", lambda *_: self._chercher())
+
+    def _montrees(self, lignes):
+        """Lignes qui répondent à la recherche ; la pièce cherchée passe en titre."""
+        mots, vues = sans_accents(self.cherche.get()).split(), []
+        for l in lignes:
+            if all(m in l.cles for m in mots):
+                lieux = sorted(l.lieux, key=lambda x: not all(m in sans_accents(x) for m in mots))
+                l.titre.configure(text=lieux[0])
+                l.autres.configure(text="  ·  ".join(lieux[1:]))
+                vues.append(l)
+            else:
+                l.grid_forget()
+        return vues
+
+    def _chercher(self):
+        self._ranger()
+        n = sum(bool(l.winfo_manager()) for _, lignes in self.grilles for l in lignes)
+        self.trouvees.configure(text=self.t("resultats_recherche", n=n) if self.cherche.get().strip() else "")
 
     def preparer(self):
         """Ce qu'il faut installer, ou None : travail(dossier)."""

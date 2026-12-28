@@ -41,7 +41,7 @@ oder Strategien zu vergleichen.
   und Chinesisch (standardmäßig die Systemsprache).
 - **Gemeinschaftsprojekt**: Jeder Spieler kann mit dem eingebauten Erfassungsmodus helfen, die Gegner des Spiels
   zu erfassen, oder ein Problem melden.
-- **Tracker und Sounds** (vorerst [Testversion](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases)): ein Tracker im Spiel mit Karte, Gegenstandsraster und
+- **Tracker und Sounds**: ein Tracker im Spiel mit Karte, Gegenstandsraster und
   Einstellungsmenü; Musik und Geräusche des Spiels gemischt oder durch eigene ersetzt.
 - **Archipelago (Beta)**: Spiele Resident Evil HD Remaster in einer [Archipelago](https://archipelago.gg)-Multiworld
   mit anderen Spielern und anderen Spielen (siehe [Archipelago](#archipelago-beta)).
@@ -82,15 +82,15 @@ oder Strategien zu vergleichen.
 | Optionen **Zufällige Schlüssel** und **Zufällige Rätselgegenstände**, **mit Logik**: Das Spiel bleibt immer schaffbar (ein Schlüssel landet nie hinter der Tür, die er öffnet). Jeder Gegenstand lässt sich an- oder abwählen, die 3 MO-Disks einzeln. Villa, Hof, Wohnheim und Labor, Rätsel inklusive | Bienenpräparat und Köder ohne Haken (das Aquariumrätsel blockiert, wenn sie verschoben werden) |
 | **Gegenstände am Boden sichtbar**: Der neue Gegenstand erscheint im Raum und in der Vorschau, auch fallengelassene oder enthüllte Gegenstände (Hundehalsband, Grabsymbole), untersuchte Gegenstände (Emblem am Kamin, Angelhaken) und in kurzen Szenen erhaltene; Option **Zufällige Kiste am Start** (auch in *Noch einmal*); Option **Schrankschlüssel von Anfang an** | — |
 | Option **Zufällige Waffen**, mit Auswahl der Waffen (Pistole, Gewehr, Kampfgewehr, Magnum; Granatwerfer mit Jill) und Option **Garantierte Startwaffe** (zu Spielbeginn ins Inventar, mit Munition; mit Jill ersetzt sie die Startpistole); Option **Zufälliges Startmesser** (du kannst ohne Waffe beginnen!); echte Bodenmodelle für das Messer (mit Jill ihr eigenes), Samurai Edge und Raketenwerfer mit unendlicher Munition | — |
-| **Zufällige Gegner** (Alpha, PC-App unter Windows und Linux): In etwa zwanzig Räumen werden die gewöhnlichen Gegner ersetzt. Auswahl der Familien, ein Häufigkeitsregler pro Gegner, Anzahl der Tyrants und Lisa Trevors; Bosse und Gegner aus Szenen bleiben an ihrem Platz. Die Gegnerdateien werden mit einem Klick aus deinem eigenen Spiel extrahiert | Steam-Deck-App, Archipelago |
-| **Zufällige Türen** (Alpha, PC-App unter Windows und Linux, vorerst Testversion): Jede Tür führt in einen anderen Raum, im ganzen Spiel, und eine Tür führt immer dorthin zurück, woher man kam. Drei Stufen (Leicht, Normal, Schwer) und Optionen: **zufällige Schlösser**, **zufälliger Startraum**, **Tür zum Kostümraum**, **Tastenfeld des Medizinraums bereits offen** und mit Chris **Rebecca ohne Countdown retten**. Die Logik hält das Spiel schaffbar; rechnerisch geprüft, im Spiel noch nicht durchgespielt | Steam-Deck-App, Archipelago |
+| **Zufällige Gegner** (Alpha, Windows, Linux und Steam Deck): In etwa zwanzig Räumen werden die gewöhnlichen Gegner ersetzt. Auswahl der Familien, ein Häufigkeitsregler pro Gegner, Anzahl der Tyrants und Lisa Trevors; Bosse und Gegner aus Szenen bleiben an ihrem Platz. Die Gegnerdateien werden mit einem Klick aus deinem eigenen Spiel extrahiert | Archipelago |
+| **Zufällige Türen** (Alpha, Windows, Linux und Steam Deck): Jede Tür führt in einen anderen Raum, im ganzen Spiel, und eine Tür führt immer dorthin zurück, woher man kam. Drei Stufen (Leicht, Normal, Schwer) und Optionen: **zufällige Schlösser**, **zufälliger Startraum**, **Tür zum Kostümraum**, **Tastenfeld des Medizinraums bereits offen** und mit Chris **Rebecca ohne Countdown retten**. Die Logik hält das Spiel schaffbar; rechnerisch geprüft, im Spiel noch nicht durchgespielt | Archipelago |
 | **Gegenstände entfernen**: Heilung, Munition, Farbbänder oder Verteidigungsgegenstände lassen sich entfernen, andere gewöhnliche Gegenstände nehmen ihren Platz ein. **Überall Selbstverteidigungspistolen** (Chaos): Die gewählten Arten werden zu Pistolen mit nur einer Kugel. Beides geht auch in Archipelago | — |
 | **Feldflasche**: zufällige Feldflasche (immer auffindbar) und schon gefüllte Feldflasche (2 Ladungen) | — |
 | Tab **Chaos**, in zwei Teilen. **Spaß**: **Bonuswaffen** (Samurai Edge und Raketenwerfer mit unendlicher Munition, jeweils anstelle eines zufälligen Gegenstands). **Gefährlich**: **schon volle Treibstoffkapsel** (sie explodiert, wenn du rennst, getroffen wirst oder schießt!), wichtige Gegenstände im Gewächshaus, **Signalraketen überall**, **goldenes Emblem gemischt**, **Flammenwerfer gemischt** (Chris: vor dem Aufheben des Gegenstands im Felsgang mitnehmen, die Tür schließt sich hinter dir), **Selbstverteidigungspistole zu Beginn möglich** (mit der garantierten Startwaffe zählt die Selbstverteidigungspistole mit nur einer Kugel als Startwaffe: Sie kann wie jede Waffe gezogen werden, landet aber nie an der Stelle des Messers; wird sie nicht gezogen, kann sie überall sonst sein, auch in der Startkiste), **nur das Ende garantiert** und **ohne Logik** (reines Chaos, das Spiel ist fast immer blockiert); **ein sehr gefährlicher Zombie (Forest)** (der Bonus-Zombie voller Granaten: auf ihn schießen = sofort Game Over; sonst entfernt, auch wenn der Bonus freigeschaltet ist) | — |
 | Tab **Hinweise**: wo jeder wichtige Gegenstand ist (Bereich, dann genauer Raum) und ob ein Raum etwas verbirgt, jeder Hinweis bis zum Klick verborgen, mit Suchleiste. **Spoiler** mit Farbcode nach Art des Gegenstands (Schlüssel, Rätselgegenstände, Waffen, Heilung, Munition, Farbbänder, Verteidigungsgegenstände), Munition der Waffen ausgeschrieben und Startinventar | — |
 | Tab **Komfort**: **Türen überspringen** (keine Türanimationen mehr), **randloses Fenster**, **90 / 120 FPS** (randlos oder im Fenster), **ausgeblendeter Mauszeiger** und die Anzeigeeinstellungen des Spiels (Auflösung, Bildwiederholrate, vertikale Synchronisation); Knöpfe **Spiel starten** und **Zu Steam hinzufügen** (Nicht-Steam-Verknüpfung mit eigenen Bildern und, auf dem Steam Deck, eigener Steuerung: rechtes Trackpad = Maus, linkes Trackpad = Scrollen); **Logos und Startvideo überspringen** (direkt zum Titelbildschirm), **Einleitung zu Spielbeginn überspringen** (Chris und Jill: kein Ankunftsvideo, keine Szenen in der Eingangshalle, keine Barry-Szene; Start spielbereit im Speisesaal) | — |
-| **Sounds und Musik** (vorerst Testversion): Musik, Umgebungsgeräusche und Soundeffekte des Spiels gemischt oder durch eigene Dateien ersetzt; Soundpakete zum Teilen | — |
-| **Oberfläche im Spiel** (vorerst Testversion): Tracker auf der Spielkarte, Raster der wichtigen Gegenstände, Raumplan, Meldungen und Einstellungsmenü | — |
+| **Sounds und Musik**: Musik, Umgebungsgeräusche und Soundeffekte des Spiels gemischt oder durch eigene Dateien ersetzt; Soundpakete zum Teilen | — |
+| **Oberfläche im Spiel**: Tracker auf der Spielkarte, Raster der wichtigen Gegenstände, Raumplan, Meldungen und Einstellungsmenü | — |
 | Windows und **Steam Deck** (im Spiel unter Proton getestet, auch SD-Karte); Linux | — |
 | **[Archipelago](#archipelago-beta)** (Beta): Chris (Sehr leicht, Leicht, Normal, Experte in *Noch einmal*) und Jill (Sehr leicht, Leicht, Normal, Experte in *Noch einmal*); die Welt wird aus der App installiert, die `.yaml` übernimmt die Solo-Optionen, der Client startet mit dem Spiel; Gegenstände anderer Spieler zeigen das Archipelago-Logo und ihren echten Namen, erhaltene Gegenstände landen in einer Kiste aus der Ferne; **DeathLink** | Durch Szenen erhaltene Gegenstände (wie Barrys Granatwerfer) |
 
@@ -103,8 +103,8 @@ Der Randomizer ist schon spielbar, aber vieles ist noch geplant, ungefähr in di
 
 1. **[Archipelago](#archipelago-beta)** (Beta): die durch Szenen erhaltenen Gegenstände.
 2. **Der Flammenwerfer** (nur Chris): die Option im Tab *Chaos* im Spiel testen.
-3. **Zufällige Gegner** (Alpha): die Erfassung der Gegner abschließen, dann die Steam-Deck-App und Archipelago.
-4. **Zufällige Türen** (Alpha): ganze Spiele damit beenden, dann die Steam-Deck-App und Archipelago.
+3. **Zufällige Gegner** (Alpha): die Erfassung der Gegner abschließen, dann Archipelago.
+4. **Zufällige Türen** (Alpha): ganze Spiele damit beenden, dann Archipelago.
 
 ## Archipelago (Beta)
 
@@ -157,6 +157,18 @@ Randomizer-App.
 - Die Option **Ohne Logik** gehört nicht zu Archipelago.
 
 ## Installation
+
+### Welche Datei herunterladen?
+
+Alles steht auf der Seite **[Releases](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases)**. Wähle eine Datei:
+
+| | Vollständige App | Vereinfachte App |
+|---|---|---|
+| **Windows** | `ResidentEvilHDRemasterRandomizer-v…-windows.zip` | `ResidentEvilHDRemasterRandomizer-v…-windows-simple.zip` |
+| **Linux** | `ResidentEvilHDRemasterRandomizer-v…-linux.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-linux-simple.tar.gz` |
+| **Steam Deck** | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-steamdeck-simple.tar.gz` |
+
+Der Randomizer ist in beiden genau gleich. Die vollständige App hat zusätzlich saisonale Designs, Hintergrundmusik und Animationen; die vereinfachte nicht. Jede aktualisiert sich mit ihren eigenen Dateien. `re_hd_remaster.apworld` brauchst du nur, um die Archipelago-Welt von Hand zu installieren.
 
 ### Windows
 
@@ -245,7 +257,7 @@ Steam Deck ist verfügbar (Archiv `…-steamdeck.tar.gz`).
 ### Oberfläche im Spiel und Tracker
 
 Standardmäßig an und sehr empfohlen, vor allem mit Archipelago (Tab **Komfort** zum Ausschalten: Dann wird nichts mehr angezeigt, auch keine
-Archipelago-Meldungen). **F1** oder **LB + RB + Start** am Controller öffnet ein Einstellungsmenü über dem Spiel. Das Spiel pausiert dabei nicht.
+Archipelago-Meldungen). **F1** oder **LB + RB + Start** am Controller öffnet ein Einstellungsmenü über dem Spiel. Das Spiel pausiert dabei nicht. Die Tasten **F1** und **T** lassen sich ändern: in diesem Menü oder auf der Seite „Komfort“.
 
 - **Tracker** auf der Karte des Spiels, in bereits besuchten Räumen (außer Dokumenten und Karten): aus, nur Punkte (Standard), Punkte mit Wichtigkeit,
   oder Symbol des Items mit Namensliste (mit Archipelago auch die Items der anderen Spieler). Die Taste **T** blendet ihn aus oder ein.

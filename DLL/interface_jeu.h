@@ -16,6 +16,7 @@ enum { O_ORDINAIRE, O_UTILE, O_IMPORTANT };                         /* importanc
 #define ID_AUTRE_JOUEUR (-1)
 
 extern volatile LONG g_reglages[NB_REGLAGES];
+extern int g_touche_menu, g_touche_tracker, g_touche_malle;          /* codes de touches Windows ; 0 : aucune */
 extern int g_interface;                 /* MenuJeu dans randomizer.ini : 1 par défaut */
 
 /* Point de la carte : nb objets réunis ; image de 1280 x 720, comme les menus du jeu ; id et importance du plus important. */

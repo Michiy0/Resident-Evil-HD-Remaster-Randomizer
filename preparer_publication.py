@@ -9,7 +9,10 @@ Seuls les fichiers de la liste FICHIERS sont copiés : sauvegardes, fichiers du 
 seeds générées ne peuvent pas partir par erreur. Le tableur publié n'a pas l'onglet « Vocabulaire Benn ».
 L'exe du zip est construit à partir de ces fichiers publiés (donc avec le tableur publié).
 
-    python preparer_publication.py
+    python preparer_publication.py             tout : le dépôt, les archives normales, « …-simple » et « …-nexus »
+    python preparer_publication.py --normal    le dépôt et les archives normales seulement
+    python preparer_publication.py --simple    archives « …-simple… » : l'appli sans thèmes de saison ni
+                                               musique de fond, le même randomizer ; ne touche pas à publication/depot
     python preparer_publication.py --nexus     archives « …-nexus… » sans aucune mise à jour automatique (Nexus Mods la
                                                refuse) ; ne touche pas à publication/depot
 """
@@ -175,7 +178,9 @@ FICHIERS = {
     "Randomizer/deck/ecrans/dossier.py": "Randomizer/deck/ecrans/dossier.py",
     "Randomizer/deck/ecrans/generer.py": "Randomizer/deck/ecrans/generer.py",
     "Randomizer/deck/ecrans/liste.py": "Randomizer/deck/ecrans/liste.py",
+    "Randomizer/deck/ecrans/pieces.py": "Randomizer/deck/ecrans/pieces.py",
     "Randomizer/deck/ecrans/qualite.py": "Randomizer/deck/ecrans/qualite.py",
+    "Randomizer/deck/ecrans/sons.py": "Randomizer/deck/ecrans/sons.py",
     "Randomizer/deck/ecrans/seed.py": "Randomizer/deck/ecrans/seed.py",
     "Randomizer/icone.ico": "Randomizer/icone.ico",
     "Randomizer/icone.png": "Randomizer/icone.png",
@@ -351,20 +356,54 @@ def sans_mise_a_jour(depot):
         fichier.write_text(contenu, encoding="utf-8", newline="\n")
 
 
-def main_nexus():
+# fichiers dont la version simplifiée n'a pas besoin
+SANS_SIMPLE = ("musique_aucun.ogg", "musique_halloween.ogg", "musique_noel.ogg", "nico_1.wav", "nico_2.wav",
+               "bana_noel.mp3", "bana_noel.png", "bana_noel_2.png", "logo_entete_2.png", "logo_credits_2.png",
+               "icone_2.png", "icone_2.ico")
+
+
+def en_simple(depot):
+    """Version simplifiée : réglage allumé, et fichiers en trop retirés du dossier et des scripts de construction."""
+    version = depot / "Randomizer" / "appli" / "version.py"
+    texte = version.read_bytes()
+    if texte.count(b"SIMPLE = False") != 1:
+        sys.exit("Réglage SIMPLE introuvable dans appli/version.py")
+    version.write_bytes(texte.replace(b"SIMPLE = False", b"SIMPLE = True"))
+    for script, avant, apres in (("construire_exe.bat", "%RES%", ";."), ("construire_linux.sh", "$RES/", ":.")):
+        chemin = depot / "Randomizer" / script
+        donnees = chemin.read_bytes()
+        for nom in SANS_SIMPLE:
+            bout = f' --add-data "{avant}{nom}{apres}"'.encode()
+            if script.endswith(".sh") and nom.endswith(".ico"):
+                continue                              # icône Windows : pas dans le programme Linux
+            if donnees.count(bout) != 1:
+                sys.exit(f"{nom} introuvable dans {script}")
+            donnees = donnees.replace(bout, b"")
+        chemin.write_bytes(donnees)
+    deck = depot / "Randomizer" / "construire_deck_linux.sh"          # une seule image en trop dans l'appli Steam Deck
+    donnees, bout = deck.read_bytes(), b' --add-data "$RES/icone_2.png:."'
+    if donnees.count(bout) != 1:
+        sys.exit("icone_2.png introuvable dans construire_deck_linux.sh")
+    deck.write_bytes(donnees.replace(bout, b""))
+    for nom in SANS_SIMPLE:
+        (depot / "Randomizer" / nom).unlink()
+
+
+def main_variante(marque, transformer):
+    """Archives d'une variante, depuis une copie à part (publication/depot n'est pas touché)."""
     verifier_liste()
-    with tempfile.TemporaryDirectory(prefix="rehdr_nexus_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="rehdr_variante_") as tmp:
         depot = Path(tmp) / "depot"
         for src, dst in FICHIERS.items():
             (depot / dst).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ICI / src, depot / dst)
         nettoyer_tableur(depot / "donnees_randomizer_RE1.xlsx")
-        sans_mise_a_jour(depot)
-        archiver(depot, "-nexus")
+        transformer(depot)
+        archiver(depot, marque)
 
 
 def archiver(depot, marque=""):
-    """Construit les programmes et les range dans leurs archives (marque : « -nexus » à la fin du nom : la
+    """Construit les programmes et les range dans leurs archives (marque : « -nexus » ou « -simple » à la fin du nom : la
     mise à jour automatique de l'appli normale ne prend jamais ces archives-là). Windows et Linux en même temps."""
     with ThreadPoolExecutor(2) as ex:
         linux = ex.submit(construire_linux, depot)
@@ -406,4 +445,12 @@ def archiver(depot, marque=""):
 
 
 if __name__ == "__main__":
-    main_nexus() if "--nexus" in sys.argv else main()
+    choix = [x for x in ("--normal", "--simple", "--nexus") if x in sys.argv[1:]]
+    if set(sys.argv[1:]) - set(choix):
+        sys.exit("Options : --normal, --simple, --nexus (aucune : tout)")
+    if not choix or "--normal" in choix:
+        main()
+    if not choix or "--simple" in choix:
+        main_variante("-simple", en_simple)
+    if not choix or "--nexus" in choix:
+        main_variante("-nexus", sans_mise_a_jour)

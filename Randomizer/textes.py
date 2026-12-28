@@ -38,7 +38,7 @@ T = {
     "onglet_installation": ("Installation", "Installation", "インストール", "Instalación", "Instalação",
                             "Установка", "安装"),
     "onglet_generer": ("Générer une seed", "Generate a seed", "シード生成", "Generar una semilla",
-                       "Gerar uma semente", "Создать сид", "生成种子"),
+                       "Gerar uma seed", "Создать сид", "生成种子"),
     "install_etapes": (
         "À faire une seule fois :\n"
         "1.  Vérifie le dossier du jeu (il est trouvé tout seul la plupart du temps).\n"
@@ -56,10 +56,8 @@ T = {
         "1.  Comprueba la carpeta del juego (casi siempre se encuentra sola).\n"
         "2.  Haz clic en «Instalar la DLL».\n"
         "3.  Las pestañas «Generar una semilla» y «Spoiler» se desbloquean.",
-        "Só uma vez:\n"
-        "1.  Confira a pasta do jogo (quase sempre é encontrada sozinha).\n"
-        "2.  Clique em “Instalar a DLL”.\n"
-        "3.  As abas “Gerar uma semente” e “Spoiler” são liberadas.",
+        "Só uma vez:\n1.  Confira a pasta do jogo (quase sempre é encontrada sozinha).\n2.  Clique "
+        "em “Instalar a DLL”.\n3.  Os separadores “Gerar uma semente” e “Spoiler” são liberadas.",
         "Только один раз:\n"
         "1.  Проверьте папку игры (обычно она находится сама).\n"
         "2.  Нажмите «Установить DLL».\n"
@@ -73,7 +71,7 @@ T = {
         "On Steam Deck / Linux: also paste the launch option below into Steam.",
         "Steam Deck / Linux：下の起動オプションもSteamに貼り付けてください。",
         "En Steam Deck / Linux: pega también la opción de lanzamiento de abajo en Steam.",
-        "No Steam Deck / Linux: cole também a opção de inicialização abaixo na Steam.",
+        "Na Steam Deck / Linux: cole também a opção de inicialização abaixo no Steam.",
         "На Steam Deck / Linux: вставьте также параметр запуска ниже в Steam.",
         "在 Steam Deck / Linux 上：还需把下方的启动选项粘贴到 Steam 中。"),
     "suivant_generer": ("Suivant : générer une seed  →", "Next: generate a seed  →", "次へ：シード生成  →",
@@ -100,8 +98,8 @@ T = {
         "拾うまでは元のアイテムが見えます。",
         "Cada arma marcada, con munición ilimitada, sustituye a un objeto al azar. "
         "En el suelo se ve el objeto original hasta recogerlo.",
-        "Cada arma marcada, com munição ilimitada, substitui um item aleatório. "
-        "No chão, você vê o item original até pegá-lo.",
+        "Cada arma marcada, com munições ilimitadas, substitui um item aleatório. No chão, vês o "
+        "item original até o apanhares.",
         "Каждое отмеченное оружие с бесконечными патронами заменяет случайный предмет. "
         "На полу виден исходный предмет, пока его не подобрать.",
         "每把勾选的无限弹药武器会替换一个随机物品。拾取之前，地上显示的是原来的物品。"),
@@ -109,12 +107,12 @@ T = {
                            "Samurai Edge", "武士之刃"),
     "arme_bonus_roquettes": ("Lance-roquettes", "Rocket launcher", "ロケットランチャー", "Lanzacohetes",
                              "Lança-foguetes", "Ракетница", "火箭筒"),
-    'qdv_passer_ouverture': ('Passer les logos et la vidéo de lancement', 'Skip the logos and the startup video', '起動時のロゴとムービーをスキップ', 'Saltar los logotipos y el vídeo de inicio', 'Pular os logotipos e o vídeo de abertura', 'Пропустить логотипы и вступительное видео', '跳过启动时的标志和视频'),
-    'qdv_note_passer_ouverture': ("Au lancement du jeu, les logos (Capcom…) et la vidéo d'ouverture (le zombie de la morgue) sont sautés : on arrive directement à l'écran titre. Pris en compte au prochain lancement du jeu.", 'When the game starts, the logos (Capcom…) and the opening video (the morgue zombie) are skipped: you go straight to the title screen. Takes effect the next time the game starts.', 'ゲーム起動時のロゴ（カプコンなど）とオープニングムービー（死体安置所のゾンビ）をスキップし、すぐにタイトル画面へ進みます。次回のゲーム起動から有効です。', 'Al iniciar el juego, se saltan los logotipos (Capcom…) y el vídeo de apertura (el zombi de la morgue): llegas directamente a la pantalla de título. Se aplica la próxima vez que inicies el juego.', 'Ao iniciar o jogo, os logotipos (Capcom…) e o vídeo de abertura (o zumbi do necrotério) são pulados: você vai direto para a tela de título. Vale a partir da próxima vez que o jogo for iniciado.', 'При запуске игры логотипы (Capcom…) и вступительное видео (зомби в морге) пропускаются: вы сразу попадаете на титульный экран. Вступает в силу при следующем запуске игры.', '启动游戏时跳过标志（Capcom 等）和开场视频（停尸房的丧尸），直接进入标题画面。下次启动游戏时生效。'),
-    'qdv_passer_intro': ("Passer l'introduction de début de partie", 'Skip the new game introduction', 'ニューゲーム開始時のイントロをスキップ', 'Saltar la introducción al empezar partida', 'Pular a introdução do início do jogo', 'Пропустить вступление в начале новой игры', '跳过新游戏开场'),
-    'qdv_note_passer_intro': ("Nouvelle partie, avec Chris comme avec Jill : les scènes de l'introduction dans le manoir (zombie du couloir, disparition de Wesker, et Barry pour Jill) sont considérées comme vues. Jill reçoit aussi son crochet. Les cinématiques d'arrivée se jouent encore. Toujours actif avec les portes aléatoires.", "New game, with Chris as well as Jill: the introduction scenes in the mansion (the corridor zombie, Wesker's disappearance, and Barry for Jill) count as already seen. Jill also gets her lock pick. The arrival cutscenes still play. Always on with random doors.", 'ニューゲーム時、クリスでもジルでも、洋館の導入シーン（廊下のゾンビ、ウェスカーの失踪、ジルの場合はバリー）を見たことになります。ジルはピッキングツールも受け取ります。到着時のムービーは再生されます。ランダムドアでは常に有効です。', 'Nueva partida, tanto con Chris como con Jill: las escenas de introducción de la mansión (el zombi del pasillo, la desaparición de Wesker y Barry en el caso de Jill) cuentan como vistas. Jill también recibe su ganzúa. Las cinemáticas de llegada se siguen reproduciendo. Siempre activo con las puertas aleatorias.', 'Novo jogo, tanto com Chris quanto com Jill: as cenas de introdução da mansão (o zumbi do corredor, o sumiço de Wesker e Barry no caso de Jill) contam como vistas. Jill também recebe sua gazua. As cinemáticas de chegada ainda são exibidas. Sempre ativo com as portas aleatórias.', 'Новая игра, как за Криса, так и за Джилл: вступительные сцены в особняке (зомби в коридоре, исчезновение Вескера и Барри у Джилл) считаются просмотренными. Джилл также получает отмычку. Ролики прибытия всё ещё показываются. Всегда включено при случайных дверях.', '新游戏时，无论克里斯还是吉尔：洋馆中的开场剧情（走廊里的丧尸、威斯克失踪，以及吉尔线的巴里）都视为已看过。吉尔还会获得开锁工具。抵达时的过场动画仍会播放。开启随机门时始终生效。'),
-    'note_portes_intro': ("L'introduction est passée d'office : ses scènes bloquent les portes du hall, de la Dining Room et du couloir. Ainsi, ces portes peuvent être mélangées comme les autres.", 'The introduction is skipped automatically: its scenes lock the doors of the main hall, the dining room and the corridor. This way, those doors can be shuffled like the others.', 'イントロは自動でスキップされます。イントロのシーンはホール、食堂、廊下の扉をふさぐため、スキップすることでこれらの扉も他と同じように入れ替えられます。', 'La introducción se salta automáticamente: sus escenas bloquean las puertas del vestíbulo, del comedor y del pasillo. Así, esas puertas pueden mezclarse como las demás.', 'A introdução é pulada automaticamente: suas cenas bloqueiam as portas do saguão, da sala de jantar e do corredor. Assim, essas portas podem ser embaralhadas como as outras.', 'Вступление пропускается автоматически: его сцены блокируют двери холла, столовой и коридора. Так эти двери можно перемешивать, как и остальные.', '开场会自动跳过：开场剧情会锁住大厅、餐厅和走廊的门。跳过后，这些门就能和其他门一样被打乱。'),
-    "ennemi_zombies": ('Zombies', 'Zombies', 'ゾンビ', 'Zombis', 'Zumbis', 'Зомби', '丧尸'),
+    'qdv_passer_ouverture': ('Passer les logos et la vidéo de lancement', 'Skip the logos and the startup video', '起動時のロゴとムービーをスキップ', 'Saltar los logotipos y el vídeo de inicio', "Saltar os logótipos e o vídeo de abertura", 'Пропустить логотипы и вступительное видео', '跳过启动时的标志和视频'),
+    'qdv_note_passer_ouverture': ("Au lancement du jeu, les logos (Capcom…) et la vidéo d'ouverture (le zombie de la morgue) sont sautés : on arrive directement à l'écran titre. Pris en compte au prochain lancement du jeu.", 'When the game starts, the logos (Capcom…) and the opening video (the morgue zombie) are skipped: you go straight to the title screen. Takes effect the next time the game starts.', 'ゲーム起動時のロゴ（カプコンなど）とオープニングムービー（死体安置所のゾンビ）をスキップし、すぐにタイトル画面へ進みます。次回のゲーム起動から有効です。', 'Al iniciar el juego, se saltan los logotipos (Capcom…) y el vídeo de apertura (el zombi de la morgue): llegas directamente a la pantalla de título. Se aplica la próxima vez que inicies el juego.', "Ao iniciar o jogo, os logótipos (Capcom…) e o vídeo de abertura (o zombie da morgue) são saltados: vais direto para o ecrã de título. Vale a partir da próxima vez que o jogo for iniciado.", 'При запуске игры логотипы (Capcom…) и вступительное видео (зомби в морге) пропускаются: вы сразу попадаете на титульный экран. Вступает в силу при следующем запуске игры.', '启动游戏时跳过标志（Capcom 等）和开场视频（停尸房的丧尸），直接进入标题画面。下次启动游戏时生效。'),
+    'qdv_passer_intro': ("Passer l'introduction de début de partie", 'Skip the new game introduction', 'ニューゲーム開始時のイントロをスキップ', 'Saltar la introducción al empezar partida', "Saltar a introdução do início do jogo", 'Пропустить вступление в начале новой игры', '跳过新游戏开场'),
+    'qdv_note_passer_intro': ("Nouvelle partie, avec Chris comme avec Jill : les scènes de l'introduction dans le manoir (zombie du couloir, disparition de Wesker, et Barry pour Jill) sont considérées comme vues. Jill reçoit aussi son crochet. Les cinématiques d'arrivée se jouent encore. Toujours actif avec les portes aléatoires.", "New game, with Chris as well as Jill: the introduction scenes in the mansion (the corridor zombie, Wesker's disappearance, and Barry for Jill) count as already seen. Jill also gets her lock pick. The arrival cutscenes still play. Always on with random doors.", 'ニューゲーム時、クリスでもジルでも、洋館の導入シーン（廊下のゾンビ、ウェスカーの失踪、ジルの場合はバリー）を見たことになります。ジルはピッキングツールも受け取ります。到着時のムービーは再生されます。ランダムドアでは常に有効です。', 'Nueva partida, tanto con Chris como con Jill: las escenas de introducción de la mansión (el zombi del pasillo, la desaparición de Wesker y Barry en el caso de Jill) cuentan como vistas. Jill también recibe su ganzúa. Las cinemáticas de llegada se siguen reproduciendo. Siempre activo con las puertas aleatorias.', "Novo jogo, tanto com Chris como com Jill: as cenas de introdução da mansão (o zombie do corredor, o desaparecimento de Wesker e Barry no caso de Jill) contam como vistas. Jill também recebe a sua gazua. As cinemáticas de chegada continuam a ser mostradas. Sempre ativo com as portas aleatórias.", 'Новая игра, как за Криса, так и за Джилл: вступительные сцены в особняке (зомби в коридоре, исчезновение Вескера и Барри у Джилл) считаются просмотренными. Джилл также получает отмычку. Ролики прибытия всё ещё показываются. Всегда включено при случайных дверях.', '新游戏时，无论克里斯还是吉尔：洋馆中的开场剧情（走廊里的丧尸、威斯克失踪，以及吉尔线的巴里）都视为已看过。吉尔还会获得开锁工具。抵达时的过场动画仍会播放。开启随机门时始终生效。'),
+    'note_portes_intro': ("L'introduction est passée d'office : ses scènes bloquent les portes du hall, de la Dining Room et du couloir. Ainsi, ces portes peuvent être mélangées comme les autres.", 'The introduction is skipped automatically: its scenes lock the doors of the main hall, the dining room and the corridor. This way, those doors can be shuffled like the others.', 'イントロは自動でスキップされます。イントロのシーンはホール、食堂、廊下の扉をふさぐため、スキップすることでこれらの扉も他と同じように入れ替えられます。', 'La introducción se salta automáticamente: sus escenas bloquean las puertas del vestíbulo, del comedor y del pasillo. Así, esas puertas pueden mezclarse como las demás.', "A introdução é saltada automaticamente: as suas cenas bloqueiam as portas do átrio, da sala de jantar e do corredor. Assim, essas portas podem ser baralhadas como as outras.", 'Вступление пропускается автоматически: его сцены блокируют двери холла, столовой и коридора. Так эти двери можно перемешивать, как и остальные.', '开场会自动跳过：开场剧情会锁住大厅、餐厅和走廊的门。跳过后，这些门就能和其他门一样被打乱。'),
+    "ennemi_zombies": ('Zombies', 'Zombies', 'ゾンビ', 'Zombis', "Zombies", 'Зомби', '丧尸'),
     "ennemi_crimson": ("Crimson Heads", "Crimson Heads", "クリムゾン・ヘッド", "Crimson Heads", "Crimson Heads",
                        "Красноголовые", "血腥丧尸"),
     "note_ennemis_provisoire": (
@@ -125,13 +123,13 @@ T = {
         "ベリーイージー（クリス・ジル）と、クリスのイージー・ハードは暫定版です。敵の調査がまだのため、近い難易度のデータを使います。",
         "Provisional en Muy fácil (Chris y Jill), y en Fácil y Difícil con Chris: allí los enemigos aún no se han "
         "registrado y la seed usa los datos de una dificultad parecida.",
-        "Provisório no Muito fácil (Chris e Jill) e no Fácil e Difícil com Chris: os inimigos ainda não foram "
-        "registrados ali, e a seed usa os dados de uma dificuldade parecida.",
+        "Provisório no Muito fácil (Chris e Jill) e no Fácil e Difícil com Chris: os inimigos "
+        "ainda não foram registados aí, e a seed usa os dados de uma dificuldade parecida.",
         "Временно на «Очень легко» (Крис и Джилл), а также на «Легко» и «Сложно» с Крисом: враги там ещё не записаны, "
         "поэтому сид использует данные близкой сложности.",
         "非常简单（克里斯和吉尔）以及克里斯的简单、困难为暂定版：这些难度的敌人尚未记录，种子使用相近难度的数据。"),
     "ennemi_ancien": ("Crimson ancien", "Crimson Elder", "クリムゾン・プロトタイプ1", "Crimson anciano",
-                      "Crimson ancião", "Древний красноголовый", "初代血腥丧尸"),
+                      "Crimson Head ancião", "Древний красноголовый", "初代血腥丧尸"),
     "ennemi_chiens": ('Chiens (Cerberus)', 'Dogs (Cerberus)', 'ケルベロス', 'Perros (Cerberus)', 'Cães (Cerberus)', 'Собаки (Цербер)', '地狱犬'),
     "ennemi_corbeaux": ('Corbeaux', 'Crows', 'カラス', 'Cuervos', 'Corvos', 'Вороны', '乌鸦'),
     "ennemi_hunters": ('Hunters', 'Hunters', 'ハンター', 'Hunters', 'Hunters', 'Охотники', '猎杀者'),
@@ -152,8 +150,9 @@ T = {
         "ゲーム本来のボスもそのままです。",
         "Barra: la frecuencia de este enemigo respecto a los demás; al 0 %, nunca se añade. Sin marcar: los enemigos de "
         "este tipo se quedan en su sitio. Los jefes del juego también se quedan en su sitio.",
-        "Barra: a frequência deste inimigo em relação aos outros; em 0 %, ele nunca é adicionado. Desmarcado: os inimigos "
-        "deste tipo ficam no lugar. Os chefes do jogo também ficam no lugar.",
+        "Barra: a frequência deste inimigo em relação aos outros; a 0 %, nunca é adicionado. "
+        "Desmarcado: os inimigos deste tipo ficam no lugar. Os chefes do jogo também ficam no "
+        "lugar.",
         "Ползунок: как часто этот враг встречается по сравнению с другими; при 0 % он не добавляется. Не отмечено: враги "
         "этого типа остаются на месте. Боссы игры тоже остаются на своих местах.",
         "滑块：该敌人相对于其他敌人的出现频率；为 0 % 时不会添加。不勾选：该类敌人保持原位。游戏原有的头目也保持原位。"),
@@ -177,15 +176,15 @@ T = {
         "Random percentage, kept secret until you play. Click again to cancel.",
         "割合をランダムにします。値はゲームを始めても秘密です。もう一度クリックすると元に戻ります。",
         "Porcentaje al azar, secreto hasta que juegues. Haz clic otra vez para cancelar.",
-        "Porcentagem aleatória, em segredo até você jogar. Clique de novo para cancelar.",
+        "Percentagem aleatória, em segredo até jogares. Clica de novo para cancelar.",
         "Случайный процент, который остаётся в секрете до игры. Нажмите ещё раз, чтобы отменить.",
         "随机百分比，进入游戏前保密。再次点击可取消。"),
     "ennemis_depart": ("Remettre les valeurs de départ", "Restore default values", "初期値に戻す",
-                       "Restaurar los valores iniciales", "Restaurar os valores iniciais", "Вернуть исходные значения",
+                       "Restaurar los valores iniciales", "Repor os valores iniciais", "Вернуть исходные значения",
                        "恢复默认值"),
     "gen_portes": ("Portes aléatoires : {n} portes mélangées.", "Random doors: {n} doors shuffled.",
                    "ドアランダム：{n} 個のドアをシャッフル。", "Puertas aleatorias: {n} puertas mezcladas.",
-                   "Portas aleatórias: {n} portas embaralhadas.", "Случайные двери: перемешано {n}.",
+                   "Portas aleatórias: {n} portas baralhadas.", "Случайные двери: перемешано {n}.",
                    "随机门：已打乱 {n} 扇门。"),
     "gen_depart_piece": ("Pièce de départ : {piece}", "Starting room: {piece}", "開始部屋：{piece}", "Sala inicial: {piece}",
                          "Sala inicial: {piece}", "Стартовая комната: {piece}", "起始房间：{piece}"),
@@ -203,8 +202,8 @@ T = {
         "ください。そのための版です。",
         "Estás usando la versión de Windows con Proton. En Steam Deck (o Linux), descarga mejor la versión de Linux "
         "(archivo …-linux.tar.gz): está hecha para eso.",
-        "Você está usando a versão Windows com o Proton. No Steam Deck (ou Linux), baixe a versão Linux "
-        "(arquivo …-linux.tar.gz): ela é feita para isso.",
+        "Estás a usar a versão Windows com o Proton. Na Steam Deck (ou Linux), transfere a versão "
+        "Linux (ficheiro …-linux.tar.gz): foi feita para isso.",
         "Вы используете версию для Windows через Proton. На Steam Deck (или Linux) лучше скачайте версию для Linux "
         "(файл …-linux.tar.gz): она сделана для этого.",
         "你正在通过 Proton 使用 Windows 版。在 Steam Deck（或 Linux）上，请改为下载 Linux 版（…-linux.tar.gz 文件）："
@@ -220,7 +219,7 @@ T = {
     "col_indice_piece": ("Pièce", "Room", "部屋", "Sala", "Sala", "Комната", "房间"),
     "col_indice_indice": ("Indice", "Hint", "ヒント", "Pista", "Dica", "Подсказка", "提示"),
     "indice_cache": ("▸ Cliquer pour voir", "▸ Click to see", "▸ クリックで表示", "▸ Haz clic para ver",
-                     "▸ Clique para ver", "▸ Нажмите, чтобы увидеть", "▸ 点击查看"),
+                     "▸ Clica para ver", "▸ Нажмите, чтобы увидеть", "▸ 点击查看"),
     "indice_important": ("Quelque chose d'important", "Something important", "何か重要なものがある",
                          "Algo importante", "Algo importante", "Что-то важное", "有重要的东西"),
     "indice_rien": ("Rien d'important", "Nothing important", "重要なものはない", "Nada importante", "Nada importante",
@@ -234,8 +233,9 @@ T = {
         "「重要」とは、ランダム化された鍵、謎解きアイテム、武器のことです。",
         "Semilla {graine}. ¿Atascado? Haz clic en una casilla para revelarla, una a una: primero la zona, luego la sala "
         "exacta si la necesitas. «Importante» son las llaves, los objetos de puzle y las armas mezclados.",
-        "Semente {graine}. Travou? Clique numa célula para revelá-la, uma de cada vez: primeiro a área, depois a sala "
-        "exata se precisar. «Importante» são as chaves, os itens de enigma e as armas embaralhados.",
+        "Seed {graine}. Ficaste preso? Clica numa célula para a revelar, uma de cada vez: primeiro "
+        "a área, depois a sala exata se precisares. «Importante» são as chaves, os itens de enigma "
+        "e as armas baralhados.",
         "Сид {graine}. Застряли? Нажмите на ячейку, чтобы открыть её, по одной: сначала зону, потом точную комнату, "
         "если нужно. «Важное» — это перемешанные ключи, предметы для головоломок и оружие.",
         "种子 {graine}。卡关了？点击单元格逐个揭示：先看区域，需要时再看具体房间。“重要”指被打乱的钥匙、谜题物品和武器。"),
@@ -244,7 +244,7 @@ T = {
         "This seed doesn't shuffle keys, puzzle items or weapons: there are no hints to give.",
         "このシードでは鍵、謎解きアイテム、武器がランダム化されていないので、ヒントはありません。",
         "Esta semilla no mezcla llaves, objetos de puzle ni armas: no hay pistas que dar.",
-        "Esta semente não embaralha chaves, itens de enigma nem armas: não há dicas a dar.",
+        "Esta seed não baralha chaves, itens de enigma nem armas: não há dicas a dar.",
         "Этот сид не перемешивает ключи, предметы для головоломок и оружие: подсказок нет.",
         "这个种子没有打乱钥匙、谜题物品或武器：没有可给的提示。"),
     "zone_manoir": ("Manoir", "Mansion", "洋館", "Mansión", "Mansão", "Особняк", "洋馆"),
@@ -296,7 +296,7 @@ T = {
                               "●  Game not found: choose the folder that contains bhd.exe",
                               "●  ゲームが見つかりません：bhd.exe があるフォルダーを指定してください",
                               "●  Juego no encontrado: indica la carpeta que contiene bhd.exe",
-                              "●  Jogo não encontrado: indique a pasta que contém bhd.exe",
+                              "●  Jogo não encontrado: indica a pasta que contém bhd.exe",
                               "●  Игра не найдена: укажите папку с bhd.exe",
                               "●  未找到游戏：请选择包含 bhd.exe 的文件夹"),
     "badge_autre_dll": ("●  Un autre xinput1_4.dll est présent", "●  Another xinput1_4.dll is present",
@@ -307,7 +307,7 @@ T = {
                        "●  Randomizer instalado", "●  Randomizer instalado", "●  Рандомайзер установлен",
                        "●  随机器已安装"),
     "badge_dll_ancienne": ("●  DLL à mettre à jour", "●  DLL needs updating", "●  DLLの更新が必要",
-                           "●  Hay que actualizar la DLL", "●  A DLL precisa ser atualizada",
+                           "●  Hay que actualizar la DLL", "●  A DLL tem de ser atualizada",
                            "●  DLL нужно обновить", "●  DLL 需要更新"),
     "versions_test": ("Versions de test", "Test versions", "テスト版", "Versiones de prueba", "Versões de teste",
                       "Тестовые версии", "测试版"),
@@ -316,7 +316,7 @@ T = {
         "Also offers test versions (pre-releases): new features early, but less tested.",
         "テスト版（プレリリース）も表示します：新機能を早く試せますが、テストは不十分です。",
         "También ofrece las versiones de prueba (pre-releases): novedades antes, pero menos probadas.",
-        "Também oferece as versões de teste (pre-releases): novidades antes, mas menos testadas.",
+        "Também propõe as versões de teste (pre-releases): novidades mais cedo, mas menos testadas.",
         "Предлагать и тестовые версии (пре-релизы): новинки раньше, но они менее проверены.",
         "同时提供测试版（预发布）：新功能更早，但测试较少。"),
     "maj_verifier": ("Vérifier les mises à jour", "Check for updates", "アップデートを確認", "Buscar actualizaciones",
@@ -333,11 +333,11 @@ T = {
     "maj_aucune": ("Pas de mise à jour", "No update", "アップデートなし", "Sin actualizaciones", "Sem atualização",
                    "Нет обновлений", "暂无更新"),
     "maj_a_jour": ("À jour", "Up to date", "最新です", "Al día", "Atualizado", "Последняя версия", "已是最新"),
-    "maj_hors_ligne": ("Pas de connexion", "No connection", "接続できません", "Sin conexión", "Sem conexão",
+    "maj_hors_ligne": ("Pas de connexion", "No connection", "接続できません", "Sin conexión", "Sem ligação",
                        "Нет соединения", "无法连接"),
     # GitHub refuse après 60 demandes par heure : pas une panne (22/12/2026)
     "maj_limite": ("Attente de GitHub", "Waiting for GitHub", "GitHub待機中", "Esperando a GitHub",
-                   "Aguardando GitHub", "Ожидание GitHub", "等待 GitHub"),
+                   "À espera do GitHub", "Ожидание GitHub", "等待 GitHub"),
     "maj_limite_note": (
         "GitHub limite le nombre de vérifications par heure. Nouvel essai automatique dans {n} min.",
         "GitHub limits the number of checks per hour. Next automatic try in {n} min.",
@@ -358,19 +358,19 @@ T = {
         "アプリは自動的に再起動します。",
         "La versión {version} está disponible (tienes la {actuelle}).\n\n¿Descargarla e instalarla ahora? "
         "La aplicación se reiniciará sola.",
-        "A versão {version} está disponível (você tem a {actuelle}).\n\nBaixar e instalar agora? "
-        "O aplicativo reiniciará sozinho.",
+        "A versão {version} está disponível (tens a {actuelle}).\n\nTransferir e instalar agora? A "
+        "aplicação reinicia sozinha.",
         "Доступна версия {version} (у вас {actuelle}).\n\nСкачать и установить сейчас? "
         "Приложение перезапустится само.",
         "版本 {version} 已发布（当前为 {actuelle}）。\n\n现在下载并安装吗？应用将自动重启。"),
     "maj_telechargement": ("Téléchargement… {pct} %", "Downloading… {pct} %", "ダウンロード中… {pct} %",
-                           "Descargando… {pct} %", "Baixando… {pct} %", "Загрузка… {pct} %", "下载中… {pct} %"),
+                           "Descargando… {pct} %", "A transferir… {pct} %", "Загрузка… {pct} %", "下载中… {pct} %"),
     "maj_erreur": (
         "La mise à jour a échoué :\n{e}\n\nOuvrir la page de téléchargement ?",
         "The update failed:\n{e}\n\nOpen the download page?",
         "アップデートに失敗しました：\n{e}\n\nダウンロードページを開きますか？",
         "La actualización falló:\n{e}\n\n¿Abrir la página de descarga?",
-        "A atualização falhou:\n{e}\n\nAbrir a página de download?",
+        "A atualização falhou:\n{e}\n\nAbrir a página de transferência?",
         "Обновление не удалось:\n{e}\n\nОткрыть страницу загрузки?",
         "更新失败：\n{e}\n\n打开下载页面吗？"),
     "maj_page": (
@@ -378,7 +378,7 @@ T = {
         "Version {version} is available (you have {actuelle}).\n\nOpen the download page?",
         "バージョン {version} が利用できます（現在 {actuelle}）。\n\nダウンロードページを開きますか？",
         "La versión {version} está disponible (tienes la {actuelle}).\n\n¿Abrir la página de descarga?",
-        "A versão {version} está disponível (você tem a {actuelle}).\n\nAbrir a página de download?",
+        "A versão {version} está disponível (tens a {actuelle}).\n\nAbrir a página de transferência?",
         "Доступна версия {version} (у вас {actuelle}).\n\nОткрыть страницу загрузки?",
         "版本 {version} 已发布（当前为 {actuelle}）。\n\n打开下载页面吗？"),
     "badge_origine": ("●  Jeu d'origine (DLL non installée)", "●  Original game (DLL not installed)",
@@ -412,8 +412,8 @@ T = {
                     "この設定を一度貼り付けてください。",
                     "El juego funciona con Proton: pega esta opción una vez en Steam (Propiedades del juego → "
                     "Opciones de lanzamiento) para que se cargue la DLL.",
-                    "O jogo roda no Proton: cole esta opção uma vez no Steam (Propriedades do jogo → Opções de "
-                    "inicialização) para que a DLL seja carregada.",
+                    "O jogo corre no Proton: cola esta opção uma vez no Steam (Propriedades do jogo → Opções "
+                    "de inicialização) para que a DLL seja carregada.",
                     "Игра работает через Proton: один раз вставьте этот параметр в Steam (Свойства игры → "
                     "Параметры запуска), чтобы DLL загружалась.",
                     "游戏通过 Proton 运行：请将此选项粘贴到 Steam（游戏属性 → 启动选项）中一次，以便加载 DLL。"),
@@ -435,7 +435,7 @@ T = {
                  "Launch option copied: paste it in Steam, game Properties → Launch Options.",
                  "起動オプションをコピーしました：Steam のゲームのプロパティ → 起動オプションに貼り付けてください。",
                  "Opción de lanzamiento copiada: pégala en Steam, Propiedades del juego → Opciones de lanzamiento.",
-                 "Opção de inicialização copiada: cole-a no Steam, Propriedades do jogo → Opções de inicialização.",
+                 "Opção de inicialização copiada: cola-a no Steam, Propriedades do jogo → Opções de inicialização.",
                  "Параметр запуска скопирован: вставьте его в Steam, Свойства игры → Параметры запуска.",
                  "已复制启动选项：请粘贴到 Steam 的 游戏属性 → 启动选项 中。"),
 
@@ -459,7 +459,7 @@ T = {
         "The game's standard weapons are shuffled with the items. Untick those that should stay in place.",
         "ゲームの基本武器もアイテムと一緒にシャッフルされます。元の場所に残したい武器はチェックを外してください。",
         "Las armas básicas del juego se mezclan con los objetos. Desmarca las que deban quedarse en su sitio.",
-        "As armas básicas do jogo são embaralhadas com os itens. Desmarque as que devem ficar no lugar.",
+        "As armas básicas do jogo são baralhadas com os itens. Desmarca as que devem ficar no lugar.",
         "Обычное оружие игры перемешивается с предметами. Снимите отметку с того, что должно остаться на месте.",
         "游戏的基础武器会与物品一起打乱。取消勾选要留在原位的武器。"),
     "arme_pistolet": ('Pistolet', 'Handgun', 'ハンドガン', 'Pistola', 'Pistola', 'Пистолет', '手枪'),
@@ -485,18 +485,18 @@ T = {
                    "钥匙与谜题物品"),
     "vieille_109": ("Baignoire (salle de bain du couloir sinueux)", "Bathtub (winding corridor bathroom)",
                     "浴槽（曲がりくねった廊下の浴室）", "Bañera (baño del pasillo sinuoso)",
-                    "Banheira (banheiro do corredor sinuoso)", "Ванна (ванная извилистого коридора)", "浴缸（弯曲走廊的浴室）"),
+                    "Banheira (casa de banho do corredor sinuoso)", "Ванна (ванная извилистого коридора)", "浴缸（弯曲走廊的浴室）"),
     "vieille_10e": ("Armoire de la chambre du chercheur", "Wardrobe in the researcher's bedroom", "研究員の寝室のクローゼット",
                     "Armario del dormitorio del investigador", "Armário do quarto do pesquisador",
                     "Шкаф в спальне исследователя", "研究员卧室的衣柜"),
     "vieille_118": ("Local est (rez-de-chaussée)", "East wing storeroom (ground floor)", "東側倉庫（1 階）",
-                    "Almacén este (planta baja)", "Depósito leste (térreo)", "Восточная кладовая (первый этаж)",
+                    "Almacén este (planta baja)", "Arrecadação leste (rés-do-chão)", "Восточная кладовая (первый этаж)",
                     "东侧储藏室（一楼）"),
     "vieille_209": ("Commode de la chambre (1er étage)", "Dresser in the bedroom (upper floor)", "寝室のたんす（2 階）",
                     "Cómoda del dormitorio (primer piso)", "Cômoda do quarto (andar de cima)",
                     "Комод в спальне (второй этаж)", "卧室的五斗柜（二楼）"),
     "vieille_21c": ("Étagère de la cuisine (sous-sol)", "Shelf in the kitchen (basement)", "キッチンの棚（地下）",
-                    "Estante de la cocina (sótano)", "Prateleira da cozinha (porão)", "Полка на кухне (подвал)",
+                    "Estante de la cocina (sótano)", "Prateleira da cozinha (cave)", "Полка на кухне (подвал)",
                     "厨房的架子（地下）"),
     "disque_mo_93": ("Statue du tigre (manoir)", "Tiger statue (mansion)", "虎の像（洋館）", "Estatua del tigre (mansión)",
                      "Estátua do tigre (mansão)", "Статуя тигра (особняк)", "老虎雕像（洋馆）"),
@@ -519,7 +519,7 @@ T = {
         "The fuel canteen (to burn bodies) is shuffled with the items.",
         "水筒（死体を燃やすため）がアイテムと一緒にシャッフルされます。",
         "La cantimplora (para quemar cuerpos) se mezcla con los objetos.",
-        "O cantil (para queimar corpos) é embaralhado com os itens.",
+        "O cantil (para queimar corpos) é baralhado com os itens.",
         "Фляга (чтобы сжигать тела) перемешивается с предметами.",
         "水壶（用于烧毁尸体）会与物品一起打乱。"),
     "gourde_remplie": ("Gourde remplie au ramassage", "Canteen already filled", "水筒を満タンで入手",
@@ -529,14 +529,14 @@ T = {
         "The canteen already holds its 2 charges of kerosene when you pick it up.",
         "拾った時点で水筒に灯油が2回分入っています。",
         "La cantimplora ya contiene sus 2 cargas de queroseno al recogerla.",
-        "O cantil já contém suas 2 cargas de querosene ao ser apanhado.",
+        "O cantil já contém as suas 2 cargas de querosene ao ser apanhado.",
         "Когда вы подбираете флягу, в ней уже 2 заряда керосина.",
         "拾取时水壶里已经有 2 次份的煤油。"),
     "modeles_sol_ok": ("Modèles au sol du couteau et des armes infinies fabriqués à partir des fichiers du jeu.",
                        "Ground models for the knife and the infinite weapons built from the game files.",
                        "ナイフと無限武器の床置きモデルをゲームのファイルから作成しました。",
                        "Modelos en el suelo del cuchillo y de las armas infinitas creados a partir de los archivos del juego.",
-                       "Modelos no chão da faca e das armas infinitas criados a partir dos arquivos do jogo.",
+                       "Modelos no chão da faca e das armas infinitas criados a partir dos ficheiros do jogo.",
                        "Модели ножа и бесконечного оружия на полу созданы из файлов игры.",
                        "已根据游戏文件生成小刀和无限武器的地面模型。"),
     "modeles_sol_err": ("Modèles au sol non fabriqués ({e}) : le couteau et les armes infinies garderont l'apparence d'un "
@@ -560,8 +560,8 @@ T = {
         "必ずクリアできます。元の場所に残すものはチェックを外してください。",
         "Los objetos de puzle marcados (manivelas, máscaras, batería, joyeros…) se mezclan con los objetos. La "
         "partida siempre se puede terminar. Desmarca los que deben quedarse en su sitio.",
-        "Os itens de enigma marcados (manivelas, máscaras, bateria, porta-joias…) são embaralhados com os itens. O "
-        "jogo sempre pode ser concluído. Desmarque os que devem ficar no lugar.",
+        "Os itens de enigma marcados (manivelas, máscaras, bateria, porta-joias…) são baralhados "
+        "com os itens. O jogo pode sempre ser concluído. Desmarca os que devem ficar no lugar.",
         "Отмеченные предметы для головоломок (рукоятки, маски, батарея, шкатулки…) перемешиваются с предметами. "
         "Игру всегда можно пройти. Снимите отметку с тех, что должны остаться на месте.",
         "勾选的谜题物品（摇柄、面具、电池、首饰盒等）会与物品一起打乱。游戏始终可以通关。取消勾选应保持原位的物品。"
@@ -580,9 +580,10 @@ T = {
         "Las llaves de la mansión (espada, armadura, escudo, casco, las 5 llaves viejas) y de la residencia (salas 001 y 003, "
         "galería, sala de control), así como la llave de la zona de alta tensión del laboratorio, se mezclan con los objetos. La partida siempre se puede terminar: una llave nunca "
         "queda detrás de la puerta que abre. Desmarca las que deben quedarse en su sitio.",
-        "As chaves da mansão (espada, armadura, escudo, elmo, as 5 chaves velhas) e da residência (salas 001 e 003, galeria, "
-        "sala de controle), além da chave da área de alta tensão do laboratório, são embaralhadas com os itens. O jogo sempre pode ser concluído: uma chave nunca fica "
-        "atrás da porta que ela abre. Desmarque as que devem ficar no lugar.",
+        "As chaves da mansão (espada, armadura, escudo, elmo, as 5 chaves velhas) e da residência "
+        "(salas 001 e 003, galeria, sala de controlo), além da chave da área de alta tensão do "
+        "laboratório, são baralhadas com os itens. O jogo pode sempre ser concluído: uma chave "
+        "nunca fica atrás da porta que abre. Desmarca as que devem ficar no lugar.",
         "Ключи особняка (меча, доспехов, щита, шлема, 5 старых ключей) и общежития (комнаты 001 и 003, галерея, "
         "диспетчерская), а также ключ от зоны высокого напряжения в лаборатории, перемешиваются с предметами. Игру всегда можно пройти: ключ никогда не лежит за дверью, "
         "которую он открывает. Снимите отметку с тех, что должны остаться на месте.",
@@ -592,7 +593,7 @@ T = {
                        "Could not place the keys for this seed: try another seed.",
                        "このシードでは鍵を配置できません：別のシードを試してください。",
                        "No se pudieron colocar las llaves con esta semilla: prueba otra.",
-                       "Não foi possível posicionar as chaves com esta seed: tente outra.",
+                       "Não foi possível colocar as chaves com esta seed: tenta outra.",
                        "Не удалось расставить ключи для этого сида: попробуйте другой.",
                        "无法为此种子放置钥匙：请换一个种子。"),
     "role_releves": ("Tests et relevés des objets", "Testing and item surveys", "テストとアイテム調査",
@@ -623,9 +624,10 @@ T = {
         "Normalmente, la cápsula de combustible del laboratorio está vacía y se llena allí. Marcado: ya está llena al "
         "recogerla. Cuidado: si corres, te atacan o disparas llevándola, explota (muerte inmediata). Guárdala pronto en "
         "un baúl y camina hasta el generador del laboratorio.",
-        "Normalmente, a cápsula de combustível do laboratório está vazia e é enchida lá. Marcado: ela já está cheia ao "
-        "ser apanhada. Cuidado: se você correr, for atacado ou atirar com ela, ela explode (morte imediata). Guarde-a "
-        "logo num baú e ande até o gerador do laboratório.",
+        "Normalmente, a cápsula de combustível do laboratório está vazia e é enchida lá. Marcado: "
+        "já está cheia ao ser apanhada. Cuidado: se correres, fores atacado ou disparares com ela, "
+        "ela explode (morte imediata). Guarda-a logo num baú e vai a andar até ao gerador do "
+        "laboratório.",
         "Обычно топливная капсула лаборатории пуста, и её заправляют на месте. Включено: она уже заполнена, когда вы "
         "её подбираете. Осторожно: если бежать, получить удар или стрелять, имея её при себе, она взрывается "
         "(мгновенная смерть). Скорее уберите её в сундук и идите шагом к генератору лаборатории.",
@@ -635,14 +637,14 @@ T = {
         'Self-defense guns everywhere',
         '護身用ピストルだらけ',
         'Pistolas de autodefensa por todas partes',
-        'Pistolas de autodefesa por toda parte',
+        "Pistolas de autodefesa por todo o lado",
         'Пистолеты самообороны повсюду',
         '到处都是自卫手枪'),
     'note_autodefense_partout': ("Chaque objet coché ci-dessous devient un pistolet d'autodéfense avec une seule balle. Décoche ce que tu veux garder : sans rubans encreurs, tu ne peux presque plus sauvegarder. Clés, objets d'énigme et armes ne changent pas.",
         'Every item ticked below becomes a self-defense gun with a single bullet. Untick what you want to keep: without ink ribbons, you can hardly save anymore. Keys, puzzle items and weapons do not change.',
         '下でオンにしたアイテムはすべて、弾が1発だけの護身用ピストルになります。残したいものはオフにしてください。インクリボンが無いと、ほとんどセーブできなくなります。鍵、謎解きアイテム、武器は変わりません。',
         'Cada objeto marcado abajo se convierte en una pistola de autodefensa con una sola bala. Desmarca lo que quieras conservar: sin cintas de tinta, casi no podrás guardar. Las llaves, los objetos de puzle y las armas no cambian.',
-        'Cada item marcado abaixo vira uma pistola de autodefesa com uma única bala. Desmarque o que quiser manter: sem fitas de tinta, você quase não poderá salvar. Chaves, itens de enigma e armas não mudam.',
+        "Cada item marcado abaixo torna-se uma pistola de autodefesa com uma única bala. Desmarca o que quiseres manter: sem fitas de tinta, quase não poderás guardar o jogo. Chaves, itens de enigma e armas não mudam.",
         'Каждый предмет, отмеченный ниже, становится пистолетом самообороны с одной пулей. Снимите отметку с того, что хотите оставить: без красящих лент сохраняться почти невозможно. Ключи, предметы для головоломок и оружие не меняются.',
         '下方勾选的每件物品都会变成只有一发子弹的自卫手枪。取消勾选想保留的物品：没有色带就几乎无法存档。钥匙、谜题物品和武器不变。'),
     'gen_autodefense_partout': ("Remplacés par des pistolets d'autodéfense : {liste}.",
@@ -669,9 +671,10 @@ T = {
         "Con «Arma garantizada al inicio»: la pistola de autodefensa (una sola bala) cuenta como un arma inicial. "
         "Puede salir en el sorteo, con la misma probabilidad que cada arma (Chris: además del cuchillo; Jill: en lugar "
         "de la pistola). Nunca cae en lugar del cuchillo; si no sale, puede estar en cualquier otro sitio, baúl inicial incluido.",
-        "Com “Arma garantida no início”: a pistola de autodefesa (uma única bala) conta como uma arma inicial. Pode sair "
-        "no sorteio, com a mesma chance de cada arma (Chris: além da faca; Jill: no lugar da pistola). Nunca cai no "
-        "lugar da faca; se não sair, pode estar em qualquer outro lugar, baú inicial incluído.",
+        "Com “Arma garantida no início”: a pistola de autodefesa (uma única bala) conta como uma "
+        "arma inicial. Pode sair no sorteio, com a mesma probabilidade de cada arma (Chris: além "
+        "da faca; Jill: no lugar da pistola). Nunca vem no lugar da faca; se não sair, pode estar "
+        "em qualquer outro lado, baú inicial incluído.",
         "С «Гарантированным оружием в начале»: пистолет самообороны (всего один патрон) считается стартовым оружием. "
         "Он может выпасть при жеребьёвке с тем же шансом, что и любое оружие (Крис: в дополнение к ножу; Джилл: вместо "
         "пистолета). Он никогда не оказывается на месте ножа; если он не выпал, он может быть где угодно, включая стартовый сундук.",
@@ -679,7 +682,7 @@ T = {
         "额外获得；吉尔：代替手枪）。它绝不会出现在小刀的位置；若未被抽中，可能出现在其他任何地方，包括开局物品箱。"),
     "lance_flammes_aleatoire": ("Lance-flammes mélangé (Chris)", "Flamethrower shuffled (Chris)",
                                 "火炎放射器をシャッフル（クリス）", "Lanzallamas mezclado (Chris)",
-                                "Lança-chamas embaralhado (Chris)", "Огнемёт перемешан (Крис)", "火焰喷射器随机放置（克里斯）"),
+                                "Lança-chamas baralhado (Chris)", "Огнемёт перемешан (Крис)", "火焰喷射器随机放置（克里斯）"),
     "note_lance_flammes_aleatoire": (
         "Le lance-flammes s'accroche au panneau du couloir droit de la grotte pour ouvrir la porte. Coché : il est "
         "caché ailleurs, et un autre objet est à sa place dans le passage du rocher. Attention : ramasser cet objet "
@@ -696,17 +699,17 @@ T = {
         "escondido en otro lugar, y otro objeto ocupa su sitio en el pasillo de la roca. Atención: recoger ese objeto "
         "cierra la puerta detrás de ti. Lleva el lanzallamas en el inventario antes de cruzar esa puerta o te quedarás "
         "atrapado.",
-        "O lança-chamas é pendurado no painel do corredor reto da caverna para abrir a porta. Marcado: ele fica "
-        "escondido em outro lugar, e outro item ocupa o lugar dele no corredor da rocha. Atenção: pegar esse item "
-        "fecha a porta atrás de você. Tenha o lança-chamas no inventário antes de passar por essa porta, ou ficará "
-        "preso.",
+        "O lança-chamas é pendurado no painel do corredor reto da caverna para abrir a porta. "
+        "Marcado: fica escondido noutro sítio, e outro item ocupa o lugar dele no corredor da "
+        "rocha. Atenção: apanhar esse item fecha a porta atrás de ti. Tem o lança-chamas no "
+        "inventário antes de passares por essa porta, ou ficas preso.",
         "Огнемёт вешают на панель в прямом коридоре пещеры, чтобы открыть дверь. Включено: он спрятан в другом месте, "
         "а в коридоре с валуном лежит другой предмет. Осторожно: если подобрать этот предмет, дверь за вами "
         "закроется. Возьмите огнемёт в инвентарь до того, как пройти эту дверь, иначе застрянете.",
         "火焰喷射器要挂在洞穴直道的面板上才能开门。勾选后：它藏在别处，巨石通道里换成另一件物品。注意：拿起那件物品会"
         "关上身后的门。通过那扇门之前，物品栏里必须有火焰喷射器，否则会被困住。"),
     "embleme_dore": ("Emblème doré mélangé", "Golden emblem shuffled", "金のエンブレムをシャッフル",
-                     "Emblema dorado mezclado", "Emblema dourado embaralhado", "Золотая эмблема перемешана",
+                     "Emblema dorado mezclado", "Emblema dourado baralhado", "Золотая эмблема перемешана",
                      "金色徽章随机放置"),
     "note_embleme_dore": (
         "Dans la cachette du bar, on prend l'emblème doré et on doit y poser l'emblème pour ressortir. Coché : on y "
@@ -721,16 +724,17 @@ T = {
         "En el escondite del bar, se coge el emblema dorado y hay que poner el emblema allí para salir. Marcado: allí "
         "recibes otro objeto, y el emblema dorado está escondido en otro lugar. Atención: si no llevas el emblema al "
         "cogerlo, te quedas encerrado (carga tu partida).",
-        "No esconderijo do bar, pega-se o emblema dourado e é preciso colocar o emblema lá para sair. Marcado: você "
-        "recebe outro item lá, e o emblema dourado fica escondido em outro lugar. Atenção: se não tiver o emblema "
-        "consigo ao pegá-lo, você fica preso (carregue seu save).",
+        "No esconderijo do bar, apanha-se o emblema dourado e é preciso pôr lá o emblema para "
+        "sair. Marcado: recebes lá outro item, e o emblema dourado fica escondido noutro sítio. "
+        "Atenção: se não tiveres o emblema contigo ao apanhá-lo, ficas preso (carrega o teu jogo "
+        "guardado).",
         "В тайнике бара берут золотую эмблему и, чтобы выйти, должны положить туда эмблему. Включено: там вы "
         "получите другой предмет, а золотая эмблема спрятана в другом месте. Осторожно: если у вас нет с собой "
         "эмблемы, когда вы её берёте, вы останетесь взаперти (загрузите сохранение).",
         "在酒吧的密室里，拿走金色徽章后必须放上徽章才能出去。勾选后：在那里会得到另一件物品，金色徽章藏在别处。"
         "注意：拿取时如果身上没有徽章，就会被困住（请读取存档）。"),
     "fusees_aleatoires": ("Fusées de signalisation n'importe où", "Signal rockets anywhere",
-                          "信号弾をどこにでも", "Bengalas en cualquier lugar", "Sinalizadores em qualquer lugar",
+                          "信号弾をどこにでも", "Bengalas en cualquier lugar", "Foguetes de sinalização em qualquer lado",
                           "Сигнальные ракеты где угодно", "信号弹随机放置"),
     "note_fusees_aleatoires": (
         "À la fin du jeu, on utilise l'objet « Fusées de signalisation » (un seul objet) sur l'héliport pour appeler "
@@ -745,9 +749,10 @@ T = {
         "Al final del juego, se usa el objeto «Bengalas» (un solo objeto) en el helipuerto para llamar al helicóptero. "
         "Marcado: este objeto está escondido en otro lugar del juego y hay que encontrarlo antes del final. "
         "Importante: en el helipuerto, recoge también el objeto que hay en su lugar, si no, no funcionará.",
-        "No fim do jogo, o item «Signal Rockets» (um único item) é usado no heliporto para chamar o helicóptero. "
-        "Marcado: esse item fica escondido em outro lugar do jogo e é preciso achá-lo antes do fim. Importante: no "
-        "heliporto, pegue também o item deixado no lugar dele, senão ele não vai funcionar.",
+        "No fim do jogo, o item «Signal Rockets» (um único item) é usado no heliporto para chamar "
+        "o helicóptero. Marcado: esse item fica escondido noutro sítio do jogo e é preciso "
+        "encontrá-lo antes do fim. Importante: no heliporto, apanha também o item deixado no lugar "
+        "dele, senão ele não funciona.",
         "В конце игры предметом «Signal Rockets» (это один предмет) на вертолётной площадке вызывают вертолёт. "
         "Включено: этот предмет спрятан в другом месте игры, его нужно найти до конца. Важно: на площадке подберите "
         "и предмет, лежащий на его месте, иначе он не сработает.",
@@ -767,9 +772,10 @@ T = {
         "En el invernadero, si abres la tubería equivocada, las plantas mueren: los objetos mezclados que sustituyen a "
         "las plantas pueden destruirse. Marcada: cualquier objeto puede sustituir a una planta, armas, llaves y "
         "objetos de puzle incluidos. Sin marcar: solo objetos normales (hierbas, munición…) sustituyen a las plantas.",
-        "Na estufa, abrir o cano errado mata as plantas: os itens embaralhados colocados no lugar das plantas podem "
-        "então ser destruídos. Marcada: qualquer item pode substituir uma planta, armas, chaves e "
-        "itens de enigma incluídos. Desmarcada: só itens comuns (ervas, munição…) substituem as plantas.",
+        "Na estufa, abrir o cano errado mata as plantas: os itens baralhados colocados no lugar "
+        "das plantas podem então ser destruídos. Marcada: qualquer item pode substituir uma "
+        "planta, armas, chaves e itens de enigma incluídos. Desmarcada: só itens comuns (ervas, "
+        "munições…) substituem as plantas.",
         "Если в оранжерее открыть не ту трубу, растения погибнут, и предметы, поставленные вместо растений, могут "
         "исчезнуть. Включено: растение может заменить любой предмет, включая оружие, ключи и предметы для головоломок. Выключено: "
         "растения заменяют только обычные предметы (травы, патроны…).",
@@ -780,13 +786,13 @@ T = {
     "note_partie_nouvelle": ("Réponse à « Quel est votre style de jeu ? »",
                              "Answer to “What is your play style?”", "「プレイスタイル」の質問への答え",
                              "Respuesta a la pregunta sobre tu estilo de juego",
-                             "Resposta à pergunta sobre o seu estilo de jogo", "Ответ на вопрос о стиле игры",
+                             "Resposta à pergunta sobre o teu estilo de jogo", "Ответ на вопрос о стиле игры",
                              "对“游戏风格”问题的回答"),
     "partie_ufp": ("Une fois de plus", "Once Again", "2周目", "Nueva partida+", "Novo jogo+", "Новая игра+", "二周目"),
     "note_partie_ufp": ("Jeu déjà terminé : on choisit la difficulté par son nom. Les armes infinies débloquées ne sont pas données (voir Armes bonus).",
                         "Game already finished: you pick the difficulty by name. Unlocked infinite weapons are not given (see Bonus weapons).",
                         "クリア後：難易度を名前で選びます。解放済みの無限武器は支給されません（ボーナス武器を参照）。", "Juego ya terminado: eliges la dificultad por su nombre. Las armas infinitas desbloqueadas no se dan (ver Armas extra).",
-                        "Jogo já zerado: você escolhe a dificuldade pelo nome. As armas infinitas desbloqueadas não são dadas (veja Armas bônus).",
+                        "Jogo já terminado: escolhes a dificuldade pelo nome. As armas infinitas desbloqueadas não são dadas (vê Armas bónus).",
                         "Игра уже пройдена: сложность выбирается по названию. Открытое бесконечное оружие не выдаётся (см. Бонусное оружие).", "已通关：按名称选择难度。已解锁的无限武器不会给予（见奖励武器）。"),
     "note_cle_placard_ufp": ("En « Une fois de plus », le jeu met déjà la clé du placard dans la malle.",
                              "In “Once Again”, the game already puts the Closet Key in the item box.",
@@ -807,8 +813,8 @@ T = {
         "（クリアデータからのゲームでは、もともと入っています）。",
         "La llave de la sala de trajes está en el baúl desde el principio, como cuando ya has terminado el juego. "
         "Solo en partida nueva (desde una partida terminada, el juego ya la da).",
-        "A chave da sala de roupas está no baú desde o início, como quando você já zerou o jogo. "
-        "Só em um novo jogo (a partir de um save zerado, o jogo já a dá).",
+        "A chave da sala de roupas está no baú desde o início, como quando já terminaste o jogo. "
+        "Só num novo jogo (a partir de um jogo terminado, o jogo já a dá).",
         "Ключ от комнаты с костюмами лежит в сундуке с самого начала, как после прохождения игры. "
         "Только для новой игры (при игре с сохранения пройденной игры он уже есть).",
         "服装间的钥匙从一开始就在道具箱里，就像已经通关时一样。仅限新游戏（从通关存档开始时，游戏本来就会给）。"),
@@ -832,21 +838,21 @@ T = {
         'No more herbs, sprays or first aid boxes to pick up. Potted herbs used on the spot stay.',
         'ハーブ、救急スプレー、救急箱は拾えなくなります。その場で使う鉢植えのハーブは残ります。',
         'Ya no hay hierbas, aerosoles ni botiquines que recoger. Las hierbas en maceta que se usan en el sitio se quedan.',
-        'Não há mais ervas, sprays nem kits para pegar. As ervas em vaso usadas no local continuam.',
+        "Já não há ervas, sprays nem kits para apanhar. As ervas em vaso usadas no local continuam.",
         'Больше нет трав, спреев и аптечек. Травы в горшках, которые используются на месте, остаются.',
         '不再有可拾取的草药、喷雾和急救箱。就地使用的盆栽草药仍然保留。'),
     'sans_munitions': ('Sans munitions',
         'No ammo',
         '弾薬なし',
         'Sin munición',
-        'Sem munição',
+        "Sem munições",
         'Без боеприпасов',
         '无弹药'),
     'note_sans_munitions': ("Plus aucune munition à ramasser. Les armes gardent celles qu'elles contiennent quand tu les trouves.",
         'No more ammo to pick up. Weapons keep what is loaded in them when you find them.',
         '弾薬は一切拾えなくなります。武器は、見つけた時に装填されている分だけ使えます。',
         'Ya no hay munición que recoger. Las armas conservan la que llevan cargada al encontrarlas.',
-        'Não há mais munição para pegar. As armas mantêm a que já têm carregada quando você as encontra.',
+        "Já não há munições para apanhar. As armas mantêm as que já têm carregadas quando as encontras.",
         'Больше нет боеприпасов. В оружии остаются те, что были заряжены, когда вы его нашли.',
         '不再有可拾取的弹药。找到武器时，其中已装填的弹药仍然保留。'),
     'sans_rubans': ('Sans rubans encreurs',
@@ -860,7 +866,7 @@ T = {
         'No more ribbons to pick up: you can only save with those in the starting item box, if there are any.',
         'インクリボンは一切拾えなくなります。最初のアイテムボックスにある分でしかセーブできません（ない場合もあります）。',
         'Ya no hay cintas que recoger: solo puedes guardar con las del baúl inicial, si las hay.',
-        'Não há mais fitas para pegar: você só pode salvar com as do baú inicial, se houver.',
+        "Já não há fitas para apanhar: só podes guardar o jogo com as do baú inicial, se houver.",
         'Больше нет лент: сохраняться можно только с лентами из стартового сундука, если они там есть.',
         '不再有可拾取的色带：只能用初始道具箱中的色带存档（如果有的话）。'),
     'sans_defense': ('Sans objets de défense',
@@ -874,7 +880,7 @@ T = {
         'No more daggers, flash grenades (Chris) or battery packs (Jill) to break free from an enemy.',
         '敵を振りほどくためのダガー、閃光手榴弾（クリス）、バッテリーパック（ジル）が無くなります。',
         'Ya no hay dagas, granadas cegadoras (Chris) ni baterías (Jill) para librarse de un enemigo.',
-        'Não há mais adagas, granadas de luz (Chris) nem baterias (Jill) para se soltar de um inimigo.',
+        "Já não há punhais, granadas de luz (Chris) nem baterias (Jill) para te soltares de um inimigo.",
         'Больше нет кинжалов, световых гранат (Крис) и батарей (Джилл), чтобы вырваться от врага.',
         '不再有用于挣脱敌人的匕首、闪光手榴弹（克里斯）和电池（吉尔）。'),
     'gen_retires': ('Objets retirés du jeu : {liste}.',
@@ -917,28 +923,28 @@ T = {
         'The game is very open. From the start, you can reach at least 60 of the 117 rooms without finding a single key. Keys and puzzle items are rather close to where they are used (about 3 doors on average), and the path is shortened: about 90 doors to go through until the end. With “Random locks”, locks are placed so they block few rooms: at least 75 are open from the start.',
         'とても開けた構成です。最初から、鍵を1つも見つけなくても117部屋のうち60部屋以上に行けます。鍵と謎解きアイテムは使う場所の比較的近く（平均でドア約3枚）に置かれ、道のりも短くなります。クリアまでに通るドアは約90枚です。「ドアの鍵穴もランダム」では、施錠されたドアがふさぐ部屋は少なくなり、最初から75部屋以上に行けます。',
         'El juego está muy abierto. Desde el principio puedes ir al menos a 60 de las 117 salas sin encontrar ninguna llave. Las llaves y los objetos de puzle están bastante cerca de donde se usan (unas 3 puertas de media), y el camino es más corto: unas 90 puertas hasta el final. Con las cerraduras aleatorias, estas se colocan para bloquear pocas salas: al menos 75 están abiertas desde el principio.',
-        'O jogo é bem aberto. Desde o início, você pode ir a pelo menos 60 das 117 salas sem encontrar nenhuma chave. As chaves e os itens de enigma ficam bem perto de onde são usados (cerca de 3 portas em média), e o caminho é mais curto: cerca de 90 portas até o fim. Com as fechaduras aleatórias, elas são colocadas para bloquear poucas salas: pelo menos 75 ficam abertas desde o início.',
+        "O jogo é bastante aberto. Desde o início, podes ir a pelo menos 60 das 117 salas sem encontrar nenhuma chave. As chaves e os itens de enigma ficam bem perto de onde são usados (cerca de 3 portas em média), e o caminho é mais curto: cerca de 90 portas até ao fim. Com as fechaduras aleatórias, elas são colocadas para bloquear poucas salas: pelo menos 75 ficam abertas desde o início.",
         'Игра очень открытая. С самого начала доступны не менее 60 из 117 комнат без единого ключа. Ключи и предметы для головоломок лежат довольно близко к местам, где они нужны (в среднем около 3 дверей), а путь короче: около 90 дверей до конца. Со случайными замками замки стоят так, чтобы перекрывать мало комнат: с самого начала открыто не менее 75.',
         '游戏非常开放。一开始无需任何钥匙，就能前往117个房间中的至少60个。钥匙和谜题物品离使用地点较近（平均约3扇门），路线也更短：到结局大约要经过90扇门。开启随机门锁时，上锁的门只会挡住较少的房间：一开始至少有75个房间开放。'),
     'note_niveau_normal': ("Rien n'est réglé : portes, serrures, clés et objets d'énigme sont tirés complètement au hasard. Tu peux commencer avec 5 pièces ouvertes comme avec 60, et trouver une clé juste à côté de sa porte ou à l'autre bout du jeu. En moyenne, environ 200 portes à passer jusqu'à la fin, mais ça change beaucoup d'une partie à l'autre.",
         'Nothing is adjusted: doors, locks, keys and puzzle items are drawn completely at random. You may start with 5 open rooms or with 60, and find a key right next to its door or at the other end of the game. On average, about 200 doors to go through until the end, but this varies a lot from one game to the next.',
         '調整なし：ドア、鍵のかかる場所、鍵、謎解きアイテムはすべて完全にランダムです。最初に行ける部屋は5部屋のことも60部屋のこともあり、鍵がドアのすぐ隣にあることも、ゲームの反対側にあることもあります。クリアまでに通るドアは平均約200枚ですが、毎回大きく変わります。',
         'Nada está ajustado: puertas, cerraduras, llaves y objetos de puzle salen totalmente al azar. Puedes empezar con 5 salas abiertas o con 60, y encontrar una llave justo al lado de su puerta o en la otra punta del juego. De media, unas 200 puertas hasta el final, pero cambia mucho de una partida a otra.',
-        'Nada é ajustado: portas, fechaduras, chaves e itens de enigma são sorteados totalmente ao acaso. Você pode começar com 5 salas abertas ou com 60, e achar uma chave bem ao lado da sua porta ou do outro lado do jogo. Em média, cerca de 200 portas até o fim, mas isso varia muito de uma partida para outra.',
+        "Nada é ajustado: portas, fechaduras, chaves e itens de enigma são sorteados totalmente ao acaso. Podes começar com 5 salas abertas ou com 60, e encontrar uma chave mesmo ao lado da sua porta ou do outro lado do jogo. Em média, cerca de 200 portas até ao fim, mas isso varia muito de uma partida para outra.",
         'Ничего не настроено: двери, замки, ключи и предметы для головоломок выбираются полностью случайно. В начале может быть открыто и 5, и 60 комнат, а ключ может лежать рядом со своей дверью или на другом конце игры. В среднем до конца около 200 дверей, но это сильно меняется от игры к игре.',
         '不做任何调整：门、门锁、钥匙和谜题物品完全随机。开局可能只有5个房间开放，也可能有60个；钥匙可能就在门旁边，也可能在游戏的另一头。到结局平均要经过大约200扇门，但每局差别很大。'),
     'note_niveau_difficile': ("Le jeu est très fermé. Au début, tu n'as que 8 à 16 pièces ouvertes, et il faut trouver des clés pour avancer. Clés et objets d'énigme sont placés loin de l'endroit où ils servent (environ 6 portes en moyenne), et le chemin est rallongé, avec beaucoup d'allers-retours : environ 350 portes à passer jusqu'à la fin. Avec « Serrures aléatoires », elles sont placées sur des passages importants : elles bloquent au moins 50 pièces au départ.",
         'The game is very closed. At first, only 8 to 16 rooms are open, and you must find keys to move on. Keys and puzzle items are placed far from where they are used (about 6 doors on average), and the path is longer, with a lot of backtracking: about 350 doors to go through until the end. With “Random locks”, locks are placed on important passages: they block at least 50 rooms at the start.',
         'とても閉ざされた構成です。最初に行けるのは8〜16部屋だけで、進むには鍵を見つける必要があります。鍵と謎解きアイテムは使う場所から遠く（平均でドア約6枚）に置かれ、行き来が多く道のりも長くなります。クリアまでに通るドアは約350枚です。「ドアの鍵穴もランダム」では、施錠されたドアが重要な通路をふさぎ、最初は50部屋以上に行けません。',
         'El juego está muy cerrado. Al principio solo hay de 8 a 16 salas abiertas, y hay que encontrar llaves para avanzar. Las llaves y los objetos de puzle están lejos de donde se usan (unas 6 puertas de media), y el camino es más largo, con muchas idas y vueltas: unas 350 puertas hasta el final. Con las cerraduras aleatorias, estas se colocan en pasos importantes: bloquean al menos 50 salas al principio.',
-        'O jogo é bem fechado. No início, só há de 8 a 16 salas abertas, e é preciso achar chaves para avançar. Chaves e itens de enigma ficam longe de onde são usados (cerca de 6 portas em média), e o caminho é mais longo, com muitas idas e voltas: cerca de 350 portas até o fim. Com as fechaduras aleatórias, elas são colocadas em passagens importantes: bloqueiam pelo menos 50 salas no início.',
+        "O jogo é bastante fechado. No início, só há 8 a 16 salas abertas, e é preciso encontrar chaves para avançar. Chaves e itens de enigma ficam longe de onde são usados (cerca de 6 portas em média), e o caminho é mais longo, com muitas idas e voltas: cerca de 350 portas até ao fim. Com as fechaduras aleatórias, elas são colocadas em passagens importantes: bloqueiam pelo menos 50 salas no início.",
         'Игра очень закрытая. Вначале открыто всего от 8 до 16 комнат, и чтобы продвинуться, нужно искать ключи. Ключи и предметы для головоломок лежат далеко от мест, где они нужны (в среднем около 6 дверей), а путь длиннее, и часто приходится возвращаться: около 350 дверей до конца. Со случайными замками замки стоят на важных проходах и в начале перекрывают не менее 50 комнат.',
         '游戏非常封闭。开局只有8到16个房间开放，必须找到钥匙才能前进。钥匙和谜题物品离使用地点很远（平均约6扇门），路线更长，需要多次往返：到结局大约要经过350扇门。开启随机门锁时，上锁的门会挡住重要通道：开局至少有50个房间被挡住。'),
     'note_portes_niveau': ("Aux trois niveaux, la partie reste finissable et tu n'es jamais coincé. Les nombres de portes valent pour quelqu'un qui sait déjà où tout se trouve : en cherchant, tu en passeras bien plus. Le niveau ne change ni les ennemis, ni la quantité de soins et de munitions. Avec les options « Sans logique » ou « Fin garantie seulement » de l'onglet Chaos, il règle surtout les pièces ouvertes au début.",
         'At all three levels, the game stays finishable and you never get stuck. The door counts are for someone who already knows where everything is: while searching, you will go through many more. The level changes neither the enemies nor the amount of healing items and ammo. With “No logic” or “Ending guaranteed only” from the Chaos tab, it mostly sets how many rooms are open at the start.',
         'どのレベルでも必ずクリアでき、詰むことはありません。ドアの枚数は、すべての場所を知っている人の場合です。探しながら進むと、もっと多くなります。敵や、回復アイテムと弾薬の量は変わりません。カオスタブの「ロジックなし」や「エンディングだけ保証」では、主に最初に行ける部屋の数だけが変わります。',
         'En los tres niveles, la partida se puede terminar y nunca te quedas atrapado. El número de puertas vale para quien ya sabe dónde está todo: buscando, pasarás muchas más. El nivel no cambia ni los enemigos ni la cantidad de curación y munición. Con las opciones «Sin lógica» o de final garantizado de la pestaña Caos, ajusta sobre todo las salas abiertas al inicio.',
-        'Nos três níveis, o jogo pode ser concluído e você nunca fica preso. O número de portas vale para quem já sabe onde está tudo: procurando, você passará por muito mais. O nível não muda os inimigos nem a quantidade de cura e munição. Com as opções “Sem lógica” ou “Só o final garantido” da aba Caos, ele ajusta sobretudo as salas abertas no início.',
+        "Nos três níveis, o jogo pode ser concluído e nunca ficas preso. O número de portas vale para quem já sabe onde está tudo: à procura, passarás por muitas mais. O nível não muda os inimigos nem a quantidade de cura e munições. Com as opções “Sem lógica” ou “Só o final garantido” do separador Caos, ajusta sobretudo as salas abertas no início.",
         'На всех трёх уровнях игру можно пройти, и вы никогда не застрянете. Число дверей указано для того, кто уже знает, где что лежит: в поисках вы пройдёте намного больше. Уровень не меняет ни врагов, ни количество лечения и боеприпасов. С опциями «Без логики» или «только гарантированный финал» на вкладке «Хаос» он влияет в основном на число комнат, открытых в начале.',
         '三个等级都保证可以通关，绝不会卡死。门的数量是按已经知道所有位置的玩家计算的：边找边走会经过更多的门。等级不影响敌人，也不影响恢复物品和弹药的数量。开启混乱选项卡中的“无逻辑”或“仅保证结局”时，它主要只影响开局开放的房间数。'),
     'gen_portes_niveau': ('Niveau des portes : {niveau}.',
@@ -955,7 +961,7 @@ T = {
         'All the doors in the game are shuffled together: mansion, courtyard, residence and laboratory. A door always takes you back where you came from, and the game stays finishable. Automatically turns on all random keys and random puzzle items.',
         '洋館、中庭、寄宿舎、研究所のすべてのドアをまとめてシャッフルします。ドアを戻れば必ず元の部屋に帰れ、必ずクリアできます。すべての鍵と謎解きアイテムのランダム化が自動でオンになります。',
         'Todas las puertas del juego se mezclan juntas: mansión, patio, residencia y laboratorio. Una puerta siempre te devuelve al lugar de donde vienes, y la partida se puede terminar. Activa automáticamente todas las llaves y todos los objetos de puzle aleatorios.',
-        'Todas as portas do jogo são embaralhadas juntas: mansão, pátio, residência e laboratório. Uma porta sempre leva de volta ao lugar de onde você veio, e o jogo continua podendo ser concluído. Ativa automaticamente todas as chaves e todos os itens de enigma aleatórios.',
+        "Todas as portas do jogo são baralhadas em conjunto: mansão, pátio, residência e laboratório. Uma porta leva sempre de volta ao sítio de onde vieste, e o jogo continua a poder ser concluído. Ativa automaticamente todas as chaves e todos os itens de enigma aleatórios.",
         'Все двери игры перемешиваются вместе: особняк, двор, резиденция и лаборатория. Дверь всегда ведёт обратно туда, откуда вы пришли, и игру можно пройти. Автоматически включает все случайные ключи и предметы для головоломок.',
         '洋馆、庭院、宿舍和研究所的所有门会一起打乱。原路返回总能回到之前的房间，游戏始终可以通关。会自动开启全部随机钥匙和随机谜题物品。'),
     "portes_serrures": (
@@ -971,7 +977,7 @@ T = {
         'The locked doors change too: the Helmet Key, for example, opens different doors than usual. Each key still opens the same number of doors.',
         '鍵のかかったドアも変わります。たとえば兜のカギは、いつもとは違うドアを開けます。それぞれの鍵で開くドアの数は変わりません。',
         'Las puertas cerradas con llave también cambian: la llave del yelmo, por ejemplo, abre puertas distintas de las habituales. Cada llave sigue abriendo el mismo número de puertas.',
-        'As portas trancadas também mudam: a chave do elmo, por exemplo, abre portas diferentes das habituais. Cada chave continua abrindo o mesmo número de portas.',
+        "As portas trancadas também mudam: a chave do elmo, por exemplo, abre portas diferentes das habituais. Cada chave continua a abrir o mesmo número de portas.",
         'Запертые двери тоже меняются: например, ключ со шлемом открывает не те двери, что обычно. Каждый ключ по-прежнему открывает столько же дверей.',
         '上锁的门也会改变：例如头盔钥匙会打开与平常不同的门。每把钥匙能打开的门的数量不变。'),
     "portes_depart": (
@@ -987,7 +993,7 @@ T = {
         'The game starts in a random room, anywhere in the game. The spoiler tells you which one.',
         'ゲーム内のどこかの部屋からランダムに始まります。どの部屋かはネタバレに書かれています。',
         'La partida empieza en una sala al azar, en cualquier parte del juego. El spoiler dice cuál.',
-        'O jogo começa em uma sala ao acaso, em qualquer parte do jogo. O spoiler diz qual.',
+        "O jogo começa numa sala ao acaso, em qualquer parte do jogo. O spoiler diz qual.",
         'Игра начинается в случайной комнате в любом месте игры. В спойлере указано, в какой.',
         '游戏会从任意位置的随机房间开始。剧透中会注明是哪一间。'),
     "portes_placard": (
@@ -1002,14 +1008,14 @@ T = {
         'The costume room door is shuffled with the others, and its key becomes an item to find somewhere in the game, even in “Once Again”. The “Closet Key from the start” option is turned off.',
         '衣装部屋のドアも一緒にシャッフルされ、そのカギはゲーム内のどこかで見つけるアイテムになります（2周目でも同じ）。「最初からクローゼットのカギ」はオフになります。',
         'La puerta de la sala de trajes se mezcla con las demás, y su llave pasa a ser un objeto que hay que encontrar en el juego, incluso en Nueva partida+. La opción «Llave del armario desde el inicio» se desactiva.',
-        'A porta da sala de trajes é embaralhada com as outras, e sua chave vira um item a encontrar em algum lugar do jogo, mesmo no Novo jogo+. A opção “Chave do armário desde o início” é desativada.',
+        "A porta da sala de trajes é baralhada com as outras, e a sua chave passa a ser um item a encontrar algures no jogo, mesmo no Novo jogo+. A opção “Chave do armário desde o início” é desativada.",
         'Дверь костюмерной перемешивается с остальными, а её ключ становится предметом, который нужно найти в игре, даже в новой игре+. Опция «Ключ от кладовой с самого начала» отключается.',
         '服装间的门会与其他门一起打乱，钥匙变成需要在游戏中寻找的物品，二周目也一样。“开局即有衣柜钥匙”选项会被关闭。'),
     'note_cle_placard_portes': ('Désactivée : la porte de la salle des costumes est mélangée (onglet Portes), sa clé est donc à trouver dans le jeu.',
         'Turned off: the costume room door is shuffled (Doors tab), so its key must be found in the game.',
         'オフ：衣装部屋のドアがシャッフルされているため（ドアタブ）、カギはゲーム内で見つける必要があります。',
         'Desactivada: la puerta de la sala de trajes está mezclada (pestaña Puertas), así que su llave hay que encontrarla en el juego.',
-        'Desativada: a porta da sala de trajes está embaralhada (aba Portas), então a chave precisa ser encontrada no jogo.',
+        "Desativada: a porta da sala de trajes está baralhada (separador Portas), por isso a chave tem de ser encontrada no jogo.",
         'Отключено: дверь костюмерной перемешана (вкладка «Двери»), поэтому её ключ нужно найти в игре.',
         '已关闭：服装间的门已被打乱（“门”选项卡），钥匙需要在游戏中寻找。'),
     "legende_porte": (
@@ -1020,7 +1026,7 @@ T = {
         'Portas',
         'Двери',
         '门'),
-    "armes_bonus": ("Armes bonus", "Bonus weapons", "ボーナス武器", "Armas extra", "Armas bônus",
+    "armes_bonus": ("Armes bonus", "Bonus weapons", "ボーナス武器", "Armas extra", "Armas bónus",
                     "Бонусное оружие", "奖励武器"),
     "note_armes_bonus": (
         "Samurai Edge et lance-roquettes à munitions illimitées : normalement débloqués en finissant le jeu "
@@ -1031,8 +1037,8 @@ T = {
         "クリアすると手に入ります。",
         "Samurai Edge y lanzacohetes con munición ilimitada: normalmente se desbloquean al terminar el juego "
         "en Normal o Difícil en menos de 5 h y de 3 h.",
-        "Samurai Edge e lança-foguetes com munição ilimitada: normalmente liberados ao terminar o jogo "
-        "no Normal ou Difícil em menos de 5 h e de 3 h.",
+        "Samurai Edge e lança-foguetes com munições ilimitadas: normalmente desbloqueados ao "
+        "terminar o jogo no Normal ou Difícil em menos de 5 h e de 3 h.",
         "Samurai Edge и ракетница с бесконечными патронами: обычно открываются за прохождение на «Нормально» "
         "или «Сложно» быстрее 5 ч и 3 ч.",
         "无限弹药的武士之刃与火箭筒：通常需以普通或困难难度分别在 5 小时、3 小时内通关解锁。"),
@@ -1054,8 +1060,8 @@ T = {
         "あります。",
         "Las 4 botellas vacías del V-JOLT (arma química contra la Planta 42) se mezclan como objetos normales: pueden "
         "llegar demasiado tarde para el combate.",
-        "As 4 garrafas vazias do V-JOLT (arma química contra a Planta 42) são embaralhadas como itens comuns: podem "
-        "chegar tarde demais para a luta.",
+        "As 4 garrafas vazias do V-JOLT (arma química contra a Planta 42) são baralhadas como "
+        "itens comuns: podem chegar demasiado tarde para a luta.",
         "4 пустые бутылки для V-JOLT (химическое оружие против Растения 42) перемешиваются как обычные предметы: "
         "они могут попасться слишком поздно для боя.",
         "用于V-JOLT（对付植物42的化学武器）的4个空瓶会像普通物品一样随机放置：可能来不及用于战斗。"),
@@ -1071,8 +1077,8 @@ T = {
         "空き瓶はシャッフルされますが、植物42の部屋に入る前に必ず拾えます。戦闘でV-JOLTを使えます。",
         "Las botellas vacías se mezclan, pero siempre se pueden recoger antes de entrar en la sala de la Planta 42: "
         "el V-JOLT sigue siendo posible para el combate.",
-        "As garrafas vazias são embaralhadas, mas sempre podem ser pegas antes de entrar na sala da Planta 42: o "
-        "V-JOLT continua possível para a luta.",
+        "As garrafas vazias são baralhadas, mas podem sempre ser apanhadas antes de entrar na sala "
+        "da Planta 42: o V-JOLT continua possível para a luta.",
         "Пустые бутылки перемешиваются, но их всегда можно подобрать до входа в комнату Растения 42: V-JOLT "
         "останется доступен для боя.",
         "空瓶会随机放置，但总能在进入植物42的房间之前拿到：战斗中仍可使用V-JOLT。"),
@@ -1084,7 +1090,7 @@ T = {
         "The items in the item box at the start are shuffled with the others.",
         "ゲーム開始時のアイテムボックスの中身を他のアイテムと混ぜます。",
         "Los objetos del baúl al empezar se mezclan con los demás.",
-        "Os itens do baú no início são misturados com os outros.",
+        "Os itens do baú no início são baralhados com os outros.",
         "Предметы в сундуке в начале игры перемешиваются с остальными.",
         "开局时道具箱中的物品会与其他物品混合。"),
     "malle_depart": ("Malle de départ", "Starting item box", "スタート時のアイテムボックス", "Baúl inicial",
@@ -1102,8 +1108,8 @@ T = {
         "オフ：拾うまで元のアイテムが表示されます。",
         "El nuevo objeto aparece directamente en la sala y en la vista previa antes de recogerlo. "
         "Desmarcado: se ve el objeto original hasta recogerlo.",
-        "O novo item aparece direto no cenário e na prévia antes de pegar. "
-        "Desmarcado: vê-se o item original até pegá-lo.",
+        "O novo item aparece diretamente no cenário e na pré-visualização antes de o apanhares. "
+        "Desmarcado: vê-se o item original até o apanhares.",
         "Новый предмет сразу виден в комнате и в предпросмотре перед подбором. "
         "Без отметки: до подбора виден исходный предмет.",
         "新物品会直接出现在场景和拾取前的预览中。不勾选：拾取前看到的是原物品。"),
@@ -1125,9 +1131,10 @@ T = {
         "Archipelago es un randomizer multijuego: los objetos de tu partida pueden acabar en los juegos de otros "
         "jugadores (y al revés), cada uno en su propio juego, a la vez. El soporte de Resident Evil HD Remaster "
         "está en preparación: esta pestaña servirá para conectarse a una partida de Archipelago.",
-        "Archipelago é um randomizer multijogos: os itens do seu jogo podem ir parar nos jogos de outros jogadores "
-        "(e vice-versa), cada um no próprio jogo, ao mesmo tempo. O suporte a Resident Evil HD Remaster está em "
-        "preparação: esta aba servirá para se conectar a uma partida do Archipelago.",
+        "Archipelago é um randomizer multijogos: os itens do seu jogo podem ir parar nos jogos de "
+        "outros jogadores (e vice-versa), cada um no próprio jogo, ao mesmo tempo. O suporte a "
+        "Resident Evil HD Remaster está em preparação: este separador servirá para se ligar a uma "
+        "partida do Archipelago.",
         "Archipelago — это рандомайзер для нескольких игр: предметы из вашей игры могут оказаться в играх других "
         "игроков (и наоборот), каждый играет в свою игру одновременно. Поддержка Resident Evil HD Remaster "
         "готовится: эта вкладка будет нужна для подключения к игре Archipelago.",
@@ -1135,7 +1142,7 @@ T = {
         "Resident Evil HD Remaster 的支持正在准备中：此标签页将用于连接 Archipelago 游戏。"),
     "ap_site": ("Site d'Archipelago", "Archipelago website", "Archipelago のサイト", "Sitio de Archipelago",
                 "Site do Archipelago", "Сайт Archipelago", "Archipelago 网站"),
-    "carte_ap_connexion": ("Connexion", "Connection", "接続", "Conexión", "Conexão", "Подключение", "连接"),
+    "carte_ap_connexion": ("Connexion", "Connection", "接続", "Conexión", "Ligação", "Подключение", "连接"),
     "ap_serveur": ("Serveur (adresse:port)", "Server (address:port)", "サーバー（アドレス:ポート）",
                    "Servidor (dirección:puerto)", "Servidor (endereço:porta)", "Сервер (адрес:порт)",
                    "服务器（地址:端口）"),
@@ -1143,10 +1150,10 @@ T = {
                   "Nome do jogador (slot)", "Имя игрока (слот)", "玩家名称（槽位）"),
     "ap_mot_de_passe": ("Mot de passe (si la partie en a un)", "Password (if the game has one)",
                         "パスワード（設定されている場合）", "Contraseña (si la partida tiene una)",
-                        "Senha (se a partida tiver uma)", "Пароль (если он задан)", "密码（如有）"),
-    "ap_connecter": ("Se connecter", "Connect", "接続", "Conectar", "Conectar", "Подключиться", "连接"),
+                        "Palavra-passe (se a partida tiver uma)", "Пароль (если он задан)", "密码（如有）"),
+    "ap_connecter": ("Se connecter", "Connect", "接続", "Conectar", "Ligar", "Подключиться", "连接"),
     "ap_etat": ("Non connecté  ·  pas encore disponible", "Not connected  ·  not available yet",
-                "未接続  ·  まだ利用できません", "No conectado  ·  aún no disponible", "Não conectado  ·  ainda indisponível",
+                "未接続  ·  まだ利用できません", "No conectado  ·  aún no disponible", "Não ligado  ·  ainda indisponível",
                 "Не подключено  ·  пока недоступно", "未连接  ·  暂不可用"),
     "ap_deathlink": ("DeathLink (quand un joueur meurt, tout le monde meurt)",
                      "DeathLink (when one player dies, everyone dies)",
@@ -1187,7 +1194,7 @@ T = {
                        "The game's Archipelago \"world\" (.apworld file: items, locations, rules)",
                        "ゲームの Archipelago「ワールド」（.apworld ファイル：アイテム・配置・ルール）",
                        "El «mundo» de Archipelago del juego (archivo .apworld: objetos, lugares, reglas)",
-                       "O \"mundo\" do Archipelago do jogo (arquivo .apworld: itens, locais, regras)",
+                       "O \"mundo\" do Archipelago do jogo (ficheiro .apworld: itens, locais, regras)",
                        "«Мир» Archipelago для игры (файл .apworld: предметы, места, правила)",
                        "游戏的 Archipelago「世界」（.apworld 文件：物品、位置、规则）"),
     "ap_etape_objectif": ("Objectif de la partie (fin du jeu) envoyé au serveur",
@@ -1199,14 +1206,14 @@ T = {
     "carte_projet": ('Projet', 'Project', 'プロジェクト', 'Proyecto', 'Projeto', 'Проект', '项目'),
     "carte_auteur": ('Auteur', 'Author', '作者', 'Autor', 'Autor', 'Автор', '作者'),
     "carte_grands_testeurs": ("Très gros bêta-testeurs", "Top beta testers", "トップベータテスター",
-                              "Grandes beta testers", "Grandes beta testers", "Главные бета-тестеры", "核心测试玩家"),
+                              "Grandes beta testers", "Principais beta testers", "Главные бета-тестеры", "核心测试玩家"),
     "carte_tests": ('Tests et relevés des objets', 'Testing and item surveys', 'テストとアイテム調査', 'Pruebas y registro de objetos', 'Testes e levantamento de itens', 'Тестирование и сбор данных о предметах', '测试与物品记录'),
     "carte_remerciements": ('Remerciements', 'Thanks', '謝辞', 'Agradecimientos', 'Agradecimentos', 'Благодарности', '致谢'),
-    "info_description": ('Mélange les objets du manoir à chaque partie.', "Shuffles the mansion's items for every playthrough.", 'プレイごとに洋館のアイテムをシャッフルします。', 'Mezcla los objetos de la mansión en cada partida.', 'Embaralha os itens da mansão a cada partida.', 'Перемешивает предметы особняка в каждой игре.', '每局打乱洋馆中的物品。'),
+    "info_description": ('Mélange les objets du manoir à chaque partie.', "Shuffles the mansion's items for every playthrough.", 'プレイごとに洋館のアイテムをシャッフルします。', 'Mezcla los objetos de la mansión en cada partida.', "Baralha os itens da mansão a cada partida.", 'Перемешивает предметы особняка в каждой игре.', '每局打乱洋馆中的物品。'),
     "lien_projet": ('Page du projet sur GitHub', 'Project page on GitHub', 'GitHub のプロジェクトページ', 'Página del proyecto en GitHub', 'Página do projeto no GitHub', 'Страница проекта на GitHub', 'GitHub 项目主页'),
     "lien_profil": ('Profil GitHub', 'GitHub profile', 'GitHub プロフィール', 'Perfil de GitHub', 'Perfil no GitHub', 'Профиль на GitHub', 'GitHub 个人主页'),
     "info_licence": ('Licence GPLv3 : code source libre.', 'GPLv3 licence: free and open source.', 'GPLv3 ライセンス：オープンソース。', 'Licencia GPLv3: código abierto.', 'Licença GPLv3: código aberto.', 'Лицензия GPLv3: открытый исходный код.', 'GPLv3 许可证：开源。'),
-    "info_fan": ('Projet de fan, non officiel, sans lien avec Capcom. Resident Evil est une marque de Capcom.', 'Unofficial fan project, not affiliated with Capcom. Resident Evil is a trademark of Capcom.', '非公式のファンプロジェクトであり、カプコンとは無関係です。バイオハザードはカプコンの商標です。', 'Proyecto de fans no oficial, sin relación con Capcom. Resident Evil es una marca de Capcom.', 'Projeto de fã não oficial, sem ligação com a Capcom. Resident Evil é uma marca da Capcom.', 'Неофициальный фанатский проект, не связанный с Capcom. Resident Evil — торговая марка Capcom.', '非官方粉丝项目，与 Capcom 无关。Resident Evil 是 Capcom 的商标。'),
+    "info_fan": ('Projet de fan, non officiel, sans lien avec Capcom. Resident Evil est une marque de Capcom.', 'Unofficial fan project, not affiliated with Capcom. Resident Evil is a trademark of Capcom.', '非公式のファンプロジェクトであり、カプコンとは無関係です。バイオハザードはカプコンの商標です。', 'Proyecto de fans no oficial, sin relación con Capcom. Resident Evil es una marca de Capcom.', "Projeto de fãs não oficial, sem ligação à Capcom. Resident Evil é uma marca da Capcom.", 'Неофициальный фанатский проект, не связанный с Capcom. Resident Evil — торговая марка Capcom.', '非官方粉丝项目，与 Capcom 无关。Resident Evil 是 Capcom 的商标。'),
     "info_bhdtool": ('BhdTool (eleval) : noms et liaisons des pièces, et aide précieuse pour les relevés.', 'BhdTool (eleval): room names and connections, and a great help for surveys.', 'BhdTool（eleval）：部屋の名前とつながり、調査にも大いに役立ちました。', 'BhdTool (eleval): nombres y conexiones de las salas, y gran ayuda para los registros.', 'BhdTool (eleval): nomes e ligações das salas, e grande ajuda nos levantamentos.', 'BhdTool (eleval): названия и связи комнат, большая помощь при сборе данных.', 'BhdTool（eleval）：房间名称与连接，并为物品记录提供了很大帮助。'),
     "info_inspiration": ("Inspiré des randomizers de la communauté : BioRand et l'ancien randomizer de Benn Powell.", "Inspired by community randomizers: BioRand and Benn Powell's earlier randomizer.", 'コミュニティのランダマイザー（BioRand、Benn Powell 氏の旧ランダマイザー）に着想を得ています。', 'Inspirado en randomizers de la comunidad: BioRand y el antiguo randomizer de Benn Powell.', 'Inspirado nos randomizers da comunidade: BioRand e o antigo randomizer de Benn Powell.', 'Вдохновлено рандомайзерами сообщества: BioRand и прежним рандомайзером Benn Powell.', '灵感来自社区随机器：BioRand 以及 Benn Powell 早期的随机器。'),
     "quitter": ("Quitter", "Quit", "終了", "Salir", "Sair", "Выход", "退出"),
@@ -1224,9 +1231,9 @@ T = {
         "Las llaves y objetos de puzle marcados se mezclan casi al azar: lo único que se comprueba es que se pueda "
         "terminar el juego. Algunas llaves u objetos pueden no encontrarse nunca, y algunas salas pueden quedar "
         "cerradas toda la partida.",
-        "As chaves e itens de enigma marcados são embaralhados quase ao acaso: a única coisa verificada é que dá para "
-        "terminar o jogo. Algumas chaves ou itens podem nunca ser encontrados, e algumas salas podem ficar fechadas "
-        "o jogo todo.",
+        "As chaves e os itens de enigma marcados são baralhados quase ao acaso: a única coisa "
+        "verificada é que dá para terminar o jogo. Algumas chaves ou itens podem nunca ser "
+        "encontrados, e algumas salas podem ficar fechadas o jogo todo.",
         "Отмеченные ключи и предметы для головоломок перемешиваются почти случайно: проверяется только то, что игру "
         "можно пройти. Некоторые ключи или предметы можно так и не найти, а некоторые комнаты могут остаться "
         "закрытыми всю игру.",
@@ -1245,9 +1252,10 @@ T = {
         "Las llaves y objetos de puzle marcados (pestaña «Llaves y objetos de puzle») se mezclan al azar, sin comprobar "
         "que la partida se pueda terminar: una llave puede acabar detrás de la puerta que abre, y la partida puede "
         "volverse imposible de terminar. Sin efecto si ninguna de esas dos opciones está marcada.",
-        "As chaves e itens de enigma marcados (aba «Chaves e itens de enigma») são embaralhados ao acaso, sem verificar "
-        "se o jogo pode ser terminado: uma chave pode ficar atrás da porta que abre, e o jogo pode ficar impossível "
-        "de terminar. Sem efeito se nenhuma dessas duas opções estiver marcada.",
+        "As chaves e os itens de enigma marcados (separador «Chaves e itens de enigma») são "
+        "baralhados ao acaso, sem verificar se o jogo pode ser terminado: uma chave pode ficar "
+        "atrás da porta que abre, e o jogo pode ficar impossível de terminar. Sem efeito se "
+        "nenhuma destas duas opções estiver marcada.",
         "Отмеченные ключи и предметы для головоломок (вкладка «Ключи и предметы для головоломок») перемешиваются "
         "случайно, без проверки, что игру можно пройти: ключ может оказаться за дверью, которую он открывает, и "
         "игру может стать невозможно пройти. Ничего не меняет, если ни одна из этих двух опций не включена.",
@@ -1265,8 +1273,8 @@ T = {
         "移ります。ジルは素手で始まるので、インベントリから武器を装備してください。",
         "Con Jill: la pistola inicial se sustituye por una de las armas mezcladas, y la pistola ocupa el lugar de esa "
         "arma. Jill empieza sin arma en la mano: equipa el arma desde el inventario.",
-        "Com Jill: a pistola inicial é trocada por uma das armas embaralhadas, e a pistola fica no lugar dessa arma. "
-        "Jill começa de mãos vazias: equipe a arma pelo inventário.",
+        "Com Jill: a pistola inicial é trocada por uma das armas baralhadas, e a pistola fica no "
+        "lugar dessa arma. Jill começa de mãos vazias: equipa a arma no inventário.",
         "С Джилл: стартовый пистолет заменяется одним из перемешанных видов оружия, а пистолет занимает его место. "
         "Джилл начинает с пустыми руками: экипируйте оружие из инвентаря.",
         "使用吉尔时：开局手枪会换成一把随机放置的武器，手枪则放到那把武器的位置。吉尔开局空手：请在物品栏中装备武器。"),
@@ -1279,8 +1287,8 @@ T = {
         "ランダムなアイテムが置かれます。",
         "Una de las armas mezcladas se da en el inventario al empezar, con su munición básica. Su ubicación recibe "
         "un objeto al azar en su lugar.",
-        "Uma das armas embaralhadas é dada no inventário no início, com sua munição básica. O local dela recebe "
-        "um item aleatório no lugar.",
+        "Uma das armas baralhadas é dada no inventário no início, com as suas munições básicas. O "
+        "local dela recebe um item aleatório no lugar.",
         "Одно из перемешанных орудий выдаётся в инвентарь в начале игры, с базовыми патронами. На его месте будет "
         "случайный предмет.",
         "被打乱的武器之一会在开局时连同基础弹药放入物品栏，其原位置改为放置一个随机物品。"),
@@ -1307,7 +1315,7 @@ T = {
         "Pick the same difficulty and character in the game as the seed, otherwise it is not applied.",
         "ゲームではシードと同じ難易度とキャラクターを選んでください。違う場合、シードは適用されません。",
         "Elige en el juego la misma dificultad y el mismo personaje que la semilla; si no, no se aplica.",
-        "Escolha no jogo a mesma dificuldade e o mesmo personagem da seed; senão, ela não é aplicada.",
+        "Escolhe no jogo a mesma dificuldade e a mesma personagem da seed; senão, ela não é aplicada.",
         "Выберите в игре ту же сложность и того же персонажа, что и у сида, иначе он не применяется.",
         "请在游戏中选择与种子相同的难度和角色，否则种子不会生效。"),
     "note_couteau_aleatoire": (
@@ -1319,8 +1327,8 @@ T = {
         "始まることがあります！",
         "El cuchillo inicial se sustituye por un objeto al azar y acaba en otro sitio. Sin «Arma garantizada al "
         "inicio», ¡puedes empezar sin ninguna arma!",
-        "A faca inicial é substituída por um item aleatório e vai parar em outro lugar. Sem “Arma garantida no "
-        "início”, você pode começar sem nenhuma arma!",
+        "A faca inicial é substituída por um item aleatório e vai parar a outro sítio. Sem “Arma "
+        "garantida no início”, podes começar sem nenhuma arma!",
         "Стартовый нож заменяется случайным предметом и оказывается в другом месте. Без «Гарантированного оружия» "
         "можно начать игру вообще без оружия!",
         "开局的小刀会被随机物品替换并出现在别处。如果不勾选“开局保证有武器”，可能会在没有任何武器的情况下开始游戏！"
@@ -1338,7 +1346,7 @@ T = {
                        "Предметы для загадок", "解谜道具"),
     "legende_arme": ("Armes", "Weapons", "武器", "Armas", "Armas", "Оружие", "武器"),
     "legende_soin": ("Soins", "Healing", "回復", "Curación", "Cura", "Лечение", "治疗"),
-    "legende_munitions": ("Munitions", "Ammo", "弾薬", "Munición", "Munição", "Боеприпасы", "弹药"),
+    "legende_munitions": ("Munitions", "Ammo", "弾薬", "Munición", "Munições", "Боеприпасы", "弹药"),
     "legende_ruban": ("Rubans encreurs", "Ink ribbons", "インクリボン", "Cintas de tinta", "Fitas de tinta",
                       "Красящие ленты", "色带"),
     "legende_defense": ("Objets de défense", "Defense items", "防御アイテム", "Objetos de defensa",
@@ -1369,17 +1377,17 @@ T = {
              "Ready. Choose your options, then click “Generate seed”.",
              "準備完了。オプションを選んで「シードを生成」を押してください。",
              "Listo. Elige tus opciones y pulsa «Generar la seed».",
-             "Pronto. Escolha as opções e clique em “Gerar a seed”.",
+             "Pronto. Escolhe as opções e clica em “Gerar a seed”.",
              "Готово. Выберите параметры и нажмите «Создать сид».",
              "就绪。选择选项后点击“生成种子”。"),
     "donnees_absentes": ("Fichier de données {fichier} introuvable : génération impossible.",
                          "Data file {fichier} not found: cannot generate.",
                          "データファイル {fichier} が見つかりません：生成できません。",
                          "No se encuentra el archivo de datos {fichier}: no se puede generar.",
-                         "Arquivo de dados {fichier} não encontrado: impossível gerar.",
+                         "Ficheiro de dados {fichier} não encontrado: impossível gerar.",
                          "Файл данных {fichier} не найден: создание невозможно.",
                          "找不到数据文件 {fichier}：无法生成。"),
-    "generation": ("Génération…", "Generating…", "生成中…", "Generando…", "Gerando…", "Создание…", "生成中…"),
+    "generation": ("Génération…", "Generating…", "生成中…", "Generando…", "A gerar…", "Создание…", "生成中…"),
     "erreur": ("ERREUR : {e}", "ERROR: {e}", "エラー：{e}", "ERROR: {e}", "ERRO: {e}", "ОШИБКА: {e}", "错误：{e}"),
     "echec_generation": ("La génération ou l'installation a échoué.", "Generation or installation failed.",
                          "生成またはインストールに失敗しました。", "La generación o la instalación ha fallado.",
@@ -1389,7 +1397,7 @@ T = {
                        "(full list of changes: “My seed” page)",
                        "（変更の全一覧：「マイシード」ページ）",
                        "(lista completa de cambios: página «Mi seed»)",
-                       "(lista completa das mudanças: página “Minha seed”)",
+                       "(lista completa das mudanças: página “A minha seed”)",
                        "(полный список изменений: страница «Мой сид»)",
                        "（完整更改列表：“我的种子”页面）"),
 
@@ -1419,7 +1427,7 @@ T = {
         "All item surveys are complete: thanks to everyone who helped! Some enemy surveys are still missing. While you play, the DLL records the items, enemies and doors of every room you visit, without changing your game.",
         "アイテムの調査はすべて完了しました。協力してくださった皆さん、ありがとうございます！敵の調査はまだ残っています。プレイ中、DLL が訪れた部屋のアイテム・敵・ドアを記録します（ゲームには何も影響しません）。",
         "Todos los registros de objetos están terminados: ¡gracias a quienes ayudaron! Aún faltan registros de enemigos. Mientras juegas, la DLL anota los objetos, los enemigos y las puertas de cada sala que visitas, sin cambiar nada de tu partida.",
-        "Todos os levantamentos de itens estão concluídos: obrigado a quem ajudou! Ainda faltam levantamentos de inimigos. Enquanto você joga, a DLL anota os itens, os inimigos e as portas de cada sala visitada, sem alterar nada na sua partida.",
+        "Todos os levantamentos de itens estão concluídos: obrigado a quem ajudou! Ainda faltam levantamentos de inimigos. Enquanto jogas, a DLL regista os itens, os inimigos e as portas de cada sala visitada, sem alterar nada na tua partida.",
         "Сбор данных о предметах полностью завершён: спасибо всем, кто помогал! Данные о врагах собраны ещё не все. Пока вы играете, DLL записывает предметы, врагов и двери каждой посещённой комнаты, не меняя вашу игру.",
         "所有物品记录均已完成：感谢所有帮助过的人！敌人的记录还有一些未完成。在你游玩时，DLL 会记录你进入的每个房间里的物品、敌人和门，不会改变你的游戏。"),
     "releve_case": ("Activer le mode relevé (au prochain lancement du jeu)",
@@ -1432,7 +1440,7 @@ T = {
         "1.  Update the DLL and remove the installed seed (Home page), then tick the box above. Items, enemies and doors are all surveyed at the same time.",
         "1.  DLL を更新し、インストール済みのシードを削除してから（「ホーム」ページ）、上のボックスにチェックを入れます。アイテム・敵・ドアは同時に調査されます。",
         "1.  Actualiza la DLL y borra la seed instalada (página Inicio), luego marca la casilla de arriba. Los objetos, los enemigos y las puertas se registran a la vez.",
-        "1.  Atualize a DLL e remova a seed instalada (página Início), depois marque a caixa acima. Itens, inimigos e portas são levantados ao mesmo tempo.",
+        "1.  Atualiza a DLL e remove a seed instalada (página Início), depois marca a caixa acima. Itens, inimigos e portas são levantados ao mesmo tempo.",
         "1.  Обновите DLL и удалите установленный сид (страница «Главная»), затем отметьте флажок выше. Предметы, враги и двери записываются одновременно.",
         "1.  更新 DLL 并删除已安装的种子（主页），然后勾选上方的复选框。物品、敌人和门会同时记录。"),
     "releve_prevention": (
@@ -1444,8 +1452,9 @@ T = {
         "チェックを外してゲームを再起動してください。調査するときは、先にインストール済みのシードを削除してください。",
         "⚠  Con el modo registro activo, los objetos visibles en el suelo y su vista previa se desactivan. Para "
         "jugar con una seed, desmarca esta casilla y reinicia el juego. Para registrar, borra antes la seed instalada.",
-        "⚠  Com o modo levantamento ativo, os itens visíveis no chão e a prévia ficam desativados. Para jogar com "
-        "uma seed, desmarque esta caixa e reinicie o jogo. Para fazer o levantamento, remova antes a seed instalada.",
+        "⚠  Com o modo levantamento ativo, os itens visíveis no chão e a pré-visualização ficam "
+        "desativados. Para jogar com uma seed, desmarca esta caixa e reinicia o jogo. Para fazer o "
+        "levantamento, remove antes a seed instalada.",
         "⚠  В режиме сбора данных предметы на полу и их предпросмотр отключены. Чтобы играть с сидом, снимите "
         "этот флажок и перезапустите игру. Для сбора данных сначала удалите установленный сид.",
         "⚠  记录模式开启时，地上可见的物品及其预览会被关闭。要用种子游玩，请取消勾选此框并重启游戏。"
@@ -1464,9 +1473,9 @@ T = {
         "Los objetos visibles en el suelo (y su vista previa) están desactivados porque el modo registro está "
         "activo. Los objetos solo se sustituirán al recogerlos.\n\nDesactiva el modo registro para verlos y "
         "reinicia el juego.",
-        "Os itens visíveis no chão (e a prévia antes de pegar) estão desativados porque o modo levantamento está "
-        "ativo. Os itens só serão trocados ao pegá-los.\n\nDesative o modo levantamento para vê-los e reinicie "
-        "o jogo.",
+        "Os itens visíveis no chão (e a pré-visualização antes de apanhar) estão desativados "
+        "porque o modo levantamento está ativo. Os itens só serão trocados quando os "
+        "apanhares.\n\nDesativa o modo levantamento para os veres e reinicia o jogo.",
         "Предметы на полу (и их предпросмотр) отключены, потому что включён режим сбора данных. Предметы будут "
         "заменяться только при подборе.\n\nОтключите режим сбора данных, чтобы их видеть, и перезапустите игру.",
         "由于记录模式已开启，地上可见的物品（及拾取前的预览）被关闭，物品只会在拾取时替换。\n\n"
@@ -1489,7 +1498,7 @@ T = {
         "2.  Start a NEW game: in a game already in progress, picked-up items and killed enemies would be missing.",
         "2.  「ニューゲーム」で始めます：途中のゲームでは、拾ったアイテムや倒した敵が記録から抜けてしまいます。",
         "2.  Empieza una partida NUEVA: en una ya empezada faltarían los objetos recogidos y los enemigos eliminados.",
-        "2.  Comece um jogo NOVO: em uma partida já iniciada, faltariam os itens pegos e os inimigos mortos.",
+        "2.  Começa um jogo NOVO: numa partida já iniciada, faltariam os itens apanhados e os inimigos mortos.",
         "2.  Начните НОВУЮ игру: в уже начатой не хватало бы подобранных предметов и убитых врагов.",
         "2.  开始新游戏：在已进行的存档中，会缺少已拾取的物品和已击杀的敌人。"),
     "etape3": (
@@ -1497,7 +1506,7 @@ T = {
         "3.  Go through every room. When you enter, wait about 2 seconds before picking anything up or shooting, then play normally.",
         "3.  すべての部屋を回ります。部屋に入ったら、拾ったり撃ったりする前に約2秒待ち、その後は普通にプレイしてください。",
         "3.  Pasa por todas las salas. Al entrar, espera unos 2 segundos antes de recoger o disparar, y luego juega con normalidad.",
-        "3.  Passe por todas as salas. Ao entrar, espere cerca de 2 segundos antes de pegar algo ou atirar, depois jogue normalmente.",
+        "3.  Passa por todas as salas. Ao entrar, espera cerca de 2 segundos antes de apanhar algo ou disparar, depois joga normalmente.",
         "3.  Пройдите через все комнаты. Войдя, подождите около 2 секунд, прежде чем подбирать предметы или стрелять, затем играйте как обычно.",
         "3.  走遍所有房间。进入后先等约 2 秒再拾取或开枪，然后正常游玩。"),
     "etape4": (
@@ -1505,7 +1514,7 @@ T = {
         "4.  Come back later to rooms you have already seen: enemies change as the story goes on (for example, Hunters arrive after Plant 42).",
         "4.  一度見た部屋にも後で戻ってください：敵は物語の進行で変わります（例：植物42の後にハンターが現れます）。",
         "4.  Vuelve más tarde a las salas ya vistas: los enemigos cambian a lo largo de la historia (por ejemplo, los Hunters llegan después de la Planta 42).",
-        "4.  Volte mais tarde às salas já vistas: os inimigos mudam ao longo da história (por exemplo, os Hunters chegam depois da Planta 42).",
+        "4.  Volta mais tarde às salas já vistas: os inimigos mudam ao longo da história (por exemplo, os Hunters chegam depois da Planta 42).",
         "4.  Позже вернитесь в уже посещённые комнаты: враги меняются по ходу сюжета (например, Охотники появляются после Растения 42).",
         "4.  之后再回到去过的房间：敌人会随剧情变化（例如，击败植物42后会出现猎杀者）。"),
     "etape5": (
@@ -1513,24 +1522,24 @@ T = {
         "5.  Send the game log (buttons below), stating your character and difficulty.",
         "5.  ゲームのログ（下のボタン）を、キャラクターと難易度を書き添えて送ってください。",
         "5.  Envía el registro del juego (botones de abajo) indicando el personaje y la dificultad.",
-        "5.  Envie o registro do jogo (botões abaixo) informando o personagem e a dificuldade.",
+        "5.  Envia o registo do jogo (botões abaixo) e indica a personagem e a dificuldade.",
         "5.  Отправьте журнал игры (кнопки ниже), указав персонажа и сложность.",
         "5.  发送游戏日志（下方按钮），并注明角色和难度。"),
     "releve_saccade": ("Petite saccade (~0,3 s) en entrant dans une pièce : décoche la case pour jouer normalement.",
                        "Small stutter (~0.3 s) when entering a room: untick the box to play normally.",
                        "部屋に入るときに少しカクつきます（約0.3秒）：普通に遊ぶときはチェックを外してください。",
                        "Pequeño tirón (~0,3 s) al entrar en una sala: desmarca la casilla para jugar con normalidad.",
-                       "Pequeno travamento (~0,3 s) ao entrar numa sala: desmarque a caixa para jogar normalmente.",
+                       "Pequena paragem (~0,3 s) ao entrar numa sala: desmarca a caixa para jogares normalmente.",
                        "Небольшое подтормаживание (~0,3 с) при входе в комнату: снимите флажок для обычной игры.",
                        "进入房间时会有轻微卡顿（约 0.3 秒）：正常游玩时请取消勾选。"),
-    "journal_du_jeu": ("Ouvrir le journal", "Open the log", "ログを開く", "Abrir el registro", "Abrir o registro",
+    "journal_du_jeu": ("Ouvrir le journal", "Open the log", "ログを開く", "Abrir el registro", "Abrir o registo",
                        "Открыть журнал", "打开日志"),
     "signaler_github": ("Signaler / envoyer sur GitHub", "Report / send on GitHub", "GitHub で報告・送信",
                         "Informar / enviar en GitHub", "Reportar / enviar no GitHub", "Сообщить / отправить на GitHub",
                         "在 GitHub 上反馈/发送"),
     "visitees": (" · +{n} visitées", " · +{n} visited", " · +{n} 訪問済み", " · +{n} visitadas", " · +{n} visitadas",
                  " · +{n} посещено", " · +{n} 已访问"),
-    "armes_bonus": ("Armes bonus", "Bonus weapons", "ボーナス武器", "Armas extra", "Armas bônus", "Бонусное оружие",
+    "armes_bonus": ("Armes bonus", "Bonus weapons", "ボーナス武器", "Armas extra", "Armas bónus", "Бонусное оружие",
                     "奖励武器"),
     "bonus_identifiees": ("{a}/{b} identifiées", "{a}/{b} identified", "{a}/{b} 判明", "{a}/{b} identificadas",
                           "{a}/{b} identificadas", "{a}/{b} определено", "已识别 {a}/{b}"),
@@ -1575,8 +1584,8 @@ T = {
                       "ゲームのログ（「Releve auto」行）に記録されます。",
                       "Modo registro activado (en el próximo inicio del juego). En cada sala nueva, los objetos "
                       "presentes se anotan en el registro del juego (líneas «Releve auto»).",
-                      "Modo levantamento ativado (no próximo início do jogo). Em cada sala nova, os itens presentes "
-                      "são anotados no registro do jogo (linhas “Releve auto”).",
+                      "Modo levantamento ativado (no próximo início do jogo). Em cada sala nova, os itens "
+                      "presentes são anotados no registo do jogo (linhas “Releve auto”).",
                       "Режим сбора включён (со следующего запуска игры). В каждой новой комнате предметы "
                       "записываются в журнал игры (строки «Releve auto»).",
                       "已启用记录模式（下次启动游戏时生效）。每进入一个新房间，其中的物品都会写入游戏日志"
@@ -1612,7 +1621,7 @@ T = {
                       "This xinput1_4.dll is not the randomizer's: it was not deleted.",
                       "この xinput1_4.dll はランダマイザーのものではないため、削除しません。",
                       "Este xinput1_4.dll no es el del randomizer: no se ha eliminado.",
-                      "Este xinput1_4.dll não é o do randomizer: ele não foi excluído.",
+                      "Este xinput1_4.dll não é o do randomizer: não foi eliminado.",
                       "Этот xinput1_4.dll не принадлежит рандомайзеру: он не удалён.",
                       "此 xinput1_4.dll 不是随机器的文件，不会删除。"),
     "confirmer_desinstaller": ("Désinstaller la DLL du randomizer ?\n\nLe jeu redeviendra le jeu d'origine au "
@@ -1624,8 +1633,8 @@ T = {
                                "インストール済みのシードは残ります（DLL がなければ何もしません）。",
                                "¿Desinstalar la DLL del randomizer?\n\nEl juego volverá a ser el original en el "
                                "próximo inicio. La seed instalada se conserva (sin la DLL no hace nada).",
-                               "Desinstalar a DLL do randomizer?\n\nO jogo voltará a ser o original no próximo "
-                               "início. A seed instalada é mantida (sem a DLL ela não faz nada).",
+                               "Desinstalar a DLL do randomizer?\n\nO jogo volta a ser o original no próximo início. A seed "
+                               "instalada é mantida (sem a DLL não faz nada).",
                                "Удалить DLL рандомайзера?\n\nПри следующем запуске игра снова станет исходной. "
                                "Установленный сид сохранится (без DLL он ни на что не влияет).",
                                "卸载随机器 DLL？\n\n下次启动时游戏将恢复为原版。已安装的种子会保留（没有 DLL 时不起作用）。"),
@@ -1633,7 +1642,7 @@ T = {
                         "The game will start without the randomizer. To bring it back: “Install the DLL”.",
                         "ゲームはランダマイザーなしで起動します。元に戻すには「DLLをインストール」を押してください。",
                         "El juego se iniciará sin randomizer. Para volver a ponerlo: «Instalar la DLL».",
-                        "O jogo vai iniciar sem o randomizer. Para recolocá-lo: “Instalar a DLL”.",
+                        "O jogo vai iniciar sem o randomizer. Para o voltares a pôr: “Instalar a DLL”.",
                         "Игра запустится без рандомайзера. Чтобы вернуть его: «Установить DLL».",
                         "游戏将在没有随机器的情况下启动。要恢复：点击“安装 DLL”。"),
     "confirmer_supprimer_seed": ("Supprimer la seed installée ({graine}{armes}) ?\n\nSes fichiers restent dans le "
@@ -1644,8 +1653,8 @@ T = {
                                  "残ります。シードがなければ DLL はゲームを変更しません。",
                                  "¿Eliminar la seed instalada ({graine}{armes})?\n\nSus archivos se quedan en la "
                                  "carpeta de seeds. Sin seed, la DLL deja el juego tal cual.",
-                                 "Remover a seed instalada ({graine}{armes})?\n\nOs arquivos dela continuam na "
-                                 "pasta das seeds. Sem seed, a DLL deixa o jogo como está.",
+                                 "Remover a seed instalada ({graine}{armes})?\n\nOs ficheiros dela continuam na pasta das "
+                                 "seeds. Sem seed, a DLL deixa o jogo como está.",
                                  "Удалить установленный сид ({graine}{armes})?\n\nЕго файлы останутся в папке "
                                  "сидов. Без сида DLL не меняет игру.",
                                  "删除已安装的种子（{graine}{armes}）？\n\n其文件仍保留在种子文件夹中。没有种子时，DLL 不会改变游戏。"),
@@ -1658,7 +1667,7 @@ T = {
                           "それでもインストールしますか？",
                           "Tu versión de bhd.exe no es la compatible.\n\nLa DLL quedará inactiva (el juego no se "
                           "modificará). ¿Instalarla de todos modos?",
-                          "Sua versão do bhd.exe não é a suportada.\n\nA DLL ficará inativa (o jogo não será "
+                          "A tua versão do bhd.exe não é a suportada.\n\nA DLL ficará inativa (o jogo não será "
                           "modificado). Instalar mesmo assim?",
                           "Ваша версия bhd.exe не поддерживается.\n\nDLL будет неактивна (игра не изменится). "
                           "Всё равно установить?",
@@ -1667,7 +1676,7 @@ T = {
                       "DLL installed: {chemin}\nTo uninstall: delete this file.",
                       "DLL をインストールしました：{chemin}\nアンインストールするにはこのファイルを削除します。",
                       "DLL instalada: {chemin}\nPara desinstalar: elimina este archivo.",
-                      "DLL instalada: {chemin}\nPara desinstalar: exclua este arquivo.",
+                      "DLL instalada: {chemin}\nPara desinstalar: elimina este ficheiro.",
                       "DLL установлена: {chemin}\nЧтобы удалить: удалите этот файл.",
                       "已安装 DLL：{chemin}\n卸载方法：删除此文件。"),
     "err_copier_dll": ("Impossible de copier la DLL :\n{e}\n\nLe jeu est-il encore lancé ?",
@@ -1681,7 +1690,7 @@ T = {
                        "No log yet: it is created the first time the game starts with the DLL installed.",
                        "まだログがありません：DLL をインストールしてゲームを初めて起動したときに作成されます。",
                        "Todavía no hay registro: se crea la primera vez que el juego se inicia con la DLL instalada.",
-                       "Ainda não há registro: ele é criado na primeira vez que o jogo inicia com a DLL instalada.",
+                       "Ainda não há registo: é criado na primeira vez que o jogo inicia com a DLL instalada.",
                        "Журнала пока нет: он создаётся при первом запуске игры с установленной DLL.",
                        "还没有日志：安装 DLL 后首次启动游戏时会创建。"),
     "graine_invalide": ("La graine doit être un nombre entier positif.", "The seed must be a positive whole number.",
@@ -1692,7 +1701,7 @@ T = {
                             "Game folder not found: choose it, or untick the installation.",
                             "ゲームフォルダーが見つかりません：フォルダーを選ぶか、インストールのチェックを外してください。",
                             "No se encuentra la carpeta del juego: elígela o desmarca la instalación.",
-                            "Pasta do jogo não encontrada: escolha-a ou desmarque a instalação.",
+                            "Pasta do jogo não encontrada: escolhe-a ou desmarca a instalação.",
                             "Папка игры не найдена: выберите её или снимите флажок установки.",
                             "未找到游戏文件夹：请选择文件夹，或取消勾选安装。"),
 
@@ -1707,7 +1716,7 @@ T = {
                    "{n} items shuffled, {m} left in place (keys and special items{pistolet}).",
                    "{n}個のアイテムをシャッフル、{m}個はそのまま（鍵・特殊アイテム{pistolet}）。",
                    "{n} objetos mezclados, {m} dejados en su sitio (llaves y objetos especiales{pistolet}).",
-                   "{n} itens embaralhados, {m} deixados no lugar (chaves e itens especiais{pistolet}).",
+                   "{n} itens baralhados, {m} deixados no lugar (chaves e itens especiais{pistolet}).",
                    "Перемешано предметов: {n}, оставлено на месте: {m} (ключи и особые предметы{pistolet}).",
                    "已打乱 {n} 件物品，{m} 件保持原位（钥匙和特殊物品{pistolet}）。"),
     "gen_pistolet": (", pistolet", ", handgun", "・ハンドガン", ", pistola", ", pistola", ", пистолет", "、手枪"),
@@ -1719,17 +1728,17 @@ T = {
     "gen_fichiers": ("\nFichiers écrits dans {dossier} : {a}, {b} et {c}\n",
                      "\nFiles written to {dossier}: {a}, {b} and {c}\n", "\n{dossier} に書き出したファイル：{a}、{b}、{c}\n",
                      "\nArchivos escritos en {dossier}: {a}, {b} y {c}\n",
-                     "\nArquivos gravados em {dossier}: {a}, {b} e {c}\n",
+                     "\nFicheiros gravados em {dossier}: {a}, {b} e {c}\n",
                      "\nФайлы записаны в {dossier}: {a}, {b} и {c}\n", "\n已写入 {dossier}：{a}、{b} 和 {c}\n"),
     "gen_donnees": ("Fichier de données introuvable : {fichier}", "Data file not found: {fichier}",
                     "データファイルが見つかりません：{fichier}", "No se encuentra el archivo de datos: {fichier}",
-                    "Arquivo de dados não encontrado: {fichier}", "Файл данных не найден: {fichier}",
+                    "Ficheiro de dados não encontrado: {fichier}", "Файл данных не найден: {fichier}",
                     "找不到数据文件：{fichier}"),
     "gen_aucun": ("Aucun emplacement relevé pour {personnage} / {difficulte} : rien à mélanger.",
                   "No surveyed locations for {personnage} / {difficulte}: nothing to shuffle.",
                   "{personnage} / {difficulte} の調査済みの配置がありません：シャッフルするものがありません。",
                   "No hay ubicaciones registradas para {personnage} / {difficulte}: nada que mezclar.",
-                  "Nenhum local levantado para {personnage} / {difficulte}: nada para embaralhar.",
+                  "Nenhum local levantado para {personnage} / {difficulte}: nada para baralhar.",
                   "Нет собранных мест для {personnage} / {difficulte}: перемешивать нечего.",
                   "{personnage} / {difficulte} 没有已记录的位置：没有可打乱的物品。"),
     "gen_install_impossible": ("INSTALLATION IMPOSSIBLE : dossier du jeu introuvable (bhd.exe absent). "
@@ -1769,14 +1778,14 @@ T = {
                         "注意：ゲームフォルダーに xinput1_4.dll がないため、シードは適用されません（DLL をインストールしてください）。",
                         "ATENCIÓN: falta xinput1_4.dll en la carpeta del juego, la seed no se aplicará "
                         "(instala la DLL).",
-                        "ATENÇÃO: xinput1_4.dll não está na pasta do jogo, a seed não será aplicada "
-                        "(instale a DLL).",
+                        "ATENÇÃO: xinput1_4.dll não está na pasta do jogo, a seed não será aplicada (instala a "
+                        "DLL).",
                         "ВНИМАНИЕ: в папке игры нет xinput1_4.dll, сид не будет применён (установите DLL).",
                         "注意：游戏文件夹中缺少 xinput1_4.dll，种子不会生效（请安装 DLL）。"),
     "gen_relance": ("Relance le jeu pour que la nouvelle seed soit prise en compte.",
                     "Restart the game for the new seed to take effect.", "新しいシードを反映するにはゲームを再起動してください。",
                     "Reinicia el juego para que se aplique la nueva seed.",
-                    "Reinicie o jogo para que a nova seed seja aplicada.",
+                    "Reinicia o jogo para que a nova seed seja aplicada.",
                     "Перезапустите игру, чтобы новый сид вступил в силу.", "重新启动游戏以使新种子生效。"),
 
     # ------------------------------------------------------------ armes bonus (spoiler)
@@ -1784,10 +1793,10 @@ T = {
     # à part dans le jeu : nom officiel de l'arme + mention des munitions illimitées (anglais si le jeu n'a
     # pas la langue : portugais, russe ; « Samurai Edge » n'est pas traduit en chinois dans nos sources).
     "objet_5": ("Samurai Edge (munitions illimitées)", "Samurai Edge (unlimited ammo)", "サムライエッジ（無限弾）",
-                "Samurai Edge (munición ilimitada)", "Samurai Edge (munição ilimitada)",
+                "Samurai Edge (munición ilimitada)", "Samurai Edge (munições ilimitadas)",
                 "Samurai Edge (бесконечные патроны)", "Samurai Edge（无限弹药）"),
     "objet_14": ("Lance-roquettes (munitions illimitées)", "Rocket Launcher (unlimited ammo)",
-                 "ロケットランチャー（無限弾）", "Lanzacohetes (munición ilimitada)", "Rocket Launcher (munição ilimitada)",
+                 "ロケットランチャー（無限弾）", "Lanzacohetes (munición ilimitada)", "Rocket Launcher (munições ilimitadas)",
                  "Rocket Launcher (бесконечные патроны)", "火箭筒（无限弹药）"),
 }
 
@@ -2532,7 +2541,7 @@ ALLEMAND_ITALIEN.update({
 T.update({
     "onglet_qualite": ("Qualité de vie", "Quality of Life", "快適性", "Calidad de vida", "Qualidade de vida",
                        "Удобство", "便利设置"),
-    "carte_qdv_affichage": ("Affichage du jeu", "Game display", "ゲームの表示", "Pantalla del juego", "Tela do jogo",
+    "carte_qdv_affichage": ("Affichage du jeu", "Game display", "ゲームの表示", "Pantalla del juego", "Ecrã do jogo",
                             "Изображение игры", "游戏显示"),
     "qdv_intro": (
         "Les réglages d'affichage du jeu, réunis ici. Ils sont enregistrés dans le fichier de réglages du jeu et "
@@ -2542,23 +2551,23 @@ T.update({
         "ゲームの表示設定をここにまとめました。ゲームの設定ファイルに保存され、次にゲームを起動したときに反映されます。",
         "Los ajustes de pantalla del juego, reunidos aquí. Se guardan en el archivo de ajustes del juego y se aplican "
         "la próxima vez que se inicie.",
-        "As configurações de tela do jogo, reunidas aqui. Elas são salvas no arquivo de configurações do jogo e "
-        "aplicadas na próxima vez que ele for iniciado.",
+        "As definições de ecrã do jogo, reunidas aqui. São guardadas no ficheiro de definições do "
+        "jogo e aplicadas na próxima vez que ele for iniciado.",
         "Настройки изображения игры, собранные здесь. Они сохраняются в файле настроек игры и применяются при "
         "следующем запуске.",
         "游戏的显示设置集中在这里。它们会保存到游戏的设置文件中，并在下次启动游戏时生效。"),
     "qdv_resolution": ("Résolution", "Resolution", "解像度", "Resolución", "Resolução", "Разрешение", "分辨率"),
     "qdv_frequence": ("Fréquence de l'écran", "Refresh rate", "リフレッシュレート", "Frecuencia de la pantalla",
                       "Taxa de atualização", "Частота обновления", "刷新率"),
-    "qdv_mode": ("Mode d'affichage", "Display mode", "表示モード", "Modo de pantalla", "Modo de exibição",
+    "qdv_mode": ("Mode d'affichage", "Display mode", "表示モード", "Modo de pantalla", "Modo de visualização",
                  "Режим экрана", "显示模式"),
-    "qdv_plein_ecran": ("Plein écran", "Full screen", "フルスクリーン", "Pantalla completa", "Tela cheia",
+    "qdv_plein_ecran": ("Plein écran", "Full screen", "フルスクリーン", "Pantalla completa", "Ecrã inteiro",
                         "Полный экран", "全屏"),
     "qdv_fenetre": ("Fenêtré", "Windowed", "ウィンドウ", "Ventana", "Janela", "В окне", "窗口"),
     "qdv_sans_bordure": ("Fenêtre sans bordure", "Borderless window", "ボーダーレスウィンドウ", "Ventana sin bordes",
-                         "Janela sem bordas", "Окно без рамки", "无边框窗口"),
+                         "Janela sem margens", "Окно без рамки", "无边框窗口"),
     "qdv_images": ("Images par seconde", "Frame rate", "フレームレート", "Fotogramas por segundo",
-                   "Quadros por segundo", "Частота кадров", "帧率"),
+                   "Fotogramas por segundo", "Частота кадров", "帧率"),
     "qdv_60": ("60 images/s", "60 FPS", "60 FPS", "60 FPS", "60 FPS", "60 к/с", "60 帧"),
     "qdv_30": ("30 images/s", "30 FPS", "30 FPS", "30 FPS", "30 FPS", "30 к/с", "30 帧"),
     "qdv_90": ("90 images/s", "90 FPS", "90 FPS", "90 FPS", "90 FPS", "90 к/с", "90 帧"),
@@ -2575,18 +2584,18 @@ T.update({
         "90 y 120 FPS: solo en ventana sin bordes o en modo ventana. En pantalla completa, el juego se queda en 60 FPS, con "
         "o sin sincronización vertical. Con la sincronización vertical, no supera la frecuencia de la pantalla. "
         "90 va bien con la pantalla de 90 Hz de la Steam Deck OLED.",
-        "90 e 120 FPS: só em janela sem bordas ou no modo janela. Em tela cheia, o jogo fica em 60 FPS, com ou sem "
-        "sincronização vertical. Com a sincronização vertical, não passa da taxa de atualização da tela. "
-        "90 combina com a tela de 90 Hz do Steam Deck OLED.",
+        "90 e 120 FPS: só em janela sem margens ou no modo janela. Em ecrã inteiro, o jogo fica a "
+        "60 FPS, com ou sem sincronização vertical. Com a sincronização vertical, não passa da "
+        "taxa de atualização do ecrã. 90 combina com o ecrã de 90 Hz da Steam Deck OLED.",
         "90 и 120 к/с: только в окне без рамки или в оконном режиме. В полноэкранном режиме игра остаётся на 60 к/с, с "
         "вертикальной синхронизацией или без неё. С синхронизацией частота не превышает частоту экрана. "
         "90 подходит для экрана 90 Гц Steam Deck OLED.",
         "90 / 120 帧：仅限无边框窗口或窗口模式。全屏时，无论是否开启垂直同步，游戏都保持 60 帧。开启垂直同步时，帧率不会超过"
         "屏幕刷新率。90 适合 Steam Deck OLED 的 90 Hz 屏幕。"),
     "qdv_seulement_plein_ecran": ("plein écran seulement", "full screen only", "フルスクリーンのみ",
-                                  "solo pantalla completa", "só tela cheia", "только полный экран", "仅限全屏"),
+                                  "solo pantalla completa", "só ecrã inteiro", "только полный экран", "仅限全屏"),
     "qdv_pas_plein_ecran": ("(pas en plein écran)", "(not in full screen)", "（フルスクリーンでは不可）",
-                            "(no en pantalla completa)", "(não em tela cheia)", "(не в полноэкранном режиме)",
+                            "(no en pantalla completa)", "(não em ecrã inteiro)", "(не в полноэкранном режиме)",
                             "（全屏时不可用）"),
     "qdv_alerte_120": (
         "Enregistré. Attention : en plein écran, le jeu reste à 60 images/s. Choisis « Fenêtre sans bordure » pour "
@@ -2597,14 +2606,14 @@ T.update({
         "「ボーダーレスウィンドウ」を選んでください。",
         "Guardado. Atención: en pantalla completa, el juego se queda en 60 FPS. Elige «Ventana sin bordes» para tener "
         "120 manteniendo la imagen en toda la pantalla.",
-        "Salvo. Atenção: em tela cheia, o jogo fica em 60 FPS. Escolha “Janela sem bordas” para ter 120 mantendo a "
-        "imagem na tela toda.",
+        "Guardado. Atenção: em ecrã inteiro, o jogo fica em 60 FPS. Escolha “Janela sem margens” "
+        "para ter 120 mantendo a imagem no ecrã toda.",
         "Сохранено. Внимание: в полноэкранном режиме игра остаётся на 60 к/с. Выберите «Окно без рамки», чтобы "
         "получить 120 и сохранить картинку на весь экран.",
         "已保存。注意：全屏时游戏保持 60 帧。选择“无边框窗口”，即可在铺满屏幕的同时达到 120 帧。"),
     "qdv_vsync": ("Synchronisation verticale", "Vertical sync", "垂直同期", "Sincronización vertical",
                   "Sincronização vertical", "Вертикальная синхронизация", "垂直同步"),
-    "qdv_appliquer": ("Enregistrer", "Save", "保存", "Guardar", "Salvar", "Сохранить", "保存"),
+    "qdv_appliquer": ("Enregistrer", "Save", "保存", "Guardar", "Guardar", "Сохранить", "保存"),
     "qdv_relire": ("Relire", "Reload", "再読み込み", "Volver a leer", "Recarregar", "Перечитать", "重新读取"),
     "qdv_pas_de_config": (
         "Fichier de réglages du jeu introuvable : lance le jeu une fois pour qu'il le crée, puis reviens sur cet "
@@ -2613,8 +2622,8 @@ T.update({
         "ゲームの設定ファイルが見つかりません。一度ゲームを起動して作成させてから、このタブに戻ってください。",
         "No se encuentra el archivo de ajustes del juego: inicia el juego una vez para que lo cree y vuelve a esta "
         "pestaña.",
-        "Arquivo de configurações do jogo não encontrado: inicie o jogo uma vez para que ele o crie e depois volte a "
-        "esta aba.",
+        "Ficheiro de definições do jogo não encontrado: inicia o jogo uma vez para que ele o crie "
+        "e depois volta a este separador.",
         "Файл настроек игры не найден: запустите игру один раз, чтобы она его создала, затем вернитесь на эту "
         "вкладку.",
         "找不到游戏的设置文件：请先启动一次游戏让它生成该文件，然后回到此标签页。"),
@@ -2622,35 +2631,35 @@ T.update({
                    "Game's Proton folder found, but without a settings file: {chemin}",
                    "ゲームの Proton フォルダーは見つかりましたが、設定ファイルがありません：{chemin}",
                    "Carpeta Proton del juego encontrada, pero sin archivo de ajustes: {chemin}",
-                   "Pasta Proton do jogo encontrada, mas sem arquivo de configurações: {chemin}",
+                   "Pasta Proton do jogo encontrada, mas sem ficheiro de definições: {chemin}",
                    "Папка Proton игры найдена, но файла настроек в ней нет: {chemin}",
                    "已找到游戏的 Proton 文件夹，但其中没有设置文件：{chemin}"),
     "qdv_pas_de_pfx": ("Dossier Proton du jeu (compatdata/304240) introuvable dans les bibliothèques Steam.",
                        "Game's Proton folder (compatdata/304240) not found in the Steam libraries.",
                        "Steam ライブラリにゲームの Proton フォルダー（compatdata/304240）が見つかりません。",
                        "No se encuentra la carpeta Proton del juego (compatdata/304240) en las bibliotecas de Steam.",
-                       "Pasta Proton do jogo (compatdata/304240) não encontrada nas bibliotecas da Steam.",
+                       "Pasta Proton do jogo (compatdata/304240) não encontrada nas bibliotecas do Steam.",
                        "Папка Proton игры (compatdata/304240) не найдена в библиотеках Steam.",
                        "在 Steam 库中找不到游戏的 Proton 文件夹（compatdata/304240）。"),
     "qdv_fichier": ("Fichier : {chemin}", "File: {chemin}", "ファイル：{chemin}", "Archivo: {chemin}",
-                    "Arquivo: {chemin}", "Файл: {chemin}", "文件：{chemin}"),
+                    "Ficheiro: {chemin}", "Файл: {chemin}", "文件：{chemin}"),
     "qdv_jeu_lance": (
         "Le jeu est lancé : ferme-le d'abord (il réécrit ses réglages en quittant).",
         "The game is running: close it first (it rewrites its settings when it quits).",
         "ゲームが起動中です。先に終了してください（終了時に設定を書き直すため）。",
         "El juego está abierto: ciérralo primero (reescribe sus ajustes al salir).",
-        "O jogo está aberto: feche-o primeiro (ele regrava as configurações ao sair).",
+        "O jogo está aberto: fecha-o primeiro (ele volta a gravar as definições ao sair).",
         "Игра запущена: сначала закройте её (при выходе она перезаписывает свои настройки).",
         "游戏正在运行：请先关闭游戏（它在退出时会重写设置）。"),
     "qdv_erreur": ("Impossible d'enregistrer : {erreur}", "Could not save: {erreur}", "保存できません：{erreur}",
-                   "No se pudo guardar: {erreur}", "Não foi possível salvar: {erreur}",
+                   "No se pudo guardar: {erreur}", "Não foi possível guardar: {erreur}",
                    "Не удалось сохранить: {erreur}", "无法保存：{erreur}"),
     "qdv_enregistre": (
         "Réglages enregistrés : ils s'appliqueront au prochain lancement du jeu.",
         "Settings saved: they will apply the next time the game starts.",
         "設定を保存しました。次にゲームを起動したときに反映されます。",
         "Ajustes guardados: se aplicarán la próxima vez que inicies el juego.",
-        "Configurações salvas: serão aplicadas na próxima vez que o jogo for iniciado.",
+        "Definições guardadas: serão aplicadas na próxima vez que o jogo for iniciado.",
         "Настройки сохранены: они применятся при следующем запуске игры.",
         "设置已保存：将在下次启动游戏时生效。"),
     "carte_qdv_confort": ("Confort en jeu", "In-game comfort", "ゲーム中の快適性", "Comodidad en el juego",
@@ -2664,8 +2673,9 @@ T.update({
         "オンになっている場合は、ここでオフにしてもドアのアニメーションは表示されません。",
         "Las puertas se abren sin su animación. Se aplica la próxima vez que inicies el juego. Si también usas el "
         "BhdTool con su propio door skip marcado, las puertas seguirán sin animación aunque desmarques esto.",
-        "As portas abrem sem a animação. Aplicado na próxima vez que o jogo for iniciado. Se você também usa o BhdTool "
-        "com o door skip dele marcado, as portas continuarão sem animação mesmo desmarcando aqui.",
+        "As portas abrem sem a animação. Aplicado na próxima vez que o jogo for iniciado. Se "
+        "também usas o BhdTool com o door skip dele marcado, as portas continuarão sem animação "
+        "mesmo que desmarques aqui.",
         "Двери открываются без анимации. Применяется при следующем запуске игры. Если вы также используете BhdTool "
         "с включённым в нём door skip, двери останутся без анимации, даже если снять отметку здесь.",
         "开门时不再播放动画。下次启动游戏时生效。如果你也在使用 BhdTool 并勾选了它自己的 door skip，"
@@ -2675,7 +2685,7 @@ T.update({
         "Game folder not found: set it on the Home page.",
         "ゲームフォルダが見つかりません。「ホーム」ページで指定してください。",
         "No se encuentra la carpeta del juego: indícala en la página Inicio.",
-        "Pasta do jogo não encontrada: indique-a na página Início.",
+        "Pasta do jogo não encontrada: indica-a na página Início.",
         "Папка игры не найдена: укажите её на странице «Главная».",
         "找不到游戏文件夹：请在“主页”中指定。"),
     "qdv_note_sans_bordure": (
@@ -2687,8 +2697,8 @@ T.update({
         "画面の解像度のままにすると、くっきり表示されます。",
         "Ventana sin bordes: el juego va en ventana, sin marco, del tamaño de la pantalla (alt-tab instantáneo). "
         "Deja la resolución de tu pantalla para una imagen nítida.",
-        "Janela sem bordas: o jogo roda em janela, sem moldura, do tamanho da tela (alt-tab instantâneo). Mantenha a "
-        "resolução da sua tela para uma imagem nítida.",
+        "Janela sem margens: o jogo corre em janela, sem moldura, do tamanho do ecrã (alt-tab "
+        "instantâneo). Mantém a resolução do teu ecrã para uma imagem nítida.",
         "Окно без рамки: игра идёт в окне без рамки во весь экран (мгновенный Alt+Tab). Оставьте разрешение вашего "
         "экрана для чёткой картинки.",
         "无边框窗口：游戏以无边框窗口运行，铺满整个屏幕（Alt+Tab 即时切换）。保持屏幕分辨率可获得清晰的画面。"),
@@ -2698,7 +2708,7 @@ T.update({
         "moves.",
         "ゲーム上でマウスを 2 秒動かさないとカーソルが消え、動かすとすぐに戻ります。",
         "El cursor desaparece tras 2 segundos sin mover el ratón sobre el juego y vuelve en cuanto se mueve.",
-        "O cursor some depois de 2 segundos sem mexer o mouse sobre o jogo e volta assim que ele se move.",
+        "O cursor desaparece após 2 segundos sem mexer o rato sobre o jogo e volta assim que ele se move.",
         "Курсор исчезает, если 2 секунды не двигать мышь над игрой, и возвращается, как только она сдвинется.",
         "在游戏上方 2 秒不移动鼠标时指针会消失，一移动就会重新出现。"),
     "qdv_jeu_lance_option": (
@@ -2706,23 +2716,23 @@ T.update({
         "The game is running: close it first to change this option.",
         "ゲームが起動中です。このオプションを変更するには、先にゲームを終了してください。",
         "El juego está abierto: ciérralo primero para cambiar esta opción.",
-        "O jogo está aberto: feche-o primeiro para mudar esta opção.",
+        "O jogo está aberto: fecha-o primeiro para mudares esta opção.",
         "Игра запущена: сначала закройте её, чтобы изменить этот параметр.",
         "游戏正在运行：请先关闭游戏再更改此选项。"),
     "qdv_door_skip": (
         "Passer l'animation des portes (door skip)", "Skip the door animations (door skip)",
         "ドアのアニメーションをスキップ（ドアスキップ）", "Saltar la animación de las puertas (door skip)",
-        "Pular a animação das portas (door skip)", "Пропуск анимации дверей (door skip)", "跳过开门动画（door skip）"),
+        "Saltar a animação das portas (door skip)", "Пропуск анимации дверей (door skip)", "跳过开门动画（door skip）"),
     "qdv_curseur": ("Cacher le curseur de la souris pendant la partie", "Hide the mouse cursor while playing",
                     "プレイ中はマウスカーソルを隠す", "Ocultar el cursor del ratón durante la partida",
-                    "Esconder o cursor do mouse durante a partida", "Скрывать курсор мыши во время игры",
+                    "Esconder o cursor do rato durante a partida", "Скрывать курсор мыши во время игры",
                     "游戏时隐藏鼠标指针"),
     "qdv_sans_bordure_detail": (
         "Fenêtre sans bordure, à la taille de l'écran (alt-tab instantané)",
         "Borderless window, the size of the screen (instant alt-tab)",
         "画面サイズのボーダーレスウィンドウ（Alt+Tab がすぐに切り替わる）",
         "Ventana sin bordes, del tamaño de la pantalla (alt-tab instantáneo)",
-        "Janela sem bordas, do tamanho da tela (alt-tab instantâneo)",
+        "Janela sem margens, do tamanho do ecrã (alt-tab instantâneo)",
         "Окно без рамки во весь экран (мгновенный Alt+Tab)",
         "与屏幕同尺寸的无边框窗口（Alt+Tab 即时切换）"),
     "qdv_plus_de_60": ("Plus de 60 images par seconde", "More than 60 frames per second", "60 FPS を超えるフレームレート",
@@ -2733,19 +2743,19 @@ T.update({
         "These options use the randomizer's DLL: nothing else to install.",
         "これらのオプションはランダマイザーの DLL を使います。ほかに何もインストールする必要はありません。",
         "Estas opciones usan la DLL del randomizer: no hay que instalar nada más.",
-        "Essas opções usam a DLL do randomizer: nada mais para instalar.",
+        "Estas opções usam a DLL do randomizer: não há mais nada para instalar.",
         "Эти функции работают через DLL рандомайзера: больше ничего устанавливать не нужно.",
         "这些选项使用随机器的 DLL：无需安装其他程序。"),
     # --- bas de la fenêtre : lancer le jeu, ajouter l'appli à Steam (07/12/2026)
     "lancer_jeu": ("Lancer le jeu", "Launch the game", "ゲームを起動", "Iniciar el juego", "Iniciar o jogo",
                    "Запустить игру", "启动游戏"),
-    "ajouter_steam": ("Ajouter à Steam", "Add to Steam", "Steam に追加", "Añadir a Steam", "Adicionar à Steam",
+    "ajouter_steam": ("Ajouter à Steam", "Add to Steam", "Steam に追加", "Añadir a Steam", "Adicionar ao Steam",
                       "Добавить в Steam", "添加到 Steam"),
     "jeu_deja_lance": ("Le jeu est déjà lancé.", "The game is already running.", "ゲームはすでに起動しています。",
                        "El juego ya está abierto.", "O jogo já está aberto.", "Игра уже запущена.", "游戏已经在运行。"),
     "lancer_jeu_erreur": ("Impossible de lancer le jeu par Steam :\n{e}", "Could not launch the game through Steam:\n{e}",
                           "Steam からゲームを起動できません：\n{e}", "No se pudo iniciar el juego con Steam:\n{e}",
-                          "Não foi possível iniciar o jogo pela Steam:\n{e}", "Не удалось запустить игру через Steam:\n{e}",
+                          "Não foi possível iniciar o jogo pelo Steam:\n{e}", "Не удалось запустить игру через Steam:\n{e}",
                           "无法通过 Steam 启动游戏：\n{e}"),
     "steam_ouvert": (
         "Ferme d'abord Steam complètement (menu Steam > Quitter), puis clique de nouveau sur « Ajouter à Steam » : "
@@ -2756,27 +2766,27 @@ T.update({
         "Steam は終了時にゲーム一覧を書き直すため、追加が消えてしまいます。",
         "Cierra primero Steam por completo (menú Steam > Salir) y vuelve a hacer clic en «Añadir a Steam»: Steam "
         "reescribe su lista de juegos al salir y perdería lo añadido.",
-        "Feche a Steam completamente primeiro (menu Steam > Sair) e clique de novo em “Adicionar à Steam”: a Steam "
-        "regrava a lista de jogos ao sair e perderia o que foi adicionado.",
+        "Fecha primeiro o Steam por completo (menu Steam > Sair) e clica de novo em “Adicionar ao "
+        "Steam”: o Steam volta a gravar a lista de jogos ao sair e perderia o que foi adicionado.",
         "Сначала полностью закройте Steam (меню Steam > Выход), затем снова нажмите «Добавить в Steam»: при выходе "
         "Steam перезаписывает список игр и потерял бы добавленное.",
         "请先完全退出 Steam（Steam 菜单 > 退出），然后再次点击“添加到 Steam”：Steam 退出时会重写游戏列表，"
         "否则添加的内容会丢失。"),
     "steam_introuvable": ("Steam introuvable sur cet ordinateur.", "Steam was not found on this computer.",
                           "このコンピューターで Steam が見つかりません。", "No se encuentra Steam en este ordenador.",
-                          "A Steam não foi encontrada neste computador.", "Steam не найден на этом компьютере.",
+                          "O Steam não foi encontrado neste computador.", "Steam не найден на этом компьютере.",
                           "在这台电脑上找不到 Steam。"),
     "steam_version_linux": (
         "Sous Linux et sur Steam Deck, utilise la version Linux du randomizer pour l'ajouter à Steam.",
         "On Linux and Steam Deck, use the Linux version of the randomizer to add it to Steam.",
         "Linux と Steam Deck では、Linux 版のランダマイザーを使って Steam に追加してください。",
         "En Linux y Steam Deck, usa la versión Linux del randomizer para añadirlo a Steam.",
-        "No Linux e no Steam Deck, use a versão Linux do randomizer para adicioná-lo à Steam.",
+        "No Linux e na Steam Deck, usa a versão Linux do randomizer para o adicionares ao Steam.",
         "В Linux и на Steam Deck используйте Linux-версию рандомайзера, чтобы добавить его в Steam.",
         "在 Linux 和 Steam Deck 上，请使用随机器的 Linux 版本将其添加到 Steam。"),
     "steam_erreur": ("Impossible d'ajouter le randomizer à Steam :\n{e}", "Could not add the randomizer to Steam:\n{e}",
                      "ランダマイザーを Steam に追加できません：\n{e}", "No se pudo añadir el randomizer a Steam:\n{e}",
-                     "Não foi possível adicionar o randomizer à Steam:\n{e}",
+                     "Não foi possível adicionar o randomizer ao Steam:\n{e}",
                      "Не удалось добавить рандомайзер в Steam:\n{e}", "无法将随机器添加到 Steam：\n{e}"),
     "steam_ajoute": (
         "Le randomizer est ajouté à Steam, avec ses images. Relance Steam : il apparaît dans ta bibliothèque "
@@ -2791,9 +2801,10 @@ T.update({
         "El randomizer se ha añadido a Steam, con sus imágenes. Reinicia Steam: aparece en tu biblioteca (en Steam "
         "Deck, en «No de Steam» en el modo Juego)."
         " En Steam Deck, el mando maneja la app (gatillos: pestañas, cruceta: opciones, A: confirmar), el trackpad derecho es el ratón y el izquierdo desplaza.",
-        "O randomizer foi adicionado à Steam, com as imagens. Reinicie a Steam: ele aparece na sua biblioteca (no "
-        "Steam Deck, em “Não Steam” no modo Jogo)."
-        " No Steam Deck, o controle comanda o app (gatilhos: abas, direcional: opções, A: confirmar), o trackpad direito é o mouse e o esquerdo rola a tela.",
+        "O randomizer foi adicionado ao Steam, com as imagens. Reinicia o Steam: ele aparece na "
+        "tua biblioteca (na Steam Deck, em “Não Steam” no modo Jogo). Na Steam Deck, o comando "
+        "controla a aplicação (gatilhos: separadores, botões direcionais: opções, A: confirmar), o "
+        "trackpad direito é o rato e o esquerdo desloca a página.",
         "Рандомайзер добавлен в Steam вместе с изображениями. Перезапустите Steam: он появится в библиотеке (на "
         "Steam Deck — в разделе «Не из Steam» в игровом режиме)."
         " На Steam Deck приложением можно управлять контроллером (курки — вкладки, крестовина — выбор, A — подтвердить), правый трекпад работает как мышь, левый — прокрутка.",
@@ -2926,15 +2937,16 @@ T.update({
         "Archipelago es un randomizer multijuego: los objetos de tu partida pueden acabar en los juegos de otros "
         "jugadores (y al revés), cada uno en su propio juego, a la vez. Versión de prueba: Chris, dificultad Fácil. "
         "Quien crea la partida de Archipelago necesita el archivo re_hd_remaster.apworld.",
-        "Archipelago é um randomizer multijogos: os itens do seu jogo podem ir parar nos jogos de outros jogadores "
-        "(e vice-versa), cada um no próprio jogo, ao mesmo tempo. Versão de teste: Chris, dificuldade Fácil. Quem "
-        "cria a partida do Archipelago precisa do arquivo re_hd_remaster.apworld.",
+        "Archipelago é um randomizer multijogos: os itens do seu jogo podem ir parar nos jogos de "
+        "outros jogadores (e vice-versa), cada um no próprio jogo, ao mesmo tempo. Versão de "
+        "teste: Chris, dificuldade Fácil. Quem cria a partida do Archipelago precisa do ficheiro "
+        "re_hd_remaster.apworld.",
         "Archipelago — это рандомайзер для нескольких игр: предметы из вашей игры могут оказаться в играх других "
         "игроков (и наоборот), каждый играет в свою игру одновременно. Тестовая версия: Крис, лёгкая сложность. "
         "Тому, кто создаёт игру Archipelago, нужен файл re_hd_remaster.apworld.",
         "Archipelago 是一个跨游戏的随机器：你游戏中的物品可能出现在其他玩家的游戏里（反之亦然），大家同时玩各自的游戏。"
         "测试版：克里斯，简单难度。创建 Archipelago 游戏的人需要 re_hd_remaster.apworld 文件。"),
-    "carte_ap_journal": ("Journal", "Log", "ログ", "Registro", "Registro", "Журнал", "日志"),
+    "carte_ap_journal": ("Journal", "Log", "ログ", "Registro", "Registo", "Журнал", "日志"),
     "ap_note_seed": (
         "Se connecter installe la seed Archipelago dans le jeu, à la place de la seed actuelle (seulement jeu "
         "fermé). Ensuite : lance le jeu et commence une nouvelle partie Facile avec Chris. Garde l'application "
@@ -2947,57 +2959,57 @@ T.update({
         "Al conectarte se instala la semilla de Archipelago en el juego, en lugar de la semilla actual (solo con el "
         "juego cerrado). Después, inicia el juego y empieza una partida nueva en Fácil con Chris. Deja la aplicación "
         "abierta mientras juegas.",
-        "Ao conectar, a semente do Archipelago é instalada no jogo, no lugar da semente atual (só com o jogo "
-        "fechado). Depois, inicie o jogo e comece uma nova partida no Fácil com o Chris. Deixe o aplicativo aberto "
-        "enquanto joga.",
+        "Ao ligar, a semente do Archipelago é instalada no jogo, no lugar da semente atual (só com "
+        "o jogo fechado). Depois, inicie o jogo e comece uma nova partida no Fácil com o Chris. "
+        "Deixe a aplicação aberto enquanto joga.",
         "При подключении сид Archipelago устанавливается в игру вместо текущего (только когда игра закрыта). "
         "Затем запустите игру и начните новую игру на лёгкой сложности за Криса. Не закрывайте приложение во "
         "время игры.",
         "连接后，Archipelago 种子会替换当前种子安装到游戏中（仅在游戏关闭时）。然后启动游戏，用克里斯开始一局简单难度的"
         "新游戏。游玩时请保持本程序打开。"),
-    "ap_deconnecter": ("Se déconnecter", "Disconnect", "切断", "Desconectar", "Desconectar", "Отключиться", "断开"),
-    "ap_etat_deconnecte": ("Non connecté", "Not connected", "未接続", "No conectado", "Não conectado",
+    "ap_deconnecter": ("Se déconnecter", "Disconnect", "切断", "Desconectar", "Desligar", "Отключиться", "断开"),
+    "ap_etat_deconnecte": ("Non connecté", "Not connected", "未接続", "No conectado", "Não ligado",
                            "Не подключено", "未连接"),
-    "ap_etat_connexion": ("Connexion…", "Connecting…", "接続中…", "Conectando…", "Conectando…", "Подключение…",
+    "ap_etat_connexion": ("Connexion…", "Connecting…", "接続中…", "Conectando…", "A ligar…", "Подключение…",
                           "正在连接…"),
-    "ap_etat_connecte": ("Connecté", "Connected", "接続済み", "Conectado", "Conectado", "Подключено", "已连接"),
+    "ap_etat_connecte": ("Connecté", "Connected", "接続済み", "Conectado", "Ligado", "Подключено", "已连接"),
     "ap_connexion": ("Connexion à {url}…", "Connecting to {url}…", "{url} に接続中…", "Conectando a {url}…",
-                     "Conectando a {url}…", "Подключение к {url}…", "正在连接 {url}…"),
+                     "A ligar a {url}…", "Подключение к {url}…", "正在连接 {url}…"),
     "ap_connecte": ("Connecté en tant que {nom} ({n} joueurs dans la partie).",
                     "Connected as {nom} ({n} players in the game).", "{nom} として接続しました（参加者 {n} 人）。",
                     "Conectado como {nom} ({n} jugadores en la partida).",
-                    "Conectado como {nom} ({n} jogadores na partida).", "Подключено как {nom} (игроков: {n}).",
+                    "Ligado como {nom} ({n} jogadores na partida).", "Подключено как {nom} (игроков: {n}).",
                     "已以 {nom} 身份连接（本局 {n} 名玩家）。"),
     "ap_arme_depart": ("Arme de départ : {arme}", "Starting weapon: {arme}", "初期武器：{arme}",
                        "Arma inicial: {arme}", "Arma inicial: {arme}", "Стартовое оружие: {arme}", "初始武器：{arme}"),
     "ap_refuse": ("Connexion refusée par le serveur : {erreurs}", "Connection refused by the server: {erreurs}",
                   "サーバーが接続を拒否しました：{erreurs}", "El servidor rechazó la conexión: {erreurs}",
-                  "O servidor recusou a conexão: {erreurs}", "Сервер отклонил подключение: {erreurs}",
+                  "O servidor recusou a ligação: {erreurs}", "Сервер отклонил подключение: {erreurs}",
                   "服务器拒绝连接：{erreurs}"),
     "ap_deconnecte": ("Connexion perdue : {raison}", "Connection lost: {raison}", "接続が切れました：{raison}",
-                      "Conexión perdida: {raison}", "Conexão perdida: {raison}", "Соединение потеряно: {raison}",
+                      "Conexión perdida: {raison}", "Ligação perdida: {raison}", "Соединение потеряно: {raison}",
                       "连接中断：{raison}"),
     "ap_reconnexion": ("Nouvel essai dans {s} s…", "Retrying in {s} s…", "{s} 秒後に再試行…",
                        "Nuevo intento en {s} s…", "Nova tentativa em {s} s…", "Повтор через {s} с…",
                        "{s} 秒后重试…"),
-    "ap_deconnexion_demandee": ("Déconnecté.", "Disconnected.", "切断しました。", "Desconectado.", "Desconectado.",
+    "ap_deconnexion_demandee": ("Déconnecté.", "Disconnected.", "切断しました。", "Desconectado.", "Desligado.",
                                 "Отключено.", "已断开。"),
     "ap_champs_vides": ("Indique le serveur et le nom du joueur.", "Enter the server and the player name.",
                         "サーバーとプレイヤー名を入力してください。", "Indica el servidor y el nombre del jugador.",
-                        "Informe o servidor e o nome do jogador.", "Укажите сервер и имя игрока.",
+                        "Indica o servidor e o nome do jogador.", "Укажите сервер и имя игрока.",
                         "请填写服务器和玩家名称。"),
     "ap_jeu_introuvable": ("Dossier du jeu introuvable : choisis-le sur la page Accueil.",
                            "Game folder not found: choose it on the Home page.",
                            "ゲームのフォルダーが見つかりません：「ホーム」ページで選んでください。",
                            "No se encuentra la carpeta del juego: elígela en la página Inicio.",
-                           "Pasta do jogo não encontrada: escolha-a na página Início.",
+                           "Pasta do jogo não encontrada: escolhe-a na página Início.",
                            "Папка игры не найдена: выберите её на странице «Главная».",
                            "找不到游戏文件夹：请在「主页」中选择。"),
     "ap_donnees_absentes": ("Fichier archipelago_donnees.json introuvable : réinstalle l'application.",
                             "File archipelago_donnees.json not found: reinstall the app.",
                             "archipelago_donnees.json が見つかりません：アプリを再インストールしてください。",
                             "No se encuentra archipelago_donnees.json: reinstala la aplicación.",
-                            "Arquivo archipelago_donnees.json não encontrado: reinstale o aplicativo.",
+                            "Ficheiro archipelago_donnees.json não encontrado: reinstala a aplicação.",
                             "Файл archipelago_donnees.json не найден: переустановите приложение.",
                             "找不到 archipelago_donnees.json：请重新安装本程序。"),
     "ap_seed_installee": (
@@ -3009,8 +3021,8 @@ T.update({
         "新しいゲームを始めてください。",
         "Semilla de Archipelago instalada (semilla {graine}, {n} lugares). Inicia el juego y empieza una partida "
         "nueva en Fácil con Chris.",
-        "Semente do Archipelago instalada (semente {graine}, {n} locais). Inicie o jogo e comece uma nova partida "
-        "no Fácil com o Chris.",
+        "Seed do Archipelago instalada (semente {graine}, {n} locais). Inicia o jogo e começa uma "
+        "nova partida com a personagem e a dificuldade escolhidas.",
         "Сид Archipelago установлен (сид {graine}, мест: {n}). Запустите игру и начните новую игру на лёгкой "
         "сложности за Криса.",
         "已安装 Archipelago 种子（种子 {graine}，{n} 个位置）。启动游戏，用克里斯开始一局简单难度的新游戏。"),
@@ -3018,7 +3030,7 @@ T.update({
                      "Archipelago seed already in place (seed {graine}): you can resume your game.",
                      "Archipelago のシードはインストール済みです（シード {graine}）：ゲームを再開できます。",
                      "La semilla de Archipelago ya está instalada (semilla {graine}): puedes continuar tu partida.",
-                     "A semente do Archipelago já está instalada (semente {graine}): você pode continuar sua partida.",
+                     "A seed do Archipelago já está instalada (semente {graine}): podes continuar a tua partida.",
                      "Сид Archipelago уже установлен (сид {graine}): можно продолжить игру.",
                      "Archipelago 种子已安装（种子 {graine}）：可以继续你的游戏。"),
     "ap_seed_attente": (
@@ -3026,13 +3038,13 @@ T.update({
         "The game is running with another seed: close it, the Archipelago seed will install itself.",
         "ゲームが別のシードで起動中です：ゲームを閉じると Archipelago のシードが自動でインストールされます。",
         "El juego está abierto con otra semilla: ciérralo y la semilla de Archipelago se instalará sola.",
-        "O jogo está aberto com outra semente: feche-o e a semente do Archipelago será instalada sozinha.",
+        "O jogo está aberto com outra seed: fecha-o e a seed do Archipelago será instalada sozinha.",
         "Игра запущена с другим сидом: закройте её, и сид Archipelago установится сам.",
         "游戏正以另一个种子运行：关闭游戏后，Archipelago 种子会自动安装。"),
     "ap_seed_erreur": ("Impossible d'installer la seed Archipelago : {e}", "Could not install the Archipelago seed: {e}",
                        "Archipelago のシードをインストールできません：{e}",
                        "No se pudo instalar la semilla de Archipelago: {e}",
-                       "Não foi possível instalar a semente do Archipelago: {e}",
+                       "Não foi possível instalar a seed do Archipelago: {e}",
                        "Не удалось установить сид Archipelago: {e}", "无法安装 Archipelago 种子：{e}"),
     "ap_recu": ("Reçu : {objet} (de {qui})", "Received: {objet} (from {qui})", "受け取り：{objet}（{qui} から）",
                 "Recibido: {objet} (de {qui})", "Recebido: {objet} (de {qui})", "Получено: {objet} (от {qui})",
@@ -3045,18 +3057,18 @@ T.update({
                   "Encontrado: {objet} ({lieu})", "Encontrado: {objet} ({lieu})", "Найдено: {objet} ({lieu})",
                   "找到：{objet}（{lieu}）"),
     "ap_jeu_connecte": ("{nom} : connecté au serveur", "{nom}: connected to the server", "{nom}：サーバーに接続しました",
-                        "{nom}: conectado al servidor", "{nom}: conectado ao servidor", "{nom}: подключено к серверу",
+                        "{nom}: conectado al servidor", "{nom}: ligado ao servidor", "{nom}: подключено к серверу",
                         "{nom}：已连接服务器"),
     "ap_jeu_recu": ("{qui} t'envoie {objet}", "{qui} sent you {objet}", "{qui} から {objet} が届いた",
-                    "{qui} te envía {objet}", "{qui} te enviou {objet}", "{qui} отправляет тебе {objet}",
+                    "{qui} te envía {objet}", "{qui} enviou-te {objet}", "{qui} отправляет тебе {objet}",
                     "{qui} 发给你 {objet}"),
     "ap_jeu_envoye": ("Tu as envoyé {objet} à {qui} ({lieu})", "You sent {objet} to {qui} ({lieu})",
                       "{objet} を {qui} に送った（{lieu}）", "Enviaste {objet} a {qui} ({lieu})",
-                      "Você enviou {objet} para {qui} ({lieu})", "Ты отправил {objet} для {qui} ({lieu})",
+                      "Enviaste {objet} para {qui} ({lieu})", "Ты отправил {objet} для {qui} ({lieu})",
                       "你把 {objet} 发给了 {qui}（{lieu}）"),
     "ap_jeu_trouve": ("Tu as trouvé ton {objet} ({lieu})", "You found your {objet} ({lieu})",
                       "自分の {objet} を見つけた（{lieu}）", "Encontraste tu {objet} ({lieu})",
-                      "Você encontrou seu {objet} ({lieu})", "Ты нашёл свой предмет: {objet} ({lieu})",
+                      "Encontraste o teu {objet} ({lieu})", "Ты нашёл свой предмет: {objet} ({lieu})",
                       "你找到了自己的 {objet}（{lieu}）"),
     # arrivées / départs des joueurs (16/12/2026, idée de Jojo)
     "ap_jeu_rejoint": ("{qui} a rejoint la partie ({jeu})", "{qui} joined the game ({jeu})",
@@ -3149,10 +3161,11 @@ T.update({
         "guarda la conexión: después, un pequeño cliente sin ventana se inicia con el juego y se detiene con él. "
         "Puedes cerrar la aplicación. Empieza una partida nueva en Fácil con Chris. «Desactivar» detiene este inicio "
         "automático (luego instala una semilla normal para volver a jugar en solitario).",
-        "“Ativar” conecta uma vez para instalar a semente do Archipelago no jogo (com o jogo fechado) e salva a "
-        "conexão: depois, um pequeno cliente sem janela inicia com o jogo e para junto com ele. Você pode fechar o "
-        "aplicativo. Comece uma nova partida no Fácil com o Chris. “Desativar” interrompe esse início automático "
-        "(depois instale uma semente normal para voltar a jogar sozinho).",
+        "“Ativar” conecta uma vez para instalar a semente do Archipelago no jogo (com o jogo "
+        "fechado) e salva a ligação: depois, um pequeno cliente sem janela inicia com o jogo e "
+        "para junto com ele. Você pode fechar a aplicação. Comece uma nova partida no Fácil com o "
+        "Chris. “Desativar” interrompe esse início automático (depois instale uma semente normal "
+        "para voltar a jogar sozinho).",
         "«Включить» один раз подключается, чтобы установить сид Archipelago в игру (игра закрыта), и сохраняет "
         "подключение: дальше маленький клиент без окна запускается и останавливается вместе с игрой. Приложение "
         "можно закрыть. Начните новую игру на лёгкой сложности за Криса. «Отключить» убирает этот автозапуск "
@@ -3169,8 +3182,8 @@ T.update({
         "オプションの代わりに貼り付けてください。ゲームと一緒にクライアントが起動します。",
         "Linux / Steam Deck: pega esta línea en las opciones de lanzamiento del juego en Steam (Propiedades → "
         "General), en lugar de la opción del randomizer. Inicia el cliente con el juego.",
-        "Linux / Steam Deck: cole esta linha nas opções de inicialização do jogo no Steam (Propriedades → Geral), "
-        "no lugar da opção do randomizer. Ela inicia o cliente com o jogo.",
+        "Linux / Steam Deck: cola esta linha nas opções de inicialização do jogo no Steam "
+        "(Propriedades → Geral), no lugar da opção do randomizer. Ela inicia o cliente com o jogo.",
         "Linux / Steam Deck: вставьте эту строку в параметры запуска игры в Steam (Свойства → Общие) вместо "
         "параметра рандомайзера. Она запускает клиент вместе с игрой.",
         "Linux / Steam Deck：把这一行粘贴到 Steam 中游戏的启动选项（属性 → 通用），替换随机器的选项。它会随游戏启动"
@@ -3182,19 +3195,19 @@ T.update({
                      "Disabled: the client will no longer start with the game.",
                      "無効にしました：クライアントはゲームと一緒に起動しなくなります。",
                      "Desactivado: el cliente ya no se iniciará con el juego.",
-                     "Desativado: o cliente não vai mais iniciar com o jogo.",
+                     "Desativado: o cliente já não vai iniciar com o jogo.",
                      "Отключено: клиент больше не будет запускаться вместе с игрой.",
                      "已停用：客户端不再随游戏启动。"),
     "ap_fermer_jeu": ("Ferme le jeu avant d'activer Archipelago.", "Close the game before enabling Archipelago.",
                       "Archipelago を有効にする前にゲームを閉じてください。",
-                      "Cierra el juego antes de activar Archipelago.", "Feche o jogo antes de ativar o Archipelago.",
+                      "Cierra el juego antes de activar Archipelago.", "Fecha o jogo antes de ativar o Archipelago.",
                       "Закройте игру перед включением Archipelago.", "启用 Archipelago 前请先关闭游戏。"),
     "ap_active_windows": (
         "Activé. Tu peux fermer l'application : le client démarrera avec le jeu.",
         "Enabled. You can close the app: the client will start with the game.",
         "有効にしました。アプリを閉じてかまいません：クライアントはゲームと一緒に起動します。",
         "Activado. Puedes cerrar la aplicación: el cliente se iniciará con el juego.",
-        "Ativado. Você pode fechar o aplicativo: o cliente vai iniciar com o jogo.",
+        "Ativado. Podes fechar a aplicação: o cliente vai iniciar com o jogo.",
         "Включено. Приложение можно закрыть: клиент запустится вместе с игрой.",
         "已启用。你可以关闭本程序：客户端会随游戏启动。"),
     "ap_active_linux": (
@@ -3202,16 +3215,16 @@ T.update({
         "Enabled. Copy the launch option above into Steam, then you can close the app.",
         "有効にしました。上の起動オプションを Steam にコピーしたら、アプリを閉じてかまいません。",
         "Activado. Copia la opción de lanzamiento de arriba en Steam y luego puedes cerrar la aplicación.",
-        "Ativado. Copie a opção de inicialização acima no Steam e depois pode fechar o aplicativo.",
+        "Ativado. Copia a opção de inicialização acima no Steam e depois podes fechar a aplicação.",
         "Включено. Скопируйте параметр запуска выше в Steam, после этого приложение можно закрыть.",
         "已启用。把上面的启动选项复制到 Steam 后，即可关闭本程序。"),
     "ap_yaml": ("Créer mon fichier .yaml", "Create my .yaml file", ".yaml ファイルを作成", "Crear mi archivo .yaml",
-                "Criar meu arquivo .yaml", "Создать файл .yaml", "创建我的 .yaml 文件"),
+                "Criar o meu ficheiro .yaml", "Создать файл .yaml", "创建我的 .yaml 文件"),
     "ap_yaml_nom": ("Indique d'abord ton nom de joueur (il sera dans le fichier).",
                     "First enter your player name (it goes into the file).",
                     "先にプレイヤー名を入力してください（ファイルに書き込まれます）。",
                     "Indica primero tu nombre de jugador (irá en el archivo).",
-                    "Informe primeiro seu nome de jogador (ele vai no arquivo).",
+                    "Indica primeiro o teu nome de jogador (vai no ficheiro).",
                     "Сначала укажите имя игрока (оно будет в файле).", "请先填写玩家名称（会写入文件）。"),
     "ap_yaml_cree": (
         "Fichier créé : {chemin}. Donne-le à la personne qui crée la partie Archipelago (avec le fichier "
@@ -3222,8 +3235,8 @@ T.update({
         "ファイルと一緒に）。",
         "Archivo creado: {chemin}. Dáselo a la persona que crea la partida de Archipelago (con el archivo "
         "re_hd_remaster.apworld).",
-        "Arquivo criado: {chemin}. Entregue-o à pessoa que cria a partida do Archipelago (com o arquivo "
-        "re_hd_remaster.apworld).",
+        "Ficheiro criado: {chemin}. Entrega-o à pessoa que cria a partida do Archipelago (com o "
+        "ficheiro re_hd_remaster.apworld).",
         "Файл создан: {chemin}. Передайте его тому, кто создаёт игру Archipelago (вместе с файлом "
         "re_hd_remaster.apworld).",
         "文件已创建：{chemin}。把它交给创建 Archipelago 游戏的人（连同 re_hd_remaster.apworld 文件）。"),
@@ -3250,11 +3263,12 @@ T.update({
         "cualquier lugar en cuanto recibes tu primer objeto de Archipelago. En cuanto entras en una sala con un baúl "
         "de verdad, este baúl a distancia se desactiva para toda la partida (un mensaje lo indica en el juego). "
         "Teclas configurables en randomizer.ini (ToucheMalle, BoutonsMalle).",
-        "Os itens enviados por outros jogadores chegam ao baú. No início, nenhum baú é alcançável sem chave: no "
-        "Archipelago, a tecla B (teclado) ou L3 + R3 (os dois analógicos pressionados, controle) abre o baú em "
-        "qualquer lugar assim que você recebe seu primeiro item do Archipelago. Assim que você entra numa sala com "
-        "um baú de verdade, esse baú à distância é desativado pelo resto da partida (uma mensagem avisa no jogo). "
-        "Teclas ajustáveis em randomizer.ini (ToucheMalle, BoutonsMalle).",
+        "Os itens enviados por outros jogadores chegam ao baú. No início, nenhum baú é alcançável "
+        "sem chave: no Archipelago, a tecla B (teclado) ou L3 + R3 (os dois analógicos "
+        "pressionados, comando) abre o baú em qualquer lado assim que você recebe seu primeiro "
+        "item do Archipelago. Assim que você entra numa sala com um baú de verdade, esse baú à "
+        "distância é desativado pelo resto da partida (uma mensagem avisa no jogo). Teclas "
+        "ajustáveis em randomizer.ini (ToucheMalle, BoutonsMalle).",
         "Предметы от других игроков попадают в сундук. В начале ни до одного сундука не добраться без ключа: в "
         "Archipelago клавиша B (клавиатура) или L3 + R3 (оба стика нажаты, геймпад) открывает сундук где угодно, "
         "как только вы получили первый предмет Archipelago. Как только вы входите в комнату с настоящим сундуком, "
@@ -3266,7 +3280,7 @@ T.update({
         "BoutonsMalle）中修改。"),
     "ap_jeu_refuse": ("{nom} : connexion refusée ({erreurs})", "{nom}: connection refused ({erreurs})",
                       "{nom}：接続が拒否されました（{erreurs}）", "{nom}: conexión rechazada ({erreurs})",
-                      "{nom}: conexão recusada ({erreurs})", "{nom}: подключение отклонено ({erreurs})",
+                      "{nom}: ligação recusada ({erreurs})", "{nom}: подключение отклонено ({erreurs})",
                       "{nom}：连接被拒绝（{erreurs}）"),
 })
 
@@ -3327,7 +3341,7 @@ T.update({
                "Ending reached: the Archipelago server knows your game is complete.",
                "エンディングに到達：Archipelago サーバーにクリアを通知しました。",
                "Final alcanzado: el servidor de Archipelago sabe que tu partida ha terminado.",
-               "Final alcançado: o servidor do Archipelago sabe que sua partida terminou.",
+               "Final alcançado: o servidor do Archipelago sabe que a tua partida terminou.",
                "Концовка достигнута: сервер Archipelago знает, что ваша игра пройдена.",
                "已达成结局：Archipelago 服务器已知道你的游戏完成了。"),
     "ap_jeu_but": ("{nom} : objectif atteint, partie finie !", "{nom}: goal reached, game complete!",
@@ -3369,7 +3383,7 @@ T.update({
                         "Archipelago has an old version of the world ({installe}); the app has {v}: update it.",
                         "Archipelago のワールドは古いバージョン（{installe}）です。アプリは {v}：更新してください。",
                         "Archipelago tiene una versión antigua del mundo ({installe}); la app tiene la {v}: actualízalo.",
-                        "O Archipelago tem uma versão antiga do mundo ({installe}); o app tem a {v}: atualize-o.",
+                        "O Archipelago tem uma versão antiga do mundo ({installe}); a aplicação tem a {v}: atualiza-o.",
                         "В Archipelago старая версия мира ({installe}), в приложении — {v}: обновите её.",
                         "Archipelago 中的世界是旧版本（{installe}），本程序为 {v}：请更新。"),
     "ap_monde_recent": ("Archipelago a une version du monde plus récente ({installe}) que l'appli ({v}) : mets l'appli "
@@ -3377,21 +3391,21 @@ T.update({
                         "Archipelago has a newer world ({installe}) than the app ({v}): update the app.",
                         "Archipelago のワールド（{installe}）はアプリ（{v}）より新しいです：アプリを更新してください。",
                         "Archipelago tiene un mundo más reciente ({installe}) que la app ({v}): actualiza la app.",
-                        "O Archipelago tem um mundo mais recente ({installe}) que o app ({v}): atualize o app.",
+                        "O Archipelago tem um mundo mais recente ({installe}) do que a aplicação ({v}): atualiza a aplicação.",
                         "В Archipelago мир новее ({installe}), чем в приложении ({v}): обновите приложение.",
                         "Archipelago 中的世界（{installe}）比本程序（{v}）更新：请更新本程序。"),
     "ap_monde_absent": ("Monde pas encore installé dans Archipelago (version de l'appli : {v}).",
                         "World not installed in Archipelago yet (app version: {v}).",
                         "ワールドはまだ Archipelago にインストールされていません（アプリのバージョン：{v}）。",
                         "Mundo aún no instalado en Archipelago (versión de la app: {v}).",
-                        "Mundo ainda não instalado no Archipelago (versão do app: {v}).",
+                        "Mundo ainda não instalado no Archipelago (versão da aplicação: {v}).",
                         "Мир ещё не установлен в Archipelago (версия приложения: {v}).",
                         "世界尚未安装到 Archipelago（本程序版本：{v}）。"),
     "ap_monde_introuvable": ("Archipelago introuvable sur ce PC (version du monde de l'appli : {v}).",
                              "Archipelago not found on this PC (app world version: {v}).",
                              "この PC に Archipelago が見つかりません（アプリのワールド：{v}）。",
                              "Archipelago no encontrado en este PC (versión del mundo de la app: {v}).",
-                             "Archipelago não encontrado neste PC (versão do mundo do app: {v}).",
+                             "Archipelago não encontrado neste PC (versão do mundo da aplicação: {v}).",
                              "Archipelago не найден на этом ПК (версия мира в приложении: {v}).",
                              "此电脑上未找到 Archipelago（本程序的世界版本：{v}）。"),
     "ap_apworld_installe": (
@@ -3399,7 +3413,7 @@ T.update({
         "World installed: {chemin}. Restart the Archipelago Launcher if it was open.",
         "ワールドをインストールしました：{chemin}。Archipelago Launcher を開いていた場合は再起動してください。",
         "Mundo instalado: {chemin}. Reinicia el Archipelago Launcher si estaba abierto.",
-        "Mundo instalado: {chemin}. Reinicie o Archipelago Launcher se estava aberto.",
+        "Mundo instalado: {chemin}. Reinicia o Archipelago Launcher se estava aberto.",
         "Мир установлен: {chemin}. Перезапустите Archipelago Launcher, если он был открыт.",
         "世界已安装：{chemin}。如果 Archipelago Launcher 已打开，请重新启动。"),
     "ap_apworld_enregistre": (
@@ -3411,8 +3425,8 @@ T.update({
         "Launcher からインストールするか、ゲームを作成する人に渡してください。",
         "No se encontró Archipelago en este PC: archivo guardado ({chemin}). Haz doble clic para instalarlo con el "
         "Archipelago Launcher, o dáselo a quien crea la partida.",
-        "Archipelago não encontrado neste PC: arquivo salvo ({chemin}). Dê um clique duplo para instalar com o "
-        "Archipelago Launcher, ou entregue-o a quem cria a partida.",
+        "Archipelago não encontrado neste PC: ficheiro guardado ({chemin}). Faz duplo clique para "
+        "o instalar com o Archipelago Launcher, ou entrega-o a quem cria a partida.",
         "Archipelago не найден на этом ПК: файл сохранён ({chemin}). Дважды щёлкните по нему, чтобы установить через "
         "Archipelago Launcher, или передайте его тому, кто создаёт игру.",
         "此电脑上未找到 Archipelago：文件已保存（{chemin}）。双击它即可通过 Archipelago Launcher 安装，或把它交给创建游戏的人。"),
@@ -3420,7 +3434,7 @@ T.update({
                           "File re_hd_remaster.apworld not found: reinstall the app.",
                           "re_hd_remaster.apworld が見つかりません：アプリを再インストールしてください。",
                           "No se encuentra re_hd_remaster.apworld: reinstala la aplicación.",
-                          "Arquivo re_hd_remaster.apworld não encontrado: reinstale o aplicativo.",
+                          "Ficheiro re_hd_remaster.apworld não encontrado: reinstala a aplicação.",
                           "Файл re_hd_remaster.apworld не найден: переустановите приложение.",
                           "找不到 re_hd_remaster.apworld：请重新安装本程序。"),
 })
@@ -3458,7 +3472,7 @@ T.update({
         "{piege}Item box and inventory full{}: a received item is waiting for a free slot",
         "{piege}アイテムボックスとインベントリが満杯{}：受け取ったアイテムが空きを待っています",
         "{piege}Baúl e inventario llenos{}: un objeto recibido espera un hueco libre",
-        "{piege}Baú e inventário cheios{}: um item recebido está esperando um espaço livre",
+        "{piege}Baú e inventário cheios{}: um item recebido está à espera de um espaço livre",
         "{piege}Сундук и инвентарь заполнены{}: полученный предмет ждёт свободного места",
         "{piege}道具箱和物品栏已满{}：收到的物品正在等待空位"),
     "ap_dll_malle_coupee": (
@@ -3466,7 +3480,7 @@ T.update({
         "{piege}Remote item box disabled{}: you found a real item box.",
         "{piege}どこでもアイテムボックスは無効になりました{}：本物のアイテムボックスを見つけました。",
         "{piege}Baúl a distancia desactivado{}: has encontrado un baúl de verdad.",
-        "{piege}Baú à distância desativado{}: você encontrou um baú de verdade.",
+        "{piege}Baú à distância desativado{}: encontraste um baú de verdade.",
         "{piege}Сундук на расстоянии отключён{}: вы нашли настоящий сундук.",
         "{piege}远程道具箱已停用{}：你找到了真正的道具箱。"),
 })
@@ -3487,8 +3501,8 @@ T.update({
         "あなたのアイテムが相手のゲームに、相手のアイテムがあなたのゲームに置かれることがあります。",
         "Juega a Resident Evil HD Remaster en una partida de Archipelago, con otros jugadores y otros juegos: los "
         "objetos de tu partida pueden acabar en la suya, y los suyos en la tuya.",
-        "Jogue Resident Evil HD Remaster numa partida do Archipelago, com outros jogadores e outros jogos: os itens "
-        "da sua partida podem ir parar na deles, e os deles na sua.",
+        "Joga Resident Evil HD Remaster numa partida do Archipelago, com outros jogadores e outros "
+        "jogos: os itens da tua partida podem ir parar às deles, e os deles à tua.",
         "Играйте в Resident Evil HD Remaster в партии Archipelago вместе с другими игроками и другими играми: "
         "предметы из вашей игры могут оказаться у них, а их предметы — у вас.",
         "在 Archipelago 游戏中与其他玩家、其他游戏一起玩 Resident Evil HD Remaster：你的物品可能出现在他们的游戏里，"
@@ -3501,8 +3515,8 @@ T.update({
         "テスト版：クリスのみ、難易度イージー。DeathLink はまだ動作せず、ボーナス武器は Archipelago に含まれません。",
         "Versión de prueba: solo Chris, dificultad Fácil. DeathLink aún no funciona y las armas extra no forman parte "
         "de Archipelago.",
-        "Versão de teste: só o Chris, dificuldade Fácil. O DeathLink ainda não funciona, e as armas bônus não fazem "
-        "parte do Archipelago.",
+        "Versão de teste: só o Chris, dificuldade Fácil. O DeathLink ainda não funciona, e as "
+        "armas bónus não fazem parte do Archipelago.",
         "Тестовая версия: только Крис, лёгкая сложность. DeathLink пока не работает, а бонусное оружие не входит "
         "в Archipelago.",
         "测试版：仅限克里斯，简单难度。DeathLink 尚未生效，奖励武器不在 Archipelago 中。"),
@@ -3523,9 +3537,10 @@ T.update({
         "Para generar la partida, Archipelago necesita el «mundo» de Resident Evil HD Remaster (archivo "
         "re_hd_remaster.apworld). Solo lo necesita quien genera la partida, normalmente el anfitrión. El botón lo "
         "copia en la carpeta custom_worlds de Archipelago (versión 0.6.8 o posterior).",
-        "Para gerar a partida, o Archipelago precisa do “mundo” de Resident Evil HD Remaster (arquivo "
-        "re_hd_remaster.apworld). Só quem gera a partida precisa dele, normalmente o anfitrião. O botão o copia "
-        "para a pasta custom_worlds do Archipelago (versão 0.6.8 ou mais recente).",
+        "Para gerar a partida, o Archipelago precisa do “mundo” de Resident Evil HD Remaster "
+        "(ficheiro re_hd_remaster.apworld). Só quem gera a partida precisa dele, normalmente o "
+        "anfitrião. O botão o copia para a pasta custom_worlds do Archipelago (versão 0.6.8 ou "
+        "mais recente).",
         "Чтобы создать партию, Archipelago нужен «мир» Resident Evil HD Remaster (файл re_hd_remaster.apworld). "
         "Он нужен только тому, кто создаёт партию, обычно хосту. Кнопка копирует его в папку custom_worlds "
         "Archipelago (версия 0.6.8 или новее).",
@@ -3533,7 +3548,7 @@ T.update({
         "游戏的人需要它，通常是房主。按钮会把它复制到 Archipelago 的 custom_worlds 文件夹（0.6.8 或更高版本）。"),
     "carte_ap_etape2": ("Étape 2  ·  Créer ton fichier .yaml", "Step 2  ·  Create your .yaml file",
                         "ステップ 2  ·  .yaml ファイルを作成", "Paso 2  ·  Crear tu archivo .yaml",
-                        "Passo 2  ·  Criar seu arquivo .yaml", "Шаг 2  ·  Создать файл .yaml",
+                        "Passo 2  ·  Criar seu ficheiro .yaml", "Шаг 2  ·  Создать файл .yaml",
                         "第 2 步  ·  创建你的 .yaml 文件"),
     "ap_etape2": (
         "Le .yaml décrit ta partie pour le générateur. Il reprend les options choisies dans les onglets du mode "
@@ -3548,16 +3563,17 @@ T.update({
         "El .yaml describe tu partida para el generador. Usa las opciones elegidas en las pestañas del modo solo: "
         "armas aleatorias, arma inicial, llaves y objetos de puzle, lanzallamas, bengalas, invernadero peligroso y "
         "autodefensa desde el inicio. Escribe tu nombre de jugador, crea el archivo y envíaselo al anfitrión.",
-        "O .yaml descreve sua partida para o gerador. Ele usa as opções escolhidas nas abas do modo solo: armas "
-        "aleatórias, arma inicial, chaves e itens de enigma, lança-chamas, sinalizadores, estufa perigosa e "
-        "autodefesa desde o início. Informe seu nome de jogador, crie o arquivo e envie-o ao anfitrião.",
+        "O .yaml descreve sua partida para o gerador. Ele usa as opções escolhidas nos separadores "
+        "do modo solo: armas aleatórias, arma inicial, chaves e itens de enigma, lança-chamas, "
+        "sinalizadores, estufa perigosa e autodefesa desde o início. Informe seu nome de jogador, "
+        "crie o ficheiro e envie-o ao anfitrião.",
         "Файл .yaml описывает вашу игру для генератора. В него попадают параметры, выбранные на вкладках одиночного "
         "режима: случайное оружие, стартовое оружие, ключи и предметы для головоломок, огнемёт, сигнальные ракеты, "
         "опасная оранжерея и самооборона с начала игры. Введите имя игрока, создайте файл и отправьте его хосту.",
         ".yaml 文件向生成器描述你的游戏。它沿用单人模式各标签页中选择的选项：随机武器、初始武器、钥匙和谜题物品、"
         "火焰喷射器、照明弹、危险温室以及开局自卫。填写玩家名，创建文件，然后发给房主。"),
     "carte_ap_etape3": ("Étape 3  ·  Se connecter et jouer", "Step 3  ·  Connect and play",
-                        "ステップ 3  ·  接続してプレイ", "Paso 3  ·  Conectarse y jugar", "Passo 3  ·  Conectar e jogar",
+                        "ステップ 3  ·  接続してプレイ", "Paso 3  ·  Conectarse y jugar", "Passo 3  ·  Ligar e jogar",
                         "Шаг 3  ·  Подключиться и играть", "第 3 步  ·  连接并开始游戏"),
     "ap_deathlink_bientot": (
         "DeathLink (quand un joueur meurt, tout le monde meurt)  ·  bientôt",
@@ -3578,8 +3594,8 @@ T.update({
         "アイテム」という名前です。拾うと持ち主に送られます。",
         "Objetos de Archipelago: los objetos de otros jugadores tienen la forma del logo de Archipelago y se llaman "
         "«Objeto de Archipelago». Al recogerlos se envían a su dueño.",
-        "Itens do Archipelago: os itens de outros jogadores têm a forma do logo do Archipelago e se chamam “Item do "
-        "Archipelago”. Ao pegá-los, eles são enviados ao dono.",
+        "Itens do Archipelago: os itens de outros jogadores têm a forma do logótipo do Archipelago "
+        "e se chamam “Item do Archipelago”. Ao apanhá-los, eles são enviados ao dono.",
         "Предметы Archipelago: предметы других игроков выглядят как логотип Archipelago и называются «Предмет "
         "Archipelago». Подобрав их, вы отправляете их владельцу.",
         "Archipelago 物品：其他玩家的物品外形是 Archipelago 的标志，名为“Archipelago 物品”。拾取后会发送给它的主人。"),
@@ -3592,8 +3608,8 @@ T.update({
         "プレイ中にアプリを見る必要はありません。",
         "Mensajes: arriba a la izquierda de la pantalla, lo que recibes, lo que envías y a quién, con el icono del "
         "objeto. No hace falta mirar la aplicación mientras juegas.",
-        "Mensagens: no canto superior esquerdo da tela, o que você recebe, o que envia e para quem, com o ícone do "
-        "item. Não é preciso olhar o aplicativo enquanto joga.",
+        "Mensagens: no canto superior esquerdo do ecrã, o que recebes, o que envias e a quem, com "
+        "o ícone do item. Não é preciso olhar para a aplicação enquanto jogas.",
         "Сообщения: в левом верхнем углу экрана — что вы получаете, что отправляете и кому, со значком предмета. "
         "Во время игры смотреть в приложение не нужно.",
         "消息：屏幕左上角会显示你收到了什么、发送了什么以及发给谁，并带有物品图标。游戏时无需查看应用。"),
@@ -3606,8 +3622,8 @@ T.update({
         "いっぱいならインベントリに入ります。どこにも空きがなければ、空くまで待ちます。",
         "Objetos recibidos: llegan al baúl (ver el baúl a distancia más arriba), o al inventario si está lleno. Si no "
         "hay sitio en ninguna parte, esperan un hueco libre.",
-        "Itens recebidos: eles chegam ao baú (veja o baú à distância acima), ou ao inventário se ele estiver cheio. "
-        "Se não houver espaço em lugar nenhum, esperam um espaço livre.",
+        "Itens recebidos: chegam ao baú (vê o baú à distância acima), ou ao inventário se ele "
+        "estiver cheio. Se não houver espaço em lado nenhum, esperam por um espaço livre.",
         "Полученные предметы: попадают в сундук (см. сундук на расстоянии выше), а если он полон — в инвентарь. "
         "Если места нигде нет, они ждут свободной ячейки.",
         "收到的物品：会进入道具箱（见上方的远程道具箱），道具箱满了则进入物品栏。都没有空位时，会等待空出位置。"),
@@ -3619,7 +3635,7 @@ T.update({
         "防御アイテム：受け取ったダガーと閃光手榴弾は、拾ったときと同じように直接タクティカルアーセナルに入ります。",
         "Objetos de defensa: las dagas y granadas cegadoras recibidas van directamente al arsenal táctico, como al "
         "recogerlas.",
-        "Itens de defesa: as adagas e granadas de luz recebidas vão direto para o arsenal tático, como ao pegá-las.",
+        "Itens de defesa: as punhais e granadas de luz recebidas vão direto para o arsenal tático, como ao apanhá-las.",
         "Предметы самообороны: полученные кинжалы и светошумовые гранаты сразу попадают в тактический арсенал, как "
         "при подборе.",
         "防御物品：收到的匕首和闪光弹会像拾取时一样直接进入战术军械库。"),
@@ -3632,8 +3648,8 @@ T.update({
         "あることもあります。",
         "Llaves y objetos de puzle: misma lógica que el modo solo, la partida siempre se puede terminar. Una llave "
         "puede estar en el juego de otro jugador.",
-        "Chaves e itens de enigma: mesma lógica do modo solo, a partida sempre pode ser concluída. Uma chave pode "
-        "estar no jogo de outro jogador.",
+        "Chaves e itens de enigma: mesma lógica do modo solo, a partida pode sempre ser concluída. "
+        "Uma chave pode estar no jogo de outro jogador.",
         "Ключи и предметы для головоломок: та же логика, что в одиночном режиме, игру всегда можно пройти. Ключ "
         "может оказаться в игре другого игрока.",
         "钥匙和谜题物品：与单人模式相同的逻辑，游戏始终可以通关。钥匙可能在其他玩家的游戏里。"),
@@ -3642,7 +3658,7 @@ T.update({
         "Goal: reaching the ending tells the server that your game is finished.",
         "目標：エンディングに到達すると、あなたのゲームが終わったことがサーバーに伝わります。",
         "Objetivo: llegar al final del juego avisa al servidor de que tu partida ha terminado.",
-        "Objetivo: chegar ao final do jogo avisa o servidor de que sua partida terminou.",
+        "Objetivo: chegar ao final do jogo avisa o servidor de que a tua partida terminou.",
         "Цель: когда вы доходите до концовки, сервер узнаёт, что ваша игра завершена.",
         "目标：到达结局后，服务器会知道你的游戏已经完成。"),
 })
@@ -3716,8 +3732,8 @@ T.update({
         "起動・終了します。",
         "Una vez activado, no hace falta dejar esta aplicación abierta: el cliente de Archipelago se inicia y se "
         "cierra solo con el juego.",
-        "Depois de ativado, não é preciso deixar este aplicativo aberto: o cliente do Archipelago abre e fecha "
-        "sozinho junto com o jogo.",
+        "Depois de ativado, não é preciso deixar esta aplicação aberta: o cliente do Archipelago "
+        "abre e fecha sozinho com o jogo.",
         "После включения это приложение можно закрыть: клиент Archipelago сам запускается и закрывается вместе "
         "с игрой.",
         "启用后无需保持此应用打开：Archipelago 客户端会随游戏自动启动和关闭。"),
@@ -3726,7 +3742,7 @@ T.update({
         "Open the item box anywhere:   B (keyboard)   ·   L3 + R3 (controller)",
         "どこでもアイテムボックスを開く：   B（キーボード）   ·   L3 + R3（コントローラー）",
         "Abrir el baúl en cualquier sitio:   B (teclado)   ·   L3 + R3 (mando)",
-        "Abrir o baú em qualquer lugar:   B (teclado)   ·   L3 + R3 (controle)",
+        "Abrir o baú em qualquer lado:   B (teclado)   ·   L3 + R3 (comando)",
         "Открыть сундук где угодно:   B (клавиатура)   ·   L3 + R3 (геймпад)",
         "随处打开道具箱：   B（键盘）   ·   L3 + R3（手柄）"),
 })
@@ -3748,11 +3764,11 @@ T.update({
     "ap_jeu_perdue": (
         "{nom} : connexion perdue, nouvel essai dans {s} s", "{nom}: connection lost, retrying in {s} s",
         "{nom}：接続が切れました。{s} 秒後に再試行します", "{nom}: conexión perdida, nuevo intento en {s} s",
-        "{nom}: conexão perdida, nova tentativa em {s} s", "{nom}: соединение потеряно, новая попытка через {s} с",
+        "{nom}: ligação perdida, nova tentativa em {s} s", "{nom}: соединение потеряно, новая попытка через {s} с",
         "{nom}：连接已断开，{s} 秒后重试"),
     "ap_jeu_reconnecte": (
         "{nom} : reconnecté au serveur", "{nom}: reconnected to the server", "{nom}：サーバーに再接続しました",
-        "{nom}: reconectado al servidor", "{nom}: reconectado ao servidor", "{nom}: снова подключено к серверу",
+        "{nom}: reconectado al servidor", "{nom}: ligado de novo ao servidor", "{nom}: снова подключено к серверу",
         "{nom}：已重新连接到服务器"),
 })
 ALLEMAND_ITALIEN.update({
@@ -3772,8 +3788,8 @@ T.update({
         "BhdTool（eleval）：部屋の名前とつながり、「快適性」タブのドアスキップ、そして調査への大きな助け。",
         "BhdTool (eleval): nombres y conexiones de las salas, el salto de puertas de la pestaña Calidad de vida, y una "
         "gran ayuda para los registros.",
-        "BhdTool (eleval): nomes e ligações das salas, o pulo de portas da aba Qualidade de vida, e uma grande ajuda para os "
-        "levantamentos.",
+        "BhdTool (eleval): nomes e ligações das salas, o saltar portas do separador Qualidade de "
+        "vida, e uma grande ajuda nos levantamentos.",
         "BhdTool (eleval): названия и связи комнат, пропуск дверей во вкладке «Удобство» и большая помощь при "
         "сборе данных.",
         "BhdTool（eleval）：房间名称与连接、“便利设置”标签页的跳过开门动画，以及对物品记录的巨大帮助。"),
@@ -3786,8 +3802,8 @@ T.update({
         "ARCtool。",
         "FluffyQuack: el sonido del ascensor del laboratorio para el salto de puertas (mod Door Skip), y ARCtool "
         "para explorar los archivos del juego.",
-        "FluffyQuack: o som do elevador do laboratório para o pulo de portas (mod Door Skip), e o ARCtool para "
-        "explorar os arquivos do jogo.",
+        "FluffyQuack: o som do elevador do laboratório para o saltar portas (mod Door Skip), e o "
+        "ARCtool para explorar os ficheiros do jogo.",
         "FluffyQuack: звук лифта лаборатории для пропуска дверей (мод Door Skip) и ARCtool для изучения архивов "
         "игры.",
         "FluffyQuack：跳过开门动画所用的实验室电梯音效（Door Skip 模组），以及用来研究游戏档案的 ARCtool。"),
@@ -3801,7 +3817,7 @@ T.update({
         "Inspirado en los randomizers de la comunidad: BioRand y el antiguo randomizer de Benn Powell. "
         "Gracias a él: descubre DeadOS, su juego en Steam.",
         "Inspirado nos randomizers da comunidade: BioRand e o antigo randomizer de Benn Powell. "
-        "Obrigado a ele: conheça DeadOS, o jogo dele na Steam.",
+        "Obrigado a Benn: descobre DeadOS, o seu jogo no Steam.",
         "Вдохновлено рандомайзерами сообщества: BioRand и прежним рандомайзером Benn Powell. "
         "Спасибо ему: загляните в DeadOS, его игру в Steam.",
         "灵感来自社区的随机器：BioRand 以及 Benn Powell 以前的随机器。感谢他：欢迎了解他在 Steam 上的游戏 DeadOS。"),
@@ -3837,7 +3853,7 @@ ALLEMAND_ITALIEN.update({
 })
 T.update({
     "journal_emplacement": ("Ouvrir l'emplacement du journal", "Open the log's location", "ログの場所を開く",
-                            "Abrir la ubicación del registro", "Abrir o local do registro",
+                            "Abrir la ubicación del registro", "Abrir o local do registo",
                             "Открыть расположение журнала", "打开日志所在位置"),
 })
 ALLEMAND_ITALIEN.update({
@@ -3851,7 +3867,7 @@ T.update({
                        "No .yaml file created yet: first click “Create my .yaml file”.",
                        ".yaml ファイルはまだ作成されていません。先に「.yaml ファイルを作成」を押してください。",
                        "Todavía no se ha creado ningún archivo .yaml: primero pulsa «Crear mi archivo .yaml».",
-                       "Nenhum arquivo .yaml criado ainda: primeiro clique em “Criar meu arquivo .yaml”.",
+                       "Ainda não foi criado nenhum ficheiro .yaml: clica primeiro em “Criar o meu ficheiro .yaml”.",
                        "Файл .yaml ещё не создан: сначала нажмите «Создать файл .yaml».",
                        "还没有创建 .yaml 文件：请先点击“创建我的 .yaml 文件”。"),
 })
@@ -3877,9 +3893,9 @@ ALLEMAND_ITALIEN.update({
 })
 # ------------------------------------------------------------ Archipelago : toutes les difficultés de Chris (10/12/2026)
 T.update({
-    'ap_note_activer': ("« Activer » se connecte une fois pour installer la seed Archipelago dans le jeu (jeu fermé), puis enregistre la connexion : ensuite, un petit client sans fenêtre démarre avec le jeu et s'arrête avec lui. Tu peux fermer l'application. Commence avec Chris une partie dans la difficulté choisie pour le .yaml. « Désactiver » arrête ce démarrage automatique (installe ensuite une seed normale pour rejouer en solo).", '“Enable” connects once to install the Archipelago seed in the game (game closed), then saves the connection: from then on, a small windowless client starts with the game and stops with it. You can close the app. Start a game with Chris in the difficulty chosen for the .yaml. “Disable” stops this automatic start (then install a normal seed to play solo again).', '「有効にする」は一度接続して Archipelago のシードをゲームにインストールし（ゲームを閉じた状態で）、接続情報を保存します。以後、ウィンドウのない小さなクライアントがゲームと一緒に起動・終了します。アプリは閉じてかまいません。クリスで、.yaml に選んだ難易度のゲームを始めてください。「無効にする」で自動起動を止めます（その後、ソロで遊ぶには通常のシードをインストールしてください）。', '«Activar» se conecta una vez para instalar la semilla de Archipelago en el juego (con el juego cerrado) y guarda la conexión: después, un pequeño cliente sin ventana se inicia con el juego y se detiene con él. Puedes cerrar la aplicación. Empieza una partida con Chris en la dificultad elegida para el .yaml. «Desactivar» detiene este inicio automático (luego instala una semilla normal para volver a jugar en solitario).', '“Ativar” conecta uma vez para instalar a semente do Archipelago no jogo (com o jogo fechado) e salva a conexão: depois, um pequeno cliente sem janela inicia com o jogo e para junto com ele. Você pode fechar o aplicativo. Comece uma partida com o Chris na dificuldade escolhida para o .yaml. “Desativar” interrompe esse início automático (depois instale uma semente normal para voltar a jogar sozinho).', '«Включить» один раз подключается, чтобы установить сид Archipelago в игру (игра закрыта), и сохраняет подключение: дальше маленький клиент без окна запускается и останавливается вместе с игрой. Приложение можно закрыть. Начните игру за Криса на сложности, выбранной для .yaml. «Отключить» убирает этот автозапуск (затем установите обычный сид, чтобы снова играть одному).', '「启用」会连接一次，把 Archipelago 种子安装到游戏中（游戏需关闭），并保存连接信息：之后，一个没有窗口的小客户端会随游戏启动和退出。你可以关闭本程序。用克里斯以 .yaml 中选择的难度开始游戏。「停用」会取消自动启动（之后安装普通种子即可回到单人游戏）。'),
-    'ap_limites': ("Version de test : Chris uniquement, toutes difficultés (Normal et Difficile provisoires). DeathLink n'est pas encore actif, et les armes bonus ne font pas partie d'Archipelago.", 'Test version: Chris only, all difficulties (Normal and Hard provisional). DeathLink is not active yet, and the bonus weapons are not part of Archipelago.', 'テスト版：クリスのみ、全難易度（ノーマルとハードは暫定）。DeathLink はまだ動作せず、ボーナス武器は Archipelago に含まれません。', 'Versión de prueba: solo Chris, todas las dificultades (Normal y Difícil provisionales). DeathLink aún no funciona y las armas extra no forman parte de Archipelago.', 'Versão de teste: só o Chris, todas as dificuldades (Normal e Difícil provisórias). O DeathLink ainda não funciona, e as armas bônus não fazem parte do Archipelago.', 'Тестовая версия: только Крис, все уровни сложности (Нормальный и Сложный — временные). DeathLink пока не работает, а бонусное оружие не входит в Archipelago.', '测试版：仅限克里斯，所有难度（普通和困难为暂定）。DeathLink 尚未生效，奖励武器不在 Archipelago 中。'),
-    'ap_etape2': ("Le .yaml décrit ta partie pour le générateur. Il reprend les options choisies dans les onglets du mode solo : difficulté (et « Une fois de plus »), armes aléatoires, arme de départ, clés et objets d'énigme, lance-flammes, fusées éclairantes, serre dangereuse et autodéfense dès le départ. Indique ton nom de joueur, crée le fichier, puis envoie-le à l'hôte.", 'The .yaml describes your game for the generator. It uses the options chosen in the solo mode tabs: difficulty (and “Once Again”), random weapons, starting weapon, keys and puzzle items, flamethrower, flares, dangerous greenhouse and self-defense from the start. Enter your player name, create the file, then send it to the host.', '.yaml はジェネレーターにあなたのゲームを伝えるファイルです。ソロモードのタブで選んだオプション（難易度と「2周目」、ランダム武器、初期武器、鍵と謎解きアイテム、火炎放射器、照明弾、危険な温室、最初からの護身）がそのまま使われます。プレイヤー名を入力してファイルを作成し、ホストに送ってください。', 'El .yaml describe tu partida para el generador. Usa las opciones elegidas en las pestañas del modo solo: dificultad (y «Nueva partida+»), armas aleatorias, arma inicial, llaves y objetos de puzle, lanzallamas, bengalas, invernadero peligroso y autodefensa desde el inicio. Escribe tu nombre de jugador, crea el archivo y envíaselo al anfitrión.', 'O .yaml descreve sua partida para o gerador. Ele usa as opções escolhidas nas abas do modo solo: dificuldade (e “Novo jogo+”), armas aleatórias, arma inicial, chaves e itens de enigma, lança-chamas, sinalizadores, estufa perigosa e autodefesa desde o início. Informe seu nome de jogador, crie o arquivo e envie-o ao anfitrião.', 'Файл .yaml описывает вашу игру для генератора. В него попадают параметры, выбранные на вкладках одиночного режима: сложность (и «Новая игра+»), случайное оружие, стартовое оружие, ключи и предметы для головоломок, огнемёт, сигнальные ракеты, опасная оранжерея и самооборона с начала игры. Введите имя игрока, создайте файл и отправьте его хосту.', '.yaml 文件向生成器描述你的游戏。它沿用单人模式各标签页中选择的选项：难度（及“二周目”）、随机武器、初始武器、钥匙和谜题物品、火焰喷射器、照明弹、危险温室以及开局自卫。填写玩家名，创建文件，然后发给房主。'),
+    'ap_note_activer': ("« Activer » se connecte une fois pour installer la seed Archipelago dans le jeu (jeu fermé), puis enregistre la connexion : ensuite, un petit client sans fenêtre démarre avec le jeu et s'arrête avec lui. Tu peux fermer l'application. Commence avec Chris une partie dans la difficulté choisie pour le .yaml. « Désactiver » arrête ce démarrage automatique (installe ensuite une seed normale pour rejouer en solo).", '“Enable” connects once to install the Archipelago seed in the game (game closed), then saves the connection: from then on, a small windowless client starts with the game and stops with it. You can close the app. Start a game with Chris in the difficulty chosen for the .yaml. “Disable” stops this automatic start (then install a normal seed to play solo again).', '「有効にする」は一度接続して Archipelago のシードをゲームにインストールし（ゲームを閉じた状態で）、接続情報を保存します。以後、ウィンドウのない小さなクライアントがゲームと一緒に起動・終了します。アプリは閉じてかまいません。クリスで、.yaml に選んだ難易度のゲームを始めてください。「無効にする」で自動起動を止めます（その後、ソロで遊ぶには通常のシードをインストールしてください）。', '«Activar» se conecta una vez para instalar la semilla de Archipelago en el juego (con el juego cerrado) y guarda la conexión: después, un pequeño cliente sin ventana se inicia con el juego y se detiene con él. Puedes cerrar la aplicación. Empieza una partida con Chris en la dificultad elegida para el .yaml. «Desactivar» detiene este inicio automático (luego instala una semilla normal para volver a jugar en solitario).', "“Ativar” conecta uma vez para instalar a semente do Archipelago no jogo (com o jogo fechado) e salva a ligação: depois, um pequeno cliente sem janela inicia com o jogo e para junto com ele. Você pode fechar a aplicação. Comece uma partida com o Chris na dificuldade escolhida para o .yaml. “Desativar” interrompe esse início automático (depois instale uma semente normal para voltar a jogar sozinho).", '«Включить» один раз подключается, чтобы установить сид Archipelago в игру (игра закрыта), и сохраняет подключение: дальше маленький клиент без окна запускается и останавливается вместе с игрой. Приложение можно закрыть. Начните игру за Криса на сложности, выбранной для .yaml. «Отключить» убирает этот автозапуск (затем установите обычный сид, чтобы снова играть одному).', '「启用」会连接一次，把 Archipelago 种子安装到游戏中（游戏需关闭），并保存连接信息：之后，一个没有窗口的小客户端会随游戏启动和退出。你可以关闭本程序。用克里斯以 .yaml 中选择的难度开始游戏。「停用」会取消自动启动（之后安装普通种子即可回到单人游戏）。'),
+    'ap_limites': ("Version de test : Chris uniquement, toutes difficultés (Normal et Difficile provisoires). DeathLink n'est pas encore actif, et les armes bonus ne font pas partie d'Archipelago.", 'Test version: Chris only, all difficulties (Normal and Hard provisional). DeathLink is not active yet, and the bonus weapons are not part of Archipelago.', 'テスト版：クリスのみ、全難易度（ノーマルとハードは暫定）。DeathLink はまだ動作せず、ボーナス武器は Archipelago に含まれません。', 'Versión de prueba: solo Chris, todas las dificultades (Normal y Difícil provisionales). DeathLink aún no funciona y las armas extra no forman parte de Archipelago.', "Versão de teste: só o Chris, todas as dificuldades (Normal e Difícil provisórias). O DeathLink ainda não funciona, e as armas bónus não fazem parte do Archipelago.", 'Тестовая версия: только Крис, все уровни сложности (Нормальный и Сложный — временные). DeathLink пока не работает, а бонусное оружие не входит в Archipelago.', '测试版：仅限克里斯，所有难度（普通和困难为暂定）。DeathLink 尚未生效，奖励武器不在 Archipelago 中。'),
+    'ap_etape2': ("Le .yaml décrit ta partie pour le générateur. Il reprend les options choisies dans les onglets du mode solo : difficulté (et « Une fois de plus »), armes aléatoires, arme de départ, clés et objets d'énigme, lance-flammes, fusées éclairantes, serre dangereuse et autodéfense dès le départ. Indique ton nom de joueur, crée le fichier, puis envoie-le à l'hôte.", 'The .yaml describes your game for the generator. It uses the options chosen in the solo mode tabs: difficulty (and “Once Again”), random weapons, starting weapon, keys and puzzle items, flamethrower, flares, dangerous greenhouse and self-defense from the start. Enter your player name, create the file, then send it to the host.', '.yaml はジェネレーターにあなたのゲームを伝えるファイルです。ソロモードのタブで選んだオプション（難易度と「2周目」、ランダム武器、初期武器、鍵と謎解きアイテム、火炎放射器、照明弾、危険な温室、最初からの護身）がそのまま使われます。プレイヤー名を入力してファイルを作成し、ホストに送ってください。', 'El .yaml describe tu partida para el generador. Usa las opciones elegidas en las pestañas del modo solo: dificultad (y «Nueva partida+»), armas aleatorias, arma inicial, llaves y objetos de puzle, lanzallamas, bengalas, invernadero peligroso y autodefensa desde el inicio. Escribe tu nombre de jugador, crea el archivo y envíaselo al anfitrión.', "O .yaml descreve sua partida para o gerador. Ele usa as opções escolhidas nos separadores do modo solo: dificuldade (e “Novo jogo+”), armas aleatórias, arma inicial, chaves e itens de enigma, lança-chamas, sinalizadores, estufa perigosa e autodefesa desde o início. Informe seu nome de jogador, crie o ficheiro e envie-o ao anfitrião.", 'Файл .yaml описывает вашу игру для генератора. В него попадают параметры, выбранные на вкладках одиночного режима: сложность (и «Новая игра+»), случайное оружие, стартовое оружие, ключи и предметы для головоломок, огнемёт, сигнальные ракеты, опасная оранжерея и самооборона с начала игры. Введите имя игрока, создайте файл и отправьте его хосту.', '.yaml 文件向生成器描述你的游戏。它沿用单人模式各标签页中选择的选项：难度（及“二周目”）、随机武器、初始武器、钥匙和谜题物品、火焰喷射器、照明弹、危险温室以及开局自卫。填写玩家名，创建文件，然后发给房主。'),
 })
 ALLEMAND_ITALIEN.update({
     'ap_note_activer': ('„Aktivieren“ verbindet sich einmal, um den Archipelago-Seed ins Spiel zu installieren (Spiel geschlossen), und speichert die Verbindung: Danach startet ein kleiner Client ohne Fenster mit dem Spiel und endet mit ihm. Du kannst die App schließen. Beginne ein Spiel mit Chris in der für die .yaml gewählten Schwierigkeit. „Deaktivieren“ beendet diesen automatischen Start (installiere danach einen normalen Seed, um wieder solo zu spielen).', "«Attiva» si collega una volta per installare il seed di Archipelago nel gioco (a gioco chiuso) e salva la connessione: da quel momento un piccolo client senza finestra si avvia con il gioco e si chiude con lui. Puoi chiudere l'app. Inizia una partita con Chris nella difficoltà scelta per il .yaml. «Disattiva» ferma questo avvio automatico (poi installa un seed normale per tornare a giocare da solo)."),
@@ -3888,9 +3904,9 @@ ALLEMAND_ITALIEN.update({
 })
 # ------------------------------------------------------------ Archipelago : Jill (10/12/2026)
 T.update({
-    'ap_limites': ("Version de test : Chris (toutes difficultés, Normal et Difficile provisoires) et Jill (Très facile). DeathLink n'est pas encore actif, et les armes bonus ne font pas partie d'Archipelago.", 'Test version: Chris (all difficulties, Normal and Hard provisional) and Jill (Very Easy). DeathLink is not active yet, and the bonus weapons are not part of Archipelago.', 'テスト版：クリス（全難易度、ノーマルとハードは暫定）とジル（ベリーイージー）。DeathLink はまだ動作せず、ボーナス武器は Archipelago に含まれません。', 'Versión de prueba: Chris (todas las dificultades, Normal y Difícil provisionales) y Jill (Muy fácil). DeathLink aún no funciona y las armas extra no forman parte de Archipelago.', 'Versão de teste: Chris (todas as dificuldades, Normal e Difícil provisórias) e Jill (Muito fácil). O DeathLink ainda não funciona, e as armas bônus não fazem parte do Archipelago.', 'Тестовая версия: Крис (все уровни сложности, Нормальный и Сложный — временные) и Джилл (очень лёгкий). DeathLink пока не работает, а бонусное оружие не входит в Archipelago.', '测试版：克里斯（所有难度，普通和困难为暂定）和吉尔（非常简单）。DeathLink 尚未生效，奖励武器不在 Archipelago 中。'),
-    'ap_note_activer': ("« Activer » se connecte une fois pour installer la seed Archipelago dans le jeu (jeu fermé), puis enregistre la connexion : ensuite, un petit client sans fenêtre démarre avec le jeu et s'arrête avec lui. Tu peux fermer l'application. Commence une partie avec le personnage et la difficulté choisis pour le .yaml. « Désactiver » arrête ce démarrage automatique (installe ensuite une seed normale pour rejouer en solo).", '“Enable” connects once to install the Archipelago seed in the game (game closed), then saves the connection: from then on, a small windowless client starts with the game and stops with it. You can close the app. Start a game with the character and difficulty chosen for the .yaml. “Disable” stops this automatic start (then install a normal seed to play solo again).', '「有効にする」は一度接続して Archipelago のシードをゲームにインストールし（ゲームを閉じた状態で）、接続情報を保存します。以後、ウィンドウのない小さなクライアントがゲームと一緒に起動・終了します。アプリは閉じてかまいません。.yaml に選んだキャラクターと難易度でゲームを始めてください。「無効にする」で自動起動を止めます（その後、ソロで遊ぶには通常のシードをインストールしてください）。', '«Activar» se conecta una vez para instalar la semilla de Archipelago en el juego (con el juego cerrado) y guarda la conexión: después, un pequeño cliente sin ventana se inicia con el juego y se detiene con él. Puedes cerrar la aplicación. Empieza una partida con el personaje y la dificultad elegidos para el .yaml. «Desactivar» detiene este inicio automático (luego instala una semilla normal para volver a jugar en solitario).', '“Ativar” conecta uma vez para instalar a semente do Archipelago no jogo (com o jogo fechado) e salva a conexão: depois, um pequeno cliente sem janela inicia com o jogo e para junto com ele. Você pode fechar o aplicativo. Comece uma partida com o personagem e a dificuldade escolhidos para o .yaml. “Desativar” interrompe esse início automático (depois instale uma semente normal para voltar a jogar sozinho).', '«Включить» один раз подключается, чтобы установить сид Archipelago в игру (игра закрыта), и сохраняет подключение: дальше маленький клиент без окна запускается и останавливается вместе с игрой. Приложение можно закрыть. Начните игру за персонажа и на сложности, выбранных для .yaml. «Отключить» убирает этот автозапуск (затем установите обычный сид, чтобы снова играть одному).', '「启用」会连接一次，把 Archipelago 种子安装到游戏中（游戏需关闭），并保存连接信息：之后，一个没有窗口的小客户端会随游戏启动和退出。你可以关闭本程序。以 .yaml 中选择的角色和难度开始游戏。「停用」会取消自动启动（之后安装普通种子即可回到单人游戏）。'),
-    'ap_etape2': ("Le .yaml décrit ta partie pour le générateur. Il reprend les options choisies dans les onglets du mode solo : personnage, difficulté (et « Une fois de plus »), armes aléatoires, arme de départ, clés et objets d'énigme, lance-flammes, fusées éclairantes, serre dangereuse et autodéfense dès le départ. Indique ton nom de joueur, crée le fichier, puis envoie-le à l'hôte.", 'The .yaml describes your game for the generator. It uses the options chosen in the solo mode tabs: character, difficulty (and “Once Again”), random weapons, starting weapon, keys and puzzle items, flamethrower, flares, dangerous greenhouse and self-defense from the start. Enter your player name, create the file, then send it to the host.', '.yaml はジェネレーターにあなたのゲームを伝えるファイルです。ソロモードのタブで選んだオプション（キャラクター、難易度と「2周目」、ランダム武器、初期武器、鍵と謎解きアイテム、火炎放射器、照明弾、危険な温室、最初からの護身）がそのまま使われます。プレイヤー名を入力してファイルを作成し、ホストに送ってください。', 'El .yaml describe tu partida para el generador. Usa las opciones elegidas en las pestañas del modo solo: personaje, dificultad (y «Nueva partida+»), armas aleatorias, arma inicial, llaves y objetos de puzle, lanzallamas, bengalas, invernadero peligroso y autodefensa desde el inicio. Escribe tu nombre de jugador, crea el archivo y envíaselo al anfitrión.', 'O .yaml descreve sua partida para o gerador. Ele usa as opções escolhidas nas abas do modo solo: personagem, dificuldade (e “Novo jogo+”), armas aleatórias, arma inicial, chaves e itens de enigma, lança-chamas, sinalizadores, estufa perigosa e autodefesa desde o início. Informe seu nome de jogador, crie o arquivo e envie-o ao anfitrião.', 'Файл .yaml описывает вашу игру для генератора. В него попадают параметры, выбранные на вкладках одиночного режима: персонаж, сложность (и «Новая игра+»), случайное оружие, стартовое оружие, ключи и предметы для головоломок, огнемёт, сигнальные ракеты, опасная оранжерея и самооборона с начала игры. Введите имя игрока, создайте файл и отправьте его хосту.', '.yaml 文件向生成器描述你的游戏。它沿用单人模式各标签页中选择的选项：角色、难度（及“二周目”）、随机武器、初始武器、钥匙和谜题物品、火焰喷射器、照明弹、危险温室以及开局自卫。填写玩家名，创建文件，然后发给房主。'),
+    'ap_limites': ("Version de test : Chris (toutes difficultés, Normal et Difficile provisoires) et Jill (Très facile). DeathLink n'est pas encore actif, et les armes bonus ne font pas partie d'Archipelago.", 'Test version: Chris (all difficulties, Normal and Hard provisional) and Jill (Very Easy). DeathLink is not active yet, and the bonus weapons are not part of Archipelago.', 'テスト版：クリス（全難易度、ノーマルとハードは暫定）とジル（ベリーイージー）。DeathLink はまだ動作せず、ボーナス武器は Archipelago に含まれません。', 'Versión de prueba: Chris (todas las dificultades, Normal y Difícil provisionales) y Jill (Muy fácil). DeathLink aún no funciona y las armas extra no forman parte de Archipelago.', "Versão de teste: Chris (todas as dificuldades, Normal e Difícil provisórias) e Jill (Muito fácil). O DeathLink ainda não funciona, e as armas bónus não fazem parte do Archipelago.", 'Тестовая версия: Крис (все уровни сложности, Нормальный и Сложный — временные) и Джилл (очень лёгкий). DeathLink пока не работает, а бонусное оружие не входит в Archipelago.', '测试版：克里斯（所有难度，普通和困难为暂定）和吉尔（非常简单）。DeathLink 尚未生效，奖励武器不在 Archipelago 中。'),
+    'ap_note_activer': ("« Activer » se connecte une fois pour installer la seed Archipelago dans le jeu (jeu fermé), puis enregistre la connexion : ensuite, un petit client sans fenêtre démarre avec le jeu et s'arrête avec lui. Tu peux fermer l'application. Commence une partie avec le personnage et la difficulté choisis pour le .yaml. « Désactiver » arrête ce démarrage automatique (installe ensuite une seed normale pour rejouer en solo).", '“Enable” connects once to install the Archipelago seed in the game (game closed), then saves the connection: from then on, a small windowless client starts with the game and stops with it. You can close the app. Start a game with the character and difficulty chosen for the .yaml. “Disable” stops this automatic start (then install a normal seed to play solo again).', '「有効にする」は一度接続して Archipelago のシードをゲームにインストールし（ゲームを閉じた状態で）、接続情報を保存します。以後、ウィンドウのない小さなクライアントがゲームと一緒に起動・終了します。アプリは閉じてかまいません。.yaml に選んだキャラクターと難易度でゲームを始めてください。「無効にする」で自動起動を止めます（その後、ソロで遊ぶには通常のシードをインストールしてください）。', '«Activar» se conecta una vez para instalar la semilla de Archipelago en el juego (con el juego cerrado) y guarda la conexión: después, un pequeño cliente sin ventana se inicia con el juego y se detiene con él. Puedes cerrar la aplicación. Empieza una partida con el personaje y la dificultad elegidos para el .yaml. «Desactivar» detiene este inicio automático (luego instala una semilla normal para volver a jugar en solitario).', "“Ativar” conecta uma vez para instalar a semente do Archipelago no jogo (com o jogo fechado) e salva a ligação: depois, um pequeno cliente sem janela inicia com o jogo e para junto com ele. Você pode fechar a aplicação. Comece uma partida com o personagem e a dificuldade escolhidos para o .yaml. “Desativar” interrompe esse início automático (depois instale uma semente normal para voltar a jogar sozinho).", '«Включить» один раз подключается, чтобы установить сид Archipelago в игру (игра закрыта), и сохраняет подключение: дальше маленький клиент без окна запускается и останавливается вместе с игрой. Приложение можно закрыть. Начните игру за персонажа и на сложности, выбранных для .yaml. «Отключить» убирает этот автозапуск (затем установите обычный сид, чтобы снова играть одному).', '「启用」会连接一次，把 Archipelago 种子安装到游戏中（游戏需关闭），并保存连接信息：之后，一个没有窗口的小客户端会随游戏启动和退出。你可以关闭本程序。以 .yaml 中选择的角色和难度开始游戏。「停用」会取消自动启动（之后安装普通种子即可回到单人游戏）。'),
+    'ap_etape2': ("Le .yaml décrit ta partie pour le générateur. Il reprend les options choisies dans les onglets du mode solo : personnage, difficulté (et « Une fois de plus »), armes aléatoires, arme de départ, clés et objets d'énigme, lance-flammes, fusées éclairantes, serre dangereuse et autodéfense dès le départ. Indique ton nom de joueur, crée le fichier, puis envoie-le à l'hôte.", 'The .yaml describes your game for the generator. It uses the options chosen in the solo mode tabs: character, difficulty (and “Once Again”), random weapons, starting weapon, keys and puzzle items, flamethrower, flares, dangerous greenhouse and self-defense from the start. Enter your player name, create the file, then send it to the host.', '.yaml はジェネレーターにあなたのゲームを伝えるファイルです。ソロモードのタブで選んだオプション（キャラクター、難易度と「2周目」、ランダム武器、初期武器、鍵と謎解きアイテム、火炎放射器、照明弾、危険な温室、最初からの護身）がそのまま使われます。プレイヤー名を入力してファイルを作成し、ホストに送ってください。', 'El .yaml describe tu partida para el generador. Usa las opciones elegidas en las pestañas del modo solo: personaje, dificultad (y «Nueva partida+»), armas aleatorias, arma inicial, llaves y objetos de puzle, lanzallamas, bengalas, invernadero peligroso y autodefensa desde el inicio. Escribe tu nombre de jugador, crea el archivo y envíaselo al anfitrión.', "O .yaml descreve sua partida para o gerador. Ele usa as opções escolhidas nos separadores do modo solo: personagem, dificuldade (e “Novo jogo+”), armas aleatórias, arma inicial, chaves e itens de enigma, lança-chamas, sinalizadores, estufa perigosa e autodefesa desde o início. Informe seu nome de jogador, crie o ficheiro e envie-o ao anfitrião.", 'Файл .yaml описывает вашу игру для генератора. В него попадают параметры, выбранные на вкладках одиночного режима: персонаж, сложность (и «Новая игра+»), случайное оружие, стартовое оружие, ключи и предметы для головоломок, огнемёт, сигнальные ракеты, опасная оранжерея и самооборона с начала игры. Введите имя игрока, создайте файл и отправьте его хосту.', '.yaml 文件向生成器描述你的游戏。它沿用单人模式各标签页中选择的选项：角色、难度（及“二周目”）、随机武器、初始武器、钥匙和谜题物品、火焰喷射器、照明弹、危险温室以及开局自卫。填写玩家名，创建文件，然后发给房主。'),
 })
 ALLEMAND_ITALIEN.update({
     'ap_limites': ('Testversion: Chris (alle Schwierigkeitsgrade, Normal und Schwer vorläufig) und Jill (Sehr leicht). DeathLink ist noch nicht aktiv, und die Bonuswaffen sind nicht Teil von Archipelago.', 'Versione di prova: Chris (tutte le difficoltà, Normale e Difficile provvisorie) e Jill (Molto facile). Il DeathLink non è ancora attivo e le armi bonus non fanno parte di Archipelago.'),
@@ -3899,7 +3915,7 @@ ALLEMAND_ITALIEN.update({
 })
 # ------------------------------------------------------------ Archipelago : Jill Normal / Difficile (10/12/2026)
 T.update({
-    'ap_limites': ("Version de test : Chris (toutes difficultés, Normal et Difficile provisoires) et Jill (Très facile ; Normal et Difficile provisoires). DeathLink n'est pas encore actif, et les armes bonus ne font pas partie d'Archipelago.", 'Test version: Chris (all difficulties, Normal and Hard provisional) and Jill (Very Easy; Normal and Hard provisional). DeathLink is not active yet, and the bonus weapons are not part of Archipelago.', 'テスト版：クリス（全難易度、ノーマルとハードは暫定）とジル（ベリーイージー、ノーマルとハードは暫定）。DeathLink はまだ動作せず、ボーナス武器は Archipelago に含まれません。', 'Versión de prueba: Chris (todas las dificultades, Normal y Difícil provisionales) y Jill (Muy fácil; Normal y Difícil provisionales). DeathLink aún no funciona y las armas extra no forman parte de Archipelago.', 'Versão de teste: Chris (todas as dificuldades, Normal e Difícil provisórias) e Jill (Muito fácil; Normal e Difícil provisórias). O DeathLink ainda não funciona, e as armas bônus não fazem parte do Archipelago.', 'Тестовая версия: Крис (все уровни сложности, Нормальный и Сложный — временные) и Джилл (очень лёгкий; Нормальный и Сложный — временные). DeathLink пока не работает, а бонусное оружие не входит в Archipelago.', '测试版：克里斯（所有难度，普通和困难为暂定）和吉尔（非常简单；普通和困难为暂定）。DeathLink 尚未生效，奖励武器不在 Archipelago 中。'),
+    'ap_limites': ("Version de test : Chris (toutes difficultés, Normal et Difficile provisoires) et Jill (Très facile ; Normal et Difficile provisoires). DeathLink n'est pas encore actif, et les armes bonus ne font pas partie d'Archipelago.", 'Test version: Chris (all difficulties, Normal and Hard provisional) and Jill (Very Easy; Normal and Hard provisional). DeathLink is not active yet, and the bonus weapons are not part of Archipelago.', 'テスト版：クリス（全難易度、ノーマルとハードは暫定）とジル（ベリーイージー、ノーマルとハードは暫定）。DeathLink はまだ動作せず、ボーナス武器は Archipelago に含まれません。', 'Versión de prueba: Chris (todas las dificultades, Normal y Difícil provisionales) y Jill (Muy fácil; Normal y Difícil provisionales). DeathLink aún no funciona y las armas extra no forman parte de Archipelago.', "Versão de teste: Chris (todas as dificuldades, Normal e Difícil provisórias) e Jill (Muito fácil; Normal e Difícil provisórias). O DeathLink ainda não funciona, e as armas bónus não fazem parte do Archipelago.", 'Тестовая версия: Крис (все уровни сложности, Нормальный и Сложный — временные) и Джилл (очень лёгкий; Нормальный и Сложный — временные). DeathLink пока не работает, а бонусное оружие не входит в Archipelago.', '测试版：克里斯（所有难度，普通和困难为暂定）和吉尔（非常简单；普通和困难为暂定）。DeathLink 尚未生效，奖励武器不在 Archipelago 中。'),
 })
 ALLEMAND_ITALIEN.update({
     'ap_limites': ('Testversion: Chris (alle Schwierigkeitsgrade, Normal und Schwer vorläufig) und Jill (Sehr leicht; Normal und Schwer vorläufig). DeathLink ist noch nicht aktiv, und die Bonuswaffen sind nicht Teil von Archipelago.', 'Versione di prova: Chris (tutte le difficoltà, Normale e Difficile provvisorie) e Jill (Molto facile; Normale e Difficile provvisorie). Il DeathLink non è ancora attivo e le armi bonus non fanno parte di Archipelago.'),
@@ -3915,7 +3931,7 @@ T.update({
                        "1  ·  ゲームのワールド（.apworld）", "1  ·  El mundo del juego (.apworld)",
                        "1  ·  O mundo do jogo (.apworld)", "1  ·  Мир игры (.apworld)", "1  ·  游戏世界（.apworld）"),
     'ap_carte_yaml': ("2  ·  Ton fichier .yaml", "2  ·  Your .yaml file", "2  ·  あなたの .yaml ファイル",
-                      "2  ·  Tu archivo .yaml", "2  ·  Seu arquivo .yaml", "2  ·  Ваш файл .yaml", "2  ·  你的 .yaml 文件"),
+                      "2  ·  Tu archivo .yaml", "2  ·  O teu ficheiro .yaml", "2  ·  Ваш файл .yaml", "2  ·  你的 .yaml 文件"),
     'ap_carte_limites': ("Limites de la version de test", "Test version limits", "テスト版の制限",
                          "Límites de la versión de prueba", "Limites da versão de teste",
                          "Ограничения тестовой версии", "测试版的限制"),
@@ -3927,8 +3943,8 @@ T.update({
         "必要なのはゲームを生成する人（多くはホスト）だけです。ボタンで Archipelago（0.6.8 以降）にインストールします。",
         "Solo la necesita quien genera la partida (a menudo el anfitrión). El botón la instala en Archipelago "
         "(versión 0.6.8 o superior).",
-        "Só quem gera a partida precisa dele (muitas vezes o anfitrião). O botão o instala no Archipelago "
-        "(versão 0.6.8 ou mais recente).",
+        "Só quem gera a partida precisa dele (muitas vezes o anfitrião). O botão instala-o no "
+        "Archipelago (versão 0.6.8 ou mais recente).",
         "Нужен только тому, кто генерирует игру (обычно хосту). Кнопка устанавливает его в Archipelago "
         "(версия 0.6.8 или новее).",
         "只有生成游戏的人（通常是主持人）需要它。按钮会把它安装到 Archipelago（0.6.8 或更高版本）。"),
@@ -3941,8 +3957,8 @@ T.update({
         "作成して、ホストに送ってください。",
         "Describe tu partida con tus opciones de las pestañas del modo solo (personaje, dificultad, armas, "
         "llaves…). Créalo y envíaselo al anfitrión.",
-        "Ele descreve sua partida com suas opções das abas do modo solo (personagem, dificuldade, armas, "
-        "chaves…). Crie-o e envie-o ao anfitrião.",
+        "Descreve a tua partida com as tuas opções dos separadores do modo solo (personagem, "
+        "dificuldade, armas, chaves…). Cria-o e envia-o ao anfitrião.",
         "Он описывает вашу игру по настройкам вкладок одиночного режима (персонаж, сложность, оружие, "
         "ключи…). Создайте его и отправьте хосту.",
         "它描述你的游戏，沿用单人模式各标签页中的选项（角色、难度、武器、钥匙等）。创建后发给主持人。"),
@@ -3959,9 +3975,9 @@ T.update({
         "«Activar» (arriba) instala la seed de Archipelago en el juego (con el juego cerrado) y recuerda la "
         "conexión. Luego empieza una partida con el personaje y la dificultad de tu .yaml. «Desactivar» lo detiene "
         "todo: instala una seed normal para volver al modo solo.",
-        "\"Ativar\" (no topo) instala a seed do Archipelago no jogo (com o jogo fechado) e lembra a conexão. "
-        "Depois comece uma partida com o personagem e a dificuldade do seu .yaml. \"Desativar\" para tudo: "
-        "instale uma seed normal para voltar ao modo solo.",
+        "\"Ativar\" (no topo) instala a seed do Archipelago no jogo (com o jogo fechado) e lembra-se "
+        "da ligação. Depois começa uma partida com a personagem e a dificuldade do teu .yaml. "
+        "\"Desativar\" para tudo: instala uma seed normal para voltares ao modo solo.",
         "«Включить» (вверху) устанавливает сид Archipelago в игру (игра закрыта) и запоминает подключение. "
         "Затем начните игру с персонажем и сложностью из вашего .yaml. «Выключить» всё останавливает: "
         "установите обычный сид, чтобы снова играть одному.",
@@ -3972,7 +3988,7 @@ T.update({
         "Greyed out because Archipelago is activated with this name: click \"Deactivate\" (at the top) to change it.",
         "この名前で Archipelago が有効なため変更できません。変更するには上部の「無効にする」を押してください。",
         "En gris porque Archipelago está activado con este nombre: pulsa «Desactivar» (arriba) para cambiarlo.",
-        "Em cinza porque o Archipelago está ativado com este nome: clique em \"Desativar\" (no topo) para mudá-lo.",
+        "A cinzento porque o Archipelago está ativado com este nome: clica em \"Desativar\" (no topo) para o mudares.",
         "Недоступно, потому что Archipelago включён с этим именем: нажмите «Выключить» (вверху), чтобы изменить.",
         "已以此名称启用 Archipelago，因此不可更改：点击顶部的“停用”即可修改。"),
     'ap_malle_rappel': (
@@ -3984,8 +4000,8 @@ T.update({
         "（キーボード）または {manette}（コントローラー）でどこでも開けます。",
         "Los objetos recibidos llegan al baúl, que puedes abrir en cualquier sitio con {clavier} (teclado) o "
         "{manette} (mando), mientras no hayas encontrado un baúl de verdad.",
-        "Os itens recebidos chegam ao baú, que você pode abrir em qualquer lugar com {clavier} (teclado) ou "
-        "{manette} (controle), enquanto não tiver encontrado um baú de verdade.",
+        "Os itens recebidos chegam ao baú, que podes abrir em qualquer lado com {clavier} "
+        "(teclado) ou {manette} (comando), enquanto não tiveres encontrado um baú de verdade.",
         "Полученные предметы попадают в сундук, который можно открыть где угодно клавишей {clavier} "
         "(клавиатура) или {manette} (геймпад), пока вы не нашли настоящий сундук.",
         "收到的物品会进入道具箱。在找到真正的道具箱之前，可以随时按 {clavier}（键盘）或 {manette}（手柄）打开它。"),
@@ -3994,7 +4010,7 @@ T.update({
         "→  How the item box works, and changing the keys: \"In game\" tab",
         "→  アイテムボックスの仕組みとキーの変更：「ゲーム内」タブ",
         "→  Cómo funciona el baúl y cambiar las teclas: pestaña «En el juego»",
-        "→  Como o baú funciona e como mudar as teclas: aba \"No jogo\"",
+        "→  Como o baú funciona e como mudar as teclas: separador \"No jogo\"",
         "→  Как работает сундук и как сменить клавиши: вкладка «В игре»",
         "→  道具箱如何使用、更改按键：见“游戏中”标签页"),
     'ap_malle_touches2': (
@@ -4002,7 +4018,7 @@ T.update({
         "Open the item box anywhere:   {clavier} (keyboard)   ·   {manette} (controller)",
         "どこでもアイテムボックスを開く：   {clavier}（キーボード）   ·   {manette}（コントローラー）",
         "Abrir el baúl en cualquier sitio:   {clavier} (teclado)   ·   {manette} (mando)",
-        "Abrir o baú em qualquer lugar:   {clavier} (teclado)   ·   {manette} (controle)",
+        "Abrir o baú em qualquer lado:   {clavier} (teclado)   ·   {manette} (comando)",
         "Открыть сундук где угодно:   {clavier} (клавиатура)   ·   {manette} (геймпад)",
         "随处打开道具箱：   {clavier}（键盘）   ·   {manette}（手柄）"),
     'ap_malle_comment': (
@@ -4030,12 +4046,13 @@ T.update({
         "entras en una sala con un baúl de verdad, el baúl a distancia se desactiva el resto de la partida (un "
         "mensaje lo indica en el juego): usa entonces los baúles de verdad. Si el baúl y el inventario están "
         "llenos, el objeto recibido espera un hueco libre.",
-        "Os itens enviados pelos outros jogadores chegam ao baú. No início da partida nenhum baú está ao "
-        "alcance: assim que você recebe seu primeiro item do Archipelago, {clavier} (teclado) ou {manette} "
-        "(controle) abre o baú em qualquer lugar, exceto durante uma cena ou ao passar por uma porta. Assim que "
-        "você entra numa sala com um baú de verdade, o baú à distância é desativado pelo resto da partida (uma "
-        "mensagem avisa no jogo): use então os baús de verdade. Se o baú e o inventário estiverem cheios, o item "
-        "recebido espera uma vaga livre.",
+        "Os itens enviados pelos outros jogadores chegam ao baú. No início da partida nenhum baú "
+        "está ao alcance: assim que recebes o teu primeiro item do Archipelago, {clavier} "
+        "(teclado) ou {manette} (comando) abre o baú em qualquer lado, exceto durante uma cena ou "
+        "ao passar por uma porta. Assim que entras numa sala com um baú de verdade, o baú à "
+        "distância é desativado até ao fim da partida (uma mensagem avisa no jogo): usa então os "
+        "baús de verdade. Se o baú e o inventário estiverem cheios, o item recebido espera por um "
+        "espaço livre.",
         "Предметы от других игроков попадают в сундук. В начале игры ни один сундук недоступен: как только вы "
         "получите первый предмет Archipelago, {clavier} (клавиатура) или {manette} (геймпад) открывает сундук "
         "где угодно, кроме катсцен и прохода через дверь. Как только вы войдёте в комнату с настоящим сундуком, "
@@ -4048,7 +4065,7 @@ T.update({
     'ap_touches_titre': ("Changer les touches", "Change the keys", "キーの変更", "Cambiar las teclas",
                          "Mudar as teclas", "Сменить клавиши", "更改按键"),
     'ap_touche_clavier': ("Clavier", "Keyboard", "キーボード", "Teclado", "Teclado", "Клавиатура", "键盘"),
-    'ap_touche_manette': ("Manette", "Controller", "コントローラー", "Mando", "Controle", "Геймпад", "手柄"),
+    'ap_touche_manette': ("Manette", "Controller", "コントローラー", "Mando", "Comando", "Геймпад", "手柄"),
     'ap_touches_note': (
         "Clique sur la touche du clavier puis appuie sur la nouvelle ; choisis un ou deux boutons de manette. "
         "Pris en compte au prochain lancement du jeu (change-les jeu fermé).",
@@ -4058,8 +4075,8 @@ T.update({
         "次にゲームを起動したときに反映されます（ゲームを閉じて変更してください）。",
         "Haz clic en la tecla del teclado y pulsa la nueva; elige uno o dos botones del mando. Se aplica la "
         "próxima vez que se inicie el juego (cámbialas con el juego cerrado).",
-        "Clique na tecla do teclado e aperte a nova; escolha um ou dois botões do controle. Vale a partir da "
-        "próxima vez que o jogo abrir (mude com o jogo fechado).",
+        "Clica na tecla do teclado e prime a nova; escolhe um ou dois botões do comando. Vale a "
+        "partir da próxima vez que o jogo abrir (muda com o jogo fechado).",
         "Нажмите на кнопку клавиатуры, затем нажмите новую клавишу; выберите одну или две кнопки геймпада. "
         "Применится при следующем запуске игры (меняйте при закрытой игре).",
         "点击键盘按钮后按下新按键；手柄可选一个或两个按钮。下次启动游戏时生效（请在游戏关闭时修改）。"),
@@ -4067,24 +4084,24 @@ T.update({
         "Enregistré : pris en compte au prochain lancement du jeu.", "Saved: applied the next time the game starts.",
         "保存しました：次にゲームを起動したときに反映されます。",
         "Guardado: se aplica la próxima vez que se inicie el juego.",
-        "Salvo: vale a partir da próxima vez que o jogo abrir.",
+        "Guardado: vale a partir da próxima vez que o jogo abrir.",
         "Сохранено: применится при следующем запуске игры.", "已保存：下次启动游戏时生效。"),
     'ap_touche_attente': (
         "Appuie sur la nouvelle touche… (Échap : annuler)", "Press the new key… (Esc: cancel)",
         "新しいキーを押してください…（Esc：キャンセル）", "Pulsa la nueva tecla… (Esc: cancelar)",
-        "Aperte a nova tecla… (Esc: cancelar)", "Нажмите новую клавишу… (Esc — отмена)",
+        "Prime a nova tecla… (Esc: cancelar)", "Нажмите новую клавишу… (Esc — отмена)",
         "请按下新按键…（Esc：取消）"),
     'ap_touche_invalide': (
         "Touche non prise en charge : choisis une lettre, un chiffre, F1 à F12 ou une touche comme Espace ou Tab.",
         "Key not supported: pick a letter, a digit, F1 to F12 or a key such as Space or Tab.",
         "このキーは使えません。英字、数字、F1〜F12、またはスペースや Tab などのキーを選んでください。",
         "Tecla no admitida: elige una letra, un número, F1 a F12 o una tecla como Espacio o Tab.",
-        "Tecla não suportada: escolha uma letra, um número, F1 a F12 ou uma tecla como Espaço ou Tab.",
+        "Tecla não suportada: escolhe uma letra, um número, F1 a F12 ou uma tecla como Espaço ou Tab.",
         "Клавиша не поддерживается: выберите латинскую букву, цифру, F1–F12 или клавишу вроде Пробела или Tab.",
         "不支持此按键：请选择字母、数字、F1–F12，或空格、Tab 等按键。"),
     'ap_touches_identiques': (
         "Choisis deux boutons différents.", "Pick two different buttons.", "異なる 2 つのボタンを選んでください。",
-        "Elige dos botones distintos.", "Escolha dois botões diferentes.", "Выберите две разные кнопки.",
+        "Elige dos botones distintos.", "Escolhe dois botões diferentes.", "Выберите две разные кнопки.",
         "请选择两个不同的按钮。"),
 })
 ALLEMAND_ITALIEN.update({
@@ -4168,9 +4185,9 @@ T.update({
         "Objetos de Archipelago: los objetos de otros jugadores tienen la forma del logo de Archipelago. Al "
         "recogerlos, el juego muestra su nombre real y su dueño (p. ej. «Map Bombs (Nefer)»); nunca ocupan un "
         "hueco y van directos a su dueño.",
-        "Itens do Archipelago: os itens de outros jogadores têm a forma do logo do Archipelago. Ao pegá-los, o "
-        "jogo mostra o nome real e o dono (ex.: \u201cMap Bombs (Nefer)\u201d); eles nunca ocupam espaço e vão "
-        "direto para o dono.",
+        "Itens do Archipelago: os itens de outros jogadores têm a forma do logótipo do "
+        "Archipelago. Ao apanhá-los, o jogo mostra o nome real e o dono (ex.: “Map Bombs "
+        "(Nefer)”); nunca ocupam espaço e vão diretos para o dono.",
         "Предметы Archipelago: предметы других игроков выглядят как логотип Archipelago. При подборе игра "
         "показывает их настоящее название и владельца (например, «Map Bombs (Nefer)»); они не занимают ячейку и "
         "сразу уходят владельцу.",
@@ -4185,8 +4202,8 @@ T.update({
         "タクティカルアーセナルに入ります。",
         "Objetos de defensa: las dagas, granadas cegadoras y baterías de litio recibidas van directamente al "
         "arsenal táctico, como al recogerlas.",
-        "Itens de defesa: as adagas, granadas de luz e baterias de lítio recebidas vão direto para o arsenal "
-        "tático, como ao pegá-las.",
+        "Itens de defesa: os punhais, granadas de luz e baterias de lítio recebidos vão diretos "
+        "para o arsenal tático, como ao apanhá-los.",
         "Предметы самообороны: полученные кинжалы, светошумовые гранаты и литиевые батареи сразу попадают в "
         "тактический арсенал, как при подборе.",
         "防御物品：收到的匕首、闪光弹和锂电池会像拾取时一样直接进入战术军械库。"),
@@ -4215,21 +4232,21 @@ T.update({
                            "DeathLink on: your deaths are sent to the other players, and theirs kill you.",
                            "DeathLink 有効：自分の死はほかのプレイヤーに送られ、ほかのプレイヤーの死で自分も死ぬ。",
                            "DeathLink activado: tu muerte se envía a los demás jugadores, y la suya te mata.",
-                           "DeathLink ativado: sua morte é enviada aos outros jogadores, e a deles mata você.",
+                           "DeathLink ativado: a tua morte é enviada aos outros jogadores, e a deles mata-te.",
                            "DeathLink включён: твоя смерть отправляется другим игрокам, а их смерть убивает тебя.",
                            "DeathLink 已开启：你的死亡会发送给其他玩家，他们的死亡也会让你死亡。"),
     "ap_mort_envoyee": ("Tu es mort : DeathLink envoyé aux autres joueurs.",
                         "You died: DeathLink sent to the other players.",
                         "死亡：DeathLink をほかのプレイヤーに送信した。",
                         "Has muerto: DeathLink enviado a los demás jugadores.",
-                        "Você morreu: DeathLink enviado aos outros jogadores.",
+                        "Morreste: DeathLink enviado aos outros jogadores.",
                         "Ты умер: DeathLink отправлен другим игрокам.",
                         "你死了：已向其他玩家发送 DeathLink。"),
     "ap_mort_recue": ("DeathLink : {qui} est mort, ton personnage meurt aussi.",
                       "DeathLink: {qui} died, your character dies too.",
                       "DeathLink：{qui} が死んだため、自分のキャラクターも死ぬ。",
                       "DeathLink: {qui} ha muerto, tu personaje también muere.",
-                      "DeathLink: {qui} morreu, seu personagem também morre.",
+                      "DeathLink: {qui} morreu, a tua personagem também morre.",
                       "DeathLink: {qui} умер, твой персонаж тоже умирает.",
                       "DeathLink：{qui} 死了，你的角色也会死亡。"),
     "ap_jeu_mort_envoyee": ("DeathLink : ta mort emporte les autres joueurs !",
@@ -4249,21 +4266,21 @@ T.update({
         'The mansion won… and it took your friends with you.\nYou should have taken the green herb. Too late for everyone.\nCongratulations: you just killed everyone.\nYour death set off a domino effect.\nMessage to the team: sorry.',
         '洋館の勝ちだ……仲間も一緒に連れていかれた。\nグリーンハーブを使うべきだった。もう全員手遅れだ。\nおめでとう：全員を道連れにした。\nあなたの死がドミノ倒しを起こした。\nチームへのメッセージ：ごめん。',
         'La mansión ganó… y se llevó a tus amigos contigo.\nHabía que tomar la hierba verde. Demasiado tarde para todos.\nEnhorabuena: acabas de matar a todos.\nTu muerte provocó un efecto dominó.\nMensaje para el equipo: lo siento.',
-        'A mansão venceu… e levou seus amigos junto com você.\nEra para ter usado a erva verde. Tarde demais para todo mundo.\nParabéns: você acabou de matar todo mundo.\nSua morte causou um efeito dominó.\nRecado para a equipe: foi mal.',
+        "A mansão venceu… e levou os teus amigos contigo.\nEra para teres usado a erva verde. Tarde demais para toda a gente.\nParabéns: acabaste de matar toda a gente.\nA tua morte causou um efeito dominó.\nRecado para a equipa: foi mal.",
         'Особняк победил… и забрал твоих друзей вместе с тобой.\nНадо было взять зелёную траву. Теперь поздно для всех.\nПоздравляем: ты только что убил всех.\nТвоя смерть вызвала эффект домино.\nСообщение для команды: простите.',
         '洋馆赢了……还把你的朋友们一起带走了。\n早该用绿色草药的。对所有人来说都太迟了。\n恭喜：你刚刚害死了所有人。\n你的死引发了多米诺效应。\n致队友：对不起。'),
     'ap_jeu_morts_autre': ("{qui} est mort. Solidarité oblige.\n{qui} a fait une erreur. Tu en assumes les conséquences.\nOn ne part jamais seul : {qui} t'emmène avec lui.\n{qui} vient de mourir. Tu l'accompagnes, par politesse.\nLe lien est fait pour ça : {qui} tombe, tu tombes.\nMauvaise nouvelle de {qui} : il est mort. Pire nouvelle : toi aussi.\nUne minute de silence pour {qui}. Et pour toi.\n{qui} est parti en éclaireur… vers l'au-delà.\n{qui} est mort. Tu as gagné un aller simple pour l'écran de game over.",
         "{qui} died. Solidarity demands it.\n{qui} made a mistake. You bear the consequences.\nNobody leaves alone: {qui} takes you along.\n{qui} just died. You go along, out of politeness.\nThat's what the link is for: {qui} falls, you fall.\nBad news from {qui}: they died. Worse news: so did you.\nA minute of silence for {qui}. And for you.\n{qui} went ahead to scout… the afterlife.\n{qui} died. You won a one-way ticket to the game over screen.",
         '{qui} が死んだ。連帯責任だ。\n{qui} がミスをした。その結果を背負うのはあなた。\nひとりでは逝かない：{qui} があなたを連れていく。\n{qui} が死んだ。礼儀としてお供する。\nリンクとはそういうもの：{qui} が倒れれば、あなたも倒れる。\n{qui} から悪い知らせ：死んだ。もっと悪い知らせ：あなたも。\n{qui} に黙祷を。そしてあなたにも。\n{qui} が偵察に出た……あの世へ。\n{qui} が死んだ。ゲームオーバー画面への片道切符が当たった。',
         '{qui} ha muerto. La solidaridad obliga.\n{qui} cometió un error. Tú cargas con las consecuencias.\nNadie se va solo: {qui} te lleva consigo.\n{qui} acaba de morir. Lo acompañas, por cortesía.\nPara eso está el vínculo: {qui} cae, tú caes.\nMala noticia de {qui}: ha muerto. Peor noticia: tú también.\nUn minuto de silencio por {qui}. Y por ti.\n{qui} se adelantó a explorar… el más allá.\n{qui} ha muerto. Ganaste un billete de ida a la pantalla de game over.',
-        '{qui} morreu. Solidariedade obriga.\n{qui} errou. Você arca com as consequências.\nNinguém vai sozinho: {qui} te leva junto.\n{qui} acabou de morrer. Você vai junto, por educação.\nO elo serve pra isso: {qui} cai, você cai.\nMá notícia de {qui}: morreu. Notícia pior: você também.\nUm minuto de silêncio por {qui}. E por você.\n{qui} foi na frente explorar… o além.\n{qui} morreu. Você ganhou uma passagem só de ida para a tela de game over.',
+        "{qui} morreu. A solidariedade obriga.\n{qui} falhou. Tu sofres as consequências.\nNinguém vai sozinho: {qui} leva-te também.\n{qui} acabou de morrer. Vais atrás, por educação.\nA ligação serve para isto: {qui} cai, tu cais.\nMá notícia de {qui}: morreu. Notícia pior: tu também.\nUm minuto de silêncio por {qui}. E por ti.\n{qui} foi à frente explorar… o além.\n{qui} morreu. Ganhaste um bilhete só de ida para o ecrã de game over.",
         '{qui} погиб. Солидарность обязывает.\n{qui} ошибся. Последствия на тебе.\nВ одиночку не уходят: {qui} забирает тебя с собой.\n{qui} только что погиб. Ты составишь компанию, из вежливости.\nДля этого и нужна связь: {qui} падает — падаешь и ты.\nПлохая новость от {qui}: он погиб. Новость похуже: ты тоже.\nМинута молчания по {qui}. И по тебе.\n{qui} ушёл на разведку… в загробный мир.\n{qui} погиб. Ты выиграл билет в один конец на экран «Game Over».',
         '{qui} 死了。团结就是力量。\n{qui} 犯了错。后果由你承担。\n没人会独自离开：{qui} 带上了你。\n{qui} 刚刚死了。出于礼貌，你也陪着去了。\n链接就是这样：{qui} 倒下，你也倒下。\n来自 {qui} 的坏消息：他死了。更坏的消息：你也是。\n为 {qui} 默哀一分钟。也为你自己。\n{qui} 先行探路……去了另一个世界。\n{qui} 死了。你赢得了一张通往游戏结束画面的单程票。'),
     'ap_jeu_morts_autre_re': ("{qui} a ouvert la mauvaise porte. Tu en paies le prix.\n{qui} a oublié de sauvegarder. Toi aussi, visiblement.\n{qui} n'avait plus de ruban encreur. Toi non plus, apparemment.\n{qui} a caressé un Cerberus. Mauvaise idée, pour vous deux.\n{qui} a voulu esquiver un Hunter. Le Hunter n'était pas d'accord.\n{qui} est mort. Le manoir te réclame aussi.\n{qui} a goûté au V-JOLT. Tu en as bu aussi, on dirait.\n{qui} a confondu herbe rouge et herbe verte. Funérailles groupées.\n{qui} s'est penché sur un zombie « mort ». Il ne l'était pas.\n{qui} a réveillé la Plante 42. Elle a faim pour deux.\n{qui} pensait que le plafond s'arrêterait. Il ne s'est pas arrêté.\n{qui} est devenu de la nourriture pour Yawn. Il restait de la place.",
         '{qui} opened the wrong door. You pay the price.\n{qui} forgot to save. So did you, apparently.\n{qui} was out of ink ribbons. So are you, apparently.\n{qui} tried to pet a Cerberus. Bad idea, for both of you.\n{qui} tried to dodge a Hunter. The Hunter disagreed.\n{qui} died. The mansion wants you too.\n{qui} tasted the V-JOLT. Looks like you had some too.\n{qui} mixed up the red and green herbs. Group funeral.\n{qui} leaned over a "dead" zombie. It wasn\'t.\n{qui} woke up Plant 42. It\'s eating for two.\n{qui} thought the ceiling would stop. It didn\'t.\n{qui} became food for Yawn. There was room for more.',
         '{qui} が間違った扉を開けた。代償を払うのはあなた。\n{qui} はセーブを忘れた。あなたも忘れていたようだ。\n{qui} はインクリボンが切れていた。あなたもらしい。\n{qui} がケルベロスをなでた。二人にとって悪い考えだった。\n{qui} はハンターをかわそうとした。ハンターは同意しなかった。\n{qui} が死んだ。洋館はあなたも求めている。\n{qui} が V-JOLT を味見した。あなたも飲んだようだ。\n{qui} が赤と緑のハーブを取り違えた。合同葬儀だ。\n{qui} が「死んだ」ゾンビに近づいた。死んでいなかった。\n{qui} がプラント42を起こした。二人分の食欲だ。\n{qui} は天井が止まると思っていた。止まらなかった。\n{qui} はヨーンのエサになった。まだ腹に余裕があった。',
         '{qui} abrió la puerta equivocada. Tú pagas el precio.\n{qui} olvidó guardar. Tú también, por lo visto.\n{qui} se quedó sin cintas de tinta. Tú también, por lo visto.\n{qui} acarició a un Cerberus. Mala idea, para los dos.\n{qui} quiso esquivar a un Hunter. El Hunter no estuvo de acuerdo.\n{qui} ha muerto. La mansión también te reclama.\n{qui} probó el V-JOLT. Parece que tú también bebiste.\n{qui} confundió la hierba roja con la verde. Funeral en grupo.\n{qui} se asomó a un zombi «muerto». No lo estaba.\n{qui} despertó a la Planta 42. Tiene hambre para dos.\n{qui} pensó que el techo se detendría. No se detuvo.\n{qui} acabó como comida de Yawn. Quedaba sitio.',
-        '{qui} abriu a porta errada. Você paga o preço.\n{qui} esqueceu de salvar. Você também, pelo visto.\n{qui} ficou sem fitas de tinta. Você também, pelo visto.\n{qui} fez carinho num Cerberus. Má ideia, para os dois.\n{qui} tentou desviar de um Hunter. O Hunter discordou.\n{qui} morreu. A mansão quer você também.\n{qui} provou o V-JOLT. Parece que você bebeu também.\n{qui} confundiu a erva vermelha com a verde. Funeral coletivo.\n{qui} se debruçou sobre um zumbi "morto". Ele não estava.\n{qui} acordou a Planta 42. Ela tem fome por dois.\n{qui} achou que o teto ia parar. Não parou.\n{qui} virou comida do Yawn. Ainda tinha espaço.',
+        "{qui} abriu a porta errada. Tu pagas o preço.\n{qui} esqueceu-se de guardar o jogo. Tu também, pelos vistos.\n{qui} ficou sem fitas de tinta. Tu também, pelos vistos.\n{qui} fez festas a um Cerberus. Má ideia, para os dois.\n{qui} tentou desviar-se de um Hunter. O Hunter discordou.\n{qui} morreu. A mansão também te quer a ti.\n{qui} provou o V-JOLT. Parece que também bebeste.\n{qui} confundiu a erva vermelha com a verde. Funeral coletivo.\n{qui} debruçou-se sobre um zombie \"morto\". Não estava.\n{qui} acordou a Planta 42. Ela tem fome por dois.\n{qui} achou que o teto ia parar. Não parou.\n{qui} virou comida do Yawn. Ainda havia espaço.",
         '{qui} открыл не ту дверь. Расплачиваешься ты.\n{qui} забыл сохраниться. Ты, похоже, тоже.\nУ {qui} кончились красящие ленты. У тебя, похоже, тоже.\n{qui} погладил Цербера. Плохая идея — для вас обоих.\n{qui} хотел увернуться от Хантера. Хантер был против.\n{qui} погиб. Особняк требует и тебя.\n{qui} попробовал V-JOLT. Похоже, ты тоже глотнул.\n{qui} перепутал красную и зелёную траву. Похороны на всех.\n{qui} наклонился над «мёртвым» зомби. Он не был мёртв.\n{qui} разбудил Растение 42. Оно голодно за двоих.\n{qui} думал, что потолок остановится. Не остановился.\n{qui} стал кормом для Яуна. Место ещё оставалось.',
         '{qui} 打开了错误的门。代价由你来付。\n{qui} 忘了存档。看来你也是。\n{qui} 的色带用完了。看来你也是。\n{qui} 摸了地狱犬。对你们俩来说都是坏主意。\n{qui} 想躲开 Hunter。Hunter 不同意。\n{qui} 死了。洋馆也在召唤你。\n{qui} 尝了 V-JOLT。看来你也喝了。\n{qui} 把红草药和绿草药搞混了。集体葬礼。\n{qui} 凑近了一只"死掉"的僵尸。它没死。\n{qui} 唤醒了 42 号植物。它要吃两人份。\n{qui} 以为天花板会停下。它没停。\n{qui} 成了 Yawn 的食物。它的肚子还有空位。'),
 })
@@ -4286,13 +4303,13 @@ ALLEMAND_ITALIEN.update({
     "ap_jeu_mort_recue": ("DeathLink: {qui} ist gestorben… und du auch!", "DeathLink: {qui} è morto… e anche tu!"),
 })
 T.update({
-    "ap_limites": ("Version de test : Chris (Très facile et Facile) et Jill (Très facile). Normal et Expert arriveront après leur relevé. Les armes bonus ne font pas partie d'Archipelago.", 'Test version: Chris (Very Easy and Easy) and Jill (Very Easy). Normal and Hard will come after they are surveyed. The bonus weapons are not part of Archipelago.', 'テスト版：クリス（ベリーイージーとイージー）とジル（ベリーイージー）。ノーマルとハードは調査後に追加予定です。ボーナス武器は Archipelago に含まれません。', 'Versión de prueba: Chris (Muy fácil y Fácil) y Jill (Muy fácil). Normal y Difícil llegarán tras su relevamiento. Las armas extra no forman parte de Archipelago.', 'Versão de teste: Chris (Muito fácil e Fácil) e Jill (Muito fácil). Normal e Difícil virão após o levantamento. As armas bônus não fazem parte do Archipelago.', 'Тестовая версия: Крис (очень лёгкий и лёгкий) и Джилл (очень лёгкий). Нормальный и Сложный появятся после их обследования. Бонусное оружие не входит в Archipelago.', '测试版：克里斯（非常简单和简单）和吉尔（非常简单）。普通和困难将在完成调查后加入。奖励武器不在 Archipelago 中。'),
+    "ap_limites": ("Version de test : Chris (Très facile et Facile) et Jill (Très facile). Normal et Expert arriveront après leur relevé. Les armes bonus ne font pas partie d'Archipelago.", 'Test version: Chris (Very Easy and Easy) and Jill (Very Easy). Normal and Hard will come after they are surveyed. The bonus weapons are not part of Archipelago.', 'テスト版：クリス（ベリーイージーとイージー）とジル（ベリーイージー）。ノーマルとハードは調査後に追加予定です。ボーナス武器は Archipelago に含まれません。', 'Versión de prueba: Chris (Muy fácil y Fácil) y Jill (Muy fácil). Normal y Difícil llegarán tras su relevamiento. Las armas extra no forman parte de Archipelago.', "Versão de teste: Chris (Muito fácil e Fácil) e Jill (Muito fácil). Normal e Difícil virão após o levantamento. As armas bónus não fazem parte do Archipelago.", 'Тестовая версия: Крис (очень лёгкий и лёгкий) и Джилл (очень лёгкий). Нормальный и Сложный появятся после их обследования. Бонусное оружие не входит в Archipelago.', '测试版：克里斯（非常简单和简单）和吉尔（非常简单）。普通和困难将在完成调查后加入。奖励武器不在 Archipelago 中。'),
     "ap_point_deathlink": (
         "DeathLink (si la case est cochée) : quand tu meurs, les autres joueurs meurent ; quand l'un d'eux meurt, ton personnage meurt dès qu'il a la main (jamais pendant une porte ou une scène).",
         "DeathLink (if the box is ticked): when you die, the other players die; when one of them dies, your character dies as soon as you have control (never during a door or a scene).",
         "DeathLink（チェック時）：自分が死ぬとほかのプレイヤーも死ぬ。ほかのプレイヤーが死ぬと、操作できるようになった時点で自分のキャラクターも死ぬ（ドアやシーンの最中は除く）。",
         "DeathLink (si la casilla está marcada): cuando mueres, mueren los demás jugadores; cuando muere uno de ellos, tu personaje muere en cuanto tienes el control (nunca durante una puerta o una escena).",
-        "DeathLink (se a caixa estiver marcada): quando você morre, os outros jogadores morrem; quando um deles morre, seu personagem morre assim que você tiver o controle (nunca durante uma porta ou uma cena).",
+        "DeathLink (se a caixa estiver marcada): quando morres, os outros jogadores morrem; quando um deles morre, a tua personagem morre assim que tiveres o controlo (nunca durante uma porta ou uma cena).",
         "DeathLink (если отмечено): когда ты умираешь, умирают другие игроки; когда умирает один из них, твой персонаж умирает, как только ты получаешь управление (не во время двери или сцены).",
         "DeathLink（勾选时）：你死亡时，其他玩家也会死亡；其他玩家死亡时，你的角色会在你能操作时立即死亡（不会在开门或过场中）。"),
 })
@@ -4319,22 +4336,22 @@ ALLEMAND_ITALIEN.update({
 # fichiers des ennemis (17/12/2026)
 T.update({
     "ennemis_fichiers_titre": ("Fichiers des ennemis", "Enemy files", "敵のファイル", "Archivos de enemigos",
-                               "Arquivos dos inimigos", "Файлы врагов", "敌人文件"),
+                               "Ficheiros dos inimigos", "Файлы врагов", "敌人文件"),
     "ennemis_fichiers_note": (
         "Pour les ennemis aléatoires (alpha) : copie depuis ton jeu les fichiers dont chaque pièce a besoin pour charger n'importe quel ennemi, comme l'« Enemy Swap Patch » de Benn Powell. Rien n'est téléchargé ; « Retirer » supprime seulement ces fichiers.",
         "For random enemies (alpha): copies from your game the files each room needs to load any enemy, like Benn Powell's \"Enemy Swap Patch\". Nothing is downloaded; \"Remove\" deletes only these files.",
         "敵のランダム化（アルファ版）用：どの部屋でもすべての敵を読み込めるように、必要なファイルをゲームからコピーします（Benn Powell の「Enemy Swap Patch」と同じ）。ダウンロードはしません。「削除」はこれらのファイルだけを消します。",
         "Para los enemigos aleatorios (alfa): copia desde tu juego los archivos que cada sala necesita para cargar cualquier enemigo, como el «Enemy Swap Patch» de Benn Powell. No se descarga nada; «Quitar» solo borra estos archivos.",
-        "Para os inimigos aleatórios (alfa): copia do seu jogo os arquivos de que cada sala precisa para carregar qualquer inimigo, como o \"Enemy Swap Patch\" de Benn Powell. Nada é baixado; \"Remover\" apaga apenas esses arquivos.",
+        "Para os inimigos aleatórios (alfa): copia do teu jogo os ficheiros de que cada sala precisa para carregar qualquer inimigo, como o \"Enemy Swap Patch\" de Benn Powell. Nada é transferido da Internet; \"Remover\" apaga apenas esses ficheiros.",
         "Для случайных врагов (альфа): копирует из твоей игры файлы, нужные каждой комнате, чтобы загрузить любого врага, как «Enemy Swap Patch» Benn Powell. Ничего не скачивается; «Удалить» стирает только эти файлы.",
         "用于随机敌人（Alpha 版）：从你的游戏中复制每个房间加载任意敌人所需的文件，与 Benn Powell 的“Enemy Swap Patch”相同。不会下载任何内容；“移除”只删除这些文件。"),
     "ennemis_extraire": ("Extraire les fichiers", "Extract the files", "ファイルを展開", "Extraer los archivos",
-                         "Extrair os arquivos", "Извлечь файлы", "提取文件"),
+                         "Extrair os ficheiros", "Извлечь файлы", "提取文件"),
     "ennemis_retirer": ("Retirer les fichiers des ennemis", "Remove the enemy files", "敵のファイルを削除",
-                        "Quitar los archivos de enemigos", "Remover os arquivos dos inimigos", "Удалить файлы врагов",
+                        "Quitar los archivos de enemigos", "Remover os ficheiros dos inimigos", "Удалить файлы врагов",
                         "移除敌人文件"),
     "ennemis_etat_ok": ("Installés ({n} fichiers)", "Installed ({n} files)", "インストール済み（{n} ファイル）",
-                        "Instalados ({n} archivos)", "Instalados ({n} arquivos)", "Установлены ({n} файлов)",
+                        "Instalados ({n} archivos)", "Instalados ({n} ficheiros)", "Установлены ({n} файлов)",
                         "已安装（{n} 个文件）"),
     "ennemis_etat_absent": ("Non installés", "Not installed", "未インストール", "No instalados", "Não instalados",
                             "Не установлены", "未安装"),
@@ -4342,35 +4359,35 @@ T.update({
                              "Incompletos ({n}/{total})", "Incompletos ({n}/{total})", "Неполные ({n}/{total})",
                              "不完整（{n}/{total}）"),
     "ennemis_en_cours": ("Extraction… {n}/{total}", "Extracting… {n}/{total}", "展開中… {n}/{total}",
-                         "Extrayendo… {n}/{total}", "Extraindo… {n}/{total}", "Извлечение… {n}/{total}",
+                         "Extrayendo… {n}/{total}", "A extrair… {n}/{total}", "Извлечение… {n}/{total}",
                          "正在提取… {n}/{total}"),
     "ennemis_extraits": ("Fichiers des ennemis extraits ({n} créés).", "Enemy files extracted ({n} created).",
                          "敵のファイルを展開しました（{n} 個作成）。", "Archivos de enemigos extraídos ({n} creados).",
-                         "Arquivos dos inimigos extraídos ({n} criados).", "Файлы врагов извлечены (создано: {n}).",
+                         "Ficheiros dos inimigos extraídos ({n} criados).", "Файлы врагов извлечены (создано: {n}).",
                          "敌人文件已提取（创建 {n} 个）。"),
     "ennemis_erreurs": ("Extraction incomplète : {n} fichier(s) introuvable(s) dans le jeu.",
                         "Extraction incomplete: {n} file(s) not found in the game.",
                         "展開が不完全です：ゲーム内に見つからないファイルが {n} 個あります。",
                         "Extracción incompleta: {n} archivo(s) no encontrado(s) en el juego.",
-                        "Extração incompleta: {n} arquivo(s) não encontrado(s) no jogo.",
+                        "Extração incompleta: {n} ficheiro(s) não encontrado(s) no jogo.",
                         "Извлечение не завершено: в игре не найдено файлов: {n}.",
                         "提取不完整：游戏中找不到 {n} 个文件。"),
     "ennemis_retires": ("Fichiers des ennemis retirés ({n}).", "Enemy files removed ({n}).",
                         "敵のファイルを削除しました（{n}）。", "Archivos de enemigos quitados ({n}).",
-                        "Arquivos dos inimigos removidos ({n}).", "Файлы врагов удалены ({n}).", "敌人文件已移除（{n}）。"),
+                        "Ficheiros dos inimigos removidos ({n}).", "Файлы врагов удалены ({n}).", "敌人文件已移除（{n}）。"),
     "releve_seed_installee": (
         "Une seed est installée : retire-la d'abord (page Accueil, bouton « Supprimer la seed installée ») pour activer le mode relevé.",
         "A seed is installed: remove it first (Home page, \"Remove the installed seed\" button) to enable survey mode.",
         "シードがインストールされています。調査モードを有効にするには、先に削除してください（ホーム画面の「インストール済みのシードを削除」ボタン）。",
         "Hay una seed instalada: quítala primero (página Inicio, botón «Eliminar la seed instalada») para activar el modo registro.",
-        "Há uma seed instalada: remova-a primeiro (página Início, botão \"Remover a seed instalada\") para ativar o modo de registro.",
+        "Há uma seed instalada: remove-a primeiro (página Início, botão \"Remover a seed instalada\") para ativares o modo levantamento.",
         "Установлен сид: сначала удали его (страница «Главная», кнопка «Удалить установленный сид»), чтобы включить режим записи.",
         "已安装种子：请先移除它（主页的“删除已安装的种子”按钮），才能启用记录模式。"),
     "note_ennemis_fichiers": ("Demande les fichiers des ennemis (bouton ci-dessous) : sans eux, l'option reste grisée.",
                               "Requires the enemy files (button below): without them, the option stays greyed out.",
                               "敵のファイルが必要です（下のボタン）。ない場合、このオプションは選択できません。",
                               "Requiere los archivos de enemigos (botón de abajo): sin ellos, la opción queda desactivada.",
-                              "Requer os arquivos dos inimigos (botão abaixo): sem eles, a opção fica desativada.",
+                              "Requer os ficheiros dos inimigos (botão abaixo): sem eles, a opção fica desativada.",
                               "Нужны файлы врагов (кнопка ниже): без них опция недоступна.",
                               "需要敌人文件（下方按钮）：没有它们，此选项保持灰色。"),
     "ennemis_confirmer_retirer": (
@@ -4378,7 +4395,7 @@ T.update({
         "Delete the enemy files created by the randomizer? The game's original files are not touched.",
         "ランダマイザーが作成した敵のファイルを削除しますか？ゲームの元のファイルには触れません。",
         "¿Borrar los archivos de enemigos creados por el randomizer? Los archivos originales del juego no se tocan.",
-        "Apagar os arquivos dos inimigos criados pelo randomizer? Os arquivos originais do jogo não são alterados.",
+        "Apagar os ficheiros dos inimigos criados pelo randomizer? Os ficheiros originais do jogo não são alterados.",
         "Удалить файлы врагов, созданные рандомайзером? Оригинальные файлы игры не затрагиваются.",
         "删除随机器创建的敌人文件？游戏的原始文件不会被改动。"),
 })
@@ -4408,16 +4425,16 @@ ALLEMAND_ITALIEN.update({
 })
 # textes de réglage (18/12/2026)
 T.update({
-    "dev_titre": ("Mode développeur", "Developer mode", "開発者モード", "Modo desarrollador", "Modo desenvolvedor",
+    "dev_titre": ("Mode développeur", "Developer mode", "開発者モード", "Modo desarrollador", "Modo de programador",
                   "Режим разработчика", "开发者模式"),
     "dev_malle": ("Malle partout", "Item box everywhere", "どこでもアイテムボックス", "Baúl en todas partes",
-                  "Baú em todo lugar", "Сундук везде", "随处使用道具箱"),
+                  "Baú em todo o lado", "Сундук везде", "随处使用道具箱"),
     "dev_note_malle": (
         "En jeu, la touche B (ou L3 + R3 à la manette) ouvre la malle n'importe où et tout le temps, en solo comme en Archipelago. Relance le jeu après un changement.",
         "In game, the B key (or L3 + R3 on a controller) opens the item box anywhere, at any time, solo or in Archipelago. Restart the game after a change.",
         "ゲーム中、Bキー（コントローラーはL3 + R3）でいつでもどこでもアイテムボックスを開けます（ソロでもArchipelagoでも）。変更後はゲームを再起動してください。",
         "En el juego, la tecla B (o L3 + R3 con mando) abre el baúl en cualquier lugar y momento, en solitario o en Archipelago. Reinicia el juego tras un cambio.",
-        "No jogo, a tecla B (ou L3 + R3 no controle) abre o baú em qualquer lugar e a qualquer momento, solo ou no Archipelago. Reinicie o jogo após uma mudança.",
+        "No jogo, a tecla B (ou L3 + R3 no comando) abre o baú em qualquer lado e a qualquer momento, a solo ou no Archipelago. Reinicia o jogo após uma mudança.",
         "В игре клавиша B (или L3 + R3 на геймпаде) открывает сундук где угодно и когда угодно, в одиночной игре и в Archipelago. Перезапусти игру после изменения.",
         "游戏中按 B 键（手柄为 L3 + R3）可随时随地打开道具箱，单人和 Archipelago 均可。更改后请重启游戏。"),
     "dev_piece": ("Nom de la pièce", "Room name", "部屋の名前", "Nombre de la sala", "Nome da sala",
@@ -4427,16 +4444,16 @@ T.update({
         "In game, the room's name and number (as in BhdTool) stay on screen at the top right. Restart the game after a change.",
         "ゲーム中、部屋の名前と番号（BhdToolと同じ）を画面右上に常に表示します。変更後はゲームを再起動してください。",
         "En el juego, el nombre y el número de la sala (los de BhdTool) se muestran siempre arriba a la derecha. Reinicia el juego tras un cambio.",
-        "No jogo, o nome e o número da sala (os do BhdTool) ficam sempre visíveis no canto superior direito. Reinicie o jogo após uma mudança.",
+        "No jogo, o nome e o número da sala (os do BhdTool) ficam sempre visíveis no canto superior direito. Reinicia o jogo após uma mudança.",
         "В игре название и номер комнаты (как в BhdTool) всегда видны справа вверху. Перезапусти игру после изменения.",
         "游戏中，房间的名称和编号（与 BhdTool 相同）会一直显示在右上角。更改后请重启游戏。"),
     "dev_note": ("Pour les tests et le développement seulement. Même geste pour quitter ce mode.", "For testing and development only. Same gesture to leave this mode.", "テストと開発専用です。同じ操作でこのモードを終了します。", "Solo para pruebas y desarrollo. El mismo gesto sirve para salir de este modo.", "Apenas para testes e desenvolvimento. O mesmo gesto serve para sair deste modo.", "Только для тестов и разработки. Тот же жест выключает этот режим.", "仅用于测试和开发。用同样的操作退出此模式。"),
     "dev_active": ("Mode développeur activé (page Qualité de vie).", "Developer mode on (Quality of Life page).",
                    "開発者モードをオンにしました（快適性ページ）。", "Modo desarrollador activado (página Calidad de vida).",
-                   "Modo desenvolvedor ativado (página Qualidade de vida).", "Режим разработчика включён (страница «Удобство»).",
+                   "Modo de programador ativado (página Qualidade de vida).", "Режим разработчика включён (страница «Удобство»).",
                    "开发者模式已开启（便利设置页面）。"),
     "dev_desactive": ("Mode développeur désactivé.", "Developer mode off.", "開発者モードをオフにしました。",
-                      "Modo desarrollador desactivado.", "Modo desenvolvedor desativado.", "Режим разработчика выключен.",
+                      "Modo desarrollador desactivado.", "Modo de programador desativado.", "Режим разработчика выключен.",
                       "开发者模式已关闭。"),
 })
 ALLEMAND_ITALIEN.update({
@@ -4457,14 +4474,14 @@ ALLEMAND_ITALIEN.update({
 T.update({
     "carte_discord": ("Discord", "Discord", "Discord", "Discord", "Discord", "Discord", "Discord"),
     "discord_activer": ("Afficher ma partie sur Discord", "Show my game on Discord", "プレイ状況をDiscordに表示",
-                        "Mostrar mi partida en Discord", "Mostrar minha partida no Discord",
+                        "Mostrar mi partida en Discord", "Mostrar a minha partida no Discord",
                         "Показывать мою игру в Discord", "在 Discord 上显示我的游戏"),
     "discord_note": (
         "Ton profil affiche le personnage, la difficulté, la pièce et le temps de jeu. Discord doit être ouvert sur cet ordinateur.",
         "Your profile shows the character, difficulty, room and play time. Discord must be open on this computer.",
         "プロフィールにキャラクター、難易度、部屋、プレイ時間を表示します。このパソコンでDiscordを起動しておいてください。",
         "Tu perfil muestra el personaje, la dificultad, la sala y el tiempo de juego. Discord debe estar abierto en este ordenador.",
-        "Seu perfil mostra o personagem, a dificuldade, a sala e o tempo de jogo. O Discord precisa estar aberto neste computador.",
+        "O teu perfil mostra a personagem, a dificuldade, a sala e o tempo de jogo. O Discord tem de estar aberto neste computador.",
         "В профиле видны персонаж, сложность, комната и время игры. Discord должен быть открыт на этом компьютере.",
         "个人资料会显示角色、难度、房间和游戏时间。此电脑上需要打开 Discord。"),
     "discord_note_linux": (
@@ -4472,7 +4489,7 @@ T.update({
         "On Linux, also keep this app open while you play.",
         "Linuxでは、プレイ中もこのアプリを開いたままにしてください。",
         "En Linux, deja también esta app abierta mientras juegas.",
-        "No Linux, deixe também este app aberto enquanto joga.",
+        "No Linux, deixa também esta aplicação aberta enquanto jogas.",
         "В Linux не закрывай и это приложение во время игры.",
         "在 Linux 上，游戏时也请保持本应用打开。"),
     "discord_seed": ("Montrer aussi le numéro de la seed", "Also show the seed number", "シード番号も表示",
@@ -4483,13 +4500,13 @@ T.update({
         "With this number and the same settings, someone can rebuild your seed and see where the items are. Never shown in Archipelago.",
         "この番号と同じ設定があれば、他の人が同じシードを作り、アイテムの場所を見ることができます。Archipelagoでは表示しません。",
         "Con este número y los mismos ajustes, alguien puede rehacer tu seed y ver dónde están los objetos. Nunca se muestra en Archipelago.",
-        "Com este número e as mesmas opções, alguém pode refazer sua seed e ver onde estão os itens. Nunca aparece no Archipelago.",
+        "Com este número e as mesmas opções, alguém pode refazer a tua seed e ver onde estão os itens. Nunca aparece no Archipelago.",
         "Зная номер и те же настройки, можно воссоздать твой сид и увидеть, где лежат предметы. В Archipelago не показывается.",
         "有了这个编号和相同的设置，别人可以重建你的种子并看到物品位置。Archipelago 中从不显示。"),
     "discord_menu": ("Dans les menus", "In the menus", "メニュー画面", "En los menús", "Nos menus", "В меню", "在菜单中"),
     "discord_ennemis": ("Ennemis aléatoires", "Random enemies", "敵ランダム", "Enemigos aleatorios",
                         "Inimigos aleatórios", "Случайные враги", "随机敌人"),
-    "discord_bouton": ("Télécharger", "Download", "ダウンロード", "Descargar", "Baixar", "Скачать", "下载"),
+    "discord_bouton": ("Télécharger", "Download", "ダウンロード", "Descargar", "Transferir", "Скачать", "下载"),
 })
 ALLEMAND_ITALIEN.update({
     "carte_discord": ("Discord", "Discord"),
@@ -4515,7 +4532,7 @@ T.update({
         "ALPHA: first version, for testing. Start a new game and keep several saves.",
         "アルファ版：最初のテスト版です。ニューゲームで始め、セーブデータを複数残してください。",
         "ALFA: primera versión, para probar. Empieza una partida nueva y guarda en varias ranuras.",
-        "ALFA: primeira versão, para testes. Comece um novo jogo e mantenha vários saves.",
+        "ALFA: primeira versão, para testes. Começa um novo jogo e mantém vários jogos guardados.",
         "АЛЬФА: первая версия для проверки. Начните новую игру и храните несколько сохранений.",
         "ALPHA：首个测试版本。请开始新游戏并保留多个存档。"),
     "note_alpha": ("ALPHA : en cours de développement, pas stable, pas jouable pour l'instant.",
@@ -4547,7 +4564,7 @@ T.update({
                               "Survey mode is on: untick it (Help the project page) to generate a seed.",
                               "調査モードが有効です。シードを生成するには、オフにしてください（プロジェクトに協力ページ）。",
                               "Modo registro activo: desmárcalo (página Ayudar al proyecto) para generar una semilla.",
-                              "Modo de registro ativo: desmarque-o (página Ajudar o projeto) para gerar uma seed.",
+                              "Modo levantamento ativo: desmarca-o (página Ajudar o projeto) para gerares uma seed.",
                               "Режим записи включён: отключи его (страница «Помочь проекту»), чтобы создать сид.",
                               "记录模式已开启：取消勾选（协助项目页面）才能生成种子。"),
 })
@@ -4589,7 +4606,7 @@ T.update({
         "Enemies are not shuffled in this seed.",
         "このシードでは敵はシャッフルされていません。",
         "Los enemigos no están mezclados en esta seed.",
-        "Os inimigos não estão embaralhados nesta seed.",
+        "Os inimigos não estão baralhados nesta seed.",
         "В этом сиде враги не перемешаны.",
         "此种子未打乱敌人。",
     ),
@@ -4598,7 +4615,7 @@ T.update({
         "Doors are not shuffled in this seed.",
         "このシードではドアはシャッフルされていません。",
         "Las puertas no están mezcladas en esta seed.",
-        "As portas não estão embaralhadas nesta seed.",
+        "As portas não estão baralhadas nesta seed.",
         "В этом сиде двери не перемешаны.",
         "此种子未打乱门。",
     ),
@@ -4643,7 +4660,7 @@ T.update({
         "Pick the room you are in and the one you want to reach: the doors to take are listed in order. You can type part of the name or the number.",
         "今いる部屋と行きたい部屋を選ぶと、通るドアが順番に表示されます。名前の一部や番号を入力することもできます。",
         "Elige la sala donde estás y a la que quieres ir: verás las puertas que debes tomar, en orden. Puedes escribir parte del nombre o el número.",
-        "Escolha a sala onde você está e a sala aonde quer ir: você verá as portas a usar, em ordem. Pode digitar parte do nome ou o número.",
+        "Escolhe a sala onde estás e a sala para onde queres ir: vês as portas a usar, por ordem. Podes escrever parte do nome ou o número.",
         "Выбери комнату, где ты находишься, и куда хочешь попасть: двери будут показаны по порядку. Можно ввести часть названия или номер.",
         "选择你所在的房间和目的地：将按顺序列出要走的门。可输入部分名称或编号。",
     ),
@@ -4697,7 +4714,7 @@ T.update({
         "You are in",
         "現在地",
         "Estás en",
-        "Você está em",
+        "Estás em",
         "Ты в",
         "你在",
     ),
@@ -4706,7 +4723,7 @@ T.update({
         "Take the door that used to lead to",
         "元の行き先がここのドアを通る",
         "Toma la puerta que llevaba a",
-        "Use a porta que levava a",
+        "Usa a porta que levava a",
         "Дверь, которая вела в",
         "走原本通往此处的门",
     ),
@@ -4715,7 +4732,7 @@ T.update({
         "You arrive in",
         "到着する部屋",
         "Llegas a",
-        "Você chega em",
+        "Chegas a",
         "Ты попадёшь в",
         "到达",
     ),
@@ -4724,7 +4741,7 @@ T.update({
         "You need",
         "必要なもの",
         "Necesitas",
-        "Você precisa de",
+        "Precisas de",
         "Нужно",
         "需要",
     ),
@@ -4742,7 +4759,7 @@ T.update({
         "You are already there.",
         "すでにその部屋にいます。",
         "Ya estás ahí.",
-        "Você já está lá.",
+        "Já lá estás.",
         "Ты уже здесь.",
         "你已经在那里了。",
     ),
@@ -4914,7 +4931,7 @@ T.update({
         "In the residence, one door of the Gallery (408) is locked by a keypad; in the original game it leads to the Medical Room (409). Ticked: the door is already open, you need no knowledge. Unticked: you must enter a 3-digit code. It changes from one playthrough to the next, so a code from a guide or an old game may be wrong. To find it, go to the pool table room, the Rec Room (404), and turn on the three lamps: each lamp's color tells you which pool ball to read, and the number of lines on its eye gives the digit's position in the code. You can always reach that room before you need the door. Untick it if you know this puzzle or want to solve it.",
         "寄宿舎の Gallery (408) には電子ロックのドアがあり、元のゲームでは Medical Room (409) に通じています。オン：ドアは最初から開いていて、何も知らなくて大丈夫です。オフ：3桁のコードを入力する必要があります。コードはプレイごとに変わるため、攻略サイトや以前のプレイのコードは違うことがあります。調べるには、ビリヤード台のある Rec Room (404) で3つのランプをつけます。ランプの色が見るべきボールを、目に描かれた線の数がその数字の位置を示します。ドアが必要になる前に、必ずこの部屋へ行けます。この謎を知っている人や自分で解きたい人はオフにしてください。",
         "En la residencia, una puerta de la Gallery (408) está cerrada con un teclado; en el juego original lleva a la Medical Room (409). Marcada: la puerta ya está abierta, no necesitas saber nada. Sin marcar: tendrás que introducir un código de 3 cifras. Cambia de una partida a otra, así que el de una guía o una partida anterior puede no servir. Para encontrarlo, ve a la sala de billar, la Rec Room (404), y enciende las tres lámparas: el color de cada una indica qué bola leer, y el número de líneas de su ojo da la posición de la cifra en el código. Siempre podrás llegar a esa sala antes de necesitar la puerta. Desmárcala si conoces este enigma o quieres resolverlo.",
-        "Na residência, uma porta da Gallery (408) é trancada por um teclado; no jogo original ela leva à Medical Room (409). Marcada: a porta já está aberta, você não precisa saber nada. Desmarcada: você terá de digitar um código de 3 dígitos. Ele muda de uma partida para outra, então o de um guia ou de uma partida antiga pode estar errado. Para encontrá-lo, vá à sala de bilhar, a Rec Room (404), e acenda as três lâmpadas: a cor de cada uma indica qual bola ler, e o número de traços no olho dá a posição do dígito no código. Você sempre poderá chegar a essa sala antes de precisar da porta. Desmarque se conhece este enigma ou quer resolvê-lo.",
+        "Na residência, uma porta da Gallery (408) é trancada por um teclado; no jogo original leva à Medical Room (409). Marcada: a porta já está aberta, não precisas de saber nada. Desmarcada: terás de escrever um código de 3 algarismos. Muda de uma partida para outra, por isso o de um guia ou de uma partida antiga pode estar errado. Para o encontrares, vai à sala de bilhar, a Rec Room (404), e acende os três candeeiros: a cor de cada um indica que bola ler, e o número de traços no olho dá a posição do algarismo no código. Poderás sempre chegar a essa sala antes de precisares da porta. Desmarca se conheces este enigma ou queres resolvê-lo.",
         "В общежитии одна дверь в Gallery (408) закрыта кодовым замком; в оригинале она ведёт в Medical Room (409). Включено: дверь уже открыта, знать ничего не нужно. Выключено: придётся ввести код из 3 цифр. Он меняется от прохождения к прохождению, поэтому код из руководства или старой игры может не подойти. Чтобы его узнать, зайди в бильярдную, Rec Room (404), и включи три лампы: цвет лампы указывает, какой шар смотреть, а число линий на её глазе — место цифры в коде. До этой комнаты всегда можно добраться раньше, чем понадобится дверь. Выключи, если знаешь эту загадку или хочешь решить её.",
         "宿舍的 Gallery (408) 有一扇密码门，原版中通往 Medical Room (409)。勾选：门已打开，无需任何知识。不勾选：需要输入 3 位密码。密码每次游玩都会变化，因此攻略或旧存档中的密码可能不对。要找到密码，请前往有台球桌的 Rec Room (404)，打开三盏灯：灯的颜色表示要看哪颗球，灯上眼睛的线条数表示该数字在密码中的位置。在需要这扇门之前，你一定能到达那个房间。如果你了解这个谜题或想自己解开，请取消勾选。",
     ),
@@ -4962,7 +4979,7 @@ T.update({
         "Save Rebecca without a countdown",
         "制限時間なしでレベッカを救出",
         "Salvar a Rebecca sin cuenta atrás",
-        "Salvar Rebecca sem contagem regressiva",
+        "Salvar Rebecca sem contagem decrescente",
         "Спасение Ребекки без ограничения времени",
         "营救瑞贝卡无倒计时",
     ),
@@ -4971,7 +4988,7 @@ T.update({
         "With Chris, entering the Courtyard Study (119) starts a cutscene, then a countdown of a few minutes: if you do not reach Rebecca in time, in the Small Library (206), she dies and the best ending is lost. With shuffled doors, that room can be very far away. Ticked: take all the time you want to reach her. Once in the room, you still have to save her from the Hunter: if you leave without helping her, she dies. Unticked: the countdown is the same as in the original game; to succeed, you must already know the way to that room, or be lucky. Either way, the game can always be finished.",
         "クリスで Courtyard Study (119) に入るとムービーが流れ、その後数分の制限時間が始まります。時間内に Small Library (206) のレベッカのもとへ着けないと、彼女は死亡し、最良のエンディングは見られなくなります。ドアがシャッフルされていると、この部屋がとても遠いことがあります。オン：好きなだけ時間をかけて向かえます。部屋に入ったら、ハンターから彼女を救う必要があり、助けずに立ち去ると死亡します。オフ：制限時間は元のゲームと同じです。成功するには、その部屋への道をすでに知っているか、運が必要です。どちらの場合も、ゲームは必ずクリアできます。",
         "Con Chris, al entrar en la Courtyard Study (119) empieza una escena y luego una cuenta atrás de unos minutos: si no llegas a tiempo junto a Rebecca, en la Small Library (206), ella muere y se pierde el mejor final. Con las puertas mezcladas, esa sala puede estar muy lejos. Marcada: tómate todo el tiempo que quieras para llegar. Una vez en la sala, todavía tienes que salvarla del Hunter: si te vas sin ayudarla, muere. Sin marcar: la cuenta atrás es la misma que en el juego original; para lograrlo, tienes que conocer ya el camino hasta esa sala o tener suerte. En ambos casos, la partida siempre se puede terminar.",
-        "Com Chris, entrar na Courtyard Study (119) inicia uma cena e depois uma contagem regressiva de alguns minutos: se você não chegar a tempo até Rebecca, na Small Library (206), ela morre e o melhor final é perdido. Com as portas embaralhadas, essa sala pode estar muito longe. Marcada: leve o tempo que quiser para chegar até ela. Dentro da sala, você ainda precisa salvá-la do Hunter: se sair sem ajudá-la, ela morre. Desmarcada: a contagem é a mesma do jogo original; para conseguir, você já precisa conhecer o caminho até essa sala ou ter sorte. Nos dois casos, a partida sempre pode ser terminada.",
+        "Com Chris, entrar na Courtyard Study (119) inicia uma cena e depois uma contagem decrescente de alguns minutos: se não chegares a tempo a Rebecca, na Small Library (206), ela morre e o melhor final perde-se. Com as portas baralhadas, essa sala pode estar muito longe. Marcada: demora o tempo que quiseres a chegar até ela. Dentro da sala, ainda tens de a salvar do Hunter: se saíres sem a ajudar, ela morre. Desmarcada: a contagem é a mesma do jogo original; para conseguires, já tens de conhecer o caminho até essa sala ou ter sorte. Nos dois casos, a partida pode sempre ser terminada.",
         "Когда Крис входит в Courtyard Study (119), начинается сцена, а затем отсчёт в несколько минут: если не успеть к Ребекке в Small Library (206), она погибнет, и лучшая концовка будет потеряна. Когда двери перемешаны, эта комната может быть очень далеко. Включено: добирайся до неё сколько угодно. В самой комнате её всё равно нужно спасти от Охотника: если уйти, не помогая, она погибнет. Выключено: отсчёт такой же, как в оригинале; чтобы успеть, нужно уже знать дорогу до этой комнаты или надеяться на удачу. В обоих случаях игру всегда можно пройти.",
         "使用克里斯时，进入 Courtyard Study (119) 会触发过场动画，随后开始几分钟的倒计时：如果没有及时赶到 Small Library (206) 的瑞贝卡身边，她就会死亡，并失去最佳结局。门被打乱后，那个房间可能非常远。勾选：你可以不限时间地赶过去。进入房间后，仍然需要从猎杀者手中救下她：如果不帮忙就离开，她会死亡。不勾选：倒计时与原版相同；要成功，你需要已经知道去那个房间的路，或者靠运气。无论哪种情况，游戏都一定可以通关。",
     ),
@@ -4980,7 +4997,7 @@ T.update({
         "Saving Rebecca: no countdown.",
         "レベッカの救出：制限時間なし。",
         "Rescate de Rebecca: sin cuenta atrás.",
-        "Resgate de Rebecca: sem contagem regressiva.",
+        "Resgate de Rebecca: sem contagem decrescente.",
         "Спасение Ребекки: без ограничения времени.",
         "营救瑞贝卡：无倒计时。",
     ),
@@ -5002,14 +5019,14 @@ ALLEMAND_ITALIEN.update({
 # zombie Forest (One Dangerous Zombie), option Pour les fous (18/12/2026)
 T.update({
     "forest_dangereux": ("Zombie très dangereux (Forest)", "One Dangerous Zombie (Forest)", "とても危険なゾンビ（フォレスト）",
-                         "Zombi muy peligroso (Forest)", "Zumbi muito perigoso (Forest)", "Очень опасный зомби (Форест)",
+                         "Zombi muy peligroso (Forest)", "Zombie muito perigoso (Forest)", "Очень опасный зомби (Форест)",
                          "极度危险的僵尸（福里斯特）"),
     "note_forest_dangereux": (
         "Forest, couvert de grenades, peut apparaître à 6 endroits du manoir (bonus « One Dangerous Zombie »). Si tu lui tires dessus, il explose : game over immédiat. Sans cette option, il est retiré, même si le bonus est débloqué dans ton jeu.",
         "Forest, covered in grenades, can appear in 6 places of the mansion (\"One Dangerous Zombie\" bonus). If you shoot him, he explodes: instant game over. Without this option he is removed, even if the bonus is unlocked in your game.",
         "手榴弾を身につけたフォレストが洋館の6か所に現れることがあります（ボーナス「One Dangerous Zombie」）。撃つと爆発し、即ゲームオーバーになります。このオプションがない場合、ボーナスが解放済みでも出現しません。",
         "Forest, cubierto de granadas, puede aparecer en 6 lugares de la mansión (bonus «One Dangerous Zombie»). Si le disparas, explota: game over inmediato. Sin esta opción se retira, aunque el bonus esté desbloqueado en tu juego.",
-        "Forest, coberto de granadas, pode aparecer em 6 lugares da mansão (bônus \"One Dangerous Zombie\"). Se você atirar nele, ele explode: game over imediato. Sem esta opção ele é removido, mesmo com o bônus desbloqueado no seu jogo.",
+        "Forest, coberto de granadas, pode aparecer em 6 lugares da mansão (bónus \"One Dangerous Zombie\"). Se disparares contra ele, explode: game over imediato. Sem esta opção é removido, mesmo com o bónus desbloqueado no teu jogo.",
         "Форест, обвешанный гранатами, может появиться в 6 местах особняка (бонус «One Dangerous Zombie»). Если выстрелить в него, он взорвётся: мгновенный конец игры. Без этой опции его нет, даже если бонус открыт в твоей игре.",
         "挂满手榴弹的福里斯特可能出现在洋馆的 6 个地点（奖励「One Dangerous Zombie」）。向他开枪就会爆炸：立即游戏结束。不勾选此选项时，即使游戏中已解锁该奖励，他也不会出现。"),
 })
@@ -5026,7 +5043,7 @@ T.update({
         "These options remove some of the randomizer's safeguards: you can get locked in, lose an important item, die instantly or end up with a game that cannot be finished. Read each description carefully before turning one on, and keep several saves.",
         "これらのオプションは、ランダマイザーの安全対策の一部を外します。閉じ込められる、重要なアイテムを失う、即死する、クリア不可能になるといったことが起こり得ます。有効にする前に各説明をよく読み、セーブデータは複数残しておいてください。",
         "Estas opciones quitan protecciones del randomizer: puedes quedarte encerrado, perder un objeto importante, morir al instante o acabar con una partida imposible de terminar. Lee bien cada descripción antes de activarla y guarda varias partidas.",
-        "Estas opções retiram proteções do randomizer: você pode ficar preso, perder um item importante, morrer na hora ou acabar com um jogo impossível de terminar. Leia bem cada descrição antes de ativar e mantenha vários saves.",
+        "Estas opções retiram proteções do randomizer: podes ficar preso, perder um item importante, morrer de imediato ou acabar com um jogo impossível de terminar. Lê bem cada descrição antes de ativares e mantém vários jogos guardados.",
         "Эти опции снимают часть защит рандомайзера: можно оказаться взаперти, потерять важный предмет, мгновенно погибнуть или получить игру, которую невозможно пройти. Внимательно читай каждое описание перед включением и храни несколько сохранений.",
         "这些选项会取消随机器的部分保护：你可能被困住、丢失重要物品、瞬间死亡，甚至导致游戏无法通关。启用前请仔细阅读每条说明，并保留多个存档。"),
 })

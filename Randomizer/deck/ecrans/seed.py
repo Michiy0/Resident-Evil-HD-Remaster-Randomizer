@@ -1,7 +1,8 @@
 """Ma seed : résumé, puis trois ou quatre vues (gauche / droite pour changer) :
   Indices  où est tel objet important ? cette pièce cache-t-elle quelque chose ? (A révèle une ligne à la fois)
   Objets, Ennemis, et Pièces et portes si la seed les mélange : tous les changements, lieu par lieu (masqués tant qu'on ne
-  les a pas demandés), couleur par famille."""
+  les a pas demandés), couleur par famille.
+  Pièces et portes : recherche de chemin d'une pièce à une autre, comme dans l'appli ordinateur."""
 import json
 
 from appli import systeme, theme
@@ -10,6 +11,7 @@ from .. import style
 from ..elements import Action, Element, Section, Selecteur, Texte
 from ..moteur import Page
 from ..style import C
+from .pieces import ChoixPiece, zone
 
 
 class LigneRevelable(Element):
@@ -65,6 +67,39 @@ class LigneSpoiler(Element):
         style.texte(surface, self.avant, (rect.x + 28, rect.y + 38), 25, C.doux)
 
 
+class LigneEtape(Element):
+    """Une porte du chemin : où l'on est, la porte à prendre, où l'on arrive, et ce qu'il faut s'il faut quelque chose."""
+    navigable = True
+
+    def __init__(self, n, lignes):
+        super().__init__()
+        self.n, self.lignes = n, lignes                       # [(libellé, valeur, couleur, gras)]
+
+    def _calculer(self, largeur):
+        """(début des valeurs, [(libellé, lignes de la valeur, taille, couleur, gras)]) : une valeur trop longue est
+        écrite un peu plus petit, puis coupée."""
+        debut = max(style.largeur_texte(l[0], 21) for l in self.lignes) + 20
+        place, lignes = largeur - 118 - debut, []
+        for l, v, c, g in self.lignes:
+            taille = next((n for n in range(24, 18, -1) if style.largeur_texte(v, n, g) <= place), 22)
+            lignes.append((l, [v] if style.largeur_texte(v, taille, g) <= place else style.couper(v, taille, place, g),
+                           taille, c, g))
+        return debut, lignes
+
+    def hauteur(self, largeur):
+        return 24 + 34 * sum(len(l[1]) for l in self._calculer(largeur)[1])
+
+    def dessiner(self, surface, rect, choisi):
+        style.texte(surface, str(self.n), (rect.x + 45, rect.centery), 32, C.accent, True, "center")
+        debut, lignes = self._calculer(rect.width)
+        x, y = rect.x + 90, rect.y + 12
+        for libelle, valeurs, taille, couleur, gras in lignes:
+            style.texte(surface, libelle, (x, y + 17), 21, C.discret, False, "midleft")
+            for v in valeurs:
+                style.texte(surface, v, (x + debut, y + 17), taille, couleur, gras, "midleft")
+                y += 34
+
+
 class Seed(Page):
     titre = "nav_seed"
     icone = "seed"
@@ -76,6 +111,8 @@ class Seed(Page):
         self.vue = "indices"
         self.devoilees = set()
         self.cle = None
+        self.de = self.vers = self.graine_chemin = None      # recherche de chemin
+        self.court = "simple"
         self.elements = [Texte(lambda: self.appli.t("recherche_jeu"), 24)]
 
     def montrer(self):
@@ -117,7 +154,8 @@ class Seed(Page):
     def _remplir(self, gen, force=False):
         a, t = self.appli, self.appli.t
         titre, seed = self._seed()
-        cle = (id(seed), seed and seed.get("graine"), self.vue, self.vue in self.devoilees, a.langue)
+        cle = (id(seed), seed and seed.get("graine"), self.vue, self.vue in self.devoilees, a.langue,
+               self.de, self.vers, self.court)
         if cle == self.cle and not force:
             return
         nav_avant = self.choix
@@ -155,7 +193,9 @@ class Seed(Page):
         elif self.vue == "ennemis" and not seed.get("ennemis"):
             el.append(Texte(t("seed_sans_ennemis"), 22, C.discret))
         else:
-            if self.vue not in self.devoilees:
+            if self.vue == "portes" and self._chemin(gen, seed, el):
+                pass                                         # un chemin est affiché : il remplace la liste des portes
+            elif self.vue not in self.devoilees:
                 el.append(Texte(t("spoiler_masque_vue", titre=titre), 22, C.discret))
                 el.append(Action(t("afficher_spoiler"), self._montrer_spoiler, genre="primaire"))
             else:
@@ -167,6 +207,55 @@ class Seed(Page):
                     el.append(LigneSpoiler(f"{p} · {n}" if n else p, avant, apres, couleur))
         self.elements = el
         self.choix = min(nav_avant, max(0, len(self.navigables()) - 1))
+
+    # ------------------------------------------------------------------ recherche de chemin
+    def _chemin(self, gen, seed, el):
+        """Ajoute la recherche de chemin à la page ; True si un chemin est affiché."""
+        a, t = self.appli, self.appli.t
+        pieces = gen.pieces_chemin(seed)
+        noms = dict(pieces)
+        if self.graine_chemin != (seed["graine"], id(seed)):  # autre seed : sa pièce de départ, si elle est au hasard
+            self.graine_chemin = seed["graine"], id(seed)
+            self.de, self.vers = seed["portes"].get("depart"), None
+            self.de = self.de if self.de in noms else None
+            self.cle = self.cle[:-3] + (self.de, self.vers, self.court)
+
+        def choisie(attribut, piece):
+            setattr(self, attribut, piece)
+            if self.de and self.vers and self.de != self.vers:
+                self.choix = 4                               # le chemin est prêt : on se place sur sa première porte
+            self._remplir(gen)
+
+        def ligne(cle, attribut):
+            def choisir():
+                autre = noms.get(self.vers if attribut == "de" else self.de)
+                a.ouvrir(ChoixPiece(a, t(cle), pieces, getattr(self, attribut), autre and zone(autre),
+                                    lambda p: choisie(attribut, p)))
+            return Action(t(cle), choisir, t("deck_note_chemin"), valeur=noms.get(getattr(self, attribut)) or "—",
+                          aide=t("deck_choisir"))
+        el += [Section(t("carte_chemin")), ligne("chemin_de", "de"), ligne("chemin_vers", "vers"),
+               Selecteur(t("deck_chemin"), [("simple", t("chemin_simple")), ("court", t("chemin_court"))],
+                         lambda: self.court, lambda v: setattr(self, "court", v), t("deck_note_chemin"))]
+        if not (self.de and self.vers):
+            el.append(Section(t("chemin_toutes")))
+            return False
+        etapes = gen.chemin(seed, self.de, self.vers, self.court == "court", a.langue)
+        el.append(Texte(t("chemin_deja") if self.de == self.vers else t("chemin_aucun") if etapes is None else
+                        t("chemin_resume", n=len(etapes), m=sum(bool(x[3]) for x in etapes)), 23, C.texte, True))
+        if not etapes:
+            el.append(Section(t("chemin_toutes")))
+            return False
+        for i, (de, porte, arrivee, besoin) in enumerate(etapes):
+            el.append(LigneEtape(i + 1, [(t("col_chemin_de"), de, C.doux, False),
+                                         (t("col_chemin_porte"), porte, C.texte, True),
+                                         (t("col_chemin_arrivee"), arrivee, C.texte, False)] + (
+                [(t("col_chemin_besoin"), besoin, style.rgb(theme.FAMILLES["cle"]), True)] if besoin else [])))
+        el.append(Action(t("chemin_toutes"), self._effacer_chemin))
+        return True
+
+    def _effacer_chemin(self):
+        self.vers = None
+        self.choix = 2                                        # sur « Je vais à »
 
     def _changer_vue(self, vue):
         self.vue = vue

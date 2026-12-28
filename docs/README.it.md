@@ -41,7 +41,7 @@ tempi o strategie.
   impostazione predefinita, la lingua del sistema).
 - **Progetto della community**: ogni giocatore può aiutare a rilevare i nemici del gioco con la modalità
   rilevamento integrata, o segnalare un problema.
-- **Tracker e suoni** (per ora nella [versione di prova](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases)): un tracker in gioco con mappa, griglia degli oggetti e
+- **Tracker e suoni**: un tracker in gioco con mappa, griglia degli oggetti e
   menu di impostazioni; musiche e suoni del gioco mescolati o sostituiti con i tuoi.
 - **Archipelago (beta)**: gioca a Resident Evil HD Remaster in un multimondo [Archipelago](https://archipelago.gg),
   con altri giocatori e altri giochi (vedi [Archipelago](#archipelago-beta)).
@@ -82,15 +82,15 @@ tempi o strategie.
 | Opzioni **Chiavi casuali** e **Oggetti degli enigmi casuali**, **con logica**: la partita resta sempre completabile (una chiave non finisce mai dietro la porta che apre). Ogni oggetto si può spuntare o togliere; i 3 dischi MO uno per uno. Villa, cortile, residenza e laboratorio, enigmi compresi | Il campione d'ape e l'esca senza amo (l'enigma dell'acquario si blocca se vengono spostati) |
 | **Oggetti visibili a terra**: il nuovo oggetto appare nella stanza e nell'anteprima, anche gli oggetti lasciati cadere o rivelati durante la partita (collare del cane, stemmi della tomba), quelli ottenuti esaminando qualcosa (emblema del camino, amo) e quelli presi durante una breve scena; opzione **Baule iniziale casuale** (anche in *Ancora una volta*); opzione **Chiave dell'armadio fin dall'inizio** | — |
 | Opzione **Armi casuali**, scegliendo quali armi mescolare (pistola, fucile, fucile d'assalto, magnum; lanciagranate con Jill) e **Arma garantita all'inizio** (nell'inventario all'avvio, con le munizioni; con Jill sostituisce la pistola iniziale); opzione **Coltello iniziale casuale** (puoi iniziare senza armi!); veri modelli a terra per il coltello (con Jill il suo), la Samurai Edge e il lanciarazzi illimitati | — |
-| **Nemici casuali** (alfa, app per PC su Windows e Linux): in una ventina di stanze i nemici comuni vengono sostituiti. Scelta delle famiglie, un cursore di frequenza per ogni nemico, numero di Tyrant e di Lisa Trevor; i boss e i nemici delle scene restano al loro posto. I file dei nemici vengono estratti dal tuo gioco con un clic | App Steam Deck, Archipelago |
-| **Porte casuali** (alfa, app per PC su Windows e Linux, per ora versione di prova): ogni porta conduce a un'altra stanza, in tutto il gioco, e una porta riporta sempre da dove si viene. Tre livelli (Facile, Normale, Difficile) e opzioni: **serrature casuali**, **stanza iniziale casuale**, **porta della stanza dei costumi**, **tastierino della sala medica già sbloccato** e, con Chris, **salvare Rebecca senza conto alla rovescia**. La logica mantiene la partita completabile; verificato con il calcolo, non ancora finito in gioco | App Steam Deck, Archipelago |
+| **Nemici casuali** (alfa, Windows, Linux e Steam Deck): in una ventina di stanze i nemici comuni vengono sostituiti. Scelta delle famiglie, un cursore di frequenza per ogni nemico, numero di Tyrant e di Lisa Trevor; i boss e i nemici delle scene restano al loro posto. I file dei nemici vengono estratti dal tuo gioco con un clic | Archipelago |
+| **Porte casuali** (alfa, Windows, Linux e Steam Deck): ogni porta conduce a un'altra stanza, in tutto il gioco, e una porta riporta sempre da dove si viene. Tre livelli (Facile, Normale, Difficile) e opzioni: **serrature casuali**, **stanza iniziale casuale**, **porta della stanza dei costumi**, **tastierino della sala medica già sbloccato** e, con Chris, **salvare Rebecca senza conto alla rovescia**. La logica mantiene la partita completabile; verificato con il calcolo, non ancora finito in gioco | Archipelago |
 | **Rimuovi oggetti**: si possono rimuovere cure, munizioni, nastri o oggetti di difesa; altri oggetti comuni prendono il loro posto. **Pistole di autodifesa ovunque** (Caos): le famiglie scelte diventano pistole con un solo colpo. Entrambe funzionano anche in Archipelago | — |
 | **Borraccia**: borraccia casuale (sempre trovabile) e borraccia già piena (2 cariche) | — |
 | Scheda **Caos**, in due parti. **Divertimento**: **armi bonus** (Samurai Edge e lanciarazzi con munizioni illimitate, ognuna al posto di un oggetto a caso). **Pericoloso**: **capsula di carburante già piena** (esplode se corri, vieni colpito o spari!), oggetti importanti nella serra, **razzi di segnalazione ovunque**, **emblema dorato mescolato**, **lanciafiamme mescolato** (Chris: tienilo con te prima di raccogliere l'oggetto del corridoio del masso, la porta si chiude dietro di te), **pistola di autodifesa possibile all'inizio** (con l'arma garantita, la pistola di autodifesa, con un solo colpo, conta come arma iniziale: può uscire come qualsiasi arma, ma mai al posto del coltello; se non esce, può trovarsi ovunque, baule iniziale compreso), **solo il finale garantito** e **senza logica** (caos puro, la partita è quasi sempre bloccata); **zombi molto pericoloso (Forest)** (lo zombi bonus coperto di granate: sparargli = game over immediato; altrimenti rimosso, anche se hai sbloccato il bonus) | — |
 | Scheda **Indizi**: dove si trova ogni oggetto importante (zona, poi stanza esatta) e se ogni stanza nasconde qualcosa, ogni indizio nascosto fino al clic, con barra di ricerca. **Spoiler** con un codice colore per tipo di oggetto (chiavi, oggetti degli enigmi, armi, cure, munizioni, nastri, oggetti di difesa), munizioni delle armi scritte per esteso e inventario iniziale | — |
 | Scheda **Qualità della vita**: **salto delle porte** (niente animazione di apertura), **finestra senza bordi**, **90 / 120 FPS** (senza bordi o in finestra), **cursore del mouse nascosto** e le impostazioni dello schermo del gioco (risoluzione, frequenza dello schermo, sincronizzazione verticale); pulsanti **Avvia il gioco** e **Aggiungi a Steam** (collegamento non Steam con le sue immagini e, su Steam Deck, i suoi comandi: trackpad destro = mouse, trackpad sinistro = scorrimento); **salta i loghi e il video iniziale** (subito alla schermata del titolo), **salta l'introduzione a inizio partita** (Chris e Jill: niente video di arrivo, niente scene nell'atrio, niente scena di Barry; inizi nella sala da pranzo, pronto a giocare) | — |
-| **Suoni e musica** (per ora versione di prova): musiche, ambienti ed effetti del gioco mescolati, o sostituiti con i tuoi file; pacchetti di suoni da condividere | — |
-| **Interfaccia in gioco** (per ora versione di prova): tracker sulla mappa del gioco, griglia degli oggetti importanti, pianta della stanza, messaggi e menu di impostazioni | — |
+| **Suoni e musica**: musiche, ambienti ed effetti del gioco mescolati, o sostituiti con i tuoi file; pacchetti di suoni da condividere | — |
+| **Interfaccia in gioco**: tracker sulla mappa del gioco, griglia degli oggetti importanti, pianta della stanza, messaggi e menu di impostazioni | — |
 | Windows e **Steam Deck** (testato in gioco con Proton, anche su scheda SD); Linux | — |
 | **[Archipelago](#archipelago-beta)** (beta): Chris (Molto facile, Facile, Normale, Esperto in *Ancora una volta*) e Jill (Molto facile, Facile, Normale, Esperto in *Ancora una volta*); il mondo si installa dall'app, il `.yaml` riprende le opzioni della modalità singola, il client si avvia con il gioco; gli oggetti degli altri giocatori mostrano il logo Archipelago e il loro vero nome, gli oggetti ricevuti vanno in un baule a distanza; **DeathLink** | Oggetti dati da una scena (come il lanciagranate di Barry) |
 
@@ -103,8 +103,8 @@ Il randomizer è già giocabile, ma c'è ancora molto in programma, più o meno 
 
 1. **[Archipelago](#archipelago-beta)** (beta): gli oggetti dati da una scena.
 2. **Il lanciafiamme** (solo Chris): provare in gioco l'opzione della scheda *Caos*.
-3. **Nemici casuali** (alfa): completare il rilevamento dei nemici, poi portarli nell'app Steam Deck e in Archipelago.
-4. **Porte casuali** (alfa): finire partite intere con esse, poi portarle nell'app Steam Deck e in Archipelago.
+3. **Nemici casuali** (alfa): completare il rilevamento dei nemici, poi portarli in Archipelago.
+4. **Porte casuali** (alfa): finire partite intere con esse, poi portarle in Archipelago.
 
 ## Archipelago (beta)
 
@@ -156,6 +156,18 @@ randomizer.
 - L'opzione **Senza logica** non fa parte di Archipelago.
 
 ## Installazione
+
+### Quale file scaricare?
+
+Tutto è nella pagina **[Releases](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/releases)**. Scegli un solo file:
+
+| | App completa | App semplificata |
+|---|---|---|
+| **Windows** | `ResidentEvilHDRemasterRandomizer-v…-windows.zip` | `ResidentEvilHDRemasterRandomizer-v…-windows-simple.zip` |
+| **Linux** | `ResidentEvilHDRemasterRandomizer-v…-linux.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-linux-simple.tar.gz` |
+| **Steam Deck** | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-steamdeck-simple.tar.gz` |
+
+Il randomizer è esattamente lo stesso in entrambe. L'app completa ha in più temi stagionali, musica di sottofondo e animazioni; quella semplificata no. Ognuna si aggiorna con i propri file. `re_hd_remaster.apworld` serve solo per installare a mano il mondo Archipelago.
 
 ### Windows
 
@@ -241,7 +253,7 @@ Steam Deck (archivio `…-steamdeck.tar.gz`).
 ### Interfaccia di gioco e tracker
 
 Attiva di base e vivamente consigliata, soprattutto con Archipelago (scheda **Qualità della vita** per disattivarla: non appare più nulla, nemmeno i
-messaggi di Archipelago). **F1**, o **LB + RB + Start** sul controller, apre un menu di impostazioni sopra il gioco. Il gioco non va in pausa.
+messaggi di Archipelago). **F1**, o **LB + RB + Start** sul controller, apre un menu di impostazioni sopra il gioco. Il gioco non va in pausa. I tasti **F1** e **T** si possono cambiare: in questo menu o nella pagina «Qualità della vita».
 
 - **Tracker**, sulla mappa del gioco, nelle stanze già visitate (tranne documenti e mappe): nascosto, solo punti (di base), punti con importanza, o icona
   dell'oggetto con un elenco dei nomi (con Archipelago, anche gli oggetti degli altri giocatori). Il tasto **T** lo nasconde o lo mostra.

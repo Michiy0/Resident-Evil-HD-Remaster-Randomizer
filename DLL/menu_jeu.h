@@ -1,12 +1,13 @@
 /* menu_jeu.h : menu de réglages de l'interface en jeu (27/12/2026, idée de Jojo). Inclus par messages_jeu.c.
  *
- * F1 (au choix) ou LB + RB + Start ouvre un panneau par-dessus le jeu : flèches ou croix pour choisir et changer, effet visible
+ * F1 (ou la touche choisie) ou LB + RB + Start ouvre un panneau par-dessus le jeu : flèches ou croix pour choisir et changer, effet visible
  * tout de suite. Le jeu n'est pas en pause ; tant que le panneau est ouvert, il ne reçoit ni clavier ni manette (randomizer.c),
  * et de nouveau seulement quand les touches sont relâchées. Textes : randomizer_interface_textes.txt, écrit par l'appli dans
  * sa langue (« clé<TAB>texte » ; objets : « oN<TAB>importance<TAB>nom ») ; sans ce fichier, le français ci-dessous. */
 
 volatile LONG g_reglages[NB_REGLAGES];
 int g_interface;
+int g_touche_menu = VK_F1, g_touche_tracker = 'T';      /* choisies dans ce menu ou dans l'appli (Jojo, 28/12/2026) */
 
 typedef struct { const char *cle; int page, defaut, nb; const char *choix[6]; } Reglage;
 #define OUI_NON 2, { "non", "oui" }
@@ -41,11 +42,12 @@ static const Reglage g_table[NB_REGLAGES] = {
     { "nombre",    2, 1, 3, { "=3", "=5", "=8" } },
     { "fond",      2, 2, 4, { "aucun", "leger", "normal", "fonce" } },
     { "nom_piece", 3, 0, OUI_NON },
-    { "ouvrir",    3, 0, 5, { "=F1", "=F2", "=F3", "=F4", "=F6" } },
+    { "ouvrir",    3, 0, 1, { "" } },                     /* touche libre : g_touche_menu */
     { "manette",   3, 0, 3, { "=LB + RB + Start", "=Back + Start", "aucune_m" } },
 };
 #define NB_PAGES 4
-static const BYTE g_touches_ouvrir[5] = { VK_F1, VK_F2, VK_F3, VK_F4, VK_F6 };
+static const BYTE g_anciennes_touches[5] =      /* réglage « ouvrir » jusqu'à la v0.9.14.6 */
+    { VK_F1, VK_F2, VK_F3, VK_F4, VK_F6 };
 static const WORD g_boutons_ouvrir[3] = { 0x0310, 0x0030, 0 };
 static const DWORD g_durees[5] = { 3000, 5000, 7000, 10000, 15000 };
 static const float g_tailles[6] = { 0.5f, 0.65f, 0.8f, 1.0f, 1.25f, 1.5f };
@@ -75,7 +77,7 @@ static const TexteMenu g_francais[] = {
     { "r_taille_points", "Taille des points" }, { "d_taille_points", "Points ou icônes, sur la carte." },
     { "r_liste", "Liste des noms" }, { "d_liste", "À côté de la carte, avec « Icônes + noms » seulement : les objets restants de la pièce où tu es, ou de tout l'étage affiché." },
     { "r_cote", "Côté de la liste" }, { "d_cote", "Si la liste cache quelque chose, mets-la de l'autre côté." },
-    { "r_touche_t", "Touche T : cacher ou montrer" }, { "d_touche_t", "Carte ouverte : les points. Pendant la partie : la grille et le plan de la pièce." },
+    { "r_touche_t", "Touche : cacher ou montrer" }, { "d_touche_t", "Carte ouverte : les points. Pendant la partie : la grille et le plan de la pièce. Entrée : choisir la touche ; gauche ou droite : la couper." },
     { "sec_carte", "Sur la carte du jeu" }, { "sec_jeu", "Pendant la partie" },
     { "r_grille", "Objets récupérés ou non" }, { "d_grille", "Une grille d'icônes : en couleur, déjà récupéré ; sombre, pas encore. Elle ne dit pas où ils sont." },
     { "r_grille_quoi", "Contenu de la grille" }, { "d_grille_quoi", "En bas : exemplaires récupérés sur le total. En haut, « ×3 » : portes que la clé peut encore ouvrir." },
@@ -109,7 +111,9 @@ static const TexteMenu g_francais[] = {
     { "r_nombre", "Messages à la fois" }, { "d_nombre", "Les suivants attendent leur tour." },
     { "r_fond", "Fond" }, { "d_fond", "Cadre sombre derrière les messages et le nom de la pièce." },
     { "r_nom_piece", "Nom de la pièce" }, { "d_nom_piece", "Affiché en haut à droite, en anglais (noms du BhdTool)." },
-    { "r_ouvrir", "Touche de ce menu" }, { "d_ouvrir", "La touche du clavier qui ouvre et ferme ce menu." },
+    { "r_ouvrir", "Touche de ce menu" }, { "d_ouvrir", "La touche du clavier qui ouvre et ferme ce menu. Entrée : en choisir une autre, de préférence une que le jeu n'utilise pas." },
+    { "saisie", "Appuie sur la nouvelle touche…   (Échap ou B : annuler)" },
+    { "saisie_refus", "Cette touche sert déjà, ou elle est réservée au menu. Choisis-en une autre.   (Échap ou B : annuler)" },
     { "r_manette", "Boutons de ce menu" }, { "d_manette", "Sur la manette, à tenir ensemble ; le dernier appuyé doit être Start." },
     { "r_reset", "Remettre les réglages d'origine" }, { "d_reset", "Entrée ou A : tous les réglages de ce menu reviennent comme au début." },
     { "reset_fait", "Réglages d'origine remis." },
@@ -174,6 +178,29 @@ static void ecrire_reglage(const char *cle, int valeur)
     WritePrivateProfileStringA("Interface", cle, v, g_ini_interface);
 }
 
+/* Touches que le joueur peut choisir : lettres, chiffres, pavé numérique, F1 à F24, Inser, Suppr, Début, Fin et ponctuation.
+ * Jamais celles qui servent dans le menu, ni Maj, Ctrl, Alt ou la souris. */
+static int touche_permise(int v)
+{
+    return (v >= '0' && v <= '9') || (v >= 'A' && v <= 'Z') || (v >= VK_NUMPAD0 && v <= VK_F24) || v == VK_INSERT || v == VK_DELETE ||
+           v == VK_HOME || v == VK_END || (v >= 0xBA && v <= 0xC0) || (v >= 0xDB && v <= 0xDF) || v == 0xE2;
+}
+
+static void nom_touche(int v, WCHAR *nom, int n)
+{
+    UINT c;
+    nom[0] = 0;
+    if ((v >= '0' && v <= '9') || (v >= 'A' && v <= 'Z')) _snwprintf(nom, n - 1, L"%c", v);
+    else if (v >= VK_F1 && v <= VK_F24) _snwprintf(nom, n - 1, L"F%d", v - VK_F1 + 1);
+    else if (v >= VK_NUMPAD0 && v <= VK_NUMPAD9) _snwprintf(nom, n - 1, L"Num %d", v - VK_NUMPAD0);
+    else if (v >= VK_MULTIPLY && v <= VK_DIVIDE) _snwprintf(nom, n - 1, L"Num %c", L"*+,-./"[v - VK_MULTIPLY]);
+    else if (v == VK_INSERT || v == VK_DELETE || v == VK_HOME || v == VK_END)       /* nom écrit sur le clavier, donné par Windows */
+        GetKeyNameTextW((LONG)(MapVirtualKeyW(v, 0) << 16 | 1 << 24), nom, n);
+    else if ((c = MapVirtualKeyW(v, 2) & 0xFFFF) > 32) _snwprintf(nom, n - 1, L"%lc", c);
+    nom[n - 1] = 0;
+    if (!nom[0]) _snwprintf(nom, n - 1, L"0x%02X", v);
+}
+
 void interface_demarrer(const char *dossier, int nom_piece)
 {
     char chemin[MAX_PATH], ligne[1024];
@@ -184,6 +211,13 @@ void interface_demarrer(const char *dossier, int nom_piece)
         int v = GetPrivateProfileIntA("Interface", "taille", -1, g_ini_interface);
         if (v >= 0 && v < 4) ecrire_reglage("taille", v + 2);
         ecrire_reglage("taille_v2", 1);
+    }
+    {
+        int v = GetPrivateProfileIntA("Interface", "ouvrir", 0, g_ini_interface);
+        g_touche_menu = GetPrivateProfileIntA("Interface", "touche_menu", g_anciennes_touches[v < 0 || v > 4 ? 0 : v], g_ini_interface);
+        if (!touche_permise(g_touche_menu)) g_touche_menu = VK_F1;
+        v = GetPrivateProfileIntA("Interface", "touche_tracker", g_touche_tracker, g_ini_interface);
+        if (touche_permise(v) && v != g_touche_menu) g_touche_tracker = v;
     }
     for (i = 0; i < NB_REGLAGES; i++) {
         int v = GetPrivateProfileIntA("Interface", g_table[i].cle, i == R_PIECE ? nom_piece : g_table[i].defaut, g_ini_interface);
@@ -223,11 +257,14 @@ void interface_demarrer(const char *dossier, int nom_piece)
 
 void interface_annonce(void)
 {
-    char texte[400], nom[96], ouvrir[64];
+    char texte[400], nom[96], ouvrir[128], touche[64];
+    WCHAR large[32];
     int m = g_reglages[R_MANETTE];
     if (!g_interface || g_menu_vu) return;
     WideCharToMultiByte(CP_UTF8, 0, interface_texte("ou"), -1, nom, sizeof nom, NULL, NULL);
-    _snprintf(ouvrir, sizeof ouvrir, m == 2 ? "%s" : "%s %s %s", g_table[R_OUVRIR].choix[g_reglages[R_OUVRIR]] + 1, nom,
+    nom_touche(g_touche_menu, large, 32);
+    WideCharToMultiByte(CP_UTF8, 0, large, -1, touche, sizeof touche, NULL, NULL);
+    _snprintf(ouvrir, sizeof ouvrir, m == 2 ? "%s" : "%s %s %s", touche, nom,
               g_table[R_MANETTE].choix[m] + 1);
     ouvrir[sizeof ouvrir - 1] = 0;
     {
@@ -334,7 +371,7 @@ static LONG touches_clavier(void)
     int i;
     GetWindowThreadProcessId(GetForegroundWindow(), &pid);
     if (pid != GetCurrentProcessId()) return 0;
-    if (GetAsyncKeyState(g_touches_ouvrir[g_reglages[R_OUVRIR]]) & 0x8000) r |= M_OUVRIR;
+    if (GetAsyncKeyState(g_touche_menu) & 0x8000) r |= M_OUVRIR;
     if (!g_menu_ouvert && !g_clavier_attend) return r;
     for (i = 0; i < (int)(sizeof t / sizeof *t); i++) if (GetAsyncKeyState(t[i].vk) & 0x8000) r |= t[i].bit;
     if ((GetAsyncKeyState(VK_TAB) & 0x8000) && !(GetAsyncKeyState(VK_MENU) & 0x8000))
@@ -458,6 +495,47 @@ static void placement_tour(LONG tenues, DWORD maintenant)
     mettre_a(k, x - prise_x, y - prise_y);
 }
 
+/* Choix d'une touche : 1 = on attend que tout soit relâché, 2 = la prochaine touche appuyée est la bonne. */
+static int g_saisie, g_saisie_refus, *g_saisie_pour;
+
+static void saisie_commencer(int *touche)
+{
+    g_saisie_pour = touche;
+    g_saisie = 1;
+    g_saisie_refus = 0;
+}
+
+/* 1 : choix fini (fait ou annulé) */
+static int saisie_tour(void)
+{
+    static BYTE avant[256];
+    DWORD pid = 0;
+    LONG manette = 0;
+    int v, neuve = 0, tenue = 0;
+    for (v = 0; v < 4; v++) manette |= g_manette_lue[v];
+    GetWindowThreadProcessId(GetForegroundWindow(), &pid);
+    if (pid != GetCurrentProcessId()) { memset(avant, 1, sizeof avant); return 0; }
+    for (v = 8; v < 255; v++) {                 /* 1 à 6 : souris */
+        BYTE bas = (GetAsyncKeyState(v) & 0x8000) != 0;
+        tenue |= bas;
+        /* Maj, Ctrl, Alt, Windows et verrouillages : ignorés sans rien dire */
+        if (bas && !avant[v] && !(v >= VK_SHIFT && v <= VK_MENU) && v != VK_CAPITAL && v != VK_LWIN && v != VK_RWIN &&
+            !(v >= VK_NUMLOCK && v <= VK_RMENU) && (!neuve || touche_permise(v))) neuve = v;
+        avant[v] = bas;
+    }
+    if (g_saisie == 1) { if (!tenue && !manette) g_saisie = 2; return 0; }
+    if (neuve == VK_ESCAPE || (manette & M_RETOUR)) return 1;
+    if (!neuve) return 0;
+    if (!touche_permise(neuve) || neuve == g_touche_malle || neuve == (g_saisie_pour == &g_touche_menu ? g_touche_tracker : g_touche_menu)) {
+        g_saisie_refus = 1;
+        return 0;
+    }
+    *g_saisie_pour = neuve;
+    ecrire_reglage(g_saisie_pour == &g_touche_menu ? "touche_menu" : "touche_tracker", neuve);
+    if (g_saisie_pour == &g_touche_tracker) { g_reglages[R_TOUCHE] = 1; ecrire_reglage(g_table[R_TOUCHE].cle, 1); }
+    return 1;
+}
+
 static void menu_agir(LONG t, DWORD maintenant)
 {
     int r[NB_REGLAGES + 1], n = lignes_page(g_menu_page, r), i, sens = t & M_GAUCHE ? -1 : t & (M_DROITE | M_OK) ? 1 : 0;
@@ -487,10 +565,16 @@ static void menu_agir(LONG t, DWORD maintenant)
         if ((t & M_OK) && (g_reglages[R_GRILLE] || g_reglages[R_PLAN])) placement_commencer();
         return;
     }
+    if (i == R_OUVRIR || (i == R_TOUCHE && (t & M_OK))) {
+        if (t & M_OK) saisie_commencer(i == R_OUVRIR ? &g_touche_menu : &g_touche_tracker);
+        return;
+    }
     if (i == L_RESET) {
         if (!(t & M_OK)) return;
         memcpy(g_pos, g_pos_defaut, sizeof g_pos);
         ecrire_position();
+        ecrire_reglage("touche_menu", g_touche_menu = VK_F1);
+        ecrire_reglage("touche_tracker", g_touche_tracker = 'T');
         for (i = 0; i < NB_REGLAGES; i++) {
             g_reglages[i] = g_table[i].defaut;
             ecrire_reglage(g_table[i].cle, g_reglages[i]);
@@ -511,6 +595,14 @@ static void menu_tour(DWORD maintenant)
     LONG clavier, tout, neuf;
     int i;
     if (!g_interface) return;
+    if (g_saisie) {
+        if (!saisie_tour()) return;
+        g_saisie = 0;
+        g_menu_refait = 1;
+        avant = -1;                             /* la touche choisie est encore tenue : elle ne doit pas fermer le menu */
+        g_manette_attend[0] = g_manette_attend[1] = g_manette_attend[2] = g_manette_attend[3] = 1;
+        return;
+    }
     clavier = tout = touches_clavier();
     for (i = 0; i < 4; i++) tout |= g_manette_lue[i];
     neuf = tout & ~avant;
@@ -655,8 +747,10 @@ static void menu_dessiner(IDirect3DDevice9 *dev, const D3DSURFACE_DESC *d, DWORD
             const char *choix = g_table[k].choix[g_reglages[k]];
             WCHAR v[80], direct[40];
             const WCHAR *t = interface_texte(choix);
+            if (k == R_OUVRIR || (k == R_TOUCHE && g_reglages[k])) { nom_touche(k == R_OUVRIR ? g_touche_menu : g_touche_tracker, direct, 40); t = direct; }
+            if (g_saisie && ici) t = L"…";
             if (choix[0] == '=') { MultiByteToWideChar(CP_UTF8, 0, choix + 1, -1, direct, 40); t = direct; }
-            _snwprintf(v, 79, ici ? L"\x25C4  %ls  \x25BA" : L"%ls", t);
+            _snwprintf(v, 79, ici && k != R_OUVRIR && !g_saisie ? L"\x25C4  %ls  \x25BA" : L"%ls", t);
             v[79] = 0;
             ecrire(g_police_menu, x + l * 0.45f, yl + place_ligne(i) * u, l * 0.55f - m, pas - 2 * u, DT_RIGHT | DT_VCENTER | DT_SINGLELINE,
                    ligne_grise(k) ? c : ici ? 0xFFFFD228 : 0xFFB8D8FF, v);
@@ -672,7 +766,8 @@ static void menu_dessiner(IDirect3DDevice9 *dev, const D3DSURFACE_DESC *d, DWORD
         int k = g_menu_ligne ? r[g_menu_ligne - 1] : 0;
         const WCHAR *t = g_menu_ligne ? texte_2("d_", k == L_PLACER ? "deplacer" : k < 0 ? "reset" : g_table[k].cle) : L"";
         if (k == L_RESET && g_reset_vu && maintenant - g_reset_vu < 4000) t = interface_texte("reset_fait");
-        ecrire_lignes(g_police_petite, x + m, y + h - 128 * u, l - 2 * m, 18 * u, 0xFFD0D0D6, t);
+        if (g_saisie) t = interface_texte(g_saisie_refus ? "saisie_refus" : "saisie");
+        ecrire_lignes(g_police_petite, x + m, y + h - 128 * u, l - 2 * m, 18 * u, g_saisie ? 0xFFFFD228 : 0xFFD0D0D6, t);
     }
     ecrire_lignes(g_police_petite, x + m, y + h - 70 * u, l - 2 * m, 18 * u, 0xFFE0A050, interface_texte("pas_de_pause"));
     ecrire(g_police_petite, x + m, y + h - 30 * u, l - 2 * m, 22 * u, DT_LEFT | DT_VCENTER | DT_SINGLELINE, 0xFF9A9AA4,

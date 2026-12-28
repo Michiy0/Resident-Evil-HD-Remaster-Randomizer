@@ -38,7 +38,7 @@ class Option:
     defaut: bool = False
     yaml: str = None               # nom dans le .yaml Archipelago
     colle: bool = False            # pas de trait au-dessus : suite de l'option précédente (même objet)
-    portes: bool = False           # portes aléatoires : grisée sans les données des portes, et sur Steam Deck
+    portes: bool = False           # portes aléatoires : grisée sans les données des portes
     fichiers_ennemis: bool = False # grisée tant que les fichiers des ennemis ne sont pas installés (Jojo, 17/12/2026)
 
 
@@ -129,6 +129,12 @@ PRESETS = {
 PRESETS = {nom: options | DANS_TOUS for nom, options in PRESETS.items()}
 
 
+# TEMPORAIRE (Jojo, 28/12/2026) : sections à accepter dans une fenêtre avant d'y entrer, une fois par lancement (appli
+# ordinateur et Steam Deck). Une fois assez essayées, les retirer d'ici : () coupe l'alerte partout.
+# « Continuer » attend ALERTE_SECONDES ; case « Ne plus afficher » gardée dans les préférences, pour chaque section à part.
+ALERTE_ALPHA = ("carte_ennemis", "carte_portes")
+ALERTE_SECONDES = 5
+
 _SCENARIOS_AP = None
 
 
@@ -159,8 +165,8 @@ def scenarios_archipelago():
 class Modele:
     """Toutes les variables Tk des choix (gardées quand on change de langue : seules les pages sont refaites)."""
 
-    def __init__(self, racine, gen, deck=False):
-        self.gen, self.deck = gen, deck
+    def __init__(self, racine, gen):
+        self.gen = gen
         v = lambda valeur=False: tk.BooleanVar(racine, valeur)          # noqa: E731
         self.vars = {nom: v(o.defaut) for nom, o in TOUTES.items()}
         self.personnage = tk.StringVar(racine, "Chris")
@@ -219,7 +225,7 @@ class Modele:
 
     def a_venir(self, o):
         """Option affichée « à venir »."""
-        return o.a_venir or (o.portes and (self.deck or not self.gen.melange_portes.PORTES))
+        return o.a_venir or (o.portes and not self.gen.melange_portes.PORTES)
 
     def disponible(self, nom):
         """Option utilisable maintenant (personnage, options requises, pas « à venir »)."""
