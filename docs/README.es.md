@@ -164,9 +164,11 @@ Todo está en la página **[Releases](https://github.com/Michiy0/Resident-Evil-H
 |---|---|---|
 | **Windows** | `ResidentEvilHDRemasterRandomizer-v…-windows.zip` | `ResidentEvilHDRemasterRandomizer-v…-windows-simple.zip` |
 | **Linux** | `ResidentEvilHDRemasterRandomizer-v…-linux.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-linux-simple.tar.gz` |
-| **Steam Deck** | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-steamdeck-simple.tar.gz` |
+| **Steam Deck** (alfa) | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` | una sola versión |
 
-El randomizer es exactamente el mismo en las dos. La aplicación completa añade temas de temporada, música de fondo y animaciones; la simplificada no los tiene. Cada una se actualiza con sus propios archivos. `re_hd_remaster.apworld` solo sirve para instalar a mano el mundo de Archipelago.
+⚠️ La aplicación de Steam Deck está en **ALFA**: sus novedades aún no se han probado en una Steam Deck real.
+
+El randomizer es exactamente el mismo en las dos. La aplicación completa añade temas de temporada, música de fondo y animaciones; la simplificada no los tiene. Cada una se actualiza con sus propios archivos. La aplicación de Steam Deck solo tiene una versión: sin temas, música ni animaciones. `re_hd_remaster.apworld` solo sirve para instalar a mano el mundo de Archipelago.
 
 ### Windows
 

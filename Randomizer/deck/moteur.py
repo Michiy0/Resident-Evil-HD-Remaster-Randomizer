@@ -525,8 +525,8 @@ class Appli:
         drapeaux = pygame.SCALED | (pygame.FULLSCREEN if plein_ecran else 0)
         self.ecran = pygame.display.set_mode((LARGEUR, HAUTEUR), drapeaux, vsync=1)
         pygame.mouse.set_visible(not plein_ecran)
-        try:                                           # logo de Bana, en haut de la barre
-            image = pygame.image.load(str(systeme.ressource_logo("icone.png"))).convert_alpha()
+        try:                                           # logo, en haut de la barre
+            image = pygame.image.load(str(systeme.ressource("icone.png"))).convert_alpha()
             self.logo = pygame.transform.smoothscale(image, (62, 62))
             pygame.display.set_icon(image)
         except (pygame.error, OSError, TypeError):

@@ -164,9 +164,11 @@
 |---|---|---|
 | **Windows** | `ResidentEvilHDRemasterRandomizer-v…-windows.zip` | `ResidentEvilHDRemasterRandomizer-v…-windows-simple.zip` |
 | **Linux** | `ResidentEvilHDRemasterRandomizer-v…-linux.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-linux-simple.tar.gz` |
-| **Steam Deck** | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-steamdeck-simple.tar.gz` |
+| **Steam Deck** (альфа) | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` | только одна версия |
 
-Рандомайзер в обоих совершенно одинаковый. В полном приложении есть ещё сезонные темы, фоновая музыка и анимации, в упрощённом их нет. Каждое обновляется своими файлами. `re_hd_remaster.apworld` нужен только для ручной установки мира Archipelago.
+⚠️ Приложение для Steam Deck — **АЛЬФА**: его новые функции ещё не проверены на настоящем Steam Deck.
+
+Рандомайзер в обоих совершенно одинаковый. В полном приложении есть ещё сезонные темы, фоновая музыка и анимации, в упрощённом их нет. Каждое обновляется своими файлами. У приложения для Steam Deck только одна версия: без тем, музыки и анимаций. `re_hd_remaster.apworld` нужен только для ручной установки мира Archipelago.
 
 ### Windows
 

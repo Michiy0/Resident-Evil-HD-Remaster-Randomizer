@@ -159,9 +159,11 @@
 |---|---|---|
 | **Windows** | `ResidentEvilHDRemasterRandomizer-v…-windows.zip` | `ResidentEvilHDRemasterRandomizer-v…-windows-simple.zip` |
 | **Linux** | `ResidentEvilHDRemasterRandomizer-v…-linux.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-linux-simple.tar.gz` |
-| **Steam Deck** | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-steamdeck-simple.tar.gz` |
+| **Steam Deck** (アルファ版) | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` | 1 種類のみ |
 
-ランダマイザーの内容はどちらもまったく同じです。通常版には季節のテーマ、BGM、アニメーションがあり、シンプル版にはありません。それぞれ専用のファイルで更新されます。`re_hd_remaster.apworld` は Archipelago ワールドを手動でインストールする場合だけ必要です。
+⚠️ Steam Deck 用アプリは**アルファ版**です。新機能は実機の Steam Deck でまだテストされていません。
+
+ランダマイザーの内容はどちらもまったく同じです。通常版には季節のテーマ、BGM、アニメーションがあり、シンプル版にはありません。それぞれ専用のファイルで更新されます。Steam Deck 版アプリは 1 種類のみです。テーマ、BGM、アニメーションはありません。`re_hd_remaster.apworld` は Archipelago ワールドを手動でインストールする場合だけ必要です。
 
 ### Windows
 

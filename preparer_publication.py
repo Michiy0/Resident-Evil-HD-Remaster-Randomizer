@@ -258,7 +258,7 @@ def wsl_disponible():
     return DISTRIBUTION_LINUX in noms
 
 
-def construire_linux(depot):
+def construire_linux(depot, deck=True):
     """Construit Resident Evil HD Remaster Randomizer dans WSL (Ubuntu 22.04), à partir d'une copie du dépôt.
     Renvoie le chemin du binaire, ou None si WSL n'est pas disponible."""
     if not wsl_disponible():
@@ -274,8 +274,9 @@ def construire_linux(depot):
             "sh /root/build/DLL/compiler.sh\n"
             "sh /root/build/Randomizer/construire_linux.sh\n"
             "cp \"/root/build/Randomizer/dist/Resident Evil HD Remaster Randomizer\" \"$SRC/../programme-linux\"\n"
-            "sh /root/build/Randomizer/construire_deck_linux.sh\n"
-            "cp \"/root/build/Randomizer/dist/Resident Evil HD Remaster Randomizer Deck\" \"$SRC/../programme-deck\"\n"
+            + ("sh /root/build/Randomizer/construire_deck_linux.sh\n"
+               "cp \"/root/build/Randomizer/dist/Resident Evil HD Remaster Randomizer Deck\" \"$SRC/../programme-deck\"\n"
+               if deck else "")
         ).encode("utf-8"))
         r = subprocess.run(["wsl", "-d", DISTRIBUTION_LINUX, "-u", "root", "--", "sh", chemin_wsl(script)],
                            capture_output=True)
@@ -284,7 +285,8 @@ def construire_linux(depot):
             sys.exit(f"Échec de la construction Linux :\n{sortie[-3000:]}")
         binaire = SORTIE / "Resident Evil HD Remaster Randomizer"
         shutil.copyfile(Path(tmp) / "programme-linux", binaire)
-        shutil.copyfile(Path(tmp) / "programme-deck", SORTIE / "Resident Evil HD Remaster Randomizer Deck")
+        if deck:
+            shutil.copyfile(Path(tmp) / "programme-deck", SORTIE / "Resident Evil HD Remaster Randomizer Deck")
         return binaire
 
 
@@ -380,11 +382,6 @@ def en_simple(depot):
                 sys.exit(f"{nom} introuvable dans {script}")
             donnees = donnees.replace(bout, b"")
         chemin.write_bytes(donnees)
-    deck = depot / "Randomizer" / "construire_deck_linux.sh"          # une seule image en trop dans l'appli Steam Deck
-    donnees, bout = deck.read_bytes(), b' --add-data "$RES/icone_2.png:."'
-    if donnees.count(bout) != 1:
-        sys.exit("icone_2.png introuvable dans construire_deck_linux.sh")
-    deck.write_bytes(donnees.replace(bout, b""))
     for nom in SANS_SIMPLE:
         (depot / "Randomizer" / nom).unlink()
 
@@ -405,8 +402,10 @@ def main_variante(marque, transformer):
 def archiver(depot, marque=""):
     """Construit les programmes et les range dans leurs archives (marque : « -nexus » ou « -simple » à la fin du nom : la
     mise à jour automatique de l'appli normale ne prend jamais ces archives-là). Windows et Linux en même temps."""
+    # une seule appli Steam Deck : elle n'a de base ni thèmes, ni musique, ni à-côtés (Jojo, 28/12/2026)
+    avec_deck = marque != "-simple"
     with ThreadPoolExecutor(2) as ex:
-        linux = ex.submit(construire_linux, depot)
+        linux = ex.submit(construire_linux, depot, avec_deck)
         exe = construire_exe(depot)
         binaire = linux.result()
     archive = SORTIE / f"ResidentEvilHDRemasterRandomizer-v{VERSION}-windows{marque}.zip"
@@ -429,6 +428,8 @@ def archiver(depot, marque=""):
             ajouter_tar(tar, "ResidentEvilHDRemasterRandomizer/icon.png", (depot / "Randomizer" / "icone.png").read_bytes(), 0o644)
         binaire.unlink()
         print(f"Archive Linux prête : {archive_linux} ({archive_linux.stat().st_size // 1024} Ko)")
+        if not avec_deck:
+            return
         # appli Steam Deck (0.9.11) : archive à part (nom sans « -linux.tar.gz » : la mise à jour automatique de
         # l'appli Linux ne la prend pas pour elle)
         deck = SORTIE / "Resident Evil HD Remaster Randomizer Deck"

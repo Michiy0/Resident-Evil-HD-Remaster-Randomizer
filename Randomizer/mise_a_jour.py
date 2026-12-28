@@ -189,7 +189,7 @@ def chercher_deck(version_locale, delai=6):
     locale, resultat = version_deck(version_locale), {"stable": None, "test": None}
     trouvees = [(version_deck(v.get("tag_name")), v) for v in versions if isinstance(v, dict) and not v.get("draft")]
     for numero, rel in sorted((x for x in trouvees if x[0] and x[0] > locale), key=lambda x: x[0], reverse=True):
-        info = _info(rel, "-steamdeck-simple.tar.gz" if SIMPLE else "-steamdeck.tar.gz")
+        info = _info(rel, "-steamdeck.tar.gz")
         if info:
             resultat["test"] = resultat["test"] or info
             if not info["test"]:

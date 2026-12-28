@@ -1,7 +1,7 @@
 RESIDENT EVIL HD REMASTER RANDOMIZER — Steam Deck app
 =====================================================
 
-This app is recent and has been tried on few Steam Decks. If something does not work, use the Linux app (…-linux.tar.gz archive, in Desktop
+ALPHA: this app has been tried on few Steam Decks, and its new features on none so far. If something does not work, use the Linux app (…-linux.tar.gz archive, in Desktop
 mode) and report the problem on the project's GitHub page.
 (Français : voir LISEZ-MOI.txt)
 

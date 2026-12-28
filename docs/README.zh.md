@@ -145,9 +145,11 @@ Steam Deck 上玩同一局游戏，比较用时或打法。
 |---|---|---|
 | **Windows** | `ResidentEvilHDRemasterRandomizer-v…-windows.zip` | `ResidentEvilHDRemasterRandomizer-v…-windows-simple.zip` |
 | **Linux** | `ResidentEvilHDRemasterRandomizer-v…-linux.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-linux-simple.tar.gz` |
-| **Steam Deck** | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-steamdeck-simple.tar.gz` |
+| **Steam Deck** (Alpha 版) | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` | 仅一个版本 |
 
-两者的随机器完全相同。完整版另有季节主题、背景音乐和动画，精简版没有。两者各自使用自己的文件更新。只有手动安装 Archipelago 世界时才需要 `re_hd_remaster.apworld`。
+⚠️ Steam Deck 应用处于 **ALPHA 版**：其新功能尚未在真正的 Steam Deck 上测试。
+
+两者的随机器完全相同。完整版另有季节主题、背景音乐和动画，精简版没有。两者各自使用自己的文件更新。Steam Deck 应用只有一个版本：没有主题、音乐和动画。只有手动安装 Archipelago 世界时才需要 `re_hd_remaster.apworld`。
 
 ### Windows
 

@@ -169,9 +169,11 @@ Tout est sur la page **[Releases](https://github.com/Michiy0/Resident-Evil-HD-Re
 |---|---|---|
 | **Windows** | `ResidentEvilHDRemasterRandomizer-v…-windows.zip` | `ResidentEvilHDRemasterRandomizer-v…-windows-simple.zip` |
 | **Linux** | `ResidentEvilHDRemasterRandomizer-v…-linux.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-linux-simple.tar.gz` |
-| **Steam Deck** | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-steamdeck-simple.tar.gz` |
+| **Steam Deck** (alpha) | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` | une seule version |
 
-Le randomizer est exactement le même dans les deux. L'appli complète a en plus des thèmes de saison, une musique de fond et des animations ; l'appli simplifiée n'en a pas. Chacune se met à jour avec ses propres fichiers. `re_hd_remaster.apworld` ne sert qu'à installer le monde Archipelago à la main.
+⚠️ L'appli Steam Deck est en **ALPHA** : ses nouveautés n'ont pas encore été testées sur une vraie Steam Deck.
+
+Le randomizer est exactement le même dans les deux. L'appli complète a en plus des thèmes de saison, une musique de fond et des animations ; l'appli simplifiée n'en a pas. Chacune se met à jour avec ses propres fichiers. L'appli Steam Deck n'a qu'une seule version : elle n'a ni thèmes, ni musique, ni animations. `re_hd_remaster.apworld` ne sert qu'à installer le monde Archipelago à la main.
 
 ### Windows
 
@@ -225,7 +227,7 @@ ferme proprement.
 
 ### Application Steam Deck
 
-> Elle est récente et a été essayée sur peu de Steam Deck. Si quelque chose ne marche pas, utilise l'application
+> ⚠️ **ALPHA** : elle a été essayée sur peu de Steam Deck, et ses nouveautés sur aucune pour l'instant. Si quelque chose ne marche pas, utilise l'application
 > Linux ci-dessus (mode Bureau) et [signale le problème](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues).
 
 Une application à part, faite **uniquement pour la manette et le mode Jeu** : plein écran 1280 × 800, croix ou stick

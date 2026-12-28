@@ -168,9 +168,11 @@ Everything is on the **[Releases](https://github.com/Michiy0/Resident-Evil-HD-Re
 |---|---|---|
 | **Windows** | `ResidentEvilHDRemasterRandomizer-v…-windows.zip` | `ResidentEvilHDRemasterRandomizer-v…-windows-simple.zip` |
 | **Linux** | `ResidentEvilHDRemasterRandomizer-v…-linux.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-linux-simple.tar.gz` |
-| **Steam Deck** | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` | `ResidentEvilHDRemasterRandomizer-v…-steamdeck-simple.tar.gz` |
+| **Steam Deck** (alpha) | `ResidentEvilHDRemasterRandomizer-v…-steamdeck.tar.gz` | one version only |
 
-The randomizer is exactly the same in both. The full app also has seasonal themes, background music and animations; the simplified app has none of them. Each one updates itself with its own files. `re_hd_remaster.apworld` is only needed to install the Archipelago world by hand.
+⚠️ The Steam Deck app is in **ALPHA**: its new features have not been tested on a real Steam Deck yet.
+
+The randomizer is exactly the same in both. The full app also has seasonal themes, background music and animations; the simplified app has none of them. Each one updates itself with its own files. The Steam Deck app has only one version: it has no themes, music or animations. `re_hd_remaster.apworld` is only needed to install the Archipelago world by hand.
 
 ### Windows
 
@@ -219,7 +221,7 @@ mouse, left trackpad = scroll). The **Quit** button, at the top right, closes it
 
 ### Steam Deck app
 
-> It is recent and has been tried on few Steam Decks. If something does not work, use the Linux app above (Desktop
+> ⚠️ **ALPHA**: it has been tried on few Steam Decks, and its new features on none so far. If something does not work, use the Linux app above (Desktop
 > Mode) and [report the problem](https://github.com/Michiy0/Resident-Evil-HD-Remaster-Randomizer/issues).
 
 A separate app made **only for the controller and Game Mode**: full screen 1280 × 800, d-pad or stick to move,
