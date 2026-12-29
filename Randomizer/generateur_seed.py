@@ -107,8 +107,11 @@ ENNEMIS_CHOIX = [("ennemi_zombies", "zombies", (0x14, 0x15, 0x16, 0x20)),
 #   208 (Mansion 2F - Deer Room), herbe rouge (et verte, difficultés faciles) dans le coin sombre : clé invisible (Nico).
 #   403 (Residence 1F - Storeroom), ruban encreur (68) sur l'étagère : vieille clé invisible (Nico, 23/12/2026).
 #   15 : choisie par Jojo en jeu (25 et plus : en l'air).
+#   318 (Courtyard B2 - Underground Storage Room), chargeur et munitions au fond d'une caisse : joyau à peine visible,
+#   poignard invisible (Nico, 28/12/2026). 10 : pas encore vue en jeu.
 DECALAGES = {("50F", 111): 45, ("21B", 17): 5, ("20D", 34): 10,
-             ("208", 35): 5, ("208", 34): 5, ("403", 68): 15}
+             ("208", 35): 5, ("208", 34): 5, ("403", 68): 15,
+             ("318", 17): 10, ("318", 25): 10}
 
 MOTIF_EMPREINTE = re.compile(r"brut \+0x10\.\.\+0x2C = ((?:[0-9A-Fa-f]{8}\s*){8})")
 
@@ -813,6 +816,8 @@ def _resume_portes(sortie, langue):
             lignes.append(tr("gen_digicode_ouvert" if sortie["options"]["portes_digicode"] else "gen_digicode_ferme", langue))
         if sortie["options"].get("portes_rebecca"):
             lignes.append(tr("gen_rebecca", langue))
+        if sortie["options"].get("portes_malle"):
+            lignes.append(tr("gen_portes_malle", langue))
         if portes["depart"]:
             lignes.append(tr("gen_depart_piece", langue, piece=f"{portes['noms'][portes['depart']]} ({portes['depart']})"))
     return lignes
@@ -1110,7 +1115,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
              lance_flammes_aleatoire=False, autodefense_depart=False, forest=False, passer_intro=False,
              avancer=None, ennemis=None, ennemis_frequences=None, ennemis_nombres=None,
              portes=False, portes_serrures=False, portes_depart=False, portes_placard=False, portes_digicode=True,
-             portes_rebecca=False,
+             portes_rebecca=False, portes_malle=False,
              sans_soins=False, sans_munitions=False, sans_rubans=False, sans_defense=False, autodefense_familles=None,
              portes_niveau="normal"):
     """Génère une seed et écrit ses fichiers. Partagé par la ligne de commande et l'application.
@@ -1156,6 +1161,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
     (à leur place d'origine, presque aucun mélange n'est finissable), sauf avec sans_logique ; introduction passée.
     portes_digicode : la porte à digicode de la Gallery (408) est déjà ouverte ; sinon, la logique attend la Rec Room (404).
     portes_rebecca : Chris, le temps ne compte plus pour sauver Rebecca (Small Library, 206).
+    portes_malle (29/12/2026) : la malle s'ouvre n'importe où, comme dans Archipelago, jusqu'à la première vraie malle.
     portes_serrures / portes_depart / portes_placard : avec portes seulement, chacune à part : serrures à clé posées
     n'importe où ; pièce de départ au hasard ; porte de la salle des costumes mélangée, sa clé toujours cachée dans le
     jeu (Jojo, 25/12/2026) : cle_placard ne compte plus, et la DLL retire celle de la malle en « Une fois de plus ».
@@ -1184,6 +1190,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
                                                                                     portes_placard))
     portes_digicode = bool(portes and portes_digicode)
     portes_rebecca = bool(portes and portes_rebecca and personnage == "Chris")
+    portes_malle = bool(portes and portes_malle)
     logique_portes.regler_digicode(portes_digicode)
     fiches = []
     if portes:
@@ -1353,6 +1360,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
                                           "portes_depart": portes_depart, "portes_placard": portes_placard,
                                           "portes_digicode": portes_digicode,
                                           "portes_rebecca": portes_rebecca,
+                                          **({"portes_malle": True} if portes_malle else {}),
                                           **({"portes_niveau": portes_niveau} if portes_niveau != "normal" else {})}
                                          if portes else {}),
                                       **({"objets_retires": retires} if retires else {}),
@@ -1389,6 +1397,8 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
            *(["  digicode = 1,"] if portes_digicode else []),
            # sauvetage de Rebecca sans compte à rebours (25/12/2026)
            *(["  rebecca = 1,"] if portes_rebecca else []),
+           # malle à distance, comme dans Archipelago, jusqu'à la première vraie malle (29/12/2026)
+           *(["  malle_partout = 1,"] if portes_malle else []),
            # « Une fois de plus » : la DLL (v0.9.7.3+) retire les armes infinies et remet un départ normal
            f"  ufp = {1 if une_fois_de_plus else 0},",
            # zombie Forest (bonus One Dangerous Zombie) : retiré par la DLL sauf « forest = 1 » (18/12/2026)

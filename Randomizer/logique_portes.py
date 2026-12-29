@@ -35,10 +35,12 @@ COTES = {
     ("314", "319"): (False, None),                             # trappe de la cabane
     ("317", "319"): ((107,), None),
     ("408", "40C"): (False, None),                             # double porte de la Plante 42 (Jojo, 23/12/2026)
-    ("40A", "40C"): ((90,), None),
-    # réserve inondée (410) : rien n'y est compté avant de vider l'eau, mais on en ressort (à vérifier en jeu)
-    ("410", "40D"): (None, EAU), ("410", "411"): (None, EAU), ("410", "412"): (None, EAU),
-    ("411", "410"): (EAU, _PAREIL),
+    # petite porte : elle ne se passe que vers la plante (Nico, seed 642552, 28/12/2026 : enfermé ; 10 passages relevés, aucun
+    # au retour). Bibliothèque de la Room 003 : le jeu la referme dès qu'on est allé en 40C (bhd.exe+C2E0D), jamais comptée.
+    ("40C", "40A"): (False, None), ("40A", "40C"): (False, None),
+    # réserve (410) et bassin (412) : toujours à sec dans le jeu. L'énigme de l'eau ne bloque que la petite porte de la salle de
+    # contrôle, et seulement pour en sortir (essayé par Jojo ; journal de Nico, 29/12/2026)
+    ("411", "410"): (EAU, None),
     ("501", "50D"): ((97,), None),
     ("50C", "515"): (("capsule_pleine", "vu_50f"), _PAREIL),
     ("508", "50B"): (("codes_mo",), _PAREIL),
@@ -63,9 +65,12 @@ def regler_digicode(ouvert):
 # l'eau vidée, on ne rejoint plus l'échelle (406) ; ce côté n'est jamais relié aux autres.
 # Murs à tourner (Nico, seed 130782, 27/12/2026) : la manivelle hexagonale (61) ne se pose que d'un côté, celui de 302 et 308
 # dans 307, celui de 30D dans 30F (zones d'action et collisions du jeu).
+# Grande galerie (117 ; Nico, seed 642552, 29/12/2026) : le mur du fond ne s'ouvre qu'avec l'énigme des portraits, faite du
+# côté de 10A. Derrière : l'objet et la grille du cimetière (10B).
 COUPEES = {"103": [("103b", {"10E", "10D", "10C", "101"})], "40D": [("40db", {"410"}), ("40dc", {"40E"})],
-           "30B": [("30bb", {"307"})], "30F": [("30fb", {"30D"})], "307": [("307b", {"302", "308"})]}
-S_OUVRE = ("103b", "40db", "30bb", "30fb", "307b")
+           "30B": [("30bb", {"307"})], "30F": [("30fb", {"30D"})], "307": [("307b", {"302", "308"})],
+           "117": [("117b", {"10A"})]}
+S_OUVRE = ("103b", "40db", "30bb", "30fb", "307b", "117b")
 MUR_A_TOURNER = {n: (61,) for n in ("30fb", "307b")}         # ce qu'il faut pour ouvrir le passage du milieu
 MOITIES = {n: p.lower() for p, cotes in COUPEES.items() for n, _ in cotes}
 DONS_EN_PLUS = [("411", "eau_videe", ()), (None, "codes_mo", (93, 94, 95, "vu_507", "vu_50a", "vu_510"))] + [
@@ -266,14 +271,18 @@ def defauts(paires, depart, serrures=None, personnage="Chris"):
         if c is None:
             inverse[b].add(a)
     reviennent = set(_distances(inverse, depart))
-    a_risque = set(RETOUR_LIBRE)
+    a_risque, pieges = set(RETOUR_LIBRE), set()
     for paire in paires:
         for c, autre in (paire, paire[::-1]):
-            noeud, sortir, _ = _cote(c, personnage)
+            noeud, sortir, entrer = _cote(c, personnage)
             _, partir, revenir = _cote(autre, personnage)
             if sortir is not None or (revenir is False and partir is not False):
                 a_risque.add(noeud)
+            # trou de la 20C : on y tombe sans pouvoir remonter, donc jamais derrière un passage encore fermé (28/12/2026)
+            if revenir is False and partir is not False and entrer is not None:
+                pieges.add(noeud)
     fautes = [f"retour impossible depuis {p}" for p in sorted(a_risque - reviennent)]
+    fautes += [f"enfermé derrière un passage fermé : {p}" for p in sorted(pieges)]
     # avec tous les objets, on doit pouvoir aller partout (dans un ordre possible : l'eau, le courant…)
     # une pièce qui n'aurait que le passage du bassin n'est pas dans la liste : refusée aussi (Jojo, 25/12/2026)
     pieces = {x for a, b, _ in liste for x in (a, b)} | {_cote(c, personnage)[0] for paire in paires for c in paire}
@@ -587,7 +596,7 @@ def tirer(fiches, graine, depart, personnage="Chris", serrures_aleatoires=False,
 DEPART_NORMAL = "105"                 # introduction passée : la partie commence dans la salle à manger
 # Pièces où l'on ne commence jamais, en plus de celles dont une porte demande quelque chose (COTES) : boss, scènes,
 # ascenseurs, pièces coupées en deux, fin du jeu
-JAMAIS_DEPART = {"303", "103", "11B", "11C", "200", "210", "216", "217", "21A", "30A", "30F", "315", "318", "319", "40C", "40D",
+JAMAIS_DEPART = {"303", "103", "117", "11B", "11C", "200", "210", "216", "217", "21A", "30A", "30F", "315", "318", "319", "40C", "40D",
                  "40E", "409", "412", "500", "50B", "50D", "50F", "510", "512", "513", "514", "515"}
 
 

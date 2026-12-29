@@ -98,6 +98,8 @@ SECTIONS = {
         Option("portes_serrures", "portes_serrures", "note_portes_serrures", requiert=("portes",), portes=True),
         Option("portes_depart", "portes_depart", "note_portes_depart", requiert=("portes",), portes=True),
         Option("portes_placard", "portes_placard", "note_portes_placard", requiert=("portes",), portes=True),
+        # Jojo, 29/12/2026 : cochée d'office, les pièces à malle peuvent être très loin
+        Option("portes_malle", "portes_malle", "note_portes_malle", requiert=("portes",), portes=True, defaut=True),
         # Jojo, 25/12/2026 : jamais forcé, certains joueurs préfèrent chercher le code
         Option("portes_digicode", "portes_digicode", "note_portes_digicode", requiert=("portes",), portes=True, defaut=True),
         Option("portes_rebecca", "portes_rebecca", "note_portes_rebecca", requiert=("portes",), portes=True, perso="Chris")],
@@ -115,9 +117,10 @@ ARGUMENTS = {"visibles": "objets_visibles", "malle": "malle_aleatoire", "arme_de
              "autodefense": "autodefense_depart", "capsule": "capsule_pleine", "forest": "forest",
              "portes": "portes", "portes_serrures": "portes_serrures", "portes_depart": "portes_depart",
              "portes_placard": "portes_placard", "portes_digicode": "portes_digicode", "portes_rebecca": "portes_rebecca",
+             "portes_malle": "portes_malle",
              **{nom: nom for nom in RETIRER}}
 
-DANS_TOUS = {"portes_digicode"}        # cochée dans chaque préréglage : sans effet tant que les portes ne sont pas mélangées
+DANS_TOUS = {"portes_digicode", "portes_malle"}        # cochées dans chaque préréglage : sans effet tant que les portes ne sont pas mélangées
 # Préréglages (nouveau) : un clic règle toutes les options d'un coup ; le joueur ajuste ensuite
 PRESETS = {
     "preset_decouverte": {"visibles", "malle", "arme_depart"},

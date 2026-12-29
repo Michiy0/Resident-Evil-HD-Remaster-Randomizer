@@ -119,6 +119,8 @@ static const TexteMenu g_francais[] = {
     { "reset_fait", "Réglages d'origine remis." },
     { "leg_important", "Clé ou énigme" }, { "leg_utile", "Arme" }, { "leg_ordinaire", "Autre" },
     { "liste_vide", "Plus d'objet à ramasser" }, { "liste_plus", "et %d de plus" }, { "autre_joueur", "Objet d'un autre joueur" },
+    { "malle_coupee", "{piege}Malle à distance désactivée{} : tu as trouvé une vraie malle." },
+    { "annonce_malle", "Malle n'importe où : {utile}%s{}, jusqu'à la première vraie malle" },
     { "annonce", "Réglages de l'interface et du tracker : {utile}%s{}" }, { "ou", "ou" },
     { "ex_recu", "{joueur}Rebecca{} t'envoie {#46}{prog}Clé de l'armure{}" },
     { "ex_envoye", "Tu as envoyé {utile}Arc{} à {joueur}Rebecca{} ({lieu}Mansion 1F - Art Room{})" },
@@ -196,6 +198,10 @@ static void nom_touche(int v, WCHAR *nom, int n)
     else if (v >= VK_MULTIPLY && v <= VK_DIVIDE) _snwprintf(nom, n - 1, L"Num %c", L"*+,-./"[v - VK_MULTIPLY]);
     else if (v == VK_INSERT || v == VK_DELETE || v == VK_HOME || v == VK_END)       /* nom écrit sur le clavier, donné par Windows */
         GetKeyNameTextW((LONG)(MapVirtualKeyW(v, 0) << 16 | 1 << 24), nom, n);
+    else if (v == VK_SPACE || v == VK_TAB || v == VK_RETURN || v == VK_BACK)        /* possibles pour la malle seulement */
+        GetKeyNameTextW((LONG)(MapVirtualKeyW(v, 0) << 16), nom, n);
+    else if (v >= VK_LEFT && v <= VK_DOWN) _snwprintf(nom, n - 1, L"%lc", L"\x2190\x2191\x2192\x2193"[v - VK_LEFT]);
+    else if (v == VK_PRIOR || v == VK_NEXT) _snwprintf(nom, n - 1, L"Page %lc", v == VK_PRIOR ? 0x2191 : 0x2193);
     else if ((c = MapVirtualKeyW(v, 2) & 0xFFFF) > 32) _snwprintf(nom, n - 1, L"%lc", c);
     nom[n - 1] = 0;
     if (!nom[0]) _snwprintf(nom, n - 1, L"0x%02X", v);
@@ -255,29 +261,48 @@ void interface_demarrer(const char *dossier, int nom_piece)
     fclose(f);
 }
 
+/* Message dont le %s est remplacé par les touches. */
+static void annoncer(const char *cle, const WCHAR *touches)
+{
+    char texte[800];
+    WCHAR w[300];
+    const WCHAR *modele = interface_texte(cle), *place = wcsstr(modele, L"%s");
+    if (!place) return;
+    _snwprintf(w, 299, L"%.*ls%ls%ls", (int)(place - modele), modele, touches, place + 2);
+    w[299] = 0;
+    WideCharToMultiByte(CP_UTF8, 0, w, -1, texte, sizeof texte, NULL, NULL);
+    texte[sizeof texte - 1] = 0;
+    messages_ajouter(texte);
+}
+
 void interface_annonce(void)
 {
-    char texte[400], nom[96], ouvrir[128], touche[64];
-    WCHAR large[32];
+    WCHAR touche[32], ouvrir[128];
     int m = g_reglages[R_MANETTE];
     if (!g_interface || g_menu_vu) return;
-    WideCharToMultiByte(CP_UTF8, 0, interface_texte("ou"), -1, nom, sizeof nom, NULL, NULL);
-    nom_touche(g_touche_menu, large, 32);
-    WideCharToMultiByte(CP_UTF8, 0, large, -1, touche, sizeof touche, NULL, NULL);
-    _snprintf(ouvrir, sizeof ouvrir, m == 2 ? "%s" : "%s %s %s", touche, nom,
-              g_table[R_MANETTE].choix[m] + 1);
-    ouvrir[sizeof ouvrir - 1] = 0;
-    {
-        WCHAR w[300], o[64];
-        const WCHAR *modele = interface_texte("annonce"), *place = wcsstr(modele, L"%s");
-        if (!place) return;
-        MultiByteToWideChar(CP_UTF8, 0, ouvrir, -1, o, 64);
-        _snwprintf(w, 299, L"%.*ls%ls%ls", (int)(place - modele), modele, o, place + 2);
-        w[299] = 0;
-        WideCharToMultiByte(CP_UTF8, 0, w, -1, texte, sizeof texte, NULL, NULL);
-        texte[sizeof texte - 1] = 0;
-    }
-    messages_ajouter(texte);
+    nom_touche(g_touche_menu, touche, 32);
+    if (m == 2) lstrcpynW(ouvrir, touche, 128);
+    else _snwprintf(ouvrir, 127, L"%ls %ls %hs", touche, interface_texte("ou"), g_table[R_MANETTE].choix[m] + 1);
+    ouvrir[127] = 0;
+    annoncer("annonce", ouvrir);
+}
+
+/* Portes aléatoires : touches de la malle à distance ; boutons : masque XInput (BoutonsMalle). */
+void interface_annonce_malle(int boutons)
+{
+    static const struct { int bit; const WCHAR *nom; } noms[] = {
+        { 0x1000, L"A" }, { 0x2000, L"B" }, { 0x4000, L"X" }, { 0x8000, L"Y" }, { 0x100, L"LB" }, { 0x200, L"RB" }, { 0x40, L"L3" },
+        { 0x80, L"R3" }, { 0x20, L"Select" }, { 0x10, L"Start" }, { 1, L"\x2191" }, { 2, L"\x2193" }, { 4, L"\x2190" }, { 8, L"\x2192" } };
+    WCHAR t[160] = L"";
+    int i, n = 0;
+    if (g_touche_malle) nom_touche(g_touche_malle, t, 48);
+    for (i = 0; i < (int)(sizeof noms / sizeof *noms); i++)
+        if (boutons & noms[i].bit) {
+            if (n++) lstrcatW(t, L" + ");
+            else if (t[0]) { lstrcatW(t, L" "); lstrcatW(t, interface_texte("ou")); lstrcatW(t, L" "); }
+            lstrcatW(t, noms[i].nom);
+        }
+    if (t[0]) annoncer("annonce_malle", t);
 }
 
 /* ------------------------------------------------------------ touches */

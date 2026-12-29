@@ -114,6 +114,9 @@ static int     g_malle_sans_cle;
 static int     g_digicode;
 /* « rebecca = 1 » (25/12/2026) : sauvetage de Rebecca sans compte à rebours, voir ADR_REBECCA */
 static int     g_rebecca;
+/* « malle_partout = 1 » (29/12/2026) : portes aléatoires, la malle à distance d'Archipelago marche aussi en solo, dès le début et
+ * jusqu'à la première vraie malle */
+static int     g_malle_partout;
 static volatile LONG g_cle_malle_depuis;    /* heure de la nouvelle partie (0 : rien à faire) */
 /* « ufp = 1 » : seed pour une partie « Une fois de plus » (v0.9.7.3), voir ADR_NP_ARMES */
 static int     g_ufp;
@@ -352,6 +355,9 @@ static int charger_seed(const char *chemin)
         } else if (strstr(ligne, "malle_sans_cle =")) {
             DWORD v[2];
             if (lire_nombres(ligne, v, 2) == 1) g_malle_sans_cle = v[0] != 0;
+        } else if (strstr(ligne, "malle_partout =")) {
+            DWORD v[2];
+            if (lire_nombres(ligne, v, 2) == 1) g_malle_partout = v[0] != 0;
         } else if (strstr(ligne, "rebecca =")) {
             DWORD v[2];
             if (lire_nombres(ligne, v, 2) == 1) g_rebecca = v[0] != 0;
@@ -4045,6 +4051,7 @@ static void traiter_examen(DWORD esi)
 #define ADR_MALLE_APPEL   (BASE_JEU + 0x8B23Eu)
 #define ADR_MALLE_OBJET   (BASE_JEU + 0x2947D0u)
 #define ETAT_MALLE_COUPEE 0x4u          /* malle à distance coupée : une vraie malle a été trouvée */
+#define ETAT_MALLE_DITE   0x10u         /* touche de la malle à distance déjà rappelée dans cette partie (portes aléatoires) */
 static const BYTE g_malle_etat4_attendu[6] = { 0x8B, 0x35, 0x28, 0x2F, 0xCF, 0x00 };
 static const BYTE g_malle_objet_attendu[8] = { 0x56, 0x8B, 0xF1, 0xE8, 0x98, 0xE4, 0xDC, 0xFF };
 static volatile LONG g_malle_etat4_pose, g_malle_objet_pose;
@@ -4087,8 +4094,9 @@ static int malle_distance_possible(void)
 {
     EtatPartie *e;
     if (g_malle_dev) return !g_coupe;
-    if (!g_ap || g_coupe || !bonne_difficulte()) return 0;
+    if (!(g_ap || g_malle_partout) || g_coupe || !bonne_difficulte()) return 0;
     e = etat_partie(0);
+    if (!g_ap) return !e || !(e->drapeaux & ETAT_MALLE_COUPEE);        /* portes aléatoires, en solo */
     return e && e->ap_recus > 0 && !(e->drapeaux & ETAT_MALLE_COUPEE);
 }
 
@@ -4100,7 +4108,7 @@ static void malle_touche(WORD boutons, int manette)
     int clavier = 0, appui = 0;
     DWORD pid = 0;
     if (manette) vie_touche();
-    if (!g_ap && !g_malle_dev) return;
+    if (!g_ap && !g_malle_dev && !g_malle_partout) return;
     if (interface_clavier_bloque()) return;          /* menu de réglages ouvert */
     if (manette) {
         int b = g_boutons_malle && (boutons & g_boutons_malle) == g_boutons_malle;
@@ -4926,8 +4934,9 @@ static volatile float g_carte_dx, g_carte_dy;
 DWORD g_carte_suite;                                  /* fonction du jeu appelée ensuite */
 
 /* Objets qu'on repose plus tard (symboles, joyaux, fusil du mur, emblèmes…) : le jeu éteint alors leur drapeau. Une fois vus
- * ramassés, ils sont retenus dans l'état de la partie (reserve[0], un bit chacun, dans cet ordre). */
-static const WORD g_drapeaux_reposes[] = { 110, 111, 112, 134, 135, 142, 143, 144, 207, 341, 343, 392, 393 };
+ * ramassés, ils sont retenus dans l'état de la partie (reserve[0], un bit chacun, dans cet ordre :
+ * ajouter à la fin). 132 : emblème de la cheminée (105) ; 134 : le même, posé dans la cachette du bar (10F), plus utilisé (29/12/2026). */
+static const WORD g_drapeaux_reposes[] = { 110, 111, 112, 134, 135, 142, 143, 144, 207, 341, 343, 392, 393, 132 };
 
 void __attribute__((used, fastcall)) carte_affichee(const BYTE *ecran)
 {
@@ -5407,6 +5416,22 @@ static void annoncer_interface(void)
     interface_annonce();
 }
 
+/* « Malle n'importe où : B ou L3 + R3 », une fois par partie à portes aléatoires (noté dans la sauvegarde), sauf si une vraie
+ * malle a déjà été trouvée. */
+static void annoncer_malle(void)
+{
+    static int fait, tours;                           /* fait : l'état de la partie ne peut pas être écrit, une fois par lancement */
+    DWORD piece;
+    if (!g_malle_partout || g_ap || fait) return;
+    if (hors_partie() || !piece_actuelle(&piece) || !piece || !malle_distance_possible() || etat_a(ETAT_MALLE_DITE)) { tours = 0; return; }
+    if (++tours < 20) return;                         /* 5 secondes dans la partie */
+    tours = 0;
+    etat_noter(ETAT_MALLE_DITE);
+    if (!etat_a(ETAT_MALLE_DITE)) fait = 1;
+    interface_annonce_malle(g_boutons_malle);
+    journal("Malle a distance : touche rappelee au joueur.");
+}
+
 /* Menu de réglages ouvert : le jeu ne lit pas le clavier. Sa lecture (DirectInput et GetAsyncKeyState, bhd.exe+386AA0 du vidage,
  * __thiscall, 1 argument) n'est appelée que d'un endroit, avec un état des touches remis à zéro juste avant : il suffit de ne pas
  * l'appeler. Seul l'appel est détourné, pas la fonction : le BhdTool peut garder la sienne. */
@@ -5745,10 +5770,59 @@ static void piece_avant_notee(const CONTEXT *c)       /* gestionnaire d'exceptio
     InterlockedExchange(&g_ascenseur_note, (LONG)origine);
 }
 
+/* Portes du milieu d'une pièce (Nico, Nefer et Jojo, 28/12/2026 : on passe la porte et on se retrouve du même côté, il faut
+ * recommencer). Ces portes mènent dans la même pièce : une fiche par côté, dont l'arrivée est dans sa propre zone. Le jeu cherche
+ * la première fiche dont la zone contient un point à 55 devant le personnage ([esp+0x30]) ; les zones se chevauchent, et ce point
+ * peut être encore dans celle du côté où l'on est. En bhd.exe+7DC8F (passage accepté, ESI = objet porte, [ebp+8] = personnage),
+ * on met l'arrivée du côté vers lequel il regarde. Regard le long de la porte : choix du jeu. Portes de la seed seulement. */
+#define ADR_PORTE_MILIEU (BASE_JEU + 0x7DC8Fu)
+#define MILIEU_ECART_MAX 150.0f                       /* entre les deux arrivées ; plus loin : pas une simple porte (207) */
+static const BYTE g_porte_milieu_attendu[7] = { 0x8B, 0x4D, 0x0C, 0x8B, 0x44, 0x24, 0x18 };
+static volatile LONG g_porte_milieu_pose, g_porte_milieu_note;
+
+/* 0 : on laisse a ; 1 : on prend b. pos et devant : x, z du personnage et du point devant lui. */
+static int milieu_autre_cote(const float *a, const float *b, float px, float pz, float dx, float dz)
+{
+    float ex = b[0] - a[0], ez = b[2] - a[2], regard;
+    if (ex * ex + ez * ez > MILIEU_ECART_MAX * MILIEU_ECART_MAX) return 0;
+    if (ex * ex >= ez * ez) regard = ex > 0 ? dx - px : px - dx;
+    else regard = ez > 0 ? dz - pz : pz - dz;
+    return regard > 15.0f;                            /* sur 55 : regarde nettement vers b */
+}
+
+static void porte_milieu(const CONTEXT *c)            /* gestionnaire d'exceptions */
+{
+    const PorteSeed *ici = NULL, *autre = NULL, *p;
+    const float *perso, *devant = (const float *)(c->Esp + 0x30);
+    BYTE *o = (BYTE *)c->Esi;
+    DWORD piece = 0, n;
+    int k, nb = 0;
+    if (!g_nb_portes_seed || g_coupe || !bonne_difficulte() || !piece_actuelle(&piece) || !piece) return;
+    if (!lisible(o, 0x4C, 1) || o[0x40] * 256u + o[0x41] != piece || !lisible((void *)(c->Ebp + 8), 4, 0)) return;
+    perso = (const float *)(*(DWORD *)(c->Ebp + 8) + 0x40);
+    n = *(DWORD *)(c->Esp + 0x18);                    /* numéro de la porte, comme en +7DC92 */
+    if (!lisible((void *)perso, 12, 0) || !lisible((void *)devant, 12, 0)) return;
+    for (k = 0; k < g_nb_portes_seed; k++) {
+        p = &g_portes_seed[k];
+        if (p->piece != piece || p->dest != piece) continue;
+        nb++;
+        if (p->n == n) ici = p; else autre = p;
+    }
+    if (nb != 2 || !ici || !autre) return;
+    p = milieu_autre_cote(ici->pos, autre->pos, perso[0], perso[2], devant[0], devant[2]) ? autre : ici;
+    o[0x42] = (BYTE)p->camera;                        /* remis aussi quand on garde « ici » : déjà changé au passage d'avant */
+    memcpy(o + 0x30, p->pos, 12);
+    memcpy(o + 0x48, &p->angle, 4);
+    InterlockedExchange(&g_porte_milieu_note, (LONG)(piece << 8 | (n & 15) << 1 | (p == autre)));
+}
+
 static void ecrire_portes_vues(void)
 {
+    DWORD milieu = (DWORD)InterlockedExchange(&g_porte_milieu_note, 0);
     DWORD origine = (DWORD)InterlockedExchange(&g_ascenseur_note, 0);
     if (origine) journal("Ascenseur : le jeu croit venir de %lX (sens de la cabine, portes melangees).", (unsigned long)origine);
+    if (milieu) journal("Porte du milieu : piece %lX n %lu, %s.", (unsigned long)(milieu >> 8), (unsigned long)(milieu >> 1 & 15),
+                        milieu & 1 ? "arrivee de l'autre cote mise (le jeu ramenait du meme cote)" : "arrivee du jeu gardee");
     while (g_pv_lu < g_pv_ecrit) {
         const PorteVue *v = &g_portes_vues[g_pv_lu % MAX_PORTES_VUES];
         const BYTE *o = v->o;
@@ -5984,8 +6058,10 @@ static void malle_distance_tour(void)
 {
     LONG d = g_malle_demande;
     int voulu;
-    test_vie_touche();
-    surveiller_vie();                    /* DeathLink : mort du joueur, mort reçue */
+    if (g_ap) {
+        test_vie_touche();
+        surveiller_vie();                /* DeathLink : mort du joueur, mort reçue */
+    }
     malle_touche(0, 0);
     if (d && GetTickCount() - (DWORD)d > 1500) {          /* menus interdits (cinématique, porte…) : abandon */
         InterlockedExchange(&g_malle_demande, 0);
@@ -5993,16 +6069,22 @@ static void malle_distance_tour(void)
     }
     if (InterlockedExchange(&g_malle_ouverte, 0))
         journal("Malle a distance : ouverte.");
-    if (InterlockedExchange(&g_malle_vue, 0) && g_ap && !g_coupe && bonne_difficulte() && !etat_a(ETAT_MALLE_COUPEE)) {
+    if (InterlockedExchange(&g_malle_vue, 0) && !g_coupe && bonne_difficulte() && !etat_a(ETAT_MALLE_COUPEE)) {
         DWORD piece = 0;
         piece_actuelle(&piece);
         etat_noter(ETAT_MALLE_COUPEE);
         if (etat_a(ETAT_MALLE_COUPEE)) {
             journal("Malle a distance : coupee pour cette partie (vraie malle trouvee, piece %X).", piece);
-            messages_ajouter(texte_jeu("malle_coupee", "{piege}Malle à distance désactivée{} : tu as trouvé une vraie malle."));
+            if (g_ap)
+                messages_ajouter(texte_jeu("malle_coupee", "{piege}Malle à distance désactivée{} : tu as trouvé une vraie malle."));
+            else {                                   /* solo : le fichier de textes d'Archipelago n'existe pas */
+                char texte[512];
+                if (WideCharToMultiByte(CP_UTF8, 0, interface_texte("malle_coupee"), -1, texte, sizeof texte, NULL, NULL))
+                    messages_ajouter(texte);
+            }
         }
     }
-    voulu = g_ap && !g_coupe && bonne_difficulte() && !etat_a(ETAT_MALLE_COUPEE);
+    voulu = !g_coupe && bonne_difficulte() && !etat_a(ETAT_MALLE_COUPEE);
     if (voulu != (g_malle_objet_pose != 0))
         poser_int3(ADR_MALLE_OBJET, g_malle_objet_attendu, sizeof g_malle_objet_attendu, &g_malle_objet_pose, voulu,
                    "bhd.exe+2947D0");
@@ -6411,6 +6493,13 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
         if (g_piece_avant_pose) piece_avant_notee(c);
         c->Ecx = *(DWORD *)ADR_PTR_PARTIE;     /* l'instruction remplacée : mov ecx,[0xCF2F28] */
         c->Eip = ADR_PIECE_AVANT + 6;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
+        (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_PORTE_MILIEU) {
+        if (g_porte_milieu_pose) porte_milieu(c);
+        c->Ecx = *(DWORD *)(c->Ebp + 0xC);     /* l'instruction remplacée : mov ecx,[ebp+0xC] */
+        c->Eip = ADR_PORTE_MILIEU + 3;
         return EXCEPTION_CONTINUE_EXECUTION;
     }
     if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
@@ -6922,8 +7011,12 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         poser_int3(ADR_PORTE_COPIE, g_porte_copie_attendu, sizeof g_porte_copie_attendu, &g_porte_copie_pose, 1,
                    "bhd.exe+7DF7B"))
         journal("Releve des portes : point d'arret pose en bhd.exe+7DF7B (fiches des portes au chargement d'une piece).");
-    if (g_nb_portes_seed)
+    if (g_nb_portes_seed) {
         poser_int3(ADR_PIECE_AVANT, g_piece_avant_attendu, sizeof g_piece_avant_attendu, &g_piece_avant_pose, 1, "bhd.exe+8B30D");
+        journal("Portes du milieu d'une piece : point d'arret %s en bhd.exe+7DC8F.",
+                poser_int3(ADR_PORTE_MILIEU, g_porte_milieu_attendu, sizeof g_porte_milieu_attendu, &g_porte_milieu_pose, 1,
+                           "bhd.exe+7DC8F") ? "pose" : "NON pose");
+    }
     lire_musiques();
     if (g_nb_musiques) {
         g_adr_musiques = chercher_code(g_musiques_attendu, sizeof g_musiques_attendu);
@@ -6961,6 +7054,8 @@ static DWORD WINAPI surveillance(LPVOID inutile)
                 poser_int3(ADR_PLACARD, g_placard_attendu, sizeof g_placard_attendu, &g_placard_pose, 0, "");
             if (g_piece_avant_pose)
                 poser_int3(ADR_PIECE_AVANT, g_piece_avant_attendu, sizeof g_piece_avant_attendu, &g_piece_avant_pose, 0, "");
+            if (g_porte_milieu_pose)
+                poser_int3(ADR_PORTE_MILIEU, g_porte_milieu_attendu, sizeof g_porte_milieu_attendu, &g_porte_milieu_pose, 0, "");
             if (g_porte_copie_pose)
                 poser_int3(ADR_PORTE_COPIE, g_porte_copie_attendu, sizeof g_porte_copie_attendu, &g_porte_copie_pose, 0,
                            "");
@@ -7004,6 +7099,7 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         else if (tour % 4 == 0) parcourir_threads(1);   /* arme les threads créés depuis le dernier passage */
         if (g_diagnostic || g_releve) diagnostic_periodique();
         if (g_malle_dev && !g_ap) malle_dev_tour();
+        else if (g_malle_partout && !g_ap) malle_distance_tour();
         if (g_nb || g_ap) regler_forest();
         if (g_releve || g_test_ennemis || g_nb_test_porte || g_nb_portes_seed) ecrire_portes_vues();
         noter_serrures();
@@ -7182,7 +7278,7 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         if (g_messages_jeu) {
             messages_lire_fichier();
             if (g_nom_piece || g_interface) afficher_nom_piece();
-            if (g_interface && !g_coupe) { tracker_tour(); grille_tour(); annoncer_interface(); }
+            if (g_interface && !g_coupe) { tracker_tour(); grille_tour(); annoncer_interface(); annoncer_malle(); }
             static int mesures_fps;
             if (tour % 40 == 0 && mesures_fps < 8) {   /* ~10 s : images par seconde, première minute seulement */
                 static LONG avant_p = -1;
@@ -7578,6 +7674,7 @@ static void demarrer(void)
                     g_noms_difficulte[g_difficulte], g_difficulte);
         if (g_nb_ennemis_seed) verifier_ennemis_seed();
         if (g_nb_portes_seed) journal("Seed : %d porte(s) melangee(s).", g_nb_portes_seed);
+        if (g_malle_partout) journal("Seed : malle a distance des le debut, jusqu'a la premiere vraie malle.");
         if (g_commencer.dest) journal("Seed : depart dans la piece %lX.", (unsigned long)g_commencer.dest);
         if (g_seed_passer_intro)
             journal("Seed : introduction passee (portes aleatoires) dans les parties de la seed.");
@@ -7681,7 +7778,7 @@ DWORD WINAPI XInputGetState(DWORD a, void *b)
         if (interface_manette(a, *(WORD *)m, *(SHORT *)(m + 4), *(SHORT *)(m + 6), m[2] > 30 || m[3] > 30)) memset(m, 0, 12);
         else *(WORD *)m = interface_boutons(a, *(WORD *)m);
     }
-    if (a == 0 && (g_ap || g_malle_dev)) malle_touche(r == ERROR_SUCCESS && b ? *(WORD *)((BYTE *)b + 4) : 0, 1);
+    if (a == 0 && (g_ap || g_malle_dev || g_malle_partout)) malle_touche(r == ERROR_SUCCESS && b ? *(WORD *)((BYTE *)b + 4) : 0, 1);
     return r;
 }
 TRANSMETTRE(XInputSetState,              "XInputSetState",              DWORD, ERROR_DEVICE_NOT_CONNECTED, (DWORD a, void *b), (a, b))

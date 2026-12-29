@@ -53,6 +53,7 @@ void interface_demarrer(const char *dossier, int nom_piece);        /* lit les r
 const WCHAR *interface_texte(const char *cle);                      /* texte dans la langue de l'appli, sinon en français */
 const WCHAR *interface_objet(int id, int *importance);              /* nom d'un objet du jeu */
 void interface_annonce(void);                                       /* « F1 : réglages », jusqu'à la première ouverture */
+void interface_annonce_malle(int boutons);                          /* « malle n'importe où », au début d'une partie à portes */
 int  interface_ouverte(void);
 int  interface_regle_tracker(void);                                 /* menu ouvert sur la page du tracker */
 int  interface_clavier_bloque(void);                                /* le jeu ne doit pas lire le clavier */

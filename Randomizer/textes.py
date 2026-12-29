@@ -957,13 +957,13 @@ T = {
     "portes_aleatoires": ("Portes aléatoires", "Random doors", "ドアもランダム", "Puertas aleatorias",
                           "Portas aleatórias", "Случайные двери", "随机门"),
     "note_portes": (
-        "Toutes les portes du jeu sont mélangées ensemble : manoir, cour, résidence et laboratoire. Une porte ramène toujours là d'où on vient, et la partie reste finissable. Active d'office toutes les clés et tous les objets d'énigme aléatoires.",
-        'All the doors in the game are shuffled together: mansion, courtyard, residence and laboratory. A door always takes you back where you came from, and the game stays finishable. Automatically turns on all random keys and random puzzle items.',
-        '洋館、中庭、寄宿舎、研究所のすべてのドアをまとめてシャッフルします。ドアを戻れば必ず元の部屋に帰れ、必ずクリアできます。すべての鍵と謎解きアイテムのランダム化が自動でオンになります。',
-        'Todas las puertas del juego se mezclan juntas: mansión, patio, residencia y laboratorio. Una puerta siempre te devuelve al lugar de donde vienes, y la partida se puede terminar. Activa automáticamente todas las llaves y todos los objetos de puzle aleatorios.',
-        "Todas as portas do jogo são baralhadas em conjunto: mansão, pátio, residência e laboratório. Uma porta leva sempre de volta ao sítio de onde vieste, e o jogo continua a poder ser concluído. Ativa automaticamente todas as chaves e todos os itens de enigma aleatórios.",
-        'Все двери игры перемешиваются вместе: особняк, двор, резиденция и лаборатория. Дверь всегда ведёт обратно туда, откуда вы пришли, и игру можно пройти. Автоматически включает все случайные ключи и предметы для головоломок.',
-        '洋馆、庭院、宿舍和研究所的所有门会一起打乱。原路返回总能回到之前的房间，游戏始终可以通关。会自动开启全部随机钥匙和随机谜题物品。'),
+        "Toutes les portes du jeu sont mélangées ensemble : manoir, cour, résidence et laboratoire. Une porte ramène toujours là d'où on vient, et la partie reste finissable. Active d'office toutes les clés et tous les objets d'énigme aléatoires. Pour l'instant, les fausses portes de chargement ne sont pas mélangées : ce sont celles qui relient deux côtés d'une même pièce, comme dans Aqua Ring Entry (40D). Elles mènent toujours de l'autre côté, comme dans le jeu d'origine.",
+        'All the doors in the game are shuffled together: mansion, courtyard, residence and laboratory. A door always takes you back where you came from, and the game stays finishable. Automatically turns on all random keys and random puzzle items. For now, fake loading doors are not shuffled: these are the ones linking two sides of the same room, as in Aqua Ring Entry (40D). They always lead to the other side, as in the original game.',
+        '洋館、中庭、寄宿舎、研究所のすべてのドアをまとめてシャッフルします。ドアを戻れば必ず元の部屋に帰れ、必ずクリアできます。すべての鍵と謎解きアイテムのランダム化が自動でオンになります。今のところ、見せかけのロードドアはシャッフルされません。同じ部屋の両側をつなぐドアのことで、Aqua Ring Entry (40D) などにあります。元のゲームと同じく、必ず反対側に出ます。',
+        'Todas las puertas del juego se mezclan juntas: mansión, patio, residencia y laboratorio. Una puerta siempre te devuelve al lugar de donde vienes, y la partida se puede terminar. Activa automáticamente todas las llaves y todos los objetos de puzle aleatorios. Por ahora, las falsas puertas de carga no se mezclan: son las que unen dos lados de una misma sala, como en Aqua Ring Entry (40D). Siempre llevan al otro lado, como en el juego original.',
+        "Todas as portas do jogo são baralhadas em conjunto: mansão, pátio, residência e laboratório. Uma porta leva sempre de volta ao sítio de onde vieste, e o jogo continua a poder ser concluído. Ativa automaticamente todas as chaves e todos os itens de enigma aleatórios. Por agora, as falsas portas de carregamento não são baralhadas: são as que ligam dois lados da mesma sala, como em Aqua Ring Entry (40D). Levam sempre ao outro lado, como no jogo original.",
+        'Все двери игры перемешиваются вместе: особняк, двор, резиденция и лаборатория. Дверь всегда ведёт обратно туда, откуда вы пришли, и игру можно пройти. Автоматически включает все случайные ключи и предметы для головоломок. Пока что ложные двери загрузки не перемешиваются: это двери, соединяющие две стороны одной комнаты, как в Aqua Ring Entry (40D). Они всегда ведут на другую сторону, как в оригинальной игре.',
+        '洋馆、庭院、宿舍和研究所的所有门会一起打乱。原路返回总能回到之前的房间，游戏始终可以通关。会自动开启全部随机钥匙和随机谜题物品。目前，假的加载门不会被打乱：它们连接同一房间的两侧，例如 Aqua Ring Entry (40D)。和原版游戏一样，它们总是通向另一侧。'),
     "portes_serrures": (
         'Serrures aléatoires',
         'Random locks',
@@ -2035,8 +2035,8 @@ ALLEMAND_ITALIEN = {
                          "La chiave della stanza dei costumi è nel baule fin dall'inizio, come quando hai già finito "
                          "il gioco. Solo in una nuova partita (da un salvataggio di gioco finito, il gioco la dà già)."),
     'portes_aleatoires': ('Zufällige Türen', 'Porte casuali'),
-    'note_portes': ('Alle Türen des Spiels werden zusammen gemischt: Herrenhaus, Hof, Unterkunft und Labor. Eine Tür führt immer dorthin zurück, wo man herkam, und das Spiel bleibt schaffbar. Schaltet automatisch alle zufälligen Schlüssel und Rätselgegenstände ein.',
-        'Tutte le porte del gioco vengono mescolate insieme: villa, cortile, residenza e laboratorio. Una porta riporta sempre da dove si è venuti e la partita resta completabile. Attiva automaticamente tutte le chiavi e tutti gli oggetti degli enigmi casuali.'),
+    'note_portes': ('Alle Türen des Spiels werden zusammen gemischt: Herrenhaus, Hof, Unterkunft und Labor. Eine Tür führt immer dorthin zurück, wo man herkam, und das Spiel bleibt schaffbar. Schaltet automatisch alle zufälligen Schlüssel und Rätselgegenstände ein. Vorerst werden falsche Ladetüren nicht gemischt: Sie verbinden zwei Seiten desselben Raums, wie in Aqua Ring Entry (40D). Sie führen immer auf die andere Seite, wie im Originalspiel.',
+        'Tutte le porte del gioco vengono mescolate insieme: villa, cortile, residenza e laboratorio. Una porta riporta sempre da dove si è venuti e la partita resta completabile. Attiva automaticamente tutte le chiavi e tutti gli oggetti degli enigmi casuali. Per ora, le false porte di caricamento non vengono mescolate: sono quelle che collegano due lati della stessa stanza, come in Aqua Ring Entry (40D). Portano sempre dall\'altro lato, come nel gioco originale.'),
     'portes_serrures': ('Zufällige Schlösser',
         'Serrature casuali'),
     'note_portes_serrures': ('Auch die abgeschlossenen Türen ändern sich: Der Helmschlüssel öffnet zum Beispiel andere Türen als sonst. Jeder Schlüssel öffnet weiterhin gleich viele Türen.',
@@ -4913,6 +4913,50 @@ ALLEMAND_ITALIEN.update({
     "chemin_sans_retour": (
         "Weg ohne Rückkehr, wie im Originalspiel",
         "Passaggio senza ritorno, come nel gioco originale",
+    ),
+})
+# malle n'importe où, option des portes aléatoires (29/12/2026)
+T.update({
+    "portes_malle": (
+        "Malle n'importe où au début",
+        "Item box anywhere at the start",
+        "序盤はどこでもアイテムボックス",
+        "Baúl en cualquier sitio al principio",
+        "Baú em qualquer lado no início",
+        "Сундук где угодно в начале игры",
+        "开局随处打开道具箱",
+    ),
+    "note_portes_malle": (
+        "Avec des portes mélangées, les pièces qui ont une malle peuvent être très loin, et l'inventaire se remplit vite. Coché : tu ouvres la malle où tu veux dès le début de la partie, avec la touche B du clavier ou L3 + R3 à la manette (touches par défaut), sauf pendant une cinématique ou un passage de porte. Dès que tu entres dans une pièce qui a une vraie malle, c'est fini pour le reste de la partie, et un message le dit en jeu. Même fonction que dans Archipelago.",
+        "With shuffled doors, the rooms that have an item box can be very far away, and the inventory fills up quickly. Ticked: you open the item box wherever you like from the start of the game, with the B key on the keyboard or L3 + R3 on the controller (default keys), except during a cutscene or a door transition. As soon as you enter a room that has a real item box, it stops for the rest of the game, and an in-game message says so. Same feature as in Archipelago.",
+        "ドアがシャッフルされていると、アイテムボックスのある部屋がとても遠いことがあり、インベントリはすぐにいっぱいになります。オン：ゲーム開始時から、キーボードの B キーまたはコントローラーの L3 + R3（初期設定のキー）で、どこでもアイテムボックスを開けます。ムービー中とドアの移動中は開けません。本物のアイテムボックスがある部屋に入ると、そのゲームでは以後使えなくなり、ゲーム内のメッセージで知らせます。Archipelago と同じ機能です。",
+        "Con las puertas mezcladas, las salas que tienen un baúl pueden estar muy lejos, y el inventario se llena rápido. Marcada: abres el baúl donde quieras desde el principio de la partida, con la tecla B del teclado o L3 + R3 en el mando (teclas por defecto), salvo durante una escena o al cruzar una puerta. En cuanto entras en una sala que tiene un baúl de verdad, se acaba para el resto de la partida, y un mensaje lo dice en el juego. La misma función que en Archipelago.",
+        "Com as portas baralhadas, as salas que têm um baú podem estar muito longe, e o inventário enche depressa. Marcada: abres o baú onde quiseres desde o início do jogo, com a tecla B do teclado ou L3 + R3 no comando (teclas predefinidas), exceto durante uma cena ou ao passar uma porta. Assim que entras numa sala que tem um baú de verdade, acaba para o resto do jogo, e uma mensagem avisa-te no jogo. A mesma função que no Archipelago.",
+        "Когда двери перемешаны, комнаты с сундуком могут быть очень далеко, а инвентарь быстро заполняется. Включено: с самого начала игры сундук можно открыть где угодно клавишей B на клавиатуре или L3 + R3 на геймпаде (по умолчанию), кроме сцен и переходов через двери. Как только вы войдёте в комнату с настоящим сундуком, эта возможность отключится до конца игры, и игра сообщит об этом. Та же функция, что и в Archipelago.",
+        "门被打乱后，有道具箱的房间可能非常远，而物品栏很快就会装满。勾选：从游戏开始起，你可以用键盘 B 键或手柄 L3 + R3（默认按键）随处打开道具箱，过场动画和过门时除外。一旦进入有真正道具箱的房间，本局之后就不能再这样打开，游戏内会有提示。与 Archipelago 中的功能相同。",
+    ),
+    "gen_portes_malle": (
+        "Malle n'importe où, jusqu'à la première vraie malle.",
+        "Item box anywhere, until the first real item box.",
+        "どこでもアイテムボックス：本物を見つけるまで。",
+        "Baúl en cualquier sitio, hasta el primer baúl de verdad.",
+        "Baú em qualquer lado, até ao primeiro baú de verdade.",
+        "Сундук где угодно, до первого настоящего сундука.",
+        "随处打开道具箱，直到找到第一个真正的道具箱。",
+    ),
+})
+ALLEMAND_ITALIEN.update({
+    "portes_malle": (
+        "Kiste am Anfang überall öffnen",
+        "Baule ovunque all'inizio",
+    ),
+    "note_portes_malle": (
+        "Mit gemischten Türen können die Räume mit einer Kiste sehr weit weg sein, und das Inventar füllt sich schnell. Angehakt: Du öffnest die Kiste von Spielbeginn an, wo du willst, mit der Taste B auf der Tastatur oder L3 + R3 auf dem Controller (Standardtasten), außer während einer Zwischensequenz oder eines Türübergangs. Sobald du einen Raum mit einer echten Kiste betrittst, ist das für den Rest des Spiels vorbei, und eine Meldung im Spiel sagt es. Dieselbe Funktion wie in Archipelago.",
+        "Con le porte mescolate, le stanze che hanno un baule possono essere molto lontane, e l'inventario si riempie in fretta. Selezionata: apri il baule dove vuoi fin dall'inizio della partita, con il tasto B della tastiera o L3 + R3 sul controller (tasti predefiniti), tranne durante una scena o il passaggio di una porta. Appena entri in una stanza che ha un vero baule, finisce per il resto della partita, e un messaggio lo dice nel gioco. La stessa funzione di Archipelago.",
+    ),
+    "gen_portes_malle": (
+        "Kiste überall, bis zur ersten echten Kiste.",
+        "Baule ovunque, fino al primo vero baule.",
     ),
 })
 # digicode de la Gallery (408), option des portes aléatoires (25/12/2026)
