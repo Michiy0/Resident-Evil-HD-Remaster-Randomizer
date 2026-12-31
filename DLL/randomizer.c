@@ -5973,6 +5973,57 @@ static void regler_piege_fusil(void)
     journal("Piege du fusil (115 / 116) %s.", voulu ? "coupe : la seed met un autre objet au mur" : "retabli");
 }
 
+/* Portes que le jeu referme selon l'histoire (Nico, 29/12/2026), gênantes seulement quand les portes sont mélangées : on peut y
+ * arriver dans n'importe quel ordre, sans pouvoir remplir la condition. Tout se passe à l'entrée de la pièce ou à une prise :
+ * - Laboratory B1 - Entrance (500), ascenseur (porte n° 2) : coupé une fois le Tyrant battu (drapeau 1, 0xD7), et tant que l'on
+ *   porte la capsule pleine (1, 0x153 sans 0x10E). bhd.exe+C7100 va droit au cas « allumée » (+C7243) ; +C7068 et +C7378 sautent la coupure.
+ * - Laborartory B3 - Cell Entrance (50B), porte de la cellule : coupée tant qu'elle n'a pas été examinée (1, 0xE0). +CAD78 : retour.
+ * - Boulder Passage 1 (30B), porte n° 1 : verrouillée quand on prend le lance-flammes, jusqu'à ce qu'on le repose (1, 0x5C).
+ *   +236FE3 : prise sans piège, comme avec un autre objet ; +2369DA : la porte s'ouvre même dans une partie où il est déjà parti.
+ * - Straight Passage (30D), porte n° 1 : ouverte seulement avec le lance-flammes au mur (1, 0x57). +BB1E1 : toujours ;
+ *   +2385E1 : reprendre le lance-flammes ne la coupe plus.
+ * Rien n'est écrit dans la partie ; rétabli hors de la partie de la seed. */
+static void regler_portes_histoire(void)
+{
+    static const struct { DWORD rva; BYTE n, jeu[8], nous[8]; } e[8] = {
+        { 0xC7100u, 8, { 0x8B, 0x0D, 0xC8, 0x2F, 0xCF, 0x00, 0x68, 0xD7 }, { 0xE9, 0x3E, 0x01, 0x00, 0x00, 0x00, 0x68, 0xD7 } },
+        { 0xC7068u, 2, { 0x8B, 0x0D }, { 0xEB, 0x5C } },
+        { 0xC7378u, 2, { 0x8B, 0x0D }, { 0xEB, 0x5C } },
+        { 0xCAD78u, 2, { 0x8B, 0x0D }, { 0xC3, 0x0D } },
+        { 0x236FE3u, 2, { 0x0F, 0x85 }, { 0x90, 0xE9 } },
+        { 0x2369DAu, 2, { 0x74, 0x2A }, { 0xEB, 0x2A } },
+        { 0xBB1E1u, 2, { 0x74, 0x34 }, { 0x90, 0x90 } },
+        { 0x2385E1u, 2, { 0x74, 0x0D }, { 0xEB, 0x20 } } };
+    static int refuse, ouvert;
+    int i, voulu = g_nb_portes_seed && !g_coupe && bonne_difficulte();
+    if (refuse || voulu == ouvert) return;
+    for (i = 0; i < 8; i++) {
+        BYTE *p = (BYTE *)(BASE_JEU + e[i].rva);
+        if (!lisible(p, 8, 0) || memcmp(p, ouvert ? e[i].nous : e[i].jeu, e[i].n)) {
+            refuse = 1;
+            journal("Portes de l'histoire : code inattendu en bhd.exe+%lX, rien n'est change.", (unsigned long)e[i].rva);
+            return;
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        BYTE *p = (BYTE *)(BASE_JEU + e[i].rva);
+        const BYTE *b = voulu ? e[i].nous : e[i].jeu;
+        DWORD ancienne, inutile;
+        if (!VirtualProtect(p, 8, PAGE_EXECUTE_READWRITE, &ancienne)) { refuse = 1; return; }
+        if (e[i].n == 8) {                            /* d'un coup : le jeu peut être en train de lire ce code */
+            LONG64 nouveau, avant;
+            memcpy(&nouveau, b, 8);
+            memcpy(&avant, p, 8);
+            InterlockedCompareExchange64((volatile LONG64 *)p, nouveau, avant);
+        } else
+            *(volatile WORD *)p = (WORD)(b[0] | b[1] << 8);
+        VirtualProtect(p, 8, ancienne, &inutile);
+        FlushInstructionCache(GetCurrentProcess(), p, 8);
+    }
+    ouvert = voulu;
+    journal("Portes de l'histoire (500, 50B, 30B, 30D) %s.", voulu ? "laissees ouvertes : portes melangees" : "retablies");
+}
+
 static void porte_copiee(CONTEXT *c)                  /* gestionnaire d'exceptions */
 {
     DWORD piece = 0;
@@ -7388,6 +7439,7 @@ static DWORD WINAPI surveillance(LPVOID inutile)
     for (tour = 0;; tour++) {
         if (g_coupe) {
             if (g_nb) regler_piege_fusil();
+            if (g_nb_portes_seed) regler_portes_histoire();
             if (g_examen_pose) poser_examen(0);
             if (g_resultats_pose)
                 poser_int3(ADR_RESULTATS, g_resultats_attendu, sizeof g_resultats_attendu, &g_resultats_pose, 0, "");
@@ -7452,6 +7504,7 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         else if (g_malle_partout && !g_ap) malle_distance_tour();
         if (g_nb || g_ap) regler_forest();
         if (g_nb) regler_piege_fusil();
+        if (g_nb_portes_seed) regler_portes_histoire();
         if (g_releve || g_test_ennemis || g_nb_test_porte || g_nb_portes_seed) ecrire_portes_vues();
         noter_serrures();
         if (InterlockedExchange(&g_fusil_mur_pose, 0)) journal("Portes aleatoires : fusil du mur (116) mis en place.");
@@ -7886,7 +7939,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.15.2 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.15.3 : demarrage");
     AddVectoredExceptionHandler(0, noter_plantage);  /* en dernier : nos points d'arrêt passent avant */
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,
