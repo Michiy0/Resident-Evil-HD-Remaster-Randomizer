@@ -350,6 +350,14 @@ class Modele:
                   f"  difficulty: {diff.get(self.difficulte, 'easy')}",
                   f"  once_again: {str(self.ufp).lower()}", f"  death_link: {str(bool(deathlink)).lower()}"]
         lignes += [f"  {o.yaml}: {str(self.vars[o.var].get()).lower()}" for o in TOUTES.values() if o.yaml]
+        # ennemis aléatoires (monde 0.7.11) : mêmes familles, fréquences et nombres que l'onglet Ennemis
+        me = self.gen.melange_ennemis
+        lignes.append(f"  random_enemies: {str(bool(self.vars['ennemis'].get() and self.disponible('ennemis'))).lower()}")
+        lignes.append("  enemy_types: [" + ", ".join(n for n, f in me.NOMS_AP.items() if self.ennemis_coches[f].get()) + "]")
+        valeur = lambda v: "random" if v.get() == "hasard" else str(int(v.get()))
+        lignes.append("  enemy_frequencies: {" + ", ".join(
+            f"{n}: {valeur(self.ennemis_frequences[f])}" for n, f in me.NOMS_AP.items() if f in self.ennemis_frequences) + "}")
+        lignes += [f"  {n}_count: {valeur(self.ennemis_nombres[f])}" for n, f in me.NOMS_AP.items() if f in self.ennemis_nombres]
         # armes bonus (Fun) : une ligne par arme cochée dans la sous-liste (monde 0.6.4)
         bonus = self.vars["armes_bonus"].get()
         for cle, ident in (("bonus_samurai_edge", 5), ("bonus_rocket_launcher", 14)):
@@ -361,6 +369,80 @@ class Modele:
             if self.vars["autodefense_partout"].get() else []
         lignes.append(f"  self_defense_everywhere: [{', '.join(partout)}]")
         return "\n".join(lignes) + "\n"
+
+
+# Fenêtre du .yaml Archipelago (Jojo, 31/12/2026) : ses options à elle, à part du solo. Options sans nom simple dans le
+# .yaml mais écrites par yaml() :
+AUTRES_YAML = ("autodefense_partout", "armes_bonus", "ennemis")
+SECTIONS_AP = {cle: [o for o in options if o.yaml or o.var in AUTRES_YAML] for cle, options in SECTIONS.items()}
+SECTIONS_AP = {cle: options for cle, options in SECTIONS_AP.items() if options}
+VARS_AP = {o.var for options in SECTIONS_AP.values() for o in options}
+LISTES_AP = ("bonus", "autodefense", "ennemis")    # sous-listes que le .yaml connaît ; les autres sont pour le solo
+NOTES_AP = {"armes": "ap2_n_armes", "cles": "ap2_n_cles", "enigmes": "ap2_n_enigmes", "ennemis": "ap2_n_ennemis"}
+# départs rapides du .yaml, à régler avec Jojo ; « Découverte » mélange aussi les armes : sans elles, presque rien à échanger
+PRESETS_AP = {**{cle: noms & VARS_AP for cle, noms in PRESETS.items()}, "preset_decouverte": {"malle", "armes", "arme_depart"}}
+NOM_AP_MAX = 16                                    # Archipelago coupe les noms plus longs
+
+
+class ModeleArchipelago(Modele):
+    """Choix du .yaml, gardés d'une fois sur l'autre (préférence ap_yaml_choix) sans jamais toucher à ceux du solo."""
+    fichiers_ennemis_ok = property(lambda self: True, lambda self, valeur: None)     # à extraire avant de jouer, pas avant d'écrire
+
+    def __init__(self, racine, gen, prefs):
+        super().__init__(racine, gen)
+        self.prefs = prefs
+        self.appliquer_preset("preset_classique")
+        import json
+        try:
+            self.reprendre(json.loads(prefs.get("ap_yaml_choix", "") or "{}"))
+        except (ValueError, TypeError, AttributeError):    # préférence abîmée : départ « Classique »
+            pass
+
+    def reprendre(self, d):
+        """d : instantané (de ce modèle ou du solo), avec « personnage » et « partie »."""
+        if d.get("personnage") in DIFFICULTES_DISPO:
+            self.personnage.set(d["personnage"])
+            if d.get("partie") in self.parties():
+                self.choix_partie.set(d["partie"])
+        if "options" in d:
+            self.appliquer_instantane({**d, "options": [n for n in d["options"] if n in VARS_AP]})
+
+    def parties(self):
+        """Difficultés qu'Archipelago accepte pour ce personnage (« type:difficulté »)."""
+        perso, acceptes = self.personnage.get(), scenarios_archipelago()
+        return [v for v in DIFFICULTES_DISPO[perso] if (perso, v.split(":", 1)[1]) in acceptes]
+
+    def garder(self):
+        import json
+        d = {**self.instantane(), "personnage": self.personnage.get(), "partie": self.choix_partie.get()}
+        self.prefs.set("ap_yaml_choix", json.dumps(d, ensure_ascii=False))
+
+    def copier_solo(self, solo):
+        self.reprendre({**solo.instantane(), "personnage": solo.personnage.get(), "partie": solo.choix_partie.get()})
+
+    def appliquer_preset(self, cle):
+        for nom in TOUTES:
+            self.vars[nom].set(nom in PRESETS_AP[cle])
+
+    def preset(self):
+        """Départ rapide qui correspond aux options cochées, sinon None."""
+        cochees = {n for n in VARS_AP if self.vars[n].get()}
+        return next((cle for cle, noms in PRESETS_AP.items() if noms == cochees), None)
+
+    def actives(self):
+        return [n for n in super().actives() if n in VARS_AP]
+
+    def ecrire(self, dossier, joueur, deathlink, version):
+        """Écrit <dossier>/<joueur>.yaml et garde les choix ; renvoie son chemin."""
+        import re
+        dossier.mkdir(parents=True, exist_ok=True)
+        chemin = dossier / (re.sub(r'[\\/:*?"<>|]', "_", joueur) + ".yaml")
+        chemin.write_text(self.yaml(joueur, deathlink, version), encoding="utf-8")
+        self.garder()
+        self.prefs.set("ap_yaml", str(chemin))
+        self.prefs.set("ap_yaml_nom", joueur)
+        self.prefs.set("ap_yaml_envoye", "0")
+        return chemin
 
 
 def fichier_presets_perso():

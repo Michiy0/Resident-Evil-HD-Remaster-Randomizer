@@ -300,6 +300,45 @@ def ecrire_textes_discord(dossier, langue):
         pass
 
 
+def commande_client():
+    """Ligne de commande du client Archipelago invisible : cette appli (exe ou script), avec --archipelago."""
+    import steam_raccourci
+    exe, _d, options = steam_raccourci.commande_appli(POINT_ENTREE)
+    return " ".join(x for x in (f'"{exe}"', options, "--archipelago") if x)
+
+
+def ecrire_commande_archipelago(dossier):
+    """CommandeArchipelago= de randomizer.ini : ce que la DLL lance quand on se connecte depuis le menu en jeu, même si
+    Archipelago n'a jamais été activé dans l'appli. Pas sous Linux : là, c'est l'option de lancement Steam."""
+    if not SOUS_WINDOWS or SOUS_WINE:
+        return
+    try:
+        commande = commande_client()
+        if lire_ini(dossier, "CommandeArchipelago") != commande:
+            ecrire_ini(dossier, "CommandeArchipelago", commande)
+    except (OSError, JeuLance):
+        pass
+
+
+def dernier_yaml(prefs):
+    """Dernier .yaml créé (Path), ou None."""
+    dernier = Path(prefs.get("ap_yaml", "") or ".")
+    if dernier.is_file():
+        return dernier
+    fichiers = sorted(DOSSIER_YAML.glob("*.yaml"), key=lambda f: f.stat().st_mtime) if DOSSIER_YAML.is_dir() else []
+    return fichiers[-1] if fichiers else None
+
+
+def finir_activation_archipelago(dossier):
+    """Après une connexion réussie (dans l'appli, ou en jeu une fois le jeu fermé) : messages, icônes, client lancé
+    avec le jeu."""
+    ecrire_ini(dossier, "MessagesJeu", "1")
+    import icones_jeu
+    icones_jeu.fabriquer(dossier)
+    if SOUS_WINDOWS:
+        ecrire_ini(dossier, "ClientArchipelago", commande_client())
+
+
 _interface_faite, _verrou_interface = {}, threading.Lock()
 
 

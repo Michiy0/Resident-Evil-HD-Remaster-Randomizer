@@ -67,8 +67,11 @@ FICHIERS = {
     "DLL/discord.c": "DLL/discord.c",
     "DLL/noms_pieces.h": "DLL/noms_pieces.h",
     "DLL/interface_jeu.h": "DLL/interface_jeu.h",
+    "DLL/archipelago_jeu.h": "DLL/archipelago_jeu.h",    # page Archipelago du menu en jeu
     "DLL/menu_jeu.h": "DLL/menu_jeu.h",                  # menu de réglages en jeu
     "DLL/lieux_carte.h": "DLL/lieux_carte.h",            # tracker : points des objets sur la carte
+    "DLL/acces_carte.h": "DLL/acces_carte.h",            # tracker : accès aux lieux
+    "DLL/acces_tracker.h": "DLL/acces_tracker.h",
     "DLL/xinput1_4.def": "DLL/xinput1_4.def",
     "DLL/compiler.bat": "DLL/compiler.bat",
     "DLL/compiler.sh": "DLL/compiler.sh",
@@ -93,6 +96,7 @@ FICHIERS = {
     "Randomizer/appli/pages/__init__.py": "Randomizer/appli/pages/__init__.py",
     "Randomizer/appli/pages/accueil.py": "Randomizer/appli/pages/accueil.py",
     "Randomizer/appli/pages/archipelago.py": "Randomizer/appli/pages/archipelago.py",
+    "Randomizer/appli/pages/yaml_archipelago.py": "Randomizer/appli/pages/yaml_archipelago.py",
     "Randomizer/appli/pages/credits.py": "Randomizer/appli/pages/credits.py",
     "Randomizer/appli/pages/generer.py": "Randomizer/appli/pages/generer.py",
     "Randomizer/appli/pages/projet.py": "Randomizer/appli/pages/projet.py",
@@ -128,6 +132,7 @@ FICHIERS = {
     "Randomizer/melange_ennemis.py": "Randomizer/melange_ennemis.py",      # ennemis aléatoires (tirage)
     "Randomizer/melange_portes.py": "Randomizer/melange_portes.py",
     "Randomizer/logique_portes.py": "Randomizer/logique_portes.py",
+    "Randomizer/acces_tracker.py": "Randomizer/acces_tracker.py",      # couleurs du tracker selon l'accès
     # mesures relevées dans le jeu, sans les textes ni les colonnes de la table de Benn (accord de Jojo, 23/12/2026)
     "Randomizer/portes_jeu.py": "Randomizer/portes_jeu.py",
     "Randomizer/fichiers_ennemis.py": "Randomizer/fichiers_ennemis.py",  # extraction des fichiers des ennemis
@@ -177,6 +182,7 @@ FICHIERS = {
     "Randomizer/deck/ecrans/__init__.py": "Randomizer/deck/ecrans/__init__.py",
     "Randomizer/deck/ecrans/accueil.py": "Randomizer/deck/ecrans/accueil.py",
     "Randomizer/deck/ecrans/archipelago.py": "Randomizer/deck/ecrans/archipelago.py",
+    "Randomizer/deck/ecrans/yaml_archipelago.py": "Randomizer/deck/ecrans/yaml_archipelago.py",
     "Randomizer/deck/ecrans/clavier.py": "Randomizer/deck/ecrans/clavier.py",
     "Randomizer/deck/ecrans/dossier.py": "Randomizer/deck/ecrans/dossier.py",
     "Randomizer/deck/ecrans/generer.py": "Randomizer/deck/ecrans/generer.py",

@@ -40,6 +40,11 @@ FAMILLES = {
     "abeilles": ((0x0C,), 0x0C, (0,), 40, 0x0C),
     "lisa": ((0x13,), 0x13, (0,), None, 0x13),
 }
+# noms des familles dans le .yaml Archipelago (enemy_types, enemy_frequencies, enemy_counts)
+NOMS_AP = {
+    "zombies": "zombies", "crimson_heads": "crimson", "elder_crimson_head": "ancien", "dogs": "chiens", "crows": "corbeaux",
+    "hunters": "hunters", "chimeras": "chimeres", "spiders": "araignees", "sharks": "requins", "tyrants": "tyrant",
+    "snakes": "serpents", "bees": "abeilles", "lisa": "lisa"}
 FREQUENCES = {f: v[3] for f, v in FAMILLES.items() if v[3] is not None}
 NOMBRES = {"lisa": 1, "tyrant": 1}                  # combien par seed au départ ; de 1 à NOMBRE_MAX, ou None : au hasard
 NOMBRE_MAX = 5
@@ -48,6 +53,9 @@ APPARENCES = [((0x14, (0, 1, 2), 0x14), 4), ((0x15, (9,), 0x15), 2), ((0x16, (7,
 FOREST = (0x21, (3,), 0x21)    # version normale, pas celle du bonus
 CHANCE_FOREST, SANS_FOREST = .1, {"203"}            # par pièce à un seul ennemi qui reçoit des zombies
 FAMILLE_DU_TYPE = {t: f for f, v in FAMILLES.items() for t in v[0]}
+# « Un zombie très dangereux » (option forest) : dans ces 6 pièces, le jeu prend d'autres groupes d'ennemis, prévus pour Forest,
+# avec sa banque de sons. Le tirage n'y remplaçait rien et y mettait les mauvais sons (journal de Nefer, 31/12/2026).
+PIECES_FOREST_BONUS = {"101", "103", "10A", "202", "203", "20F"}
 SOURCES = ("zombies", "chiens", "hunters", "chimeres", "araignees")      # familles qui peuvent être remplacées
 PERSONNAGES = {0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x30}                      # pas des ennemis
 
@@ -140,9 +148,10 @@ def placer_nombres(pieces, choisis, nombres, hasard):
     return places, comptes
 
 
-def tirer(chemin, personnage, difficulte, graine, choisis=None, frequences=None, nombres=None):
+def tirer(chemin, personnage, difficulte, graine, choisis=None, frequences=None, nombres=None, forest=False):
     """Ennemis de la seed, ou None si aucun relevé ne convient. choisis : familles cochées (None = toutes).
     frequences : {famille: 0 à 100, None = au hasard} ; nombres : {"lisa" ou "tyrant": 1 à 5, None = au hasard} (absent : départ).
+    forest : option « Un zombie très dangereux » ; ses pièces gardent les ennemis du jeu.
     Le hasard est à part : cocher l'option ne change pas les objets de la même graine."""
     releves = lire_releves(chemin)
     vrai, provisoire = releve_utilise(personnage, difficulte)
@@ -158,7 +167,7 @@ def tirer(chemin, personnage, difficulte, graine, choisis=None, frequences=None,
             toutes_anims.setdefault(cle, set()).update(d["anims"])
     pieces = {}
     for (piece, drapeau, type_), d in sorted(base.items()):
-        if piece in PIECES_EXCLUES or type_ in PERSONNAGES:
+        if piece in PIECES_EXCLUES or type_ in PERSONNAGES or (forest and piece in PIECES_FOREST_BONUS):
             continue
         p = pieces.setdefault(piece, {"nom": d["nom"], "melanges": [], "restent": set()})
         famille, anims = FAMILLE_DU_TYPE.get(type_), toutes_anims[(piece, drapeau, type_)]

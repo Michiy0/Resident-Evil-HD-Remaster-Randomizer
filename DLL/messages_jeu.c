@@ -249,6 +249,15 @@ static int   g_nb_reste;
 static void brancher_jeu(void);
 static HMODULE g_d3d9;
 
+/* Tout ce qui sera écrit à partir de maintenant est nouveau (31/12/2026, Jojo et Nefer) : la première lecture vient plusieurs
+ * secondes après le lancement du client, qui avait parfois déjà écrit « connecté » : le message était pris pour un ancien. */
+void messages_preparer(const char *dossier)
+{
+    WIN32_FILE_ATTRIBUTE_DATA d;
+    _snprintf(g_fichier, MAX_PATH, "%srandomizer_messages.txt", dossier);
+    g_lu = GetFileAttributesExA(g_fichier, GetFileExInfoStandard, &d) ? (LONGLONG)d.nFileSizeHigh << 32 | d.nFileSizeLow : 0;
+}
+
 void messages_lire_fichier(void)
 {
     HANDLE f;
@@ -557,14 +566,23 @@ static void forme(IDirect3DDevice9 *dev, float x, float y, float r, DWORD argb, 
 }
 static void disque(IDirect3DDevice9 *dev, float x, float y, float r, DWORD argb) { forme(dev, x, y, r, argb, 24); }
 
-/* Importance d'un objet : losange doré (clé, énigme), rond bleu (arme), rond clair (le reste). */
-static const DWORD g_teintes[3] = { 0xFFE4E4E0, 0xFF5AB4FF, 0xFFFFD228 };
-static void symbole(IDirect3DDevice9 *dev, float x, float y, float r, int importance)
+/* Couleurs choisies par le joueur (31/12/2026), dans l'ordre de COULEUR (menu_jeu.h). */
+static const DWORD g_palette[10] = { 0xFFE4E4E0, 0xFFFFD228, 0xFFFF9030, 0xFFF04038, 0xFFFF84C0, 0xFFA878F0, 0xFF5AB4FF, 0xFF40D8C8, 0xFF60D060, 0xFF888890 };
+static DWORD couleur_de(int reglage) { return g_palette[g_reglages[reglage]]; }
+static DWORD couleur_type(int importance) { return couleur_de(importance == O_IMPORTANT ? R_C_CLE : importance == O_UTILE ? R_C_ARME : R_C_AUTRE); }
+/* Objet restant : selon l'accès, sinon (réglage du joueur, ou accès inconnu) selon son type. */
+static DWORD couleur_objet(int acces, int importance)
+{
+    return g_reglages[R_COULEURS] || acces < A_OUI || acces > A_NON ? couleur_type(importance) : couleur_de(R_C_OUI + acces);
+}
+
+/* Forme selon l'importance : losange (clé, énigme) ou rond. */
+static void symbole(IDirect3DDevice9 *dev, float x, float y, float r, int importance, DWORD couleur)
 {
     int losange = importance == O_IMPORTANT;
     if (losange) r *= 1.35f;
     forme(dev, x, y, r, 0xE0000000, losange ? 4 : 24);
-    forme(dev, x, y, r * (losange ? 0.70f : 0.74f), g_teintes[importance], losange ? 4 : 24);
+    forme(dev, x, y, r * (losange ? 0.70f : 0.74f), couleur, losange ? 4 : 24);
 }
 
 /* Objet d'un autre joueur : six petits ronds de couleur en fleur, dessinés ici. */
@@ -669,6 +687,7 @@ int reunir_points(PointCarte *p, int n)
         if (a < 0) return n;
         if (p[b].nb > p[a].nb) { p[a].x = p[b].x; p[a].y = p[b].y; }
         if (p[b].importance > p[a].importance) { p[a].importance = p[b].importance; p[a].id = p[b].id; }
+        if (p[b].acces < p[a].acces) p[a].acces = p[b].acces;       /* un seul accessible suffit */
         p[a].nb += p[b].nb;
         p[b] = p[--n];
     }
@@ -687,7 +706,7 @@ static RepereCarte repere_carte(const D3DSURFACE_DESC *d)
 
 static const float g_tailles_points[3] = { 0.8f, 1.0f, 1.3f };
 
-/* Niveau 1 : un rond doré par point. Niveau 2 : forme et couleur selon l'importance. Niveau 3 : l'icône de l'objet sur un rond
+/* Couleur : accès ou type, au choix du joueur. Niveau 1 : un rond par point. Niveau 2 : forme selon l'importance. Niveau 3 : l'icône de l'objet sur un rond
  * sombre, cerclé de cette couleur. Plusieurs objets : leur nombre. nombres = 1 : pendant le dessin des textes. */
 static void dessiner_points(IDirect3DDevice9 *dev, const D3DSURFACE_DESC *d, const PointCarte *p, int n, int nombres)
 {
@@ -701,14 +720,14 @@ static void dessiner_points(IDirect3DDevice9 *dev, const D3DSURFACE_DESC *d, con
         if (!nombres) {
             if (image) {
                 disque(dev, x, y, 12.5f * e, 0xE0000000);
-                disque(dev, x, y, 11.6f * e, g_teintes[p[i].importance]);
+                disque(dev, x, y, 11.6f * e, couleur_objet(p[i].acces, p[i].importance));
                 disque(dev, x, y, 10.2f * e, 0xFF17171C);
                 if (p[i].id == ID_AUTRE_JOUEUR) fleur(dev, x, y, 9.0f * e);
             } else if (niveau >= T_IMPORTANCE) {
-                symbole(dev, x, y, r, p[i].importance);
+                symbole(dev, x, y, r, p[i].importance, couleur_objet(p[i].acces, p[i].importance));
             } else {
                 disque(dev, x, y, r, 0xE0000000);
-                disque(dev, x, y, r - 1.6f * e, 0xFFFFD228);
+                disque(dev, x, y, r - 1.6f * e, g_reglages[R_COULEURS] || p[i].acces > A_NON ? 0xFFFFD228 : couleur_objet(p[i].acces, 0));
             }
             continue;
         }
@@ -748,7 +767,7 @@ static void dessiner_liste(IDirect3DDevice9 *dev, const D3DSURFACE_DESC *d, cons
         for (i = 0; i < vues; i++) {
             float cx = x + 20 * e, cy = y + 28 * e + (i + 0.5f) * pas;
             if (t[i].id == ID_AUTRE_JOUEUR) fleur(dev, cx, cy, 8 * e);
-            else if (!g_icones) symbole(dev, cx, cy, 5 * e, t[i].importance);
+            else if (!g_icones) symbole(dev, cx, cy, 5 * e, t[i].importance, couleur_objet(t[i].acces, t[i].importance));
         }
         return;
     }
@@ -763,7 +782,7 @@ static void dessiner_liste(IDirect3DDevice9 *dev, const D3DSURFACE_DESC *d, cons
             if (t[i].nb > 1) _snwprintf(nb, 11, L"  (%d)", t[i].nb);
             _snwprintf(s, 159, t[i].joueur[0] ? L"%ls \x2014 %ls%ls" : L"%ls%ls%ls", t[i].nom, t[i].joueur[0] ? t[i].joueur : nb,
                        t[i].joueur[0] ? nb : L"");
-            teinte = g_teintes[t[i].importance];
+            teinte = couleur_objet(t[i].acces, t[i].importance);
             if (t[i].id > 0 && g_icones) icone(x + 10 * e, y + 28 * e + i * pas, 20 * e, t[i].id, 0xFFFFFFFF);
         }
         s[159] = 0;
@@ -835,13 +854,13 @@ static void dessiner_grille(IDirect3DDevice9 *dev, const D3DSURFACE_DESC *d, con
         if (t[i].pris) {
             float cx = x + (5 + i % COLONNES_GRILLE * 32) * e, cy = y + (5 + i / COLONNES_GRILLE * 32) * e;
             rectangle(dev, cx, cy, 30 * e, 30 * e, voile(0xD0626672, r));
-            rectangle(dev, cx, cy + 28 * e, 30 * e, 2 * e, voile(g_teintes[t[i].importance], r));
+            rectangle(dev, cx, cy + 28 * e, 30 * e, 2 * e, voile(couleur_type(t[i].importance), r));
         }
     if (lignes && !g_icones) {                     /* sans la planche d'icônes : les symboles d'importance */
         for (i = 0; i < n; i++) {
             float sx = x + (20 + i % COLONNES_GRILLE * 32) * e, sy = y + (20 + i / COLONNES_GRILLE * 32) * e;
             g_voile = t[i].pris ? r : b;
-            if (t[i].pris) symbole(dev, sx, sy, 8 * e, t[i].importance);
+            if (t[i].pris) symbole(dev, sx, sy, 8 * e, t[i].importance, couleur_type(t[i].importance));
             else forme(dev, sx, sy, 8 * e, 0x80606068, 24);
         }
     }
@@ -910,8 +929,9 @@ static void dessiner_grille(IDirect3DDevice9 *dev, const D3DSURFACE_DESC *d, con
         dessiner_points(dev, d, p->points, p->nb_points, 0);
         if (p->joueur && p->jx > x0 - 12 && p->jx < x1 + 12 && p->jy > y0 - 12 && p->jy < y1 + 12) {
             float jx = px + (p->jx - x0) * k, jy = py + (p->jy - y0) * k;
-            disque(dev, jx, jy, 5.5f * e, 0xFF000000);
-            disque(dev, jx, jy, 4.2f * e, 0xFFFF4438);       /* rouge : aucun objet n'a cette couleur */
+            disque(dev, jx, jy, 6.8f * e, 0xFF000000);
+            disque(dev, jx, jy, 5.6f * e, 0xFFFFFFFF);       /* rouge cerclé de blanc : aucun objet n'est dessiné ainsi */
+            disque(dev, jx, jy, 3.8f * e, 0xFFFF2018);
         }
         if (debut_textes(dev)) {
             dessiner_points(dev, d, p->points, p->nb_points, 1);
@@ -1168,6 +1188,34 @@ void messages_limiter_images(int ips)
     g_limite_ips = ips;
 }
 
+/* Saccades (Jojo, 31/12/2026) : temps entre deux images, pour savoir si elles viennent du jeu, de notre dessin ou de l'écran.
+ * Une ligne par minute au plus dans le journal, seulement s'il y a eu des arrêts. Au-delà de 1,5 s : un chargement, pas compté. */
+static struct { DWORD images, longs, gros, pire, dessin; } g_fluidite;     /* pire, dessin : microsecondes */
+static LARGE_INTEGER g_qpc_freq, g_qpc_image;
+static DWORD microsecondes(LONGLONG t) { return (DWORD)(t * 1000000 / g_qpc_freq.QuadPart); }
+static void mesurer_image(LARGE_INTEGER debut, LARGE_INTEGER fin)
+{
+    static DWORD depuis;
+    DWORD t = GetTickCount(), n, d = microsecondes(fin.QuadPart - debut.QuadPart);
+    if (g_qpc_image.QuadPart && debut.QuadPart - g_qpc_image.QuadPart < g_qpc_freq.QuadPart * 3 / 2) {
+        n = microsecondes(debut.QuadPart - g_qpc_image.QuadPart);
+        g_fluidite.images++;
+        if (n > 25000) g_fluidite.longs++;
+        if (n > 60000) g_fluidite.gros++;
+        if (n > g_fluidite.pire) g_fluidite.pire = n;
+    }
+    if (d > g_fluidite.dessin) g_fluidite.dessin = d;
+    g_qpc_image = debut;
+    if (!depuis) depuis = t;
+    if (t - depuis < 60000) return;
+    if (g_fluidite.longs && g_noter)
+        g_noter("Fluidite : %lu images en %lu s ; %lu de plus de 25 ms, dont %lu de plus de 60 ms ; la plus longue %.1f ms ; notre dessin : %.1f ms au plus.",
+                (unsigned long)g_fluidite.images, (unsigned long)(t - depuis) / 1000, (unsigned long)g_fluidite.longs,
+                (unsigned long)g_fluidite.gros, g_fluidite.pire / 1000.0, g_fluidite.dessin / 1000.0);
+    memset(&g_fluidite, 0, sizeof g_fluidite);
+    depuis = t;
+}
+
 static HRESULT WINAPI __attribute__((used, noinline)) mon_present(IDirect3DDevice9 *dev, const RECT *a, const RECT *b, HWND c, const RGNDATA *d)
 {
     TableAppareil *t = table_de(dev);
@@ -1178,6 +1226,7 @@ static HRESULT WINAPI __attribute__((used, noinline)) mon_present(IDirect3DDevic
         static UINT largeur_notee, hauteur_notee;   /* taille de l'image du jeu, notée à chaque changement */
         IDirect3DSurface9 *arriere = NULL;
         D3DSURFACE_DESC desc;
+        LARGE_INTEGER avant, apres;
         if (SUCCEEDED(IDirect3DDevice9_GetBackBuffer(dev, 0, 0, D3DBACKBUFFER_TYPE_MONO, &arriere)) && arriere) {
             if (SUCCEEDED(IDirect3DSurface9_GetDesc(arriere, &desc)) &&
                 (desc.Width != largeur_notee || desc.Height != hauteur_notee)) {
@@ -1187,7 +1236,11 @@ static HRESULT WINAPI __attribute__((used, noinline)) mon_present(IDirect3DDevic
             }
             IDirect3DSurface9_Release(arriere);
         }
+        if (!g_qpc_freq.QuadPart) QueryPerformanceFrequency(&g_qpc_freq);
+        QueryPerformanceCounter(&avant);
         dessiner(dev);                               /* le modèle branché sert aussi aux autres appareils : pas chez eux */
+        QueryPerformanceCounter(&apres);
+        mesurer_image(avant, apres);
         attendre_image();
     }
     r = t->present(dev, a, b, c, d);

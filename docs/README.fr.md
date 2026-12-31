@@ -63,7 +63,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 </tr>
 <tr>
 <td align="center"><img src="../images/appli_qualite_fr.png" alt="Qualité de vie : réglages d'affichage, saut des portes, curseur caché" width="420"><br><sub>Qualité de vie : réglages d'affichage, saut des portes, curseur caché</sub></td>
-<td align="center"><img src="../images/appli_archipelago_fr.png" alt="Archipelago : bandeau d'état, connexion et rappel de la malle à distance" width="420"><br><sub>Archipelago : bandeau d'état, connexion et rappel de la malle à distance</sub></td>
+<td align="center"><img src="../images/appli_archipelago_fr.png" alt="Archipelago : les trois étapes (créer son fichier, l'envoyer à l'hôte, rejoindre la partie)" width="420"><br><sub>Archipelago : les trois étapes (créer son fichier, l'envoyer à l'hôte, rejoindre la partie)</sub></td>
 </tr>
 <tr>
 <td align="center"><img src="../images/appli_portes_fr.png" alt="Portes aléatoires : trois niveaux, et chaque option expliquée" width="420"><br><sub>Portes aléatoires : trois niveaux, et chaque option expliquée</sub></td>
@@ -74,7 +74,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 </tr>
 </table>
 
-## État : version 0.9.15.1
+## État : version 0.9.15.2
 
 | Pris en charge | À venir |
 |---|---|
@@ -83,7 +83,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 | Options **clés aléatoires** et **objets d'énigme aléatoires**, **avec logique** : la partie reste toujours finissable (une clé ne se retrouve jamais derrière la porte qu'elle ouvre). Chaque clé et chaque objet d'énigme se coche ou se décoche ; les 3 disques MO se choisissent un par un. Manoir, cour, résidence et laboratoire, énigmes comprises (statue du tigre, collier du chien, symboles de la tombe, aquarium, insecticide, filtre à diapos, terminaux MO, fusibles, capsule de carburant…) | Le spécimen d'abeille et le leurre sans hameçon de l'énigme de l'aquarium (l'énigme se bloque s'ils sont déplacés : ils restent à leur place) |
 | **Objets visibles par terre** : le nouvel objet s'affiche dans le décor et dans l'aperçu avant ramassage, y compris les objets lâchés ou révélés pendant la partie (collier du chien, symboles de la tombe), les objets obtenus en examinant quelque chose (emblème de la cheminée, hameçon) et ceux pris pendant une petite scène (machine de la capsule, salle d'Enrico) ; option **malle de départ aléatoire** (aussi en *Une fois de plus*) ; option **clé du placard dès le départ** | — |
 | Option **armes aléatoires**, avec le choix des armes à mélanger (pistolet, fusil, fusil d'assaut, Magnum ; lance-grenades avec Jill) et option **arme garantie au départ** (donnée dans l'inventaire au début, avec ses munitions ; avec Jill, elle remplace le pistolet de départ) ; option **couteau de départ aléatoire** (on peut commencer sans arme !) ; vrais modèles au sol (avec Chris et Jill) pour le couteau (celui de Jill avec Jill), le Samurai Edge illimité et le lance-roquettes illimité | — |
-| **Ennemis aléatoires** (alpha, Windows, Linux et Steam Deck) : dans une vingtaine de pièces, les ennemis ordinaires sont remplacés. Choix des familles, une barre de fréquence par ennemi, nombre de Tyrants et de Lisa Trevor ; les boss et les ennemis des scènes restent en place. Les fichiers des ennemis sont extraits de ton propre jeu en un clic | Archipelago |
+| **Ennemis aléatoires** (alpha, Windows, Linux et Steam Deck) : dans une vingtaine de pièces, les ennemis ordinaires sont remplacés. Choix des familles, une barre de fréquence par ennemi, nombre de Tyrants et de Lisa Trevor ; les boss et les ennemis des scènes restent en place. Les fichiers des ennemis sont extraits de ton propre jeu en un clic. Aussi dans Archipelago (alpha) : chaque joueur qui a cette option extrait les fichiers sur son propre ordinateur | |
 | **Portes aléatoires** (alpha, Windows, Linux et Steam Deck) : chaque porte mène vers une autre pièce, dans tout le jeu, et une porte ramène toujours là d'où on vient. Trois niveaux (Facile, Normal, Difficile), et des options : **serrures aléatoires**, **pièce de départ aléatoire**, **porte de la salle des costumes**, **malle n'importe où au début** (jusqu'à la première vraie malle), **digicode de la salle médicale déjà ouvert** et, avec Chris, **sauver Rebecca sans compte à rebours**. La logique garde la partie finissable ; vérifié par calcul, pas encore fini en jeu | Archipelago |
 | **Retirer des objets** : les soins, les munitions, les rubans encreurs ou les objets de défense peuvent être retirés, d'autres objets ordinaires prennent leur place. **Pistolet d'autodéfense partout** (Chaos) : les familles choisies deviennent des pistolets à une seule balle. Les deux marchent aussi en Archipelago | — |
 | **Gourde** : gourde aléatoire (toujours trouvable) et gourde remplie au ramassage (2 charges) | — |
@@ -93,7 +93,7 @@ même mélange : en partageant ce numéro, un ami peut jouer la même partie que
 | **Sons et musiques** : musiques, ambiances et bruitages du jeu mélangés, ou remplacés par tes fichiers ; packs de sons à partager | — |
 | **Interface en jeu** : tracker sur la carte du jeu, grille des objets importants, plan de la pièce, messages et menu de réglages (voir [Interface en jeu et tracker](#interface-en-jeu-et-tracker)) | — |
 | Windows et **Steam Deck** (testé en jeu sous Proton, carte SD comprise) ; Linux. **Application Steam Deck** : plein écran, faite pour la manette et le mode Jeu, se met à jour toute seule (voir [Application Steam Deck](#application-steam-deck)) | — |
-| **[Archipelago](#archipelago-bêta)** (bêta) : Chris (Très facile, Facile, Normal, Expert en *Une fois de plus*) et Jill (Très facile, Facile, Normal, Expert en *Une fois de plus*) ; le monde s'installe depuis l'appli (qui indique s'il est à jour), le `.yaml` reprend les options solo, le client démarre avec le jeu ; les objets des autres joueurs ont le logo Archipelago et leur vrai nom, les objets reçus vont dans une malle à distance ; objets examinés (emblèmes, hameçon, joyaux, emblème doré), insecticide et armes bonus mélangés aussi ; arrivées et départs des joueurs annoncés en jeu ; **DeathLink** avec des messages de mort au hasard | Objets donnés par des scènes (comme le lance-grenades de Barry) |
+| **[Archipelago](#archipelago-bêta)** (bêta) : Chris (Très facile, Facile, Normal, Expert en *Une fois de plus*) et Jill (Très facile, Facile, Normal, Expert en *Une fois de plus*) ; le monde s'installe depuis l'appli (qui indique s'il est à jour), le `.yaml` a sa propre fenêtre d'options, le client démarre avec le jeu ; les objets des autres joueurs ont le logo Archipelago et leur vrai nom, les objets reçus vont dans une malle à distance ; objets examinés (emblèmes, hameçon, joyaux, emblème doré), insecticide et armes bonus mélangés aussi ; arrivées et départs des joueurs annoncés en jeu ; **DeathLink** avec des messages de mort au hasard | Objets donnés par des scènes (comme le lance-grenades de Barry) |
 
 **Version du jeu requise** : la version Steam actuelle de `bhd.exe` (9 640 360 octets, SHA-256
 `39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A`). L'application le vérifie ; sur une
@@ -105,7 +105,7 @@ Le randomizer est déjà jouable, mais il reste beaucoup de choses prévues. À 
 
 1. **[Archipelago](#archipelago-bêta)** (bêta) : les objets donnés par des scènes.
 2. **Le lance-flammes** (Chris seulement) : tester en jeu l'option de l'onglet *Chaos*.
-3. **Ennemis aléatoires** (alpha) : finir les relevés des ennemis, puis les ajouter à Archipelago.
+3. **Ennemis aléatoires** (alpha) : finir les relevés des ennemis, et les essayer dans Archipelago.
 4. **Portes aléatoires** (alpha) : finir des parties entières avec, puis les ajouter à Archipelago.
 
 Tu peux aider dès maintenant en relevant les ennemis : voir [Aider le projet](#aider-le-projet).
@@ -122,16 +122,17 @@ l'application du randomizer.
 
 ### Mise en place
 
-1. **Installer le monde** (`re_hd_remaster.apworld`) : onglet *Archipelago* (*Préparer apworld / yaml*) de l'appli, **Installer le monde dans
-   Archipelago**. À la main : le fichier est sur la page des versions, à mettre dans
-   le dossier `custom_worlds` d'Archipelago. Seul celui qui génère la partie en a besoin (souvent l'hôte).
-2. **Créer ton `.yaml`** : choisis tes options dans les onglets du mode solo (personnage, difficulté, armes,
-   clés et objets d'énigme, couteau et malle de départ, objets retirés…), indique ton nom de joueur dans l'onglet *Archipelago* (*Préparer apworld / yaml*),
-   puis **Créer mon fichier .yaml**. Envoie-le à l'hôte, qui génère la partie comme pour n'importe quel jeu.
-3. **Se connecter** : dans l'onglet *Archipelago* (*Jouer*), indique le serveur (adresse:port), ton nom de joueur et le
-   mot de passe s'il y en a un, puis **Activer**. Le client démarre ensuite tout seul **avec le jeu** : aucune
-   fenêtre à garder ouverte. Sous Linux / Steam Deck, l'onglet donne une option de lancement à copier dans Steam
-   (pas encore testée).
+L'onglet *Archipelago* de l'appli montre trois étapes, cochées en vert une fois faites :
+
+1. **Crée ton fichier de joueur** : clique sur **Créer mon fichier .yaml**. Une fenêtre s'ouvre avec tout ce que contient le fichier : nom de
+   joueur, personnage, difficulté et les options qui existent dans Archipelago. Un départ rapide (Découverte, Classique, Chaos) ou **Copier mes
+   options solo** les remplit pour toi. Ces choix sont à part du mode solo, et gardés. Clique sur **Générer mon .yaml**.
+2. **Envoie-le à l'hôte** : **Montrer mon fichier** ouvre son dossier. Si l'hôte, c'est toi, clique sur **C'est moi l'hôte** : le bouton installe le
+   monde (`re_hd_remaster.apworld`) dans Archipelago, avec la marche à suivre pour créer la partie. À la main : le fichier est sur la page des
+   versions, à mettre dans le dossier `custom_worlds` d'Archipelago.
+3. **Rejoins la partie** : indique le serveur (adresse:port) et le mot de passe s'il y en a un (ton nom est déjà rempli), puis **Activer**. Le
+   client démarre ensuite tout seul **avec le jeu** : aucune fenêtre à garder ouverte. Sous Linux / Steam Deck, l'onglet donne une option de
+   lancement à copier dans Steam (pas encore testée).
 4. **Jouer** : commence une **nouvelle partie** avec le personnage et la difficulté de ton `.yaml`.
 
 ### En jeu
@@ -145,12 +146,13 @@ l'application du randomizer.
   **malle à distance** s'ouvre n'importe où avec la touche **B** (clavier) ou **L3 + R3** (les deux sticks
   enfoncés, manette), dès le premier objet reçu. Elle se coupe pour toute la partie dès que tu entres dans une
   pièce qui a une vraie malle (un message le dit).
-- **Touches de la malle à distance** : change-les dans l'onglet *Archipelago* de l'application, sous-onglet *En jeu* (prises en compte au prochain lancement du jeu).
+- **Touches de la malle à distance** : change-les dans l'onglet *Archipelago* de l'application, sous-onglet *Touches en jeu* (prises en compte au prochain lancement du jeu).
 - **Objets de défense** reçus (poignard, grenade aveuglante, batterie au lithium de Jill) : directement dans
   l'**Arsenal tactique**, comme au ramassage.
 - **Objectif** : atteindre la fin prévient le serveur que ta partie est terminée.
 - **Clés et objets d'énigme** : même logique que le mode solo, la partie reste toujours finissable.
 - Les **munitions et rubans encreurs** reçus s'ajoutent à la case de la malle qui en contient déjà (jusqu'à 255 par case, comme le jeu), au lieu de faire plein de petits tas.
+- **L'adresse du serveur a changé ?** Ouvre le menu en jeu (**F1**, ou **LB + RB + Start**), page *Archipelago* : déconnecte-toi, change l'adresse, le nom ou le mot de passe, puis reconnecte-toi, au clavier ou à la manette. On peut aussi s'y connecter sans avoir activé Archipelago dans l'appli (nouveau, pas encore essayé en jeu).
 - **DeathLink** (case à cocher dans l'onglet *Archipelago* de l'appli) : quand tu meurs, les autres joueurs meurent ; quand l'un d'eux meurt, ton personnage meurt dès que tu as la main (jamais pendant une porte ou une scène). Les messages de mort sont en rouge.
 
 ### Limites de la bêta
@@ -281,8 +283,7 @@ et le bouton **Lancer le jeu**.
 - **Sons et musiques** — à part des seeds ; rien ne change tant que tu n'installes pas ton choix. Mélange les musiques, les ambiances et les bruitages du jeu
   (ennemis, armes, portes et décors), ou mets tes propres fichiers à la place (MP3, OGG, WAV, FLAC), au hasard ou un par un avec *Je choisis*.
   Un bouton remet les sons d'origine. Tes ajouts et leurs places se partagent dans un **pack de sons**, qui ne contient aucun son du jeu.
-- **Archipelago** (bêta) — quatre sous-pages : *Jouer* (connexion, DeathLink), *Préparer apworld / yaml*, *En jeu*
-  (la malle à distance et ses touches) et *Journal* (voir [Archipelago](#archipelago-bêta)).
+- **Archipelago** (bêta) — quatre sous-pages : *Étapes* (ton `.yaml`, l'hôte, rejoindre), *Touches en jeu* (la malle à distance), *Aide* et *Journal* (voir [Archipelago](#archipelago-bêta)).
 - **Aider le projet** — le mode relevé (voir plus bas).
 - **Crédits** — auteur, testeurs, remerciements.
 
@@ -298,6 +299,8 @@ Activée au départ et fortement recommandée, surtout avec Archipelago (onglet 
 Archipelago compris). **F1**, ou **LB + RB + Start** à la manette, ouvre un menu de réglages par-dessus le jeu : flèches ou croix, et chaque
 changement se voit tout de suite. Le jeu n'est pas en pause pendant ce menu, mais il ne reçoit plus tes touches. Les deux touches, **F1** et **T**
 (plus bas), se changent : dans ce menu, ou dans la page « Qualité de vie ».
+
+Le même menu permet aussi de **sauvegarder n'importe où, sans ruban** (*Général*, « Sauvegarder maintenant »), de couper ou remettre les musiques et bruitages changés, et de choisir les couleurs du tracker : blanc pour un objet accessible, jaune s'il est risqué, rouge s'il ne l'est pas encore (nouveau, pas encore essayé en jeu).
 
 - **Tracker**, sur la carte du jeu, dans les pièces déjà visitées (sauf documents et cartes) : caché, points seuls (au départ), points avec leur
   importance (clé ou énigme, arme, autre), ou icône de l'objet avec une liste des noms. Dans Archipelago, ce dernier niveau montre aussi les
@@ -436,7 +439,7 @@ preparer_publication.py       prépare le dépôt, le zip Windows, les archives 
 - 🏅 **Très gros bêta-testeur** : **Nefer** (Quentin B) — « FAIBLE » · bêta-test et une grande partie des relevés des objets · relevés complets de Jill en Très facile et Normal, et de Chris en Normal · aide aux relevés des ennemis · beaucoup d'idées de fonctions et de conseils sur le design de l'appli
 - 🏅 **Très gros bêta-testeur** : **Nico** (De Oliveira Gomes Nicolas) — « Number One Chris Fan » 👊 · relevés complets de Chris et Jill en Expert · aide aux relevés des ennemis · beaucoup d'idées de fonctions et de conseils sur le design de l'appli · idée de Chris qui tire au lance-roquettes sur le traîneau de Noël
 - **Tests et relevés des objets** : **Arver** (Arnaud L.) — « J'ai pas la Ref » - StanX25 · relevés complets de Chris en Très facile et Jill en Facile
-- **Logo** : **Bana Tarbiflette** · idée du danseur du thème Halloween
+- **Logo** : **Bana Tarbiflette** · idée du danseur du thème Halloween · débogage d'Archipelago
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3) : son `rooms.json` fournit les noms et liaisons des pièces,
   le saut des portes de l'onglet *Qualité de vie* vient de lui, et l'outil aide beaucoup pour les relevés (voir
   [Aider le projet](#aider-le-projet)). La correction du son de l'ascenseur du labo vient du mod Door Skip de

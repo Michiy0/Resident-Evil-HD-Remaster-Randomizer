@@ -65,7 +65,7 @@ tiempos o estrategias.
 </tr>
 <tr>
 <td align="center"><img src="../images/appli_qualite_en.png" alt="Calidad de vida: ajustes de pantalla, saltar puertas, cursor oculto" width="420"><br><sub>Calidad de vida: ajustes de pantalla, saltar puertas, cursor oculto</sub></td>
-<td align="center"><img src="../images/appli_archipelago_en.png" alt="Archipelago: barra de estado, conexión y recordatorio del baúl a distancia" width="420"><br><sub>Archipelago: barra de estado, conexión y recordatorio del baúl a distancia</sub></td>
+<td align="center"><img src="../images/appli_archipelago_en.png" alt="Archipelago: los tres pasos (crear tu archivo, enviarlo al anfitrión, unirse a la partida)" width="420"><br><sub>Archipelago: los tres pasos (crear tu archivo, enviarlo al anfitrión, unirse a la partida)</sub></td>
 </tr>
 <tr>
 <td align="center"><img src="../images/appli_portes_en.png" alt="Puertas aleatorias: tres niveles y cada opción explicada" width="420"><br><sub>Puertas aleatorias: tres niveles y cada opción explicada</sub></td>
@@ -82,7 +82,7 @@ tiempos o estrategias.
 | Opciones **Llaves aleatorias** y **Objetos de puzle aleatorios**, **con lógica**: la partida siempre se puede terminar (una llave nunca acaba detrás de la puerta que abre). Cada objeto se puede marcar o desmarcar; los 3 discos MO uno a uno. Mansión, patio, residencia y laboratorio, puzles incluidos | El espécimen de abeja y el señuelo sin anzuelo (el puzle del acuario se bloquea si se mueven) |
 | **Objetos visibles en el suelo**: el nuevo objeto aparece en la sala y en la vista previa, también los objetos que caen o aparecen durante la partida (collar del perro, emblemas de la tumba), los que se obtienen al examinar algo (emblema de la chimenea, anzuelo) y los que se toman en una breve escena; opción **Baúl inicial aleatorio** (también en *Una vez más*); opción **Llave del armario desde el inicio** | — |
 | Opción **Armas aleatorias**, eligiendo qué armas mezclar (pistola, escopeta, escopeta de asalto, magnum; lanzagranadas con Jill) y **Arma garantizada al inicio** (en el inventario al empezar, con su munición; con Jill sustituye la pistola inicial); opción **Cuchillo inicial aleatorio** (¡puedes empezar sin arma!); modelos reales en el suelo para el cuchillo (el suyo propio con Jill), la Samurai Edge y el lanzacohetes ilimitados | — |
-| **Enemigos aleatorios** (alfa, Windows, Linux y Steam Deck): en unas veinte salas se sustituyen los enemigos normales. Elección de familias, un control de frecuencia por enemigo, número de Tyrants y de Lisa Trevor; los jefes y los enemigos de las escenas se quedan en su sitio. Los archivos de los enemigos se extraen de tu propio juego con un clic | Archipelago |
+| **Enemigos aleatorios** (alfa, Windows, Linux y Steam Deck): en unas veinte salas se sustituyen los enemigos normales. Elección de familias, un control de frecuencia por enemigo, número de Tyrants y de Lisa Trevor; los jefes y los enemigos de las escenas se quedan en su sitio. Los archivos de los enemigos se extraen de tu propio juego con un clic. También en Archipelago (alfa): cada jugador con esta opción extrae los archivos en su propio ordenador | |
 | **Puertas aleatorias** (alfa, Windows, Linux y Steam Deck): cada puerta lleva a otra sala, en todo el juego, y una puerta siempre te devuelve al lugar de donde vienes. Tres niveles (Fácil, Normal, Difícil) y opciones: **cerraduras aleatorias**, **sala inicial aleatoria**, **puerta de la sala de trajes**, **baúl en cualquier sitio al principio** (hasta el primer baúl de verdad), **teclado de la sala médica ya abierto** y, con Chris, **salvar a Rebecca sin cuenta atrás**. La lógica mantiene la partida terminable; comprobado por cálculo, aún no terminado en el juego | Archipelago |
 | **Quitar objetos**: se pueden quitar la curación, la munición, las cintas o los objetos de defensa; otros objetos normales ocupan su lugar. **Pistolas de autodefensa por todas partes** (Caos): las familias elegidas se convierten en pistolas de una sola bala. Ambas funcionan también en Archipelago | — |
 | **Cantimplora**: cantimplora aleatoria (siempre se encuentra) y cantimplora ya llena (2 cargas) | — |
@@ -92,7 +92,7 @@ tiempos o estrategias.
 | **Sonidos y música**: música, ambientes y efectos del juego mezclados, o sustituidos por tus archivos; packs de sonidos para compartir | — |
 | **Interfaz en el juego**: tracker en el mapa del juego, cuadrícula de objetos importantes, plano de la sala, mensajes y menú de ajustes | — |
 | Windows y **Steam Deck** (probado en el juego con Proton, también en tarjeta SD); Linux | — |
-| **[Archipelago](#archipelago-beta)** (beta): Chris (Muy fácil, Fácil, Normal, Experto en *Una vez más*) y Jill (Muy fácil, Fácil, Normal, Experto en *Una vez más*); el mundo se instala desde la aplicación, el `.yaml` usa las opciones del modo solo, el cliente se inicia con el juego; los objetos de otros jugadores muestran el logo de Archipelago y su nombre real, los objetos recibidos van a un baúl a distancia; **DeathLink** | Objetos que da una escena (como el lanzagranadas de Barry) |
+| **[Archipelago](#archipelago-beta)** (beta): Chris (Muy fácil, Fácil, Normal, Experto en *Una vez más*) y Jill (Muy fácil, Fácil, Normal, Experto en *Una vez más*); el mundo se instala desde la aplicación, el `.yaml` tiene su propia ventana de opciones, el cliente se inicia con el juego; los objetos de otros jugadores muestran el logo de Archipelago y su nombre real, los objetos recibidos van a un baúl a distancia; **DeathLink** | Objetos que da una escena (como el lanzagranadas de Barry) |
 
 **Versión del juego necesaria**: el `bhd.exe` actual de Steam (9.640.360 bytes). La aplicación lo comprueba;
 con cualquier otra versión el randomizer queda inactivo y el juego no se toca.
@@ -118,15 +118,17 @@ aplicación del randomizer.
 
 ### Preparación
 
-1. **Instalar el mundo** (`re_hd_remaster.apworld`): pestaña *Archipelago* (*Preparar apworld / yaml*) de la aplicación, **Instalar el mundo en
-   Archipelago**. A mano: el archivo está en la página de versiones; va en la carpeta
-   `custom_worlds` de Archipelago. Solo lo necesita quien genera la partida (normalmente el anfitrión).
-2. **Crear tu `.yaml`**: elige tus opciones en las pestañas del modo solo (personaje, dificultad, armas, llaves y
-   objetos de puzle, cuchillo y baúl iniciales…), escribe tu nombre de jugador en la pestaña *Archipelago* (*Preparar apworld / yaml*) y pulsa
-   **Crear mi archivo .yaml**. Envíaselo al anfitrión, que genera la partida como para cualquier otro juego.
-3. **Conectarse**: en la pestaña *Archipelago* (*Jugar*), escribe el servidor (dirección:puerto), tu nombre de jugador y la
-   contraseña si la hay, y pulsa **Activar**. El cliente se inicia solo **con el juego**: ninguna ventana que dejar
-   abierta. En Linux / Steam Deck, la pestaña da una opción de lanzamiento para copiar en Steam (aún sin probar).
+La pestaña *Archipelago* de la aplicación muestra tres pasos, marcados en verde una vez hechos:
+
+1. **Crea tu archivo de jugador**: pulsa **Crear mi archivo .yaml**. Se abre una ventana con todo lo que contiene el archivo: nombre de jugador,
+   personaje, dificultad y las opciones que existen en Archipelago. Un inicio rápido (Descubrimiento, Clásico, Caos) o **Copiar mis opciones de
+   solo** las rellena por ti. Estas opciones van aparte del modo solo y se recuerdan. Pulsa **Generar mi .yaml**.
+2. **Envíalo al anfitrión**: **Mostrar mi archivo** abre su carpeta. Si el anfitrión eres tú, pulsa **Yo soy el anfitrión**: el botón instala el
+   mundo (`re_hd_remaster.apworld`) en Archipelago, con los pasos para crear la partida. A mano: el archivo está en la página de versiones; va en
+   la carpeta `custom_worlds` de Archipelago.
+3. **Únete a la partida**: escribe el servidor (dirección:puerto) y la contraseña si la hay (tu nombre ya está puesto), y pulsa **Activar**. El
+   cliente se inicia solo **con el juego**: ninguna ventana que dejar abierta. En Linux / Steam Deck, la pestaña da una opción de lanzamiento
+   para copiar en Steam (aún sin probar).
 4. **Jugar**: empieza una **partida nueva** con el personaje y la dificultad de tu `.yaml`.
 
 ### En el juego
@@ -140,12 +142,13 @@ aplicación del randomizer.
   distancia** se abre en cualquier sitio con la tecla **B** (teclado) o **L3 + R3** (los dos sticks pulsados,
   mando), desde el primer objeto recibido. Se desactiva para toda la partida en cuanto entras en una sala con un
   baúl de verdad (un mensaje lo indica).
-- **Teclas del baúl a distancia**: cámbialas en la pestaña *Archipelago* de la aplicación, subpestaña *En el juego* (se aplican la próxima vez que se inicie el juego).
+- **Teclas del baúl a distancia**: cámbialas en la pestaña *Archipelago* de la aplicación, subpestaña *Teclas en el juego* (se aplican la próxima vez que se inicie el juego).
 - **Objetos de defensa** recibidos (daga, granada cegadora, batería de litio de Jill): directamente al **arsenal
   táctico**, como al recogerlos.
 - **Objetivo**: llegar al final avisa al servidor de que tu partida ha terminado.
 - **Llaves y objetos de puzle**: misma lógica que el modo solo, la partida siempre se puede terminar.
 - La **munición y las cintas de tinta** que recibes se suman a la casilla del baúl que ya las tiene (hasta 255 por casilla, como el juego), en lugar de formar muchos montones pequeños.
+- **¿Ha cambiado la dirección del servidor?** Abre el menú del juego (**F1**, o **LB + RB + Start**), página *Archipelago*: desconéctate, cambia la dirección, el nombre o la contraseña y vuelve a conectarte, con el teclado o el mando. También puedes conectarte desde ahí sin haber activado Archipelago en la aplicación (nuevo, aún sin probar en el juego).
 - **DeathLink** (casilla en la pestaña *Archipelago* de la aplicación): cuando mueres, mueren los demás jugadores; cuando muere uno de ellos, tu personaje muere en cuanto tienes el control (nunca durante una puerta o una escena). Los mensajes de muerte aparecen en rojo.
 
 ### Límites de la beta
@@ -243,8 +246,7 @@ instalada) y el botón **Iniciar el juego**.
 - **Sonidos y música** — aparte de las seeds; nada cambia hasta que instalas tu elección. Mezcla la música, los ambientes y los efectos del juego
   (enemigos, armas, puertas y decorados), o pon tus propios archivos en su lugar (MP3, OGG, WAV, FLAC), al azar o uno por uno con *Yo elijo*.
   Un botón devuelve los sonidos originales. Tus archivos y sus lugares se comparten en un **pack de sonidos**, sin ningún sonido del juego.
-- **Archipelago** (beta) — cuatro subpáginas: *Jugar* (conexión, DeathLink), *Preparar apworld / yaml*, *En el
-  juego* (el baúl a distancia y sus teclas) y *Registro* (ver [Archipelago](#archipelago-beta)).
+- **Archipelago** (beta) — cuatro subpáginas: *Pasos* (tu `.yaml`, el anfitrión, unirse), *Teclas en el juego* (el baúl a distancia), *Ayuda* y *Registro* (ver [Archipelago](#archipelago-beta)).
 - **Ayudar al proyecto** — el modo de registro (ver más abajo).
 - **Créditos** — autor, testers, agradecimientos.
 
@@ -258,6 +260,8 @@ para la Steam Deck (archivo `…-steamdeck.tar.gz`).
 
 Activada por defecto y muy recomendable, sobre todo con Archipelago (pestaña **Calidad de vida** para desactivarla: no se muestra nada, tampoco los
 mensajes de Archipelago). **F1**, o **LB + RB + Start** en el mando, abre un menú de ajustes sobre el juego. El juego no se pausa. Las teclas **F1** y **T** se pueden cambiar: en este menú o en la página «Calidad de vida».
+
+El mismo menú también permite **guardar en cualquier sitio, sin cinta** (*General*), quitar o volver a poner la música y los sonidos cambiados, y elegir los colores del tracker: blanco si el objeto es accesible, amarillo si es arriesgado, rojo si aún no lo es (nuevo, aún sin probar en el juego).
 
 - **Tracker**, en el mapa del juego, en las salas ya visitadas (salvo documentos y mapas): oculto, solo puntos (por defecto), puntos con su importancia,
   o icono del objeto con una lista de nombres (con Archipelago, también los objetos de otros jugadores). La tecla **T** lo oculta o lo muestra.
@@ -316,7 +320,7 @@ Ver la [versión en inglés](README.en.md#for-developers) (funcionamiento, conte
 - 🏅 **Gran beta tester**: **Nefer** (Quentin B) — «FAIBLE» · pruebas beta y gran parte del registro de objetos · registro completo de Jill en Muy fácil y Normal, y de Chris en Normal · ayuda con el registro de enemigos · muchas ideas de funciones y consejos sobre el diseño de la aplicación
 - 🏅 **Gran beta tester**: **Nico** (De Oliveira Gomes Nicolas) — «Number One Chris Fan» 👊 · registro completo de Chris y Jill en Experto · ayuda con el registro de enemigos · muchas ideas de funciones y consejos sobre el diseño de la aplicación · idea de Chris disparando el lanzacohetes al trineo de Navidad
 - **Pruebas y registro de objetos**: **Arver** (Arnaud L.) — «J'ai pas la Ref» - StanX25 · registro completo de Chris en Muy fácil y Jill en Fácil
-- **Logotipo**: **Bana Tarbiflette** · idea del bailarín del tema Halloween
+- **Logotipo**: **Bana Tarbiflette** · idea del bailarín del tema Halloween · depuración de Archipelago
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): nombres y conexiones de las salas, el salto de puertas de la pestaña *Calidad de vida*, gran ayuda para los registros. La corrección del sonido del ascensor del laboratorio viene del mod Door Skip de FluffyQuack.
 - **[Archipelago](https://archipelago.gg)**: el randomizer multijuego que permite jugar en multimundo. **ARCtool** (FluffyQuack) sirvió para explorar los archivos del juego.
 - Inspirado en randomizers de la comunidad (BioRand, el antiguo randomizer de Benn Powell). Los datos de objetos de Benn Powell se compararon con nuestros registros. Gracias a él: descubre su juego [DeadOS](https://store.steampowered.com/app/1590850/DeadOS/) en Steam.

@@ -1,9 +1,8 @@
-"""Archipelago : état, connexion (serveur, joueur, mot de passe au clavier à l'écran, DeathLink), activer /
-désactiver, option de lancement Steam à recopier (le client démarre avec le jeu), préparation (monde .apworld,
-fichier .yaml repris des choix de l'onglet Générer) et derniers messages. Même client et mêmes préférences que
+"""Archipelago, en trois étapes comme l'appli ordinateur (Jojo, 31/12/2026) : créer son .yaml (yaml_archipelago.py, à part
+de l'onglet Générer), l'envoyer à l'hôte (installer le monde .apworld si l'hôte, c'est toi), rejoindre la partie (serveur,
+joueur, mot de passe au clavier à l'écran, option de lancement Steam) ; puis les derniers messages. Même client et mêmes préférences que
 l'appli ordinateur (client_archipelago, ap_*)."""
 import json
-import re
 import time
 from pathlib import Path
 
@@ -93,8 +92,20 @@ class Archipelago(Page):
         ap = a.ap
         libre = lambda: ap["client"] is None and not self.actif()            # noqa: E731
         verrou = lambda: t("ap_nom_verrouille") if self.actif() else None    # noqa: E731
+        yaml = lambda: self._lu()[1]                                         # noqa: E731
+        etape = lambda n, faite: Section(lambda: f"{n}. {t(f'ap2_e{n}')}", faite=faite)      # noqa: E731
+        hote = lambda: self._lu()[0].get("ap_hote") == "1"                    # noqa: E731
         self.elements = [
-            Section(lambda: t("carte_ap_connexion")),
+            etape(1, lambda: yaml() or self.actif()),
+            Action(lambda: t("ap2_modifier" if yaml() else "ap_yaml"), self.ouvrir_yaml,
+                   genre=lambda: "normal" if yaml() or self.actif() else "primaire",
+                   note=lambda: t("ap2_e1_note") + ("\n" + t("ap2_e1_fait", fichier=yaml().name) if yaml() else "")),
+            etape(2, lambda: self.actif() or (yaml() and self._lu()[0].get("ap_yaml_envoye") == "1")),
+            Action(lambda: t("ap2_montrer"), self.montrer_yaml, actif=yaml, note=lambda: t("ap2_e2_note")),
+            Interrupteur(lambda: t("ap2_hote"), hote, lambda v: prefs.set("ap_hote", "1" if v else "0")),
+            Texte(lambda: t("ap2_hote_note"), 21, si=hote),
+            Action(lambda: t("ap_apworld"), self.installer_apworld, note=lambda: t("ap_prep_monde"), si=hote),
+            etape(3, self.actif),
             Champ(lambda: t("deck_ap_serveur"), lambda: ap["serveur"], lambda v: ap.update(serveur=v.strip()),
                   exemple="archipelago.gg:38281", actif=libre, note=lambda: verrou() or t("ap_serveur")),
             Champ(lambda: t("deck_ap_joueur"), lambda: ap["joueur"], lambda v: ap.update(joueur=v.strip()),
@@ -105,14 +116,24 @@ class Archipelago(Page):
                          note=lambda: t("ap_deathlink")),
             Action(lambda: t("ap_desactiver" if self.actif() else "ap_activer"), self.basculer,
                    genre=lambda: "normal" if self.actif() else "primaire", actif=lambda: ap["client"] is None,
-                   note=lambda: t("ap_fermer_appli")),
+                   note=lambda: t("ap2_e3_fait" if self.actif() else "ap2_e3_note")),
             Action(lambda: t("deck_option_lancement"), self.montrer_option, note=lambda: t("deck_ap_option_note")),
-            Section(lambda: t("deck_ap_preparer")),
-            Action(lambda: t("ap_yaml"), self.creer_yaml, note=lambda: t("ap_prep_yaml") + "\n" + self._choix_yaml()),
-            Action(lambda: t("ap_apworld"), self.installer_apworld, note=lambda: t("ap_prep_monde")),
             Section(lambda: t("deck_ap_messages"), si=lambda: bool(ap["messages"])),
             Texte(self._messages, 21, lambda: C.doux, si=lambda: bool(ap["messages"])),
         ]
+
+    def _lu(self):
+        """(préférences, dernier .yaml), lus sur le disque une seule fois par image."""
+        if getattr(self, "lu", (None,))[0] != self.appli.temps:
+            prefs = self.appli.prefs.tout()
+            self.lu = (self.appli.temps, prefs, systeme.dernier_yaml(prefs))
+        return self.lu[1:]
+
+    def montrer(self):
+        """Réglages peut-être changés dans le menu en jeu depuis la dernière visite."""
+        ap, prefs = self.appli.ap, self.appli.prefs
+        if self.actif() and ap["client"] is None:
+            ap.update({cle: prefs.get("ap_" + cle, "") for cle in ("serveur", "joueur", "mdp")})
 
     def montrer_option(self):
         a, option = self.appli, self.option_lancement()
@@ -122,17 +143,6 @@ class Archipelago(Page):
     # ------------------------------------------------------------------ état
     def actif(self):
         return self.appli.prefs.get("ap_auto") == "1"
-
-    def _choix_yaml(self):
-        from .generer import Generer
-        a = self.appli
-        page = next(p for p in a.pages if isinstance(p, Generer))
-        m = page.m
-        if m is None:
-            return ""
-        choix = f"{m.personnage.get()} · {a.t('diff_' + m.difficulte)} · " \
-                f"{a.t('partie_ufp' if m.ufp else 'partie_nouvelle')}"
-        return a.t("ap_yaml_reprend", choix=choix)
 
     def _messages(self):
         a = self.appli
@@ -164,6 +174,7 @@ class Archipelago(Page):
         dossier = Path(a.etat.dossier or ".")
         if self.actif():
             prefs.set("ap_auto", "0")
+            ap["joueur"] = prefs.get("ap_yaml_nom") or ap["joueur"]          # .yaml créé pendant que c'était activé
             self.message(_textes.Msg("ap_desactive"), "ok")
             return
         if not ap["serveur"] or not ap["joueur"]:
@@ -204,40 +215,34 @@ class Archipelago(Page):
         prefs.set("ap_dossier", str(dossier))
         prefs.set("ap_auto", "1")
         try:
-            systeme.ecrire_ini(dossier, "MessagesJeu", "1")
-            import icones_jeu
-            icones_jeu.fabriquer(dossier)
+            systeme.finir_activation_archipelago(dossier)
         except Exception:
             pass
         self.message(_textes.Msg("ap_active_linux"), "ok")
         a.rafraichir_etat()
 
     # ------------------------------------------------------------------ préparer
-    def creer_yaml(self):
-        a, ap = self.appli, self.appli.ap
-        if not ap["joueur"]:
-            return self.message(_textes.Msg("ap_yaml_nom"), "alerte")
-        from .generer import Generer
-        page = next(p for p in a.pages if isinstance(p, Generer))
-        if page.m is None:                               # les choix viennent de l'onglet Générer
-            a.avec_generateur(lambda gen: (page._pret(gen) if page.m is None else None, self.creer_yaml()))
-            return
-        modele = page.m
-        probleme = modele.probleme_archipelago()
-        if probleme:
-            perso, diff, acceptes = probleme
-            liste = " · ".join(f"{p} : {', '.join(a.t('diff_' + d) for d in ds)}" for p, ds in acceptes.items())
-            return self.message(a.t("ap_yaml_difficulte", perso=perso, diff=a.t("diff_" + diff), acceptes=liste),
-                                "alerte")
-        dossier = systeme.DOSSIER_YAML
-        chemin = dossier / (re.sub(r'[\\/:*?"<>|]', "_", ap["joueur"]) + ".yaml")
-        try:
-            dossier.mkdir(parents=True, exist_ok=True)
-            chemin.write_text(modele.yaml(ap["joueur"], ap["deathlink"], systeme.VERSION), encoding="utf-8")
-        except OSError as e:
-            return self.message(_textes.Msg("ap_seed_erreur", e=e), "alerte")
-        a.prefs.set("ap_yaml", str(chemin))
-        self.message(_textes.Msg("ap_yaml_cree", chemin=str(chemin)), "ok")
+    def ouvrir_yaml(self):
+        from .yaml_archipelago import FichierYaml
+        a = self.appli
+        a.ouvrir(FichierYaml(a, a.prefs.get("ap_yaml_nom") or a.ap["joueur"], self.yaml_cree))
+
+    def yaml_cree(self, chemin, joueur):
+        """Fichier écrit : son nom de joueur est repris pour l'étape 3 (sauf si c'est déjà activé)."""
+        a = self.appli
+        if not self.actif() and a.ap["client"] is None:
+            a.ap["joueur"] = joueur
+            a.prefs.set("ap_joueur", joueur)
+        self.message(_textes.Msg("ap_yaml_cree", chemin=str(chemin)))
+        a.toast(a.t("ap2_e1_fait", fichier=chemin.name), "ok")
+
+    def montrer_yaml(self):
+        """Pas d'explorateur de fichiers en mode Jeu : le chemin, à retrouver en mode Bureau."""
+        a = self.appli
+        yaml = systeme.dernier_yaml(a.prefs)
+        a.prefs.set("ap_yaml_envoye", "1")
+        a.dialogue(yaml.name, f"{a.t('ap2_e2_note')}\n\n{yaml}",
+                   [(a.t("copier"), lambda: a.copier(str(yaml)), "primaire"), (a.t("deck_fermer"), None, "normal")])
 
     def installer_apworld(self):
         import client_archipelago

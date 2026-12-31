@@ -49,6 +49,7 @@ import logique_cles  # noqa: E402
 import melange_ennemis  # noqa: E402
 import melange_portes  # noqa: E402
 import logique_portes  # noqa: E402
+import acces_tracker  # noqa: E402
 
 FICHIER_PAR_DEFAUT = "donnees_randomizer_RE1.xlsx"
 
@@ -491,6 +492,10 @@ ZONES_118_APRES = {("118", "C257817D"), ("118", "C2C5F18F"), ("118", "C2C6F4FB")
 # 17/11 : spray, munitions de fusil, grenade). Wesker ne meurt qu'à la fin (Jojo) : pas protégés, mais pour la logique
 # ils sont dans la pièce « 11b+ » (logique_cles.PIECES_APRES : salle de la Plante 42 atteinte).
 ZONES_APRES = {("11b", "C257BBFA"), ("11b", "C3372AA6"), ("11b", "C300B57A"), ("11b", "C24C8103")} | ZONES_118_APRES
+# Cimetière (10B) : objet posé dans la crypte, à côté du Crimson Head Elder (Jojo, partie AP du 31/12/2026, bloqué) :
+# derrière la porte de la flèche dorée, et seulement une fois les quatre masques posés. L'autre munition de fusil de la
+# pièce (C4967F2D) est dehors, libre. Pièce logique « 10b+ ».
+ZONES_APRES |= {("10b", "422B3130")}
 
 
 def piece_pour_logique(e):
@@ -637,8 +642,24 @@ def placer_avec_portes(resultat, emplacements, graine, serre_dangereuse, ids, fi
             r["nouveau"] = dict(nouveau)
         if melanger_cles(resultat, emplacements, graine, serre_dangereuse, ids, fin_garantie, personnage, avant,
                          essais=30, sures=True, niveau=niveau):
+            # couleurs du tracker en jeu (31/12/2026) : la logique de ces portes, tant qu'elle est réglée
+            carte["acces"] = acces_tracker.lignes_portes(
+                [(piece_pour_logique(e), acces_tracker.empreinte(e["empreinte"][0]), e["id"],
+                  emplacement_risque(e["piece"], e["id"], empreinte=e["empreinte"]))
+                 for e in emplacements if e["piece"] not in PIECES_SPECIALES])
             return carte
     return None
+
+
+def trouver_tableur():
+    """Le tableur de données livré avec le programme (à côté, puis dans l'exe), ou None. Pour le client Archipelago."""
+    ici = Path(__file__).resolve().parent
+    dossiers = [ici, ici.parent]
+    if getattr(sys, "frozen", False):
+        dossiers = [Path(sys.executable).resolve().parent] + dossiers
+    if getattr(sys, "_MEIPASS", None):
+        dossiers.append(Path(sys._MEIPASS))
+    return next((str(d / FICHIER_PAR_DEFAUT) for d in dossiers if (d / FICHIER_PAR_DEFAUT).is_file()), None)
 
 
 def nom_objet(ident, langue="fr"):
@@ -765,7 +786,7 @@ def lignes_lua_portes(carte):
     lignes = [f"  commencer = {{ 0x{a.vers}, {a.camera}, {a.pos[0]:.2f}, {a.pos[1]:.2f}, {a.pos[2]:.2f}, {a.angle:.4f} }},"
               ] if a else []
     return lignes + ["  portes = {"] + melange_portes.lignes_seed(carte["paires"], 0, carte["internes"], carte["serrures"]) + [
-        "  },"]
+        "  },", "  acces_tracker = {"] + [f'    "acces = {l}",' for l in carte.get("acces", ())] + ["  },"]
 
 
 def inventaire_depart(sortie):
@@ -1325,7 +1346,7 @@ def produire(graine, armes_aleatoires, fichier, dossier_sortie=".", installer=Fa
         remplir_capsule(resultat, emplacements)
 
     tirage = melange_ennemis.tirer(fichier, personnage, difficulte, graine, ennemis, ennemis_frequences,
-                                   ennemis_nombres) if ennemis else None
+                                   ennemis_nombres, bool(forest)) if ennemis else None
     sortie = {
         "version_jeu": {"taille_bhd_exe": 9640360,
                         "sha256": "39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A"},

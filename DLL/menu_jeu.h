@@ -9,7 +9,8 @@ volatile LONG g_reglages[NB_REGLAGES];
 int g_interface;
 int g_touche_menu = VK_F1, g_touche_tracker = 'T';      /* choisies dans ce menu ou dans l'appli (Jojo, 28/12/2026) */
 
-typedef struct { const char *cle; int page, defaut, nb; const char *choix[6]; } Reglage;
+typedef struct { const char *cle; int page, defaut, nb; const char *choix[10]; } Reglage;
+#define COULEUR 10, { "blanc", "jaune", "orange", "rouge", "rose", "violet", "bleu", "turquoise", "vert", "gris" }
 #define OUI_NON 2, { "non", "oui" }
 /* choix : clé de texte, ou texte tel quel après « = » */
 static const Reglage g_table[NB_REGLAGES] = {
@@ -44,8 +45,19 @@ static const Reglage g_table[NB_REGLAGES] = {
     { "nom_piece", 3, 0, OUI_NON },
     { "ouvrir",    3, 0, 1, { "" } },                     /* touche libre : g_touche_menu */
     { "manette",   3, 0, 3, { "=LB + RB + Start", "=Back + Start", "aucune_m" } },
+    { "musiques",  3, 1, OUI_NON },                       /* sons remplacés : à couper ou remettre sans quitter la partie */
+    { "bruitages", 3, 1, OUI_NON },
+    { "couleurs",  4, 0, 2, { "par_acces", "par_type" } },   /* couleurs du tracker (Jojo, 31/12/2026) */
+    { "c_oui",     4, 0, COULEUR },
+    { "c_risque",  4, 1, COULEUR },
+    { "c_non",     4, 3, COULEUR },
+    { "c_cle",     4, 1, COULEUR },
+    { "c_arme",    4, 6, COULEUR },
+    { "c_autre",   4, 0, COULEUR },
 };
-#define NB_PAGES 4
+#define NB_PAGES 6
+#define PAGE_GENERAL 3
+#define PAGE_AP 5
 static const BYTE g_anciennes_touches[5] =      /* réglage « ouvrir » jusqu'à la v0.9.14.6 */
     { VK_F1, VK_F2, VK_F3, VK_F4, VK_F6 };
 static const WORD g_boutons_ouvrir[3] = { 0x0310, 0x0030, 0 };
@@ -60,7 +72,22 @@ static const BYTE g_fonds[4] = { 0, 0x60, 0xB4, 0xE8 };
 typedef struct { const char *cle; const char *texte; } TexteMenu;
 static const TexteMenu g_francais[] = {
     { "titre", "Interface en jeu" },
-    { "page0", "Tracker" }, { "page1", "Messages" }, { "page2", "Affichage" }, { "page3", "Général" },
+    { "page0", "Tracker" }, { "page1", "Messages" }, { "page2", "Affichage" }, { "page3", "Général" }, { "page4", "Couleurs" }, { "page5", "Archipelago" },
+    { "ap_e_non", "Pas connecté" }, { "ap_e_envoi", "Un instant…" }, { "ap_e_connexion", "Connexion en cours…" },
+    { "ap_e_connecte", "Connecté" }, { "ap_e_refuse", "Refusé par le serveur" }, { "ap_e_injoignable", "Serveur injoignable : nouvel essai bientôt" },
+    { "ap_e_seed", "Connecté à une autre partie : quitte le jeu, attends 10 secondes, puis relance-le." },
+    { "r_ap_serveur", "Serveur" }, { "d_ap_serveur", "Entrée ou A : changer l'adresse et le port. Exemple : archipelago.gg:38281" },
+    { "r_ap_joueur", "Nom du joueur" }, { "d_ap_joueur", "Entrée ou A : changer le nom. Exactement celui de ton fichier .yaml." },
+    { "r_ap_mdp", "Mot de passe" }, { "d_ap_mdp", "Entrée ou A : le changer. Laisse vide si la partie n'en a pas." },
+    { "r_ap_connecter", "Se connecter" },
+    { "d_ap_connecter", "Entrée ou A : se connecter avec ces réglages, gardés pour la suite. Si c'est une autre partie, elle remplace la seed du jeu quand tu le quittes." },
+    { "r_ap_deconnecter", "Se déconnecter" },
+    { "d_ap_deconnecter", "Entrée ou A : coupe la connexion jusqu'à ce que tu te reconnectes ou relances le jeu. Ce que tu ramasses sera envoyé à la reconnexion." },
+    { "ap_vide", "Indique d'abord le serveur et le nom du joueur." },
+    { "ap_erreur", "Impossible d'écrire dans le dossier du jeu." },
+    { "ap_sans_client", "L'application du Randomizer ne répond pas. Windows : ouvre-la une fois, jeu fermé. Steam Deck et Linux : mets l'option de lancement de sa page Archipelago." },
+    { "ap_ecrire_clavier", "Écris, puis Entrée. Ctrl + V : coller   ·   Échap : annuler" },
+    { "ap_ecrire_manette", "Haut / bas : caractère   ·   Gauche / droite : déplacer   ·   LB : effacer   ·   RB : insérer   ·   A : valider   ·   B : annuler" },
     { "aide_clavier", "Flèches : choisir et changer   ·   Tab : page suivante   ·   Échap : fermer" },
     { "aide_manette", "Croix : choisir et changer   ·   LB / RB : page   ·   B : fermer" },
     { "pas_de_pause", "Le jeu continue pendant ce menu : ouvre-le plutôt dans l'inventaire, sur la carte ou dans un endroit sûr." },
@@ -73,7 +100,7 @@ static const TexteMenu g_francais[] = {
     { "haut_gauche", "En haut à gauche" }, { "haut_droite", "En haut à droite" },
     { "bas_gauche", "En bas à gauche" }, { "bas_droite", "En bas à droite" },
     { "r_tracker", "Objets restants sur la carte" },
-    { "d_tracker", "Dans les pièces déjà visitées. « Points » : où il reste un objet. « Importance » : la couleur dit s'il compte. « Icônes + noms » : quel objet, donc rien n'est caché." },
+    { "d_tracker", "Dans les pièces déjà visitées. « Points » : où il reste un objet. « Importance » : la forme dit s'il compte. Couleurs : page « Couleurs ». « Icônes + noms » : quel objet, donc rien n'est caché." },
     { "r_taille_points", "Taille des points" }, { "d_taille_points", "Points ou icônes, sur la carte." },
     { "r_liste", "Liste des noms" }, { "d_liste", "À côté de la carte, avec « Icônes + noms » seulement : les objets restants de la pièce où tu es, ou de tout l'étage affiché." },
     { "r_cote", "Côté de la liste" }, { "d_cote", "Si la liste cache quelque chose, mets-la de l'autre côté." },
@@ -115,6 +142,27 @@ static const TexteMenu g_francais[] = {
     { "saisie", "Appuie sur la nouvelle touche…   (Échap ou B : annuler)" },
     { "saisie_refus", "Cette touche sert déjà, ou elle est réservée au menu. Choisis-en une autre.   (Échap ou B : annuler)" },
     { "r_manette", "Boutons de ce menu" }, { "d_manette", "Sur la manette, à tenir ensemble ; le dernier appuyé doit être Start." },
+    { "r_sauver", "Sauvegarder maintenant" },
+    { "d_sauver", "Entrée ou A : ouvre le menu de sauvegarde là où tu es, sans ruban encreur. Évite de sauvegarder pendant un combat ou un compte à rebours." },
+    { "sauver_non", "Impossible pour l'instant : reviens dans la partie, puis réessaie." },
+    { "sauver_attente", "Sauvegarde annulée : le jeu était occupé. Réessaie quand tu peux bouger." },
+    { "r_musiques", "Musiques changées" }, { "d_musiques", "Non : les musiques du jeu reviennent, dès le prochain changement de pièce. Se remet quand tu veux." },
+    { "r_bruitages", "Bruitages changés" }, { "d_bruitages", "Non : les bruitages du jeu reviennent, au plus tard au prochain lancement du jeu. Se remet quand tu veux." },
+    { "r_musique_ici", "Musique d'origine ici" },
+    { "d_musique_ici", "Entrée ou A : la musique changée de cette pièce t'énerve ? Celle du jeu la remplace pour de bon, dès que la pièce est rechargée." },
+    { "musique_fait", "C'est noté : la musique du jeu reviendra au prochain chargement de la pièce." },
+    { "musique_rien", "Aucune musique n'est changée dans cette pièce." },
+    { "r_couleurs", "Couleur des objets" }, { "d_couleurs", "« Accès » : peux-tu y aller maintenant, avec ce que tu as déjà trouvé ? « Type » : clé, arme ou autre." },
+    { "par_acces", "Accès" }, { "par_type", "Type d'objet" },
+    { "r_c_oui", "Accessible" }, { "d_c_oui", "Tu peux aller chercher cet objet maintenant." },
+    { "r_c_risque", "Accessible, mais risqué" }, { "d_c_risque", "Endroit dangereux, ou d'où l'on ne revient pas toujours : sauvegarde avant d'y aller." },
+    { "r_c_non", "Pas encore accessible" }, { "d_c_non", "Il te manque une clé ou un objet pour y aller." },
+    { "r_c_cle", "Clé ou énigme" }, { "d_c_cle", "Sur la carte avec « Type d'objet », et dans la grille." },
+    { "r_c_arme", "Arme" }, { "d_c_arme", "Sur la carte avec « Type d'objet », et dans la grille." },
+    { "r_c_autre", "Autre objet" }, { "d_c_autre", "Sur la carte avec « Type d'objet »." },
+    { "blanc", "Blanc" }, { "jaune", "Jaune" }, { "orange", "Orange" }, { "rouge", "Rouge" }, { "rose", "Rose" }, { "violet", "Violet" },
+    { "bleu", "Bleu" }, { "turquoise", "Turquoise" }, { "vert", "Vert" }, { "gris", "Gris" },
+    { "leg_oui", "Accessible" }, { "leg_risque", "Risqué" }, { "leg_non", "Pas encore" },
     { "r_reset", "Remettre les réglages d'origine" }, { "d_reset", "Entrée ou A : tous les réglages de ce menu reviennent comme au début." },
     { "reset_fait", "Réglages d'origine remis." },
     { "leg_important", "Clé ou énigme" }, { "leg_utile", "Arme" }, { "leg_ordinaire", "Autre" },
@@ -133,6 +181,9 @@ static WCHAR *g_textes[NB_TEXTES];
 static struct { WCHAR nom[56]; BYTE importance; } g_objets[256];
 static char g_ini_interface[MAX_PATH];
 static int  g_menu_vu;
+int (*g_action_sauver)(void), (*g_action_musique)(void);
+static const char *g_reponse;                   /* réponse à la dernière action, montrée à la place de l'explication */
+static DWORD g_reponse_vue;
 
 /* Placement libre de la grille et du plan : part de la place libre, à gauche et en haut, en millièmes (bon pour toute
  * résolution et toute taille). Changé seulement en mode placement, qui n'existe que menu ouvert : rien ne bouge par erreur. */
@@ -207,12 +258,15 @@ static void nom_touche(int v, WCHAR *nom, int n)
     if (!nom[0]) _snwprintf(nom, n - 1, L"0x%02X", v);
 }
 
+static void ap_demarrer(const char *dossier);    /* archipelago_jeu.h */
+
 void interface_demarrer(const char *dossier, int nom_piece)
 {
     char chemin[MAX_PATH], ligne[1024];
     FILE *f;
     int i;
     _snprintf(g_ini_interface, MAX_PATH, "%srandomizer_interface.ini", dossier);
+    ap_demarrer(dossier);
     if (!GetPrivateProfileIntA("Interface", "taille_v2", 0, g_ini_interface)) {     /* 50 et 65 % ajoutés devant (Nico, 27/12/2026) */
         int v = GetPrivateProfileIntA("Interface", "taille", -1, g_ini_interface);
         if (v >= 0 && v < 4) ecrire_reglage("taille", v + 2);
@@ -259,6 +313,14 @@ void interface_demarrer(const char *dossier, int nom_piece)
             }
     }
     fclose(f);
+}
+
+void interface_message(const char *cle)
+{
+    char texte[800];
+    WideCharToMultiByte(CP_UTF8, 0, interface_texte(cle), -1, texte, sizeof texte, NULL, NULL);
+    texte[sizeof texte - 1] = 0;
+    messages_ajouter(texte);
 }
 
 /* Message dont le %s est remplacé par les touches. */
@@ -317,6 +379,8 @@ static DWORD g_reset_vu;
 static int menu_vivant(void) { return g_interface && g_derniere_image && (int)(GetTickCount() - g_derniere_image) < 1000; }
 int interface_ouverte(void) { return g_menu_ouvert && menu_vivant(); }
 int interface_clavier_bloque(void) { return (g_menu_ouvert || g_clavier_attend) && menu_vivant(); }
+
+#include "archipelago_jeu.h"
 
 static WORD g_retenu[4];                        /* Back ou Start en attente (interface_boutons) */
 
@@ -406,14 +470,35 @@ static LONG touches_clavier(void)
 
 #define L_RESET (-1)
 #define L_PLACER (-2)
+#define L_SAUVER (-3)
+#define L_MUSIQUE (-4)
+#define L_AP_CHAMP (-10)                         /* L_AP_CHAMP - k : champ k */
+#define L_AP_CONNECTER (-20)
+#define L_AP_DECONNECTER (-21)
+#define MAX_LIGNES_MENU (NB_REGLAGES + 5)
+static const char *nom_ligne(int k)             /* clé des textes d'une ligne, après « r_ » ou « d_ » */
+{
+    static const char *const champs[NB_CHAMPS] = { "ap_serveur", "ap_joueur", "ap_mdp" };
+    if (k <= L_AP_CHAMP && k > L_AP_CHAMP - NB_CHAMPS) return champs[L_AP_CHAMP - k];
+    if (k == L_AP_CONNECTER || k == L_AP_DECONNECTER) return k == L_AP_CONNECTER ? "ap_connecter" : "ap_deconnecter";
+    return k >= 0 ? g_table[k].cle : k == L_PLACER ? "deplacer" : k == L_SAUVER ? "sauver" : k == L_MUSIQUE ? "musique_ici" : "reset";
+}
 static int lignes_page(int page, int *r)        /* réglages d'une page ; L_RESET, L_PLACER : lignes d'action */
 {
     int i, n = 0;
+    if (page == PAGE_AP) {
+        for (i = 0; i < NB_CHAMPS; i++) r[n++] = L_AP_CHAMP - i;
+        r[n++] = L_AP_CONNECTER;
+        r[n++] = L_AP_DECONNECTER;
+        return n;
+    }
+    if (page == PAGE_GENERAL) r[n++] = L_SAUVER;
     for (i = 0; i < NB_REGLAGES; i++) if (g_table[i].page == page) {
         r[n++] = i;
+        if (i == R_BRUITAGES) r[n++] = L_MUSIQUE;
         if (i == R_PLAN_COTE) r[n++] = L_PLACER;
     }
-    if (page == NB_PAGES - 1) r[n++] = L_RESET;
+    if (page == PAGE_GENERAL) r[n++] = L_RESET;
     return n;
 }
 
@@ -563,7 +648,7 @@ static int saisie_tour(void)
 
 static void menu_agir(LONG t, DWORD maintenant)
 {
-    int r[NB_REGLAGES + 1], n = lignes_page(g_menu_page, r), i, sens = t & M_GAUCHE ? -1 : t & (M_DROITE | M_OK) ? 1 : 0;
+    int r[MAX_LIGNES_MENU], n = lignes_page(g_menu_page, r), i, sens = t & M_GAUCHE ? -1 : t & (M_DROITE | M_OK) ? 1 : 0;
     if (g_placement) {
         if (t & (M_PAGE_G | M_PAGE_D)) { if (g_reglages[R_GRILLE] && g_reglages[R_PLAN]) g_cible = !g_cible; }
         else if (t & M_RETOUR) placement_finir(0);
@@ -586,6 +671,20 @@ static void menu_agir(LONG t, DWORD maintenant)
         return;
     }
     i = r[g_menu_ligne - 1];
+    if (i <= L_AP_CHAMP) {
+        if (!(t & M_OK)) return;
+        if (i > L_AP_CHAMP - NB_CHAMPS) ecrit_commencer(L_AP_CHAMP - i, g_menu_par_manette);
+        else ap_agir(i == L_AP_CONNECTER, maintenant);
+        return;
+    }
+    if (i == L_SAUVER || i == L_MUSIQUE) {
+        if (!(t & M_OK)) return;
+        g_reponse_vue = maintenant | 1;
+        if (i == L_MUSIQUE) g_reponse = g_action_musique && g_action_musique() ? "musique_fait" : "musique_rien";
+        else if (!g_action_sauver || g_action_sauver()) g_reponse = "sauver_non";
+        else { g_reponse_vue = 0; g_menu_ouvert = 0; g_clavier_attend = 1; }
+        return;
+    }
     if (i == L_PLACER) {
         if ((t & M_OK) && (g_reglages[R_GRILLE] || g_reglages[R_PLAN])) placement_commencer();
         return;
@@ -620,9 +719,13 @@ static void menu_tour(DWORD maintenant)
     LONG clavier, tout, neuf;
     int i;
     if (!g_interface) return;
-    if (g_saisie) {
-        if (!saisie_tour()) return;
-        g_saisie = 0;
+    if (g_menu_ouvert && g_menu_page == PAGE_AP) {
+        static DWORD lu;
+        if (maintenant - lu >= 500) { lu = maintenant; ap_lire_etat(); }
+    }
+    if (g_saisie || g_ecrit) {
+        if (g_saisie ? !saisie_tour() : !ecrit_tour(maintenant)) return;
+        g_saisie = g_ecrit = 0;
         g_menu_refait = 1;
         avant = -1;                             /* la touche choisie est encore tenue : elle ne doit pas fermer le menu */
         g_manette_attend[0] = g_manette_attend[1] = g_manette_attend[2] = g_manette_attend[3] = 1;
@@ -659,7 +762,7 @@ static int menu_exemples(void) { return g_menu_ouvert && (g_menu_page == 1 || g_
 /* Côté du panneau : à droite, sauf pour ne pas couvrir ce qu'on règle (messages placés à droite, liste des noms). */
 static int menu_a_gauche(void)
 {
-    int r[NB_REGLAGES + 1], k;
+    int r[MAX_LIGNES_MENU], k;
     if (menu_exemples()) return g_reglages[R_COIN] & 1;
     if (g_menu_page != 0 || !g_menu_ligne) return 0;
     lignes_page(0, r);
@@ -671,7 +774,9 @@ static int menu_a_gauche(void)
 
 static int ligne_grise(int i)
 {
-    if (i == L_RESET) return 0;
+    if (i == L_AP_DECONNECTER) return !ap_client_occupe();
+    if (i < 0 && i != L_PLACER) return 0;
+    if (i >= R_C_OUI && i <= R_C_NON) return g_reglages[R_COULEURS] != 0;
     if (i == L_PLACER) i = R_GRILLE_COTE;
     if (i == R_GRILLE || i == R_PLAN || i == R_TOUCHE) return 0;
     if (i == R_GRILLE_QUOI) return !g_reglages[R_GRILLE];
@@ -687,7 +792,7 @@ static int ligne_grise(int i)
 
 /* Page du tracker : deux parties, chacune avec son titre, et la légende entre les deux. */
 #define PAS_TRACKER 25.0f
-static float place_ligne(int i) { return g_menu_page ? i * 32.0f : i <= R_TOUCHE ? 24 + i * PAS_TRACKER : 24 + 5 * PAS_TRACKER + 30 + 26 + (i - R_GRILLE) * PAS_TRACKER; }
+static float place_ligne(int i) { return g_menu_page == PAGE_AP ? 62 + i * 32.0f + (i >= NB_CHAMPS ? 10 : 0) : g_menu_page ? i * 32.0f : i <= R_TOUCHE ? 24 + i * PAS_TRACKER : 24 + 5 * PAS_TRACKER + 30 + 26 + (i - R_GRILLE) * PAS_TRACKER; }
 
 /* Mode placement : cadre jaune autour de ce qui bouge (gris : l'autre), consigne du côté où il n'est pas, pointeur si Windows n'en montre pas. */
 static void placement_dessiner(IDirect3DDevice9 *dev, const D3DSURFACE_DESC *d, int textes)
@@ -725,7 +830,8 @@ static void menu_dessiner(IDirect3DDevice9 *dev, const D3DSURFACE_DESC *d, DWORD
 {
     const float u = d->Height / 720.0f, l = 520 * u, h = (g_menu_page ? 486 : 686) * u, m = 18 * u, pas = (g_menu_page ? 32 : PAS_TRACKER) * u, yleg = 24 + 5 * PAS_TRACKER + 2;
     float x = d->Width - l - 24 * u, y = (d->Height - h) / 2, yl = y + (g_menu_page ? 88 : 82) * u;
-    int r[NB_REGLAGES + 1], n = lignes_page(g_menu_page, r), i;
+    int r[MAX_LIGNES_MENU], n = lignes_page(g_menu_page, r), i;
+    int par_acces = !g_reglages[R_COULEURS], legende_vue = g_menu_page == 0 && g_reglages[R_TRACKER] >= (par_acces ? T_POINTS : T_IMPORTANCE);
     if (menu_a_gauche()) x = 24 * u;
     if (!textes) {
         rectangle(dev, x - 2 * u, y - 2 * u, l + 4 * u, h + 4 * u, 0xFF5A1414);
@@ -743,8 +849,18 @@ static void menu_dessiner(IDirect3DDevice9 *dev, const D3DSURFACE_DESC *d, DWORD
                 rectangle(dev, x + 8 * u, yl + place_ligne(i) * u, 3 * u, pas - 2 * u, 0xFFFFD228);
             }
         rectangle(dev, x + m, y + h - 134 * u, l - 2 * m, 1 * u < 1 ? 1 : 1 * u, 0xFF3A3A44);
-        if (g_menu_page == 0 && g_reglages[R_TRACKER] >= T_IMPORTANCE)
-            for (i = 0; i < 3; i++) symbole(dev, x + m + 10 * u + i * (l - 2 * m) / 3, yl + (yleg + 12) * u, 7 * u, 2 - i);
+        if (g_menu_page == PAGE_AP) {
+            DWORD c;
+            ap_etat(maintenant, &c);
+            rectangle(dev, x + m, yl, l - 2 * m, 50 * u, 0xFF1A1A22);
+            disque(dev, x + m + 16 * u, yl + 25 * u, 6 * u, c);
+        }
+        if (legende_vue)
+            for (i = 0; i < 3; i++) symbole(dev, x + m + 10 * u + i * (l - 2 * m) / 3, yl + (yleg + 12) * u, 7 * u, par_acces ? O_ORDINAIRE : 2 - i,
+                                            par_acces ? couleur_de(R_C_OUI + i) : couleur_de(R_C_CLE + i));
+        for (i = 0; i < n; i++)                  /* pastille devant le nom de chaque couleur */
+            if (r[i] >= R_C_OUI && r[i] <= R_C_AUTRE)
+                symbole(dev, x + l * 0.60f, yl + (place_ligne(i) + 15) * u, 7 * u, r[i] == R_C_CLE ? O_IMPORTANT : O_ORDINAIRE, couleur_de(r[i]));
         return;
     }
     ecrire(g_police_menu, x + m, y, l - 2 * m, 40 * u, DT_LEFT | DT_VCENTER | DT_SINGLELINE, 0xFFFFFFFF, interface_texte("titre"));
@@ -760,11 +876,28 @@ static void menu_dessiner(IDirect3DDevice9 *dev, const D3DSURFACE_DESC *d, DWORD
         ecrire(g_police_petite, x + m, yl + (place_ligne(R_GRILLE) - 25) * u, l - 2 * m, 24 * u, DT_LEFT | DT_VCENTER | DT_SINGLELINE,
                0xFFE07070, interface_texte("sec_jeu"));
     }
+    if (g_menu_page == PAGE_AP) {
+        DWORD c;
+        const char *cle = ap_etat(maintenant, &c);
+        WCHAR t[400];
+        lstrcpynW(t, interface_texte(cle), 200);
+        if (!strcmp(cle, "ap_e_connecte")) _snwprintf(t + wcslen(t), 190, L"   \x00B7   %ls   \x00B7   %ls", g_champs[CH_JOUEUR], g_champs[CH_SERVEUR]);
+        else if (!strcmp(cle, "ap_e_refuse") && g_ap_detail[0]) _snwprintf(t + wcslen(t), 190, L" (%ls)", g_ap_detail);
+        t[399] = 0;
+        if (!strcmp(cle, "ap_e_seed")) ecrire_lignes(g_police_petite, x + m + 34 * u, yl + 7 * u, l - 2 * m - 44 * u, 18 * u, c, t);
+        else ecrire(g_police_petite, x + m + 34 * u, yl, l - 2 * m - 44 * u, 50 * u, DT_LEFT | DT_VCENTER | DT_SINGLELINE, c == 0xFF8A8A94 ? 0xFFD0D0D6 : c, t);
+    }
     for (i = 0; i < n; i++) {
         int k = r[i], ici = g_menu_ligne == i + 1;
         DWORD c = ligne_grise(k) ? 0xFF74747C : 0xFFECECF0;
         ecrire(g_police_menu, x + m, yl + place_ligne(i) * u, l * 0.60f, pas - 2 * u, DT_LEFT | DT_VCENTER | DT_SINGLELINE, c,
-               texte_2("r_", k == L_PLACER ? "deplacer" : k < 0 ? "reset" : g_table[k].cle));
+               texte_2("r_", nom_ligne(k)));
+        if (k <= L_AP_CHAMP && k > L_AP_CHAMP - NB_CHAMPS) {
+            WCHAR v[80];
+            champ_montrer(L_AP_CHAMP - k, g_ecrit && g_ecrit_champ == L_AP_CHAMP - k, v, 80);
+            ecrire(g_police_menu, x + l * 0.34f, yl + place_ligne(i) * u, l * 0.66f - m, pas - 2 * u, DT_RIGHT | DT_VCENTER | DT_SINGLELINE,
+                   ici ? 0xFFFFD228 : 0xFFB8D8FF, v);
+        }
         if (k == L_PLACER)
             ecrire(g_police_menu, x + l * 0.45f, yl + place_ligne(i) * u, l * 0.55f - m, pas - 2 * u, DT_RIGHT | DT_VCENTER | DT_SINGLELINE,
                    ligne_grise(k) ? c : ici ? 0xFFFFD228 : 0xFFB8D8FF, interface_texte("verrouille"));
@@ -781,18 +914,22 @@ static void menu_dessiner(IDirect3DDevice9 *dev, const D3DSURFACE_DESC *d, DWORD
                    ligne_grise(k) ? c : ici ? 0xFFFFD228 : 0xFFB8D8FF, v);
         }
     }
-    if (g_menu_page == 0 && g_reglages[R_TRACKER] >= T_IMPORTANCE) {
-        static const char *const legende[3] = { "leg_important", "leg_utile", "leg_ordinaire" };
+    if (legende_vue) {
+        static const char *const types[3] = { "leg_important", "leg_utile", "leg_ordinaire" }, *const acces[3] = { "leg_oui", "leg_risque", "leg_non" };
+        const char *const *legende = par_acces ? acces : types;
         for (i = 0; i < 3; i++)
             ecrire(g_police_petite, x + m + 24 * u + i * (l - 2 * m) / 3, yl + yleg * u, (l - 2 * m) / 3 - 26 * u, 24 * u,
                    DT_LEFT | DT_VCENTER | DT_SINGLELINE, 0xFFD0D0D6, interface_texte(legende[i]));
     }
     {
         int k = g_menu_ligne ? r[g_menu_ligne - 1] : 0;
-        const WCHAR *t = g_menu_ligne ? texte_2("d_", k == L_PLACER ? "deplacer" : k < 0 ? "reset" : g_table[k].cle) : L"";
+        const WCHAR *t = g_menu_ligne ? texte_2("d_", nom_ligne(k)) : L"";
         if (k == L_RESET && g_reset_vu && maintenant - g_reset_vu < 4000) t = interface_texte("reset_fait");
+        if ((k == L_SAUVER || k == L_MUSIQUE) && g_reponse_vue && maintenant - g_reponse_vue < 5000) t = interface_texte(g_reponse);
+        if (k <= L_AP_CONNECTER && g_ap_reponse_vue && maintenant - g_ap_reponse_vue < 8000) t = interface_texte(g_ap_reponse);
         if (g_saisie) t = interface_texte(g_saisie_refus ? "saisie_refus" : "saisie");
-        ecrire_lignes(g_police_petite, x + m, y + h - 128 * u, l - 2 * m, 18 * u, g_saisie ? 0xFFFFD228 : 0xFFD0D0D6, t);
+        if (g_ecrit) t = interface_texte(g_ecrit_manette ? "ap_ecrire_manette" : "ap_ecrire_clavier");
+        ecrire_lignes(g_police_petite, x + m, y + h - 128 * u, l - 2 * m, 18 * u, g_saisie || g_ecrit ? 0xFFFFD228 : 0xFFD0D0D6, t);
     }
     ecrire_lignes(g_police_petite, x + m, y + h - 70 * u, l - 2 * m, 18 * u, 0xFFE0A050, interface_texte("pas_de_pause"));
     ecrire(g_police_petite, x + m, y + h - 30 * u, l - 2 * m, 22 * u, DT_LEFT | DT_VCENTER | DT_SINGLELINE, 0xFF9A9AA4,

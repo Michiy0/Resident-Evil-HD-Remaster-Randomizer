@@ -294,6 +294,10 @@ static EnnemiSeed g_ennemis_seed[MAX_ENNEMIS_SEED];
 static struct { DWORD piece, type; } g_sons_seed[MAX_SONS_SEED];
 static int g_nb_ennemis_seed, g_nb_sons_seed, g_seed_reveil;
 
+#define MAX_LOGIQUE 1200
+static char *g_acces_seed[MAX_LOGIQUE + 1];
+static int g_nb_acces_seed;
+
 static int charger_seed(const char *chemin)
 {
     FILE *f = fopen(chemin, "rb");
@@ -319,6 +323,11 @@ static int charger_seed(const char *chemin)
             } else {
                 journal("Ligne de seed ignoree (format inattendu) : %.200s", ligne);
             }
+        } else if (strstr(ligne, "\"acces =")) {         /* portes mélangées : logique pour les couleurs du tracker (31/12/2026) */
+            char *a = strstr(ligne, "acces =") + 7, *b;
+            while (*a == ' ') a++;
+            if ((b = strchr(a, '"')) != NULL) *b = 0;
+            if (g_nb_acces_seed < MAX_LOGIQUE && (g_acces_seed[g_nb_acces_seed] = _strdup(a)) != NULL) g_nb_acces_seed++;
         } else if (strstr(ligne, "porte =")) {
             PorteSeed p = { 0 };
             if (sscanf(strstr(ligne, "porte =") + 7, " %li , %li , %li , %li , %li , %f , %f , %f , %f , %li", (long *)&p.piece,
@@ -1390,7 +1399,9 @@ static int ajouter_modeles_piece(DWORD piece, int *sans_modele)
     }
     for (j = 0; j < g_nb_examens; j++) {                /* objets examinés de cette pièce */
         if (g_examens[j].piece != piece) continue;
-        if (!modele_existe(g_examens[j].id, g_noms_examens[j], sizeof g_noms_examens[j])) { (*sans_modele)++; continue; }
+        if (g_ap && !g_examens[j].id && modele_perso(0) >= 0)       /* objet d'un autre joueur : logo (cheminée 105) */
+            lstrcpynA(g_noms_examens[j], g_modeles_perso[modele_perso(0)].arc, sizeof g_noms_examens[j]);
+        else if (!modele_existe(g_examens[j].id, g_noms_examens[j], sizeof g_noms_examens[j])) { (*sans_modele)++; continue; }
         if (liste_contient(neuve, n + nouveaux, g_noms_examens[j]) || nouveaux >= 64) continue;
         neuve[n + nouveaux++] = (DWORD)g_noms_examens[j];
     }
@@ -1497,7 +1508,11 @@ static void ajouter_modeles(void)
             }
         for (k = 0; k < g_nb_examens && !d->ok; k++)   /* ou objet examiné de la pièce (aquarium, 27/11/2026) */
             if (g_examens[k].piece == d->piece && g_examens[k].id == d->nouveau) {
-                nom_modele(d->nouveau, nom, sizeof nom, "p");
+                int logo = g_ap && !d->nouveau ? modele_perso(0) : -1;     /* objet d'un autre joueur : logo */
+                if (logo >= 0) {
+                    lstrcpynA(nom, g_modeles_perso[logo].arc, sizeof nom);
+                    d->modele = g_modeles_perso[logo].classe;
+                } else nom_modele(d->nouveau, nom, sizeof nom, "p");
                 _snprintf(chemin, MAX_PATH, "%snativePC\\arc\\model\\item\\%s.arc", g_dossier, nom);
                 d->ok = GetFileAttributesA(chemin) != INVALID_FILE_ATTRIBUTES;
             }
@@ -2827,6 +2842,7 @@ static void ap_suivre_prises(void)
         int intercepte = InterlockedExchange(&g_exa_pris, 0) != 0;
         if (intercepte || (n != (DWORD)-1 && n > g_exa_avant)) {
             InterlockedExchange(&g_exa_attente, 0);
+            if (g_exa_logo) ap_finir_nom();
             if (g_ap_ecrit - g_ap_lu < AP_FILE) {
                 LONG q = g_ap_ecrit % AP_FILE;
                 g_ap_piece[q] = g_exa_piece;
@@ -2843,6 +2859,7 @@ static void ap_suivre_prises(void)
             }
         } else if (GetTickCount() - g_exa_quand > 180000) {    /* 3 min : scènes longues (Enrico) */
             InterlockedExchange(&g_exa_attente, 0);
+            if (g_exa_logo) ap_finir_nom();
             journal("Archipelago : objet donne par une scene non pris (piece %X) : rien n'est envoye.", g_exa_piece);
         }
     }
@@ -3316,6 +3333,10 @@ static int donner_arsenal(DWORD id, DWORD qte)
     return 0;
 }
 
+/* Début d'une nouvelle partie (Jojo, 31/12/2026 : malle ouverte tout de suite, objets pas encore là) : les objets déjà reçus sont donnés
+ * d'un coup, dès que la malle de départ est en place, sans attendre les 3 secondes dans la pièce (faites pour les chargements). */
+static DWORD g_np_ap;                       /* heure de la nouvelle partie, 0 : rien à presser */
+static DWORD g_malle_remplacee;               /* heure du remplacement de la malle de départ */
 static void ap_donner(void)
 {
     static DWORD piece_vue = 0xFFFFFFFF, premiere = 0xFFFFFFFF, depuis, dernier, attente;
@@ -3326,15 +3347,22 @@ static void ap_donner(void)
     int donnes = 0;
     if (!piece_actuelle(&piece) || piece == 0) return;
     if (premiere == 0xFFFFFFFF) premiere = piece;
-    if (piece == premiere && piece_vue == 0xFFFFFFFF) return;
-    if (piece != piece_vue) { piece_vue = piece; depuis = GetTickCount(); return; }
-    if (GetTickCount() - depuis < 3000 || GetTickCount() - dernier < 1000) return;
+    if (g_np_ap && GetTickCount() - g_np_ap > 20000) g_np_ap = 0;
+    if (g_np_ap && (!g_nb_malle || (g_malle_remplacee && GetTickCount() - g_malle_remplacee < 20000))) {
+        g_np_ap = 0;
+        piece_vue = piece;
+        depuis = GetTickCount() - 3000;
+    } else {
+        if (piece == premiere && piece_vue == 0xFFFFFFFF) return;
+        if (piece != piece_vue) { piece_vue = piece; depuis = GetTickCount(); return; }
+        if (GetTickCount() - depuis < 3000 || GetTickCount() - dernier < 1000) return;
+    }
     dernier = GetTickCount();
     _snprintf(chemin, MAX_PATH, "%srandomizer_ap_objets.txt", g_dossier);
     f = fopen(chemin, "rb");
     if (!f) return;
     e = NULL;
-    while (donnes < 3 && fgets(ligne, sizeof ligne, f)) {
+    while (donnes < 64 && fgets(ligne, sizeof ligne, f)) {
         int n = lire_nombres(ligne, v, 5), important, defense;
         if ((n != 3 && n != 4) || v[0] == 0 || v[1] == 0 || v[1] >= 0x100) continue;
         important = n == 4 && v[3];
@@ -3516,6 +3544,7 @@ static void remplacer_malle_depart(void)
         c[1] = g_malle[k].qte;
     }
     if (verrou) LeaveCriticalSection((CRITICAL_SECTION *)(partie + 0x04));
+    g_malle_remplacee = GetTickCount() | 1;
     g_malle_signalee = 1;                       /* remplacée : elle ne correspondra plus, rien à signaler */
     if (decalage) journal("Malle de depart : contenu trouve decale de %d case(s).", decalage);
     for (k = 0; k < g_nb_malle; k++)
@@ -3977,6 +4006,7 @@ static void donner_examen(DWORD esi, DWORD piece, const Examen *e)
     *(volatile DWORD *)(esi + 0x624C) = id;
     *(volatile DWORD *)(esi + 0x6254) = qte;
     if (g_ap && e->lieu) ap_examen_attendre(piece, e, id, logo);
+    if (logo && e->lieu) ap_preparer_nom(piece, e->lieu, e->ancien);     /* vrai nom de l'objet (31/12/2026) */
 }
 
 /* bhd.exe+148ECC : objet donné sans objet posé ([esi+0x6864] == -1), avant le chargement de son aperçu. */
@@ -4127,6 +4157,118 @@ static void malle_touche(WORD boutons, int manette)
                "bhd.exe+8B128");
 }
 
+/* ------------------------------------------------ sauvegarder n'importe où (Jojo, 31/12/2026)
+ *
+ * Méthode du BhdTool d'Eleval (github.com/eleval/BhdTool, GPL v3, SaveTool.cpp) : lancer l'événement de la machine à écrire (15, 0x42)
+ * sans machine à écrire. Ici, à partir du menu en jeu, au même endroit que la malle à distance (ADR_MALLE_ETAT4 : jeu normal,
+ * aucun écran ouvert, ni porte ni scène), et sans ruban encreur : son retrait, puis son retour si le joueur annule, sont sautés.
+ *   Vidage : appel de l'événement +6B5FB..+6B624 ; ruban retiré +9088D -> +908DC, rendu +9084A -> +90869 ; nom de la pièce dans la
+ *   liste des sauvegardes +90D02 (0xD = « pas de données » hors des pièces à machine : 1, la salle à manger, comme le BhdTool).
+ * Tout est cherché par motif et vérifié ; un seul endroit inattendu, et le bouton répond « impossible ». Les points d'arrêt ne
+ * sont posés que pendant notre sauvegarde. */
+static DWORD chercher_code(const BYTE *motif, DWORD n);
+static const BYTE g_sv_evt_motif[15] = { 0x8B, 0x0D, 0xC8, 0x2F, 0xCF, 0x00, 0x6A, 0x00, 0x6A, 0x01, 0x6A, 0x42, 0x6A, 0x0F, 0xE8 };
+static const BYTE g_sv_fin_motif[9] = { 0x8B, 0x0D, 0x28, 0x2F, 0xCF, 0x00, 0x6A, 0x05, 0xE8 };
+static const BYTE g_sv_ruban_motif[18] = { 0x83, 0x7C, 0x24, 0x08, 0x09, 0x74, 0x64, 0x8B, 0x0D, 0x28, 0x2F, 0xCF, 0x00, 0x6A, 0x00, 0x6A, 0x44, 0xE8 };
+static const BYTE g_sv_ruban_apres[9] = { 0x8B, 0x0D, 0x28, 0x2F, 0xCF, 0x00, 0x6A, 0x01, 0xE8 };
+static const BYTE g_sv_rendu_motif[17] = { 0x83, 0x7C, 0x24, 0x0C, 0x03, 0x74, 0x2C, 0x8B, 0x0D, 0x28, 0x2F, 0xCF, 0x00, 0x6A, 0x01, 0xFF, 0xB6 };
+static const BYTE g_sv_rendu_apres[9] = { 0x8B, 0x0D, 0x28, 0x2F, 0xCF, 0x00, 0x6A, 0xFF, 0xE8 };
+static const BYTE g_sv_nom_motif[10] = { 0x8D, 0x0C, 0x8D, 0x09, 0x00, 0x00, 0x00, 0x0F, 0x44, 0xC8 };
+static DWORD g_sv_evt, g_sv_drapeau, g_sv_ruban, g_sv_rendu, g_sv_nom;  /* adresses dans le jeu ; g_sv_nom = 0 : le BhdTool s'en charge */
+static BYTE g_sv_nom_octets[9];
+static volatile LONG g_sv_ruban_pose, g_sv_rendu_pose, g_sv_nom_pose;
+static volatile LONG g_sv_demande;                    /* heure de la demande ; 0 : aucune */
+static volatile LONG g_sv_lancee;                     /* heure du lancement ; 0 : pas de sauvegarde à nous en cours */
+static volatile LONG g_sv_ruban_vu;
+static volatile LONG g_sv_finie;                      /* heure du retour au jeu normal après la sauvegarde ; 0 : pas encore */
+
+static int sauver_preparer(void)                      /* une fois ; 1 : tout est là */
+{
+    static int etat;
+    DWORD a, b;
+    if (etat) return etat > 0;
+    etat = -1;
+    a = chercher_code(g_sv_evt_motif, sizeof g_sv_evt_motif);
+    if (!a || memcmp((void *)(a + 0x1C), g_sv_fin_motif, sizeof g_sv_fin_motif) != 0) { journal("Sauvegarde partout : evenement introuvable."); return 0; }
+    g_sv_evt = a + 19 + *(DWORD *)(a + 15);
+    g_sv_drapeau = a + 0x1C + 13 + *(DWORD *)(a + 0x1C + 9);
+    a = chercher_code(g_sv_ruban_motif, sizeof g_sv_ruban_motif);
+    b = chercher_code(g_sv_rendu_motif, sizeof g_sv_rendu_motif);
+    if (!a || !b || memcmp((void *)(a + 7 + 0x4F), g_sv_ruban_apres, sizeof g_sv_ruban_apres) != 0 ||
+        memcmp((void *)(b + 7 + 0x1F), g_sv_rendu_apres, sizeof g_sv_rendu_apres) != 0) { journal("Sauvegarde partout : code du ruban introuvable."); return 0; }
+    g_sv_ruban = a + 7;
+    g_sv_rendu = b + 7;
+    a = chercher_code(g_sv_nom_motif, sizeof g_sv_nom_motif);
+    if (!a || !lisible((void *)(a + 10), 16, 0)) { journal("Sauvegarde partout : nom de la piece introuvable."); return 0; }
+    a += 10;
+    memcpy(g_sv_nom_octets, (void *)a, 9);
+    if (g_sv_nom_octets[0] == 0xE9) g_sv_nom = 0;     /* correction du BhdTool déjà en place */
+    else if (g_sv_nom_octets[0] == 0x89 && g_sv_nom_octets[1] == 0x4E && g_sv_nom_octets[3] == 0x8B) g_sv_nom = a;      /* mov [esi+n],ecx */
+    else {
+        journal("Sauvegarde partout : code inattendu au nom de la piece (%02X %02X %02X %02X).", g_sv_nom_octets[0], g_sv_nom_octets[1],
+                g_sv_nom_octets[2], g_sv_nom_octets[3]);
+        return 0;
+    }
+    journal("Sauvegarde partout : prete (evenement bhd.exe+%lX, ruban +%lX, nom %s).", (unsigned long)(g_sv_evt - BASE_JEU),
+            (unsigned long)(g_sv_ruban - BASE_JEU), g_sv_nom ? "corrige ici" : "corrige par le BhdTool");
+    etat = 1;
+    return 1;
+}
+
+static int sauver_points(int poser)
+{
+    int ok = poser_int3(g_sv_ruban, g_sv_ruban_motif + 7, 6, &g_sv_ruban_pose, poser, "ruban encreur");
+    ok &= poser_int3(g_sv_rendu, g_sv_rendu_motif + 7, 6, &g_sv_rendu_pose, poser, "retour du ruban");
+    if (g_sv_nom) ok &= poser_int3(g_sv_nom, g_sv_nom_octets, 9, &g_sv_nom_pose, poser, "nom de la sauvegarde");
+    return ok;
+}
+
+static int sauver_demander(void)                      /* menu en jeu, fil du dessin */
+{
+    DWORD piece = 0;
+    if (g_coupe || hors_partie() || !piece_actuelle(&piece) || !piece || !adresse_joueur()) return 1;
+    if (g_sv_demande) return 0;
+    if (!sauver_preparer()) return 1;
+    if (!poser_int3(ADR_MALLE_ETAT4, g_malle_etat4_attendu, sizeof g_malle_etat4_attendu, &g_malle_etat4_pose, 1, "bhd.exe+8B128")) return 1;
+    InterlockedExchange(&g_sv_demande, (LONG)(GetTickCount() | 1));
+    return 0;
+}
+
+DWORD g_sv_suite;
+void __attribute__((used, cdecl)) sauver_lancer(void)     /* fil du jeu, à la place de l'instruction bhd.exe+8B128 */
+{
+    typedef int (__attribute__((thiscall)) *Evenement)(DWORD, DWORD, DWORD, DWORD, DWORD);
+    typedef void (__attribute__((thiscall)) *Drapeau)(DWORD, DWORD);
+    ((Evenement)g_sv_evt)(*(DWORD *)ADR_SCENE, 15, 0x42, 1, 0);
+    ((Drapeau)g_sv_drapeau)(*(DWORD *)ADR_PTR_PARTIE, 5);
+}
+void sauver_entree(void);
+__asm__(".globl _sauver_entree\n_sauver_entree:\n\tpushal\n\tcall _sauver_lancer\n\tpopal\n\tmovl 0xCF2F28, %esi\n\tjmp *_g_sv_suite\n");
+
+static void sauver_tour(void)                         /* surveillance, 4 fois par seconde */
+{
+    static int dit;
+    DWORD t = GetTickCount();
+    if (g_sv_demande && t - (DWORD)g_sv_demande > 10000) {
+        InterlockedExchange(&g_sv_demande, 0);
+        journal("Sauvegarde partout : jeu occupe pendant 10 secondes, demande annulee.");
+        interface_message("sauver_attente");
+    } else if (g_sv_demande && !g_malle_etat4_pose)     /* retiré par une demande de malle abandonnée */
+        poser_int3(ADR_MALLE_ETAT4, g_malle_etat4_attendu, sizeof g_malle_etat4_attendu, &g_malle_etat4_pose, 1, "bhd.exe+8B128");
+    if (!g_sv_lancee) { dit = 0; return; }
+    if (!dit) { dit = 1; journal("Sauvegarde partout : menu de sauvegarde demande."); }
+    /* Fini : le jeu est revenu à l'état normal depuis 2 secondes (le retour du ruban, à l'annulation, est passé). Tant que l'endroit du
+     * ruban n'a pas été vu, le jeu attend peut-être encore la réponse à sa question : on laisse 2 minutes. */
+    if (g_sv_finie) {
+        if (t - (DWORD)g_sv_finie < 2000) return;
+        sauver_points(0);
+        InterlockedExchange(&g_sv_lancee, 0);
+        InterlockedExchange(&g_sv_finie, 0);
+        journal("Sauvegarde partout : terminee (%s).", g_sv_ruban_vu ? "aucun ruban utilise" : "menu jamais arrive au ruban");
+    } else if (t - (DWORD)g_sv_lancee > 3000 && !g_malle_etat4_pose)
+        poser_int3(ADR_MALLE_ETAT4, g_malle_etat4_attendu, sizeof g_malle_etat4_attendu, &g_malle_etat4_pose, 1, "bhd.exe+8B128");
+}
+
 /* TestVie=1 (recherche DeathLink, 11/12/2026) : à chaque appui sur F7 (jeu au premier plan), copie la structure du
  * personnage (0x8000 octets) et la structure de partie dans randomizer_joueur_N.bin / randomizer_partie_N.bin, pour
  * trouver hors du jeu où est la vie (pleine santé, après un coup, après une herbe). Fichiers personnels, jamais
@@ -4163,6 +4305,27 @@ static void vie_touche(void)
  * l'animation (bhd.exe+177D22, 178366, 1785AF…). 1 = normal (le joueur a la main). */
 #define ETAT_PERSO   0x1430
 static volatile LONG g_tuer_attente;    /* mort demandée, en attente que le personnage soit dans l'état normal */
+/* Mort reçue dans un menu, une malle ou une porte (Jojo, 31/12/2026) : la vie tombait à 0 sans l'animation, et le joueur
+ * bougeait encore. La mort est maintenant donnée par le jeu lui-même, au même endroit que la malle à distance
+ * (ADR_MALLE_ETAT4) : jeu normal, aucun écran ouvert, pas de porte ni de scène ; et après TUER_CALME ms de suite dans
+ * cet état, dans la même pièce. */
+#define TUER_CALME 1000
+static volatile LONG g_tuer_fait;       /* mort donnée (gestionnaire -> surveillance) */
+static DWORD g_tuer_depuis, g_tuer_vu, g_tuer_piece;
+static int tuer_joueur(DWORD j);
+static void tuer_si_calme(void)                       /* gestionnaire d'exceptions, une fois par image */
+{
+    DWORD j = adresse_joueur(), piece = 0, t = GetTickCount();
+    piece_actuelle(&piece);
+    if (!g_tuer_depuis || piece != g_tuer_piece || t - g_tuer_vu > 250) { g_tuer_depuis = t | 1; g_tuer_piece = piece; }
+    g_tuer_vu = t;
+    if (t - g_tuer_depuis < TUER_CALME || g_coupe || !j || !lisible((void *)(j + VIE_ACTUELLE), 8, 1)) return;
+    if (*(LONG *)(j + VIE_ACTUELLE) <= 0) return;
+    InterlockedExchange(&g_tuer_fait, 1);             /* avant : la surveillance ne doit pas y voir une mort à envoyer */
+    if (!tuer_joueur(j)) { InterlockedExchange(&g_tuer_fait, 0); return; }
+    InterlockedExchange(&g_tuer_attente, 0);
+    g_tuer_depuis = 0;
+}
 static int tuer_joueur(DWORD j)
 {
     DWORD *e = (DWORD *)(j + ETAT_PERSO);
@@ -4249,16 +4412,17 @@ static void surveiller_vie(void)
         journal("TestVie : F9, mort comme tuee par un ennemi.");
         return;                              /* g_vie_avant garde la vie d'avant : la mort sera détectée */
     }
-    if (g_tuer_attente && vie <= 0) InterlockedExchange(&g_tuer_attente, 0);   /* déjà mort : rien à faire */
-    if (g_tuer_attente && vie > 0) {
-        if (tuer_joueur(j)) {
-            journal("Mort envoyee au personnage (vie 0, etat 3).");
-            InterlockedExchange(&g_tuer_attente, 0);
-            g_vie_avant = 0;                     /* pas de « mort du joueur detectee » pour une mort reçue */
-            g_vie_adr = j;
-            return;
-        }
+    if (vie <= 0 && g_tuer_fait) {
+        InterlockedExchange(&g_tuer_fait, 0);
+        journal("Mort envoyee au personnage (vie 0, etat 3).");
+        g_vie_avant = 0;                         /* pas de « mort du joueur detectee » pour une mort reçue */
+        g_vie_adr = j;
+        return;
     }
+    if (g_tuer_attente && vie <= 0) InterlockedExchange(&g_tuer_attente, 0);   /* déjà mort : rien à faire */
+    if (g_tuer_attente && !g_malle_etat4_pose)
+        poser_int3(ADR_MALLE_ETAT4, g_malle_etat4_attendu, sizeof g_malle_etat4_attendu, &g_malle_etat4_pose, 1,
+                   "bhd.exe+8B128");
     if (j == g_vie_adr && g_vie_avant > 0 && vie <= 0) {
         journal("Mort du joueur detectee (vie %ld -> %ld sur %ld)%s.", (long)g_vie_avant, (long)vie, (long)max,
                 g_ap ? " : envoyee au client Archipelago (DeathLink)" : "");
@@ -4871,6 +5035,41 @@ static void noter_ennemi_cree(CONTEXT *c)
     InterlockedIncrement(&g_ev_ecrit);
 }
 
+/* Bilan des ennemis (31/12/2026 : Jojo et Nefer n'en voyaient plus dans leur partie Archipelago) : une ligne par pièce, avec les
+ * fiches que le jeu a lues et les ennemis qu'il a créés. Fiche sans ennemi : déjà mort, ou écarté par le jeu. */
+static volatile LONG g_be_fiches, g_be_types[64];
+static void bilan_ennemis(void)                       /* surveillance, 4 fois par seconde */
+{
+    static DWORD piece_avant, depuis;
+    static LONG fiches_avant, total_avant;
+    static int dit = 1;
+    DWORD piece = 0, t = GetTickCount();
+    LONG total = 0, n[64];
+    char types[200] = "";
+    int i;
+    if (!g_ennemi_cree_pose || hors_partie() || !piece_actuelle(&piece) || !piece) { piece_avant = 0; return; }
+    for (i = 0; i < 64; i++) total += g_be_types[i];
+    if (piece != piece_avant || g_be_fiches != fiches_avant || total != total_avant) {
+        if (piece != piece_avant || g_be_fiches || total) dit = 0;
+        piece_avant = piece;
+        fiches_avant = g_be_fiches;
+        total_avant = total;
+        depuis = t;
+        return;
+    }
+    if (dit || t - depuis < 2000) return;             /* plus rien de nouveau depuis 2 secondes */
+    dit = 1;
+    total = 0;
+    for (i = 0; i < 64; i++) {
+        n[i] = InterlockedExchange(&g_be_types[i], 0);
+        if (n[i]) { size_t k = strlen(types); _snprintf(types + k, sizeof types - k - 1, "%s%Xx%ld", k ? ", " : "", i, (long)n[i]); total += n[i]; }
+    }
+    journal("Ennemis : piece %lX, %ld fiche(s) lue(s), %ld cree(s)%s%s%s, Forest %s, difficulte %ld.", (unsigned long)piece,
+            (long)InterlockedExchange(&g_be_fiches, 0), (long)total, types[0] ? " (type x nombre : " : "", types, types[0] ? ")" : "",
+            g_forest ? "active" : "retire", (long)difficulte_jeu());
+    fiches_avant = total_avant = 0;
+}
+
 static void ecrire_ennemis_vus(void)
 {
     while (g_ev_lu < g_ev_ecrit) {
@@ -5052,6 +5251,10 @@ static int lieux_restants(int *t, int max, DWORD piece)
     return n;
 }
 
+static int acces_lieu(int i);
+static int case_carte(DWORD piece);
+static void acces_calculer(const BYTE *pris, int perso, DWORD bloc);
+
 /* Points à dessiner maintenant (appelée par le dessin, à chaque image). */
 static int points_carte(PointCarte *p, int max)
 {
@@ -5068,6 +5271,7 @@ static int points_carte(PointCarte *p, int max)
         p[i].piece = l->piece;
         p[i].id = g_contenu[t[i]].id;
         p[i].importance = g_contenu[t[i]].importance;
+        p[i].acces = acces_lieu(t[i]);
     }
     return reunir_points(p, n);
 }
@@ -5092,11 +5296,12 @@ static int liste_carte(LigneListe *s, int max, WCHAR *titre, int taille)
             if (g_contenu[t[i]].importance != k) continue;
             for (j = 0; j < nb; j++)
                 if (s[j].id == g_contenu[t[i]].id && !wcscmp(s[j].nom, g_contenu[t[i]].nom) && !wcscmp(s[j].joueur, g_contenu[t[i]].joueur)) break;
-            if (j < nb) { s[j].nb++; continue; }
+            if (j < nb) { s[j].nb++; if (acces_lieu(t[i]) < s[j].acces) s[j].acces = acces_lieu(t[i]); continue; }
             if (nb >= max) return nb;
             wcscpy(s[nb].nom, g_contenu[t[i]].nom);
             wcscpy(s[nb].joueur, g_contenu[t[i]].joueur);
             s[nb].importance = k;
+            s[nb].acces = acces_lieu(t[i]);
             s[nb].id = g_contenu[t[i]].id;
             s[nb++].nb = 1;
         }
@@ -5163,6 +5368,8 @@ static int usages_cle(int id)
     return vue ? (n > 99 ? 99 : (int)n) : -1;
 }
 
+#include "acces_tracker.h"
+
 static void grille_tour(void)
 {
     CaseGrille t[256];
@@ -5190,6 +5397,7 @@ static void grille_tour(void)
     for (i = 0; i < g_nb_malle; i++) { pris[g_malle[i].id & 255]++; if (!g_ap) total[g_malle[i].id & 255]++; }
     if (g_depart_id) { pris[g_depart_id & 255]++; if (!g_ap) total[g_depart_id & 255]++; }
     if (g_ap && e) grille_ap(pris, e->ap_recus);
+    if (!dehors) acces_calculer(pris, (int)perso, bloc);
     if (g_ap && total[CAPSULE_VIDE] && pris[CAPSULE_PLEINE] > total[CAPSULE_PLEINE]) {      /* option « capsule pleine » */
         pris[CAPSULE_VIDE] += pris[CAPSULE_PLEINE];
         pris[CAPSULE_PLEINE] = 0;
@@ -5344,6 +5552,7 @@ static int plan_piece(PlanPiece *p)
             q->piece = l->piece;
             q->id = g_contenu[t[i]].id;
             q->importance = g_contenu[t[i]].importance;
+            q->acces = acces_lieu(t[i]);
             p->nb_points++;
         }
     }
@@ -5469,7 +5678,7 @@ static void demarrer_menu(void)
 static DWORD g_adr_musiques;                          /* 0 : pas trouvé */
 static const BYTE g_musiques_attendu[9] = { 0x8B, 0x59, 0x08, 0x89, 0x9E, 0x90, 0x00, 0x00, 0x00 };
 static volatile LONG g_musiques_pose;
-typedef struct { char nom[5], autre[5]; DWORD v[6]; volatile LONG vue; LONG notee; } Musique;
+typedef struct { char nom[5], autre[5]; DWORD v[6]; volatile LONG vue, ici, refusee; LONG notee; } Musique;    /* ici : dans la dernière fiche lue */
 #define MAX_MUSIQUES 128
 static Musique g_musiques[MAX_MUSIQUES];
 static int g_nb_musiques;
@@ -5502,6 +5711,11 @@ static void changer_musiques(BYTE *fiche)             /* gestionnaire d'exceptio
     static const char debut[] = "sound\\bgm\\wav\\";
     const DWORD n = sizeof debut - 1;
     DWORD i, nb, table;
+    static DWORD derniere;
+    if (GetTickCount() - derniere > 5000)              /* une pièce peut lire plusieurs fiches de suite */
+        for (i = 0; i < MAX_MUSIQUES; i++) g_musiques[i].ici = 0;
+    derniere = GetTickCount();
+    if (g_interface && !g_reglages[R_MUSIQUES]) return;                    /* coupées dans le menu en jeu */
     if (!lisible(fiche, 0x38, 1)) return;
     nb = *(DWORD *)(fiche + 8);
     table = *(DWORD *)(fiche + 0x20);
@@ -5517,6 +5731,8 @@ static void changer_musiques(BYTE *fiche)             /* gestionnaire d'exceptio
         for (k = 0; k < g_nb_musiques; k++) {
             Musique *m = &g_musiques[k];
             if (memcmp(c + n, m->nom, 4) != 0) continue;
+            if (m->refusee) break;
+            m->ici = 1;
             memcpy(c + n, m->autre, 4);
             memcpy(c + n + 5, m->autre, 4);
             c[n + 9] = 0;
@@ -5525,6 +5741,38 @@ static void changer_musiques(BYTE *fiche)             /* gestionnaire d'exceptio
             break;                                     /* une seule fois : jamais sg65 -> sg0e -> autre chose */
         }
     }
+}
+
+/* « Musique d'origine ici » (menu en jeu, Jojo, 31/12/2026) : les musiques changées de la dernière fiche lue sont refusées, gardées dans
+ * randomizer_musiques_refusees.txt (« musique remplaçante », donc un nouveau tirage n'est pas concerné). */
+static void musiques_refusees(void)                   /* au lancement */
+{
+    char chemin[MAX_PATH], ligne[64], a[8], b[8];
+    FILE *f;
+    int k;
+    _snprintf(chemin, MAX_PATH, "%srandomizer_musiques_refusees.txt", g_dossier);
+    if ((f = fopen(chemin, "rb")) == NULL) return;
+    while (fgets(ligne, sizeof ligne, f))
+        if (sscanf(ligne, "%4s %4s", a, b) == 2)
+            for (k = 0; k < g_nb_musiques; k++)
+                if (!strcmp(g_musiques[k].nom, a) && !strcmp(g_musiques[k].autre, b)) g_musiques[k].refusee = 1;
+    fclose(f);
+}
+
+static int refuser_musique(void)
+{
+    char chemin[MAX_PATH];
+    FILE *f;
+    int k, n = 0;
+    _snprintf(chemin, MAX_PATH, "%srandomizer_musiques_refusees.txt", g_dossier);
+    for (k = 0; k < g_nb_musiques; k++) {
+        if (!g_musiques[k].ici || g_musiques[k].refusee) continue;
+        g_musiques[k].refusee = 1;
+        n++;
+        if ((f = fopen(chemin, "ab")) != NULL) { fprintf(f, "%s %s\r\n", g_musiques[k].nom, g_musiques[k].autre); fclose(f); }
+        journal("Musique : %s refusee par le joueur, %s revient.", g_musiques[k].autre, g_musiques[k].nom);
+    }
+    return n;
 }
 
 static void ecrire_musiques_vues(void)
@@ -5583,6 +5831,7 @@ static void changer_bruitage(char *chemin)            /* gestionnaire d'exceptio
     static const char debut[] = "sound\\se\\";
     const size_t n = sizeof debut - 1;
     Bruitage cle, *b;
+    if (g_interface && !g_reglages[R_BRUITAGES]) return;                   /* coupés dans le menu en jeu */
     if (!lisible(chemin, 64, 1) || memcmp(chemin, debut, n) != 0) return;
     memcpy(cle.nom, chemin + n, sizeof cle.nom - 1);
     cle.nom[sizeof cle.nom - 1] = 0;
@@ -5688,6 +5937,40 @@ static void poser_fusil_mur(void)                     /* gestionnaire d'exceptio
     if (!bloc || !lisible(mot, 4, 1) || (*mot & 1u << (0x6C & 31))) return;
     *mot |= 1u << (0x6C & 31) | 1u << (0x6D & 31);
     InterlockedExchange(&g_fusil_mur_pose, 1);
+}
+
+/* Piège du fusil (Marble Room 115 / Living Room 116 ; Nefer, partie AP du 31/12/2026, enfermé dans le salon) : un autre
+ * objet pris au mur laisse le râtelier vide, donc le piège part et ferme les portes. Quand la seed met autre chose que
+ * le fusil au mur, le piège est coupé, comme si le fusil cassé était posé : le jeu ne le lance que si le mur est vide, à
+ * deux endroits (115 : bhd.exe+AB3EB ; 116 : bhd.exe+ABB43), « jne » -> « jmp ». Rétabli hors de la partie de la seed. */
+static void regler_piege_fusil(void)
+{
+    static const struct { DWORD rva; BYTE saut; } endroits[2] = { { 0xAB3EBu, 0x22 }, { 0xABB43u, 0x65 } };
+    static int seed_autre = -1, refuse, coupe;
+    int i, voulu;
+    if (seed_autre < 0)
+        for (seed_autre = 0, i = 0; i < g_nb; i++)
+            if (g_seed[i].piece == 0x116 && g_seed[i].ancien == 6 && g_seed[i].id != 6) seed_autre = 1;
+    voulu = seed_autre && !g_coupe && bonne_difficulte();
+    if (refuse || voulu == coupe) return;
+    for (i = 0; i < 2; i++) {
+        BYTE *p = (BYTE *)(BASE_JEU + endroits[i].rva);
+        if (!lisible(p, 2, 0) || p[0] != (coupe ? 0xEB : 0x75) || p[1] != endroits[i].saut) {
+            refuse = 1;
+            journal("Piege du fusil : code inattendu en bhd.exe+%lX, rien n'est change.", (unsigned long)endroits[i].rva);
+            return;
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        BYTE *p = (BYTE *)(BASE_JEU + endroits[i].rva);
+        DWORD ancienne, inutile;
+        if (!VirtualProtect(p, 1, PAGE_EXECUTE_READWRITE, &ancienne)) { refuse = 1; return; }
+        *p = voulu ? 0xEB : 0x75;
+        VirtualProtect(p, 1, ancienne, &inutile);
+        FlushInstructionCache(GetCurrentProcess(), p, 1);
+    }
+    coupe = voulu;
+    journal("Piege du fusil (115 / 116) %s.", voulu ? "coupe : la seed met un autre objet au mur" : "retabli");
 }
 
 static void porte_copiee(CONTEXT *c)                  /* gestionnaire d'exceptions */
@@ -6408,9 +6691,49 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
         c->Eip = ADR_DIGICODE + 2;
         return EXCEPTION_CONTINUE_EXECUTION;
     }
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT && g_sv_ruban &&
+        ((DWORD)ep->ExceptionRecord->ExceptionAddress == g_sv_ruban || (DWORD)ep->ExceptionRecord->ExceptionAddress == g_sv_rendu ||
+         (DWORD)ep->ExceptionRecord->ExceptionAddress == g_sv_nom)) {
+        DWORD a = (DWORD)ep->ExceptionRecord->ExceptionAddress;
+        if (a == g_sv_nom) {                           /* l'instruction remplacée : mov [esi+n],ecx */
+            if (g_sv_lancee && c->Ecx == 0x0D) c->Ecx = 1;
+            *(DWORD *)(c->Esi + (signed char)g_sv_nom_octets[2]) = c->Ecx;
+            c->Eip = a + 3;
+        } else if (g_sv_lancee) {                      /* ni retrait, ni retour du ruban */
+            if (a == g_sv_ruban) InterlockedExchange(&g_sv_ruban_vu, 1);
+            c->Eip = a + (a == g_sv_ruban ? 0x4F : 0x1F);
+        } else {
+            c->Ecx = *(DWORD *)ADR_PTR_PARTIE;         /* l'instruction remplacée : mov ecx,[0xCF2F28] */
+            c->Eip = a + 6;
+        }
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
     if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
         (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_MALLE_ETAT4) {
         LONG d = g_malle_demande;
+        if (g_sv_lancee && !g_sv_finie && GetTickCount() - (DWORD)g_sv_lancee > (g_sv_ruban_vu ? 3000 : 120000))
+            InterlockedExchange(&g_sv_finie, (LONG)(GetTickCount() | 1));      /* retour au jeu normal */
+        if (g_malle_etat4_pose && g_sv_demande && !d) {    /* sauvegarder n'importe où */
+            InterlockedExchange(&g_sv_demande, 0);
+            poser_int3(ADR_MALLE_ETAT4, g_malle_etat4_attendu, sizeof g_malle_etat4_attendu, &g_malle_etat4_pose, 0, "");
+            if (sauver_points(1)) {
+                InterlockedExchange(&g_sv_ruban_vu, 0);
+                InterlockedExchange(&g_sv_finie, 0);
+                InterlockedExchange(&g_sv_lancee, (LONG)(GetTickCount() | 1));
+                g_sv_suite = ADR_MALLE_ETAT4 + 6;
+                c->Eip = (DWORD)sauver_entree;
+            } else {
+                sauver_points(0);
+                c->Eip = ADR_MALLE_ETAT4;
+            }
+            return EXCEPTION_CONTINUE_EXECUTION;
+        }
+        if (g_malle_etat4_pose && !d && g_tuer_attente) {      /* DeathLink : on reste posé jusqu'à la mort */
+            tuer_si_calme();
+            c->Esi = *(DWORD *)ADR_PTR_PARTIE;                 /* l'instruction remplacée : mov esi,[0xCF2F28] */
+            c->Eip = ADR_MALLE_ETAT4 + 6;
+            return EXCEPTION_CONTINUE_EXECUTION;
+        }
         if (!g_malle_etat4_pose) {
             poser_int3(ADR_MALLE_ETAT4, g_malle_etat4_attendu, sizeof g_malle_etat4_attendu, &g_malle_etat4_pose, 0, "");
             c->Eip = ADR_MALLE_ETAT4;          /* instruction d'origine rendue : on la laisse s'exécuter */
@@ -6446,6 +6769,7 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
             g_der_drapeau = *(BYTE *)(entree + 0x32);
             g_der_entree = entree;
         }
+        InterlockedIncrement(&g_be_fiches);
         if (g_releve || g_test_ennemis)
             noter_entree_ennemi(a == ADR_ENNEMI_E1 ? 1 : a == ADR_ENNEMI_E2 ? 2 : 3, entree, groupe, i);
         c->Eax = (DWORD)(LONG)*(signed char *)(entree + 0x32);   /* l'instruction remplacée : movsx eax,byte [..+0x32] */
@@ -6454,7 +6778,8 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
     }
     if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_BREAKPOINT &&
         (DWORD)ep->ExceptionRecord->ExceptionAddress == ADR_ENNEMI_CREE) {
-        DWORD avant = remplacer_ennemi(c);
+        DWORD avant = remplacer_ennemi(c), type_cree = *(DWORD *)(c->Esp + 4);
+        if (type_cree < 64) InterlockedIncrement(&g_be_types[type_cree]);
         if (g_releve || g_test_ennemis || avant != 0xFFFFFFFFu) {
             noter_ennemi_cree(c);
             if (g_ev_ecrit > 0) g_ennemis_vus[(g_ev_ecrit - 1) % MAX_ENNEMIS_VUS].avant = avant;
@@ -6585,6 +6910,13 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
         if (g_prise_ap_pose && ecran_objet_ap(c->Esi)) {
             InterlockedExchange(&g_prise_ap_vue, 1);
             if (g_exa_attente && g_exa_logo) InterlockedExchange(&g_exa_pris, 1);   /* logo donné par une scène */
+            /* Cheminée de la salle à manger (105 ; Jojo, 31/12/2026 : scène sans fin en examinant l'emblème une 2e fois) :
+             * la scène lit [partie+0x50F4] (id de l'objet qu'on vient de prendre) pour savoir s'il a été pris ; le jeu
+             * l'écrit juste après l'instruction remplacée (bhd.exe+1515D4), que ce saut évitait. Resté à 0, la scène de
+             * prise restait active, puis attendait pour toujours un objet déjà pris (bhd.exe+2AEF72). */
+            if (lisible((void *)ADR_PTR_PARTIE, 4, 0) && *(DWORD *)ADR_PTR_PARTIE &&
+                lisible((void *)(*(DWORD *)ADR_PTR_PARTIE + 0x50F4), 4, 1) && lisible((void *)(c->Esi + 0x6244), 4, 0))
+                *(DWORD *)(*(DWORD *)ADR_PTR_PARTIE + 0x50F4) = *(DWORD *)(c->Esi + 0x6244);
             c->Eip = ADR_PRISE_FIN;            /* pas d'ajout à l'inventaire : fin normale de la prise */
         } else {                               /* l'instruction remplacée : call bhd.exe+149290 */
             c->Esp -= 4;
@@ -6844,7 +7176,7 @@ static BOOL CALLBACK chercher_fenetre(HWND w, LPARAM trouve)
  * Archipelago, on la lance au démarrage du jeu : elle se connecte au serveur et s'arrête toute seule quand le jeu se
  * ferme. Fichier lu en UTF-8 (chemins avec accents), lancement en UTF-16. Pas sous Wine / Proton : là, c'est
  * l'option de lancement Steam qui démarre le client (une commande Linux ne se lance pas d'ici). */
-static void lancer_client_archipelago(void)
+static int lancer_client(const char *cle)            /* 0 : lancé */
 {
     char chemin[MAX_PATH], *texte, *ligne;
     wchar_t commande[2048];
@@ -6853,21 +7185,21 @@ static void lancer_client_archipelago(void)
     STARTUPINFOW si;
     PROCESS_INFORMATION pi;
     HMODULE ntdll = GetModuleHandleA("ntdll.dll");
-    if (!g_ap) return;
-    if (ntdll && GetProcAddress(ntdll, "wine_get_version")) return;
+    int echec = 1;
+    if (ntdll && GetProcAddress(ntdll, "wine_get_version")) return 1;
     _snprintf(chemin, MAX_PATH, "%srandomizer.ini", g_dossier);
     h = CreateFileA(chemin, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
-    if (h == INVALID_HANDLE_VALUE) return;
+    if (h == INVALID_HANDLE_VALUE) return 1;
     taille = GetFileSize(h, NULL);
     texte = (taille != INVALID_FILE_SIZE && taille < 65536) ? (char *)malloc(taille + 1) : NULL;
     if (texte && ReadFile(h, texte, taille, &lu, NULL)) texte[lu] = 0;
     CloseHandle(h);
-    if (!texte) return;
+    if (!texte) return 1;
     for (ligne = texte; ligne && *ligne; ) {
         char *fin = strpbrk(ligne, "\r\n");
         if (fin) *fin = 0;
         while (*ligne == ' ' || *ligne == '\t') ligne++;
-        if (_strnicmp(ligne, "ClientArchipelago", 17) == 0) {
+        if (_strnicmp(ligne, cle, strlen(cle)) == 0) {
             char *v = strchr(ligne, '=');
             if (v && v[1] && MultiByteToWideChar(CP_UTF8, 0, v + 1, -1, commande, 2048) > 0) {
                 memset(&si, 0, sizeof si);
@@ -6876,6 +7208,7 @@ static void lancer_client_archipelago(void)
                                    NULL, &si, &pi)) {
                     CloseHandle(pi.hThread);
                     CloseHandle(pi.hProcess);
+                    echec = 0;
                     journal("Archipelago : client lance (%s).", v + 1);
                 } else {
                     journal("Archipelago : client non lance (erreur %lu) : %s", (unsigned long)GetLastError(), v + 1);
@@ -6886,6 +7219,20 @@ static void lancer_client_archipelago(void)
         ligne = fin ? fin + 1 : NULL;
     }
     free(texte);
+    return echec;
+}
+
+/* « Se connecter » dans le menu en jeu, sans client : l'appli écrit CommandeArchipelago dès qu'on l'ouvre. */
+static int client_depuis_menu(void) { return lancer_client("CommandeArchipelago"); }
+
+static void lancer_client_archipelago(void)
+{
+    static const char *const vieux[] = { "randomizer_ap_ordre.txt", "randomizer_ap_etat.txt" };
+    char f[MAX_PATH];
+    int i;
+    for (i = 0; i < 2; i++) { _snprintf(f, MAX_PATH, "%s%s", g_dossier, vieux[i]); DeleteFileA(f); }      /* lancement précédent */
+    messages_preparer(g_dossier);
+    if (g_ap) lancer_client("ClientArchipelago");
 }
 
 /* PasserOuverture (essai 2, 18/12/2026 : le logo Capcom passait encore) : le point d'arrêt des logos est posé dès
@@ -6972,7 +7319,7 @@ static DWORD WINAPI surveillance(LPVOID inutile)
     if (g_digicode && poser_int3(ADR_DIGICODE, g_digicode_attendu, sizeof g_digicode_attendu, &g_digicode_pose, 1,
                                  "bhd.exe+C1C50"))
         journal("Digicode : point d'arret pose en bhd.exe+C1C50 (porte de la Medical Room).");
-    if (g_releve || g_test_ennemis || g_nb_test_ennemi || g_nb_ennemis_seed) {
+    if (g_releve || g_test_ennemis || g_nb_test_ennemi || g_nb_ennemis_seed || g_nb || g_ap) {      /* seed : bilan des ennemis */
         int n = poser_int3(ADR_ENNEMI_E1, g_ennemi_e1_attendu, sizeof g_ennemi_e1_attendu, &g_ennemi_e1_pose, 1,
                            "bhd.exe+7F056")
               + poser_int3(ADR_ENNEMI_E2, g_ennemi_e2_attendu, sizeof g_ennemi_e2_attendu, &g_ennemi_e2_pose, 1,
@@ -6981,7 +7328,7 @@ static DWORD WINAPI surveillance(LPVOID inutile)
                            "bhd.exe+7F3A4")
               + poser_int3(ADR_ENNEMI_CREE, g_ennemi_cree_attendu, sizeof g_ennemi_cree_attendu, &g_ennemi_cree_pose,
                            1, "bhd.exe+7EF00");
-        journal("Releve des ennemis : %d point(s) d'arret pose(s) sur 4 (bhd.exe+7F056, +7F206, +7F3A4, +7EF00).", n);
+        journal("Ennemis : %d point(s) d'arret pose(s) sur 4 (bhd.exe+7F056, +7F206, +7F3A4, +7EF00).", n);
     }
     if (g_nb_sons || g_nb_sons_seed) {
         int a, b;
@@ -7018,6 +7365,7 @@ static DWORD WINAPI surveillance(LPVOID inutile)
                            "bhd.exe+7DC8F") ? "pose" : "NON pose");
     }
     lire_musiques();
+    musiques_refusees();
     if (g_nb_musiques) {
         g_adr_musiques = chercher_code(g_musiques_attendu, sizeof g_musiques_attendu);
         journal("Musiques : point d'arret %s (bhd.exe+%lX, vidage : +47345B).",
@@ -7033,12 +7381,13 @@ static DWORD WINAPI surveillance(LPVOID inutile)
                 m && poser_int3(g_adr_bruitages, g_bruitages_motif + 15, 6, &g_bruitages_pose, 1, "bruitages") ? "pose" : "NON pose",
                 (unsigned long)(m ? g_adr_bruitages - BASE_JEU : 0));
     }
-    if (g_interface) { demarrer_tracker(); demarrer_menu(); }
+    if (g_interface) { demarrer_tracker(); demarrer_menu(); g_action_sauver = sauver_demander; g_action_musique = refuser_musique; g_action_client = client_depuis_menu; }
     if (g_examens_voulus && poser_examen(1))
         journal("Objets examines : point d'arret pose en bhd.exe+151284 (%d remplacement(s) prevu(s)).", g_nb_examens);
 
     for (tour = 0;; tour++) {
         if (g_coupe) {
+            if (g_nb) regler_piege_fusil();
             if (g_examen_pose) poser_examen(0);
             if (g_resultats_pose)
                 poser_int3(ADR_RESULTATS, g_resultats_attendu, sizeof g_resultats_attendu, &g_resultats_pose, 0, "");
@@ -7046,6 +7395,7 @@ static DWORD WINAPI surveillance(LPVOID inutile)
                 poser_int3(ADR_MALLE_OBJET, g_malle_objet_attendu, sizeof g_malle_objet_attendu, &g_malle_objet_pose, 0, "");
             if (g_malle_etat4_pose)
                 poser_int3(ADR_MALLE_ETAT4, g_malle_etat4_attendu, sizeof g_malle_etat4_attendu, &g_malle_etat4_pose, 0, "");
+            if (g_sv_ruban) sauver_points(0);
             if (g_musiques_pose)
                 poser_int3(g_adr_musiques, g_musiques_attendu, sizeof g_musiques_attendu, &g_musiques_pose, 0, "");
             if (g_bruitages_pose)
@@ -7101,11 +7451,14 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         if (g_malle_dev && !g_ap) malle_dev_tour();
         else if (g_malle_partout && !g_ap) malle_distance_tour();
         if (g_nb || g_ap) regler_forest();
+        if (g_nb) regler_piege_fusil();
         if (g_releve || g_test_ennemis || g_nb_test_porte || g_nb_portes_seed) ecrire_portes_vues();
         noter_serrures();
         if (InterlockedExchange(&g_fusil_mur_pose, 0)) journal("Portes aleatoires : fusil du mur (116) mis en place.");
         ecrire_musiques_vues();
         ecrire_bruitages_vus();
+        bilan_ennemis();
+        sauver_tour();
         if (g_releve || g_test_ennemis || g_nb_test_ennemi || g_nb_ennemis_seed) ecrire_ennemis_vus();
         {
             static LONG vus;
@@ -7234,12 +7587,13 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         if (InterlockedExchange(&g_faux_chargement_coupe, 0))
             journal("PasserIntro : faux chargement coupe (minuteur mis a 0, bhd.exe+4650BE).");
         if (InterlockedExchange(&g_nouvelle_partie_vue, 0) &&
-            (g_passer_intro_arme = g_passer_intro || g_seed_passer_intro, 1))
+            (g_np_ap = GetTickCount() | 1, g_passer_intro_arme = g_passer_intro || g_seed_passer_intro, 1))
             journal("Nouvelle partie : etat du randomizer de la partie d'avant efface (objets Archipelago recus "
                     "redonnes, secours du chien remis a zero).");
         if (tour % 4 == 1 && !g_coupe && bonne_difficulte()) {   /* chaque seconde, solo comme Archipelago */
             DWORD piece_ici = 0;
-            if (piece_actuelle(&piece_ici) && piece_ici) defense_hors_malle();
+            int k;
+            for (k = 0; k < 4 && piece_actuelle(&piece_ici) && piece_ici; k++) defense_hors_malle();
         }
         if (g_ap) {
             if (tour % 4 == 2 && !g_coupe && bonne_difficulte() && g_visible) ap_renommer();   /* chaque seconde */
@@ -7532,7 +7886,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.13 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.15.2 : demarrage");
     AddVectoredExceptionHandler(0, noter_plantage);  /* en dernier : nos points d'arrêt passent avant */
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,

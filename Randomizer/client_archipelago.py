@@ -14,6 +14,7 @@ Le fil ne touche jamais à l'interface : il appelle evenement(Msg), que l'applic
 import json
 import random
 import os
+import sys
 import threading
 import time
 import uuid
@@ -21,7 +22,9 @@ import zlib
 from pathlib import Path
 
 import generateur_seed as gen
+import fichiers_ennemis
 import logique_cles
+import melange_ennemis
 import qualite_vie
 import ws_mini
 from textes import Msg
@@ -74,7 +77,8 @@ def une_ligne(texte):
 
 # Modèles décoratifs qui montrent vraiment l'objet d'un emplacement (pièce, objet d'origine) : le fusil accroché au
 # mur du salon (116), qu'on prend sur le mur (0.9.9.3.4). Tout autre modèle du décor reste celui du jeu.
-DECORS_AP = {("116", 6)}
+# L'emblème de la cheminée de la salle à manger (105, 31/12/2026, Jojo) : objet examiné, montré par un modèle du décor.
+DECORS_AP = {("116", 6), ("105", 69)}
 
 
 def id_jeu(ap_id):
@@ -113,8 +117,12 @@ class Client(threading.Thread):
         # objets donnés par la DLL (une ligne = numéro de l'objet reçu) : on annonce en jeu ceux qui n'ont pas eu leur
         # message en direct (rechargement d'une sauvegarde, nouvelle partie, objets reçus jeu fermé)
         self.f_donnes = self.dossier / "randomizer_ap_donnes.txt"
+        self.f_notes = self.dossier / "randomizer_ap_notes.txt"      # objets reçus déjà passés dans le journal
         self._arret = threading.Event()
         self.ws = None
+        # état pour l'onglet Archipelago du menu en jeu : attente, connexion, connecte, seed (autre partie : relancer le
+        # jeu), injoignable, refuse
+        self.statut, self.detail = "connexion", ""
 
     def choisir_scenario(self, personnage, difficulte):
         donnees = self.scenarios.get(f"{personnage}|{difficulte}") or self.scenarios.get("Chris|Facile") \
@@ -175,6 +183,8 @@ class Client(threading.Thread):
                 if self._arret.wait(attente):
                     break
             self.etat("connexion")
+            if self.statut != "injoignable":         # nouvel essai après un échec : « injoignable » reste affiché
+                self.statut = "connexion"
             erreur = None
             self.moi = None
             for url in urls(self.adresse):
@@ -187,7 +197,8 @@ class Client(threading.Thread):
                 try:
                     self.session()
                     erreur = None
-                except Refus:
+                except Refus as e:
+                    self.statut, self.detail = "refuse", une_ligne(e)
                     self.etat("deconnecte")
                     return
                 except (OSError, ws_mini.Fermee, ValueError) as e:
@@ -198,6 +209,7 @@ class Client(threading.Thread):
             if self._arret.is_set():
                 break
             self.etat("deconnecte")
+            self.statut, self.detail = "injoignable", une_ligne(erreur or "")
             if erreur:
                 self.dire("ap_deconnecte", "alerte", raison=str(erreur) or type(erreur).__name__)
             if self.une_fois:                     # activation : pas de nouvel essai, le joueur recliquera
@@ -228,6 +240,7 @@ class Client(threading.Thread):
         except OSError:
             self.pos_donnes = 0
         self.recus_en_direct, self.donnes_session = set(), set()
+        self.arme_annoncee = self.une_fois    # activation depuis l'appli : jeu fermé, personne ne verrait le message
         prochain_essai = 0
         while not self._arret.is_set():
             texte = self.ws.recevoir(0.5)
@@ -235,6 +248,8 @@ class Client(threading.Thread):
                 prochain_essai = time.time() + 2
                 self.installer_seed(self.infos_seed)
             if self.seed_prete:
+                if not self.arme_annoncee:
+                    self.annoncer_arme_depart()
                 self.lire_lieux()
                 self.verifier_fin()
                 if self.dl_actif:
@@ -269,9 +284,10 @@ class Client(threading.Thread):
             for slot, info in p["slot_info"].items():
                 self.jeux[int(slot)] = info["game"]
             self.etat("connecte")
+            self.statut, self.detail = "connecte", ""
             self.dire("ap_connecte", "ok", nom=self.joueurs.get(self.moi, self.nom), n=len(self.joueurs))
             # seulement les lieux de cette partie (options du .yaml : armes non mélangées = à leur place)
-            self.options_partie = p.get("slot_data") or {}
+            self.options_partie, self._ennemis = p.get("slot_data") or {}, None
             self.choisir_scenario(self.options_partie.get("personnage", "Chris"),
                                   self.options_partie.get("difficulte", "Facile"))
             self.dl_actif = self.deathlink_pref or bool(self.options_partie.get("death_link"))
@@ -285,7 +301,6 @@ class Client(threading.Thread):
             self.envoyer({"cmd": "LocationScouts", "locations": sorted(a_voir & set(self.lieux)), "create_as_hint": 0})
             self.message_jeu("ap_jeu_reconnecte" if getattr(self, "annonce_coupure", 0) else "ap_jeu_connecte",
                              nom="{moi}Archipelago{}")
-            self.annoncer_arme_depart(en_jeu=not getattr(self, "annonce_coupure", 0))
             self.annonce_coupure = 0.0
         elif cmd == "LocationInfo":
             self.installer_seed(p["locations"])
@@ -294,6 +309,7 @@ class Client(threading.Thread):
                 self.recus.clear()
             else:                             # reçus pendant la session : déjà annoncés par le serveur
                 self.recus_en_direct.update(range(p["index"] + 1, p["index"] + 1 + len(p["items"])))
+            self.noter_recus_absent(p)
             for k, it in enumerate(p["items"]):
                 ident, qte = self.rempli(*id_jeu(it["item"])) if it["item"] >= BASE_OBJET else (0, 0)
                 if ident:
@@ -306,16 +322,53 @@ class Client(threading.Thread):
         elif cmd == "Bounced" and "DeathLink" in (p.get("tags") or []):
             self.mort_recue(p.get("data") or {})
 
-    def annoncer_arme_depart(self, en_jeu=True):
+    def noter_recus_absent(self, p):
+        """Journal : objets reçus d'autres joueurs pendant qu'on n'était pas connecté (31/12/2026, Jojo : ils n'y étaient
+        jamais ; le serveur n'annonce en direct que ce qui arrive pendant la connexion). randomizer_ap_notes.txt garde
+        le nombre d'objets déjà connus de cette partie, pour ne pas les réécrire à chaque connexion."""
+        fin = p["index"] + len(p["items"])
+        try:
+            graine, connus = self.f_notes.read_text(encoding="ascii").split()
+            connus = int(connus) if graine == str(self.graine) else 0
+        except (OSError, ValueError):
+            connus = 0
+            installee = gen.seed_installee(self.dossier)
+            if installee is not None and installee[0] == str(self.graine):    # partie commencée avec une version d'avant
+                try:
+                    connus = len(self.f_objets.read_text(encoding="ascii").splitlines())
+                except (OSError, ValueError):
+                    pass
+        if p["index"] == 0:
+            for it in p["items"][connus:]:
+                if it["player"] != self.moi and it["player"] in self.joueurs:
+                    self.dire("ap_recu_absent", objet=NomObjet(self, it["item"], JEU), qui=self.joueurs[it["player"]])
+        if fin != connus:
+            try:
+                self.f_notes.write_text(f"{self.graine} {max(fin, connus)}\n", encoding="ascii")
+            except OSError:
+                pass
+
+    def annoncer_arme_depart(self):
         """Arme de départ (option starting_weapon) : elle n'est dans aucun lieu, donc absente du spoiler Archipelago ; on
-        la dit à la connexion (Jojo, 24/12/2026), dans le journal et en jeu (pas en jeu après une simple coupure)."""
+        la dit dans le journal et en jeu, une seule fois par partie (Jojo et Nefer, 31/12/2026 : elle revenait à chaque
+        lancement). randomizer_ap_arme.txt garde la partie déjà annoncée."""
+        self.arme_annoncee = True
         arme = self.options_partie.get("starting_weapon")
         if not arme or not arme.get("id"):
             return
+        fait = self.dossier / "randomizer_ap_arme.txt"
+        try:
+            if fait.read_text(encoding="ascii").strip() == str(self.graine):
+                return
+        except (OSError, ValueError):
+            pass
         ident, qte = int(arme["id"]), int(arme.get("qte", 1))
         self.dire("ap_arme_depart", "ok", arme=NomObjet(self, BASE_OBJET + (ident << 8) + (qte & 0xFF), JEU))
-        if en_jeu:
-            self.message_jeu("ap_arme_depart", arme="{#%d}{utile}%s{}" % (ident, nom_objet_jeu(ident, qte, self.langue())))
+        self.message_jeu("ap_arme_depart", arme="{#%d}{utile}%s{}" % (ident, nom_objet_jeu(ident, qte, self.langue())))
+        try:
+            fait.write_text(f"{self.graine}\n", encoding="ascii")
+        except OSError:
+            pass
 
     # ------------------------------------------------------------------ objets envoyés / reçus
     def nom_objet(self, item, jeu, langue):
@@ -502,6 +555,41 @@ class Client(threading.Thread):
             return gen.CAPSULE_PLEINE, 1
         return ident, qte
 
+    def ennemis(self):
+        """Lignes des ennemis mélangés (option random_enemies, monde 0.7.11), ou [] : tirés ici, comme en solo, car ils ne
+        changent rien à la logique. Un tirage différent pour chaque joueur. Sans les fichiers des ennemis (onglet Ennemis de
+        l'appli), une pièce planterait : les ennemis du jeu restent, et le joueur est prévenu."""
+        o = self.options_partie
+        if not o.get("random_enemies"):
+            return []
+        try:
+            presents, total = fichiers_ennemis.etat(self.dossier)
+        except (OSError, ValueError, KeyError):
+            presents, total = 0, 1
+        if presents < total:
+            if not getattr(self, "ennemis_dits", False):
+                self.dire("ap_ennemis_fichiers", "alerte")
+            self.ennemis_dits = True
+            return []
+        if getattr(self, "_ennemis", None) is None:
+            noms = melange_ennemis.NOMS_AP
+            hasard = lambda v: None if v == "random" else int(v)
+            tableur = gen.trouver_tableur()
+            tirage = melange_ennemis.tirer(
+                tableur, self.donnees["personnage"], self.donnees["difficulte"], self.graine + 7919 * int(self.moi or 0),
+                {noms[f] for f in o.get("enemy_types", noms) if f in noms},
+                {noms[f]: hasard(v) for f, v in (o.get("enemy_frequencies") or {}).items() if f in noms},
+                {noms[f]: int(v) for f, v in (o.get("enemy_counts") or {}).items() if f in noms},
+                bool(o.get("dangerous_zombie"))) if tableur else None
+            self._ennemis = melange_ennemis.lignes_lua(tirage)
+            if not getattr(self, "ennemis_dits", False):           # une fois, pas à chaque reconnexion
+                if tirage:
+                    self.dire("ap_ennemis", "ok", n=len(tirage["ennemis"]))
+                else:
+                    self.dire("ap_ennemis_erreur", "alerte")
+            self.ennemis_dits = True
+        return self._ennemis
+
     def texte_seed(self, infos):
         lignes = ["-- seed Archipelago (application du randomizer) : ne pas modifier à la main", "return {",
                   f"  graine = {self.graine},", "  archipelago = 1,",
@@ -511,7 +599,7 @@ class Client(threading.Thread):
                   "  perso = %d," % int(self.donnees.get("jeu_perso", 0)), "  placard = 0,",
                   "  ufp = %d," % (1 if self.options_partie.get("once_again") else 0),
                   "  forest = %d," % (1 if self.options_partie.get("dangerous_zombie") else 0),
-                  "  remplacements = {"]
+                  *self.ennemis(), "  remplacements = {"]
         inventaire, coffre, decors, examens, decalages = [], {}, {}, [], set()
         for it in infos:
             lieu = self.lieux.get(it["location"])
@@ -533,6 +621,8 @@ class Client(threading.Thread):
                 # « examen » ; lieu = numéro choisi par le monde (E0000000 + id), renvoyé par la DLL à la prise
                 examens.append(f"    {{ examen = 0x{lieu['piece'].upper()}, ancien = {ancien}, id = {ident}, "
                                f"qte = {qte}, lieu = 0x{lieu['empreinte'][0].upper()} }},")
+                if ident != ancien and (lieu["piece"].lower(), ancien) in DECORS_AP:
+                    decors.setdefault((lieu["piece"].upper(), ancien), set()).add(ident)
                 continue
             emp = ", ".join("0x" + v.upper() for v in lieu["empreinte"])
             lignes.append(f"    {{ piece = 0x{lieu['piece'].upper()}, empreinte = {{ {emp} }}, id = {ident}, "
@@ -619,7 +709,7 @@ class Client(threading.Thread):
                 continue
             jeu = self.jeux.get(it["player"], "")
             noms_jeu = self.noms_objets.get(jeu, {})
-            objet = noms_jeu.get(it["item"], "?")
+            item = it["item"]
             if it["flags"] & 4:
                 sortes = {noms_jeu[i]: f for i, f in vrais.get(it["player"], {}).items() if i in noms_jeu}
                 choix = sorted(sortes)
@@ -627,17 +717,19 @@ class Client(threading.Thread):
                     choix = sorted(n for n in noms_jeu.values() if "trap" not in n.lower())
                 flags = 0
                 if choix:
-                    objet = random.Random(f"{self.graine}-{it['location']}").choice(choix)
-                    flags = sortes.get(objet, 0)         # même importance que l'objet dont il prend le nom
-            tracker.append(f"{cle} {importance(flags)} 1\t{une_ligne(objet)}\t"
+                    nom = random.Random(f"{self.graine}-{it['location']}").choice(choix)
+                    flags = sortes.get(nom, 0)           # même importance que l'objet dont il prend le nom
+                    item = next(i for i, n in noms_jeu.items() if n == nom)
+            # objet d'un autre joueur de Resident Evil : nom officiel traduit, plus le nom anglais d'Archipelago (31/12/2026)
+            tracker.append(f"{cle} {importance(flags)} 1\t{une_ligne(self.nom_objet(item, jeu, self.langue()))}\t"
                            f"{une_ligne(self.joueurs.get(it['player'], '?'))}\n")
             if not lieu.get("empreinte"):
                 continue
-            texte = f"{objet} ({self.joueurs.get(it['player'], '?')})"
-            if len(texte) > LONGUEUR_NOM:
-                texte = texte[:LONGUEUR_NOM - 3] + "..."
             noms = []
-            for code, encodage in encodages:
+            for code, encodage in encodages:             # chaque langue du jeu a son nom
+                texte = f"{self.nom_objet(item, jeu, LANGUE_APPLI.get(code, 'en'))} ({self.joueurs.get(it['player'], '?')})"
+                if len(texte) > LONGUEUR_NOM:
+                    texte = texte[:LONGUEUR_NOM - 3] + "..."
                 t = nom_affichable(texte, code)
                 try:
                     noms.append(t.encode(encodage).hex() if t else "-")
@@ -679,7 +771,7 @@ class Client(threading.Thread):
         if qualite_vie.jeu_lance():
             if self.infos_seed is None:
                 self.dire("ap_seed_attente", "alerte")
-            self.infos_seed, self.seed_prete = infos, False
+            self.infos_seed, self.seed_prete, self.statut = infos, False, "seed"
             return
         try:
             self.f_seed.write_text(self.texte_seed(infos), encoding="utf-8")
@@ -858,19 +950,60 @@ class NomObjet(Msg):
 # randomizer_archipelago_journal.txt dans le dossier du jeu.
 PORT_UNIQUE = 47382
 FICHIER_JOURNAL = "randomizer_archipelago_journal.txt"
+# Onglet Archipelago du menu en jeu (31/12/2026, Jojo et Nefer) : la DLL écrit un ordre (« clé=valeur » par ligne, UTF-8 :
+# action=connecter|deconnecter, serveur, joueur, et mdp seulement s'il a été changé) ; on l'efface dès qu'il est lu. On écrit
+# l'état au même format, et on touche ce fichier toutes les 3 s : la DLL sait ainsi si un client est là.
+FICHIER_ORDRE = "randomizer_ap_ordre.txt"
+FICHIER_ETAT = "randomizer_ap_etat.txt"
+ORDRE_PERIME = 60                                         # secondes : ordre d'un lancement précédent, à ignorer
 
 
-def mode_automatique(prefs, donnees, langue="fr", attente_jeu=180):
-    """prefs : préférences de l'appli (ap_auto, ap_serveur, ap_joueur, ap_mdp, ap_dossier). Renvoie un code de
-    sortie (0 : normal)."""
+def lire_ordre(dossier):
+    """Ordre donné dans le menu en jeu, sinon None."""
+    f = Path(dossier) / FICHIER_ORDRE
+    try:
+        recent = time.time() - f.stat().st_mtime < ORDRE_PERIME
+        texte = f.read_text(encoding="utf-8", errors="replace")
+        if recent and not texte.endswith("fin=1\n"):       # pas encore écrit en entier
+            return None
+        f.unlink()
+    except OSError:
+        return None
+    ordre = dict(l.split("=", 1) for l in texte.splitlines() if "=" in l)
+    return ordre if recent and ordre.get("action") in ("connecter", "deconnecter") else None
+
+
+def ecrire_etat(dossier, statut, prefs, detail=""):
+    """État montré dans le menu en jeu ; jamais le mot de passe, seulement s'il y en a un."""
+    f = Path(dossier) / FICHIER_ETAT
+    try:
+        f.with_suffix(".tmp").write_text(
+            f"etat={statut}\nserveur={prefs.get('ap_serveur', '')}\njoueur={prefs.get('ap_joueur', '')}\n"
+            f"mdp={1 if prefs.get('ap_mdp') else 0}\ndetail={une_ligne(detail)[:200]}\n", encoding="utf-8")
+        os.replace(f.with_suffix(".tmp"), f)
+    except OSError:
+        pass
+
+
+def mode_automatique(prefs, donnees, langue="fr", attente_jeu=180, garder=None, apres_connexion=None):
+    """prefs : préférences de l'appli (ap_auto, ap_serveur, ap_joueur, ap_mdp, ap_dossier). garder(clé, valeur) : les
+    enregistre quand elles changent dans le menu en jeu. apres_connexion(dossier) : appelée jeu fermé, après une première
+    connexion faite en jeu (comme « Activer » dans l'appli). Renvoie un code de sortie (0 : normal)."""
     import socket
     verrou = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     try:
         verrou.bind(("127.0.0.1", PORT_UNIQUE))           # déjà un client invisible : on laisse faire celui-là
     except OSError:
         return 0
-    dossier = Path(prefs.get("ap_dossier") or gen.trouver_dossier_jeu() or ".")
-    if prefs.get("ap_auto") != "1" or not (dossier / "bhd.exe").exists():
+    prefs = dict(prefs)
+    actif = prefs.get("ap_auto") == "1"
+    dossier = Path((prefs.get("ap_dossier") if actif else "") or prefs.get("dossier_jeu") or prefs.get("ap_dossier")
+                   or gen.trouver_dossier_jeu() or ".")
+    if not (dossier / "bhd.exe").exists():
+        return 1
+    # pas activé dans l'appli : on ne sert que pour le menu en jeu. Sous Windows, la DLL nous lance avec un ordre ; sous
+    # Linux, elle ne peut pas : lancés par l'option de lancement Steam, on attend un ordre pendant toute la partie.
+    if not actif and sys.platform == "win32" and not (dossier / FICHIER_ORDRE).exists():
         return 1
     journal = dossier / FICHIER_JOURNAL
 
@@ -891,18 +1024,66 @@ def mode_automatique(prefs, donnees, langue="fr", attente_jeu=180):
             noter("jeu pas lancé : arrêt", "info")
             return 0
         time.sleep(2)
-    client = Client(prefs.get("ap_serveur", ""), prefs.get("ap_joueur", ""), prefs.get("ap_mdp", ""), dossier,
-                    donnees, lambda: langue, noter, deathlink=prefs.get("ap_deathlink") == "1")
-    client.start()
-    absent = 0
-    while client.is_alive():
-        time.sleep(3)
+    def connecter():
+        c = Client(prefs.get("ap_serveur", ""), prefs.get("ap_joueur", ""), prefs.get("ap_mdp", ""), dossier,
+                   donnees, lambda: langue, noter, deathlink=prefs.get("ap_deathlink") == "1")
+        c.start()
+        return c
+
+    client = connecter() if actif else None
+    a_garder = None                                       # réglages donnés en jeu, gardés seulement s'ils marchent
+    absent, tour, dernier = 0, 0, None
+    while True:
+        ordre = lire_ordre(dossier)
+        if ordre:
+            if client:                                    # l'ancienne connexion est finie avant d'en ouvrir une autre
+                client.arreter()
+                client.join(10)
+                client = None
+            if ordre["action"] == "connecter":
+                for cle, nom in (("ap_serveur", "serveur"), ("ap_joueur", "joueur"), ("ap_mdp", "mdp")):
+                    if nom in ordre:
+                        prefs[cle] = ordre[nom].strip()
+                a_garder = {"ap_serveur", "ap_joueur", "ap_mdp"}
+                noter("connexion demandée dans le menu en jeu", "info")
+                client = connecter()
+            else:
+                noter("déconnexion demandée dans le menu en jeu", "info")
+        if client and a_garder and client.statut in ("connecte", "seed"):
+            if garder:
+                for cle in a_garder:
+                    garder(cle, prefs.get(cle, ""))
+                garder("ap_auto", "1")
+                garder("ap_dossier", str(dossier))
+            a_garder = None
+            nouveau = not actif
+            actif = True
+            if nouveau:
+                prefs["a_finir"] = "1"
+        etat = (client.statut, client.detail) if client else ("attente", "")
+        if etat != dernier or tour % 6 == 0:
+            ecrire_etat(dossier, etat[0], prefs, etat[1])
+            dernier = etat
+        time.sleep(0.5)
+        tour += 1
+        if tour % 6:
+            continue
         absent = 0 if qualite_vie.jeu_lance() else absent + 1
         if absent >= 2:                                   # jeu fermé (deux vérifications de suite)
-            if client.infos_seed is not None:             # nouvelle partie Archipelago : seed installée maintenant
+            if client and client.infos_seed is not None:  # nouvelle partie Archipelago : seed installée maintenant
                 time.sleep(3)
             break
-    client.arreter()
-    client.join(5)
+    if client:
+        client.arreter()
+        client.join(5)
+    if prefs.get("a_finir") and apres_connexion:
+        try:
+            apres_connexion(dossier)
+        except Exception as e:
+            noter(f"fin de l'activation : {type(e).__name__} {e}", "alerte")
+    try:
+        (dossier / FICHIER_ETAT).unlink()
+    except OSError:
+        pass
     noter("jeu fermé : arrêt du client", "info")
     return 0

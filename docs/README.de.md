@@ -65,7 +65,7 @@ oder Strategien zu vergleichen.
 </tr>
 <tr>
 <td align="center"><img src="../images/appli_qualite_en.png" alt="Komfort: Anzeigeeinstellungen, Türen überspringen, ausgeblendeter Mauszeiger" width="420"><br><sub>Komfort: Anzeigeeinstellungen, Türen überspringen, ausgeblendeter Mauszeiger</sub></td>
-<td align="center"><img src="../images/appli_archipelago_en.png" alt="Archipelago: Statusleiste, Verbindung und Hinweis auf die Kiste aus der Ferne" width="420"><br><sub>Archipelago: Statusleiste, Verbindung und Hinweis auf die Kiste aus der Ferne</sub></td>
+<td align="center"><img src="../images/appli_archipelago_en.png" alt="Archipelago: die drei Schritte (Datei erstellen, dem Host schicken, der Partie beitreten)" width="420"><br><sub>Archipelago: die drei Schritte (Datei erstellen, dem Host schicken, der Partie beitreten)</sub></td>
 </tr>
 <tr>
 <td align="center"><img src="../images/appli_portes_en.png" alt="Zufällige Türen: drei Stufen, jede Option erklärt" width="420"><br><sub>Zufällige Türen: drei Stufen, jede Option erklärt</sub></td>
@@ -82,7 +82,7 @@ oder Strategien zu vergleichen.
 | Optionen **Zufällige Schlüssel** und **Zufällige Rätselgegenstände**, **mit Logik**: Das Spiel bleibt immer schaffbar (ein Schlüssel landet nie hinter der Tür, die er öffnet). Jeder Gegenstand lässt sich an- oder abwählen, die 3 MO-Disks einzeln. Villa, Hof, Wohnheim und Labor, Rätsel inklusive | Bienenpräparat und Köder ohne Haken (das Aquariumrätsel blockiert, wenn sie verschoben werden) |
 | **Gegenstände am Boden sichtbar**: Der neue Gegenstand erscheint im Raum und in der Vorschau, auch fallengelassene oder enthüllte Gegenstände (Hundehalsband, Grabsymbole), untersuchte Gegenstände (Emblem am Kamin, Angelhaken) und in kurzen Szenen erhaltene; Option **Zufällige Kiste am Start** (auch in *Noch einmal*); Option **Schrankschlüssel von Anfang an** | — |
 | Option **Zufällige Waffen**, mit Auswahl der Waffen (Pistole, Gewehr, Kampfgewehr, Magnum; Granatwerfer mit Jill) und Option **Garantierte Startwaffe** (zu Spielbeginn ins Inventar, mit Munition; mit Jill ersetzt sie die Startpistole); Option **Zufälliges Startmesser** (du kannst ohne Waffe beginnen!); echte Bodenmodelle für das Messer (mit Jill ihr eigenes), Samurai Edge und Raketenwerfer mit unendlicher Munition | — |
-| **Zufällige Gegner** (Alpha, Windows, Linux und Steam Deck): In etwa zwanzig Räumen werden die gewöhnlichen Gegner ersetzt. Auswahl der Familien, ein Häufigkeitsregler pro Gegner, Anzahl der Tyrants und Lisa Trevors; Bosse und Gegner aus Szenen bleiben an ihrem Platz. Die Gegnerdateien werden mit einem Klick aus deinem eigenen Spiel extrahiert | Archipelago |
+| **Zufällige Gegner** (Alpha, Windows, Linux und Steam Deck): In etwa zwanzig Räumen werden die gewöhnlichen Gegner ersetzt. Auswahl der Familien, ein Häufigkeitsregler pro Gegner, Anzahl der Tyrants und Lisa Trevors; Bosse und Gegner aus Szenen bleiben an ihrem Platz. Die Gegnerdateien werden mit einem Klick aus deinem eigenen Spiel extrahiert. Auch in Archipelago (Alpha): Jeder Spieler mit dieser Option extrahiert die Dateien auf seinem eigenen Computer | |
 | **Zufällige Türen** (Alpha, Windows, Linux und Steam Deck): Jede Tür führt in einen anderen Raum, im ganzen Spiel, und eine Tür führt immer dorthin zurück, woher man kam. Drei Stufen (Leicht, Normal, Schwer) und Optionen: **zufällige Schlösser**, **zufälliger Startraum**, **Tür zum Kostümraum**, **Kiste am Anfang überall öffnen** (bis zur ersten echten Kiste), **Tastenfeld des Medizinraums bereits offen** und mit Chris **Rebecca ohne Countdown retten**. Die Logik hält das Spiel schaffbar; rechnerisch geprüft, im Spiel noch nicht durchgespielt | Archipelago |
 | **Gegenstände entfernen**: Heilung, Munition, Farbbänder oder Verteidigungsgegenstände lassen sich entfernen, andere gewöhnliche Gegenstände nehmen ihren Platz ein. **Überall Selbstverteidigungspistolen** (Chaos): Die gewählten Arten werden zu Pistolen mit nur einer Kugel. Beides geht auch in Archipelago | — |
 | **Feldflasche**: zufällige Feldflasche (immer auffindbar) und schon gefüllte Feldflasche (2 Ladungen) | — |
@@ -92,7 +92,7 @@ oder Strategien zu vergleichen.
 | **Sounds und Musik**: Musik, Umgebungsgeräusche und Soundeffekte des Spiels gemischt oder durch eigene Dateien ersetzt; Soundpakete zum Teilen | — |
 | **Oberfläche im Spiel**: Tracker auf der Spielkarte, Raster der wichtigen Gegenstände, Raumplan, Meldungen und Einstellungsmenü | — |
 | Windows und **Steam Deck** (im Spiel unter Proton getestet, auch SD-Karte); Linux | — |
-| **[Archipelago](#archipelago-beta)** (Beta): Chris (Sehr leicht, Leicht, Normal, Experte in *Noch einmal*) und Jill (Sehr leicht, Leicht, Normal, Experte in *Noch einmal*); die Welt wird aus der App installiert, die `.yaml` übernimmt die Solo-Optionen, der Client startet mit dem Spiel; Gegenstände anderer Spieler zeigen das Archipelago-Logo und ihren echten Namen, erhaltene Gegenstände landen in einer Kiste aus der Ferne; **DeathLink** | Durch Szenen erhaltene Gegenstände (wie Barrys Granatwerfer) |
+| **[Archipelago](#archipelago-beta)** (Beta): Chris (Sehr leicht, Leicht, Normal, Experte in *Noch einmal*) und Jill (Sehr leicht, Leicht, Normal, Experte in *Noch einmal*); die Welt wird aus der App installiert, die `.yaml` hat ein eigenes Optionsfenster, der Client startet mit dem Spiel; Gegenstände anderer Spieler zeigen das Archipelago-Logo und ihren echten Namen, erhaltene Gegenstände landen in einer Kiste aus der Ferne; **DeathLink** | Durch Szenen erhaltene Gegenstände (wie Barrys Granatwerfer) |
 
 **Benötigte Spielversion**: die aktuelle Steam-`bhd.exe` (9.640.360 Bytes). Die App prüft das; bei jeder
 anderen Version bleibt der Randomizer inaktiv und das Spiel unverändert.
@@ -118,17 +118,17 @@ Randomizer-App.
 
 ### Einrichtung
 
-1. **Die Welt installieren** (`re_hd_remaster.apworld`): im Tab *Archipelago* (*apworld / yaml vorbereiten*) der App auf **Welt in Archipelago
-   installieren** klicken. Von Hand: Die Datei liegt auf der Release-Seite und gehört in den
-   Ordner `custom_worlds` von Archipelago. Nur wer das Spiel generiert, braucht sie (meist der Host).
-2. **Deine `.yaml` erstellen**: Wähle deine Optionen in den Tabs des Solomodus (Charakter, Schwierigkeit, Waffen,
-   Schlüssel und Rätselgegenstände, Startmesser und Startkiste…), gib im Tab *Archipelago* (*apworld / yaml vorbereiten*) deinen Spielernamen ein
-   und klicke auf **Meine .yaml-Datei erstellen**. Schicke sie dem Host, der das Spiel wie für jedes andere Spiel
-   generiert.
-3. **Verbinden**: Gib im Tab *Archipelago* (*Spielen*) den Server (Adresse:Port), deinen Spielernamen und gegebenenfalls das
-   Passwort ein und klicke auf **Aktivieren**. Der Client startet dann von selbst **mit dem Spiel**: kein Fenster,
-   das offen bleiben muss. Unter Linux / Steam Deck gibt der Tab eine Startoption zum Kopieren in Steam (noch nicht
-   getestet).
+Der Tab *Archipelago* der App zeigt drei Schritte, die nach Erledigung grün abgehakt werden:
+
+1. **Erstelle deine Spielerdatei**: Klicke auf **Meine .yaml-Datei erstellen**. Ein Fenster zeigt alles, was in die Datei kommt: Spielername, Figur,
+   Schwierigkeit und die Optionen, die es in Archipelago gibt. Ein Schnellstart (Einstieg, Klassisch, Chaos) oder **Meine Solo-Optionen
+   übernehmen** füllt sie aus. Diese Auswahl ist vom Solomodus getrennt und bleibt gespeichert. Klicke auf **Meine .yaml erstellen**.
+2. **Schicke sie dem Host**: **Meine Datei zeigen** öffnet ihren Ordner. Bist du selbst der Host, klicke auf **Ich bin der Host**: Die Schaltfläche
+   dort installiert die Welt (`re_hd_remaster.apworld`) in Archipelago, mit Anleitung zum Erstellen der Partie. Von Hand: Die Datei liegt auf der
+   Release-Seite und gehört in den Ordner `custom_worlds` von Archipelago.
+3. **Tritt der Partie bei**: Gib den Server (Adresse:Port) und gegebenenfalls das Passwort ein (dein Name steht schon da) und klicke auf
+   **Aktivieren**. Der Client startet dann von selbst **mit dem Spiel**: kein Fenster, das offen bleiben muss. Unter Linux / Steam Deck gibt der
+   Tab eine Startoption zum Kopieren in Steam (noch nicht getestet).
 4. **Spielen**: Beginne ein **neues Spiel** mit Charakter und Schwierigkeit deiner `.yaml`.
 
 ### Im Spiel
@@ -142,12 +142,13 @@ Randomizer-App.
   öffnet sich eine **Kiste aus der Ferne** überall mit der Taste **B** (Tastatur) oder **L3 + R3** (beide Sticks
   gedrückt, Controller), sobald du den ersten Gegenstand erhalten hast. Sie wird für das ganze Spiel abgeschaltet,
   sobald du einen Raum mit einer echten Kiste betrittst (eine Meldung sagt es).
-- **Tasten der Kiste aus der Ferne**: änderbar im Tab *Archipelago* der App, Unter-Tab *Im Spiel* (gilt ab dem nächsten Spielstart).
+- **Tasten der Kiste aus der Ferne**: änderbar im Tab *Archipelago* der App, Unter-Tab *Tasten im Spiel* (gilt ab dem nächsten Spielstart).
 - **Verteidigungsgegenstände** (Dolch, Blendgranate, Jills Lithiumbatterie) kommen direkt ins **taktische
   Arsenal**, wie beim Aufheben.
 - **Ziel**: Wenn du das Ende erreichst, weiß der Server, dass dein Spiel abgeschlossen ist.
 - **Schlüssel und Rätselgegenstände**: gleiche Logik wie im Solomodus, das Spiel bleibt immer schaffbar.
 - Erhaltene **Munition und Farbbänder** kommen in das Kistenfach, das sie schon enthält (bis 255 pro Fach, wie im Spiel), statt viele kleine Stapel zu bilden.
+- **Serveradresse geändert?** Öffne das Menü im Spiel (**F1** oder **LB + RB + Start**), Seite *Archipelago*: trennen, Adresse, Name oder Passwort ändern und neu verbinden, mit Tastatur oder Controller. Du kannst dich dort auch verbinden, ohne Archipelago in der App aktiviert zu haben (neu, noch nicht im Spiel getestet).
 - **DeathLink** (Kästchen im Tab *Archipelago* der App): Stirbst du, sterben die anderen Spieler; stirbt einer von ihnen, stirbt deine Figur, sobald du die Kontrolle hast (nie während einer Tür oder Szene). Todesmeldungen erscheinen in Rot.
 
 ### Grenzen der Beta
@@ -245,8 +246,7 @@ installiert) und der Knopf **Spiel starten**.
 - **Sounds & Musik** — unabhängig von den Seeds; nichts ändert sich, bis du deine Auswahl installierst. Mischt Musik, Umgebungsklänge und Geräusche des Spiels (Gegner,
   Waffen, Türen und Umgebung) oder ersetzt sie durch deine eigenen Dateien (MP3, OGG, WAV, FLAC), zufällig oder einzeln mit *Ich wähle*.
   Ein Knopf stellt die Originale wieder her. Deine Dateien und ihre Plätze lassen sich als **Sound-Paket** teilen; es enthält keine Sounds des Spiels.
-- **Archipelago** (Beta) — vier Unterseiten: *Spielen* (Verbindung, DeathLink), *apworld / yaml vorbereiten*,
-  *Im Spiel* (die Kiste aus der Ferne und ihre Tasten) und *Protokoll* (siehe [Archipelago](#archipelago-beta)).
+- **Archipelago** (Beta) — vier Unterseiten: *Schritte* (deine `.yaml`, der Host, Beitritt), *Tasten im Spiel* (die Kiste aus der Ferne), *Hilfe* und *Protokoll* (siehe [Archipelago](#archipelago-beta)).
 - **Projekt unterstützen** — Erfassungsmodus (siehe unten).
 - **Mitwirkende** — Autor, Tester, Danksagungen.
 
@@ -260,6 +260,8 @@ Steam Deck ist verfügbar (Archiv `…-steamdeck.tar.gz`).
 
 Standardmäßig an und sehr empfohlen, vor allem mit Archipelago (Tab **Komfort** zum Ausschalten: Dann wird nichts mehr angezeigt, auch keine
 Archipelago-Meldungen). **F1** oder **LB + RB + Start** am Controller öffnet ein Einstellungsmenü über dem Spiel. Das Spiel pausiert dabei nicht. Die Tasten **F1** und **T** lassen sich ändern: in diesem Menü oder auf der Seite „Komfort“.
+
+Im selben Menü kannst du auch **überall ohne Farbband speichern** (*Allgemein*), geänderte Musik und Geräusche aus- und wieder einschalten und die Farben des Trackers wählen: Weiß für erreichbar, Gelb für riskant, Rot für noch nicht erreichbar (neu, noch nicht im Spiel getestet).
 
 - **Tracker** auf der Karte des Spiels, in bereits besuchten Räumen (außer Dokumenten und Karten): aus, nur Punkte (Standard), Punkte mit Wichtigkeit,
   oder Symbol des Items mit Namensliste (mit Archipelago auch die Items der anderen Spieler). Die Taste **T** blendet ihn aus oder ein.
@@ -317,7 +319,7 @@ Siehe die [englische Fassung](README.en.md#for-developers) (Funktionsweise, Inha
 - 🏅 **Top-Betatester**: **Nefer** (Quentin B) — „FAIBLE“ · Betatest und ein großer Teil der Erfassung der Gegenstände · vollständige Erfassung von Jill auf Sehr leicht und Normal sowie Chris auf Normal · Hilfe bei der Erfassung der Gegner · viele Ideen für Funktionen und Ratschläge zum Design der App
 - 🏅 **Top-Betatester**: **Nico** (De Oliveira Gomes Nicolas) — „Number One Chris Fan“ 👊 · vollständige Erfassung von Chris und Jill auf Experte · Hilfe bei der Erfassung der Gegner · viele Ideen für Funktionen und Ratschläge zum Design der App · Idee: Chris schießt mit dem Raketenwerfer auf den Weihnachtsschlitten
 - **Tests und Erfassung der Gegenstände**: **Arver** (Arnaud L.) — „J'ai pas la Ref“ - StanX25 · vollständige Erfassung von Chris auf Sehr leicht und Jill auf Leicht
-- **Logo**: **Bana Tarbiflette** · Idee für den Tänzer des Halloween-Designs
+- **Logo**: **Bana Tarbiflette** · Idee für den Tänzer des Halloween-Designs · Fehlersuche bei Archipelago
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): Raumnamen und -verbindungen, das Türen-Überspringen im Tab *Komfort*, große Hilfe bei der Erfassung. Die Korrektur des Aufzuggeräuschs im Labor stammt aus FluffyQuacks Door-Skip-Mod.
 - **[Archipelago](https://archipelago.gg)**: der Multi-Game-Randomizer, der das Spielen in einer Multiworld ermöglicht. **ARCtool** (FluffyQuack) half beim Erkunden der Spielarchive.
 - Inspiriert von Community-Randomizern (BioRand, der frühere Randomizer von Benn Powell). Die Gegenstandsdaten von Benn Powell wurden mit unseren Erfassungen verglichen. Danke an ihn: Schau dir sein Spiel [DeadOS](https://store.steampowered.com/app/1590850/DeadOS/) auf Steam an.

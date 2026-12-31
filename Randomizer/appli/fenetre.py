@@ -209,6 +209,7 @@ class Application(tk.Tk):
         """Activité Discord (envoyée par la DLL) : ses textes suivent la langue de l'appli."""
         if self.etat.trouve and self.etat.dll == "ok":
             systeme.ecrire_textes_discord(self.etat.dossier, self.langue)
+            systeme.ecrire_commande_archipelago(self.etat.dossier)
             self.executer(systeme.ecrire_interface, None, self.etat.dossier, self.langue)
 
     def _bloquee(self, nom):
@@ -1176,11 +1177,13 @@ def client_invisible():
         donnees = json.loads(Path(chemin).read_text(encoding="utf-8"))
     except (OSError, TypeError, ValueError):
         return 1
-    prefs = systeme.Preferences().tout()
+    preferences = systeme.Preferences()
+    prefs = preferences.tout()
     langue = prefs.get("langue", "auto")
     if langue == "auto" or langue not in textes.LANGUES:
         langue = textes.langue_systeme()
-    return client_archipelago.mode_automatique(prefs, donnees, langue)
+    return client_archipelago.mode_automatique(prefs, donnees, langue, garder=preferences.set,
+                                               apres_connexion=systeme.finir_activation_archipelago)
 
 
 def lancer():

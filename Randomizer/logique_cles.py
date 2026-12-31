@@ -374,8 +374,10 @@ EMPLACEMENTS_103B = {("103", 113), ("103", 112),  # grenade aveuglante et poigna
 # Abri de jardin (11B) : même mécanisme (12/12/2026, recherche de Jojo et Nefer confirmée dans le code) : le code de
 # l'abri (bhd.exe+4AD75C) teste le drapeau (3, 0x45), drapeau de ramassage de la clé du casque de la salle de la
 # Plante 42 (bhd.exe+4C358B / 6505AD, x4, événement 0). « 11b+ » = 40C atteinte = condition de cet emplacement.
-PIECES_APRES = {"11b+": "40c", "118+": "217"}
-CONDITIONS_APRES = {"118+": ("fausse_cle",)}
+# Cimetière (10B) : l'objet de la crypte demande la flèche dorée (21) et les quatre masques (125 à 128), comme l'objet en
+# métal et pierre (53) (Jojo, 31/12/2026). « 10b+ » : même pièce, conditions en plus.
+PIECES_APRES = {"11b+": "40c", "118+": "217", "10b+": "10b"}
+CONDITIONS_APRES = {"118+": ("fausse_cle",), "10b+": (21, 125, 126, 127, 128)}
 
 
 # Portes mélangées (logique_portes) : autres emplacements situés d'un côté fermé de leur pièce

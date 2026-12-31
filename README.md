@@ -59,7 +59,7 @@ or strategies.
 </tr>
 <tr>
 <td align="center"><img src="images/appli_qualite_en.png" alt="Quality of Life: display settings, door skip, hidden cursor" width="420"><br><sub>Quality of Life: display settings, door skip, hidden cursor</sub></td>
-<td align="center"><img src="images/appli_archipelago_en.png" alt="Archipelago: status bar, connection and a reminder of the remote item box" width="420"><br><sub>Archipelago: status bar, connection and a reminder of the remote item box</sub></td>
+<td align="center"><img src="images/appli_archipelago_en.png" alt="Archipelago: the three steps (create your file, send it to the host, join the game)" width="420"><br><sub>Archipelago: the three steps (create your file, send it to the host, join the game)</sub></td>
 </tr>
 <tr>
 <td align="center"><img src="images/appli_portes_en.png" alt="Random doors: three levels, and each option explained" width="420"><br><sub>Random doors: three levels, and each option explained</sub></td>
@@ -70,7 +70,7 @@ or strategies.
 </tr>
 </table>
 
-## Status: version 0.9.15.1
+## Status: version 0.9.15.2
 
 | Supported | Coming |
 |---|---|
@@ -79,7 +79,7 @@ or strategies.
 | **Random keys** and **random puzzle items** options, **with logic**: the game always stays completable (a key never ends up behind the door it opens). Each key and puzzle item can be ticked or unticked; the 3 MO disks can be chosen one by one. Mansion, courtyard, residence and laboratory, including puzzles (tiger statue, dog collar, grave crests, fish tank, insecticide, slide filter, MO terminals, fuse, fuel capsule…) | The bee specimen and the hookless lure of the fish tank puzzle (the puzzle locks up if they are moved, so they stay in place) |
 | **Items visible on the ground**: the new item appears in the room and in the preview before pickup, including items dropped or revealed during the game (dog collar, grave crests), items obtained by examining something (fireplace emblem, fish hook) and items taken during a short scene (fuel capsule machine, Enrico's room); **random starting item box** option (also in *Once Again*); **Closet Key from the start** option | — |
 | **Random weapons** option, with a choice of which weapons to shuffle (handgun, shotgun, assault shotgun, magnum; grenade launcher with Jill) and a **guaranteed starting weapon** option (given in the inventory at the start, with its ammo; with Jill, it replaces the starting handgun); **random starting knife** option (you may start with no weapon!); real ground models for the knife (Jill's own knife with Jill), the unlimited Samurai Edge and the unlimited rocket launcher (with Chris and Jill) | — |
-| **Random enemies** (alpha, Windows, Linux and Steam Deck): in about twenty rooms, the ordinary enemies are replaced. Choice of families, a frequency slider for each enemy, number of Tyrants and Lisa Trevors; bosses and enemies from scenes stay in place. The enemy files are extracted from your own game in one click | Archipelago |
+| **Random enemies** (alpha, Windows, Linux and Steam Deck): in about twenty rooms, the ordinary enemies are replaced. Choice of families, a frequency slider for each enemy, number of Tyrants and Lisa Trevors; bosses and enemies from scenes stay in place. The enemy files are extracted from your own game in one click. Also in Archipelago (alpha): every player with this option extracts the files on their own computer | |
 | **Random doors** (alpha, Windows, Linux and Steam Deck): every door leads to another room, across the whole game, and a door always takes you back where you came from. Three levels (Easy, Normal, Hard), and options for **random locks**, a **random starting room**, the **costume room door**, the **item box anywhere at the start** (until the first real one), the **medical room keypad already unlocked** and, with Chris, **saving Rebecca without a countdown**. The logic keeps the game completable; checked by calculation, not finished in game yet | Archipelago |
 | **Remove items**: healing, ammo, ink ribbons or defense items can be removed, other ordinary items take their place. **Self-defense guns everywhere** (Chaos): the families you choose become one-bullet self-defense guns. Both also work in Archipelago | — |
 | **Fuel canteen**: random canteen (always findable) and canteen already filled (2 charges) | — |
@@ -89,7 +89,7 @@ or strategies.
 | **Sounds & Music**: the game's music, ambience and sound effects shuffled, or replaced with your own files; sound packs to share | — |
 | **In-game interface**: tracker on the game's map, grid of important items, plan of the room, messages and settings menu (see [In-game interface and tracker](#in-game-interface-and-tracker)) | — |
 | Windows and **Steam Deck** (tested in game under Proton, SD card included); Linux. **Steam Deck app**: full screen, made for the controller and Game mode, updates itself (see [Steam Deck app](#steam-deck-app)) | — |
-| **[Archipelago](#archipelago-beta)** (beta): Chris (Very Easy, Easy, Normal, Expert in *Once Again*) and Jill (Very Easy, Easy, Normal, Expert in *Once Again*); the world installs from the app (the app shows whether it is up to date), the `.yaml` uses the solo options, the client starts with the game; other players' items show the Archipelago logo and their real name, received items go to a remote item box; examined items (emblems, fish hook, jewels, golden emblem), insecticide and bonus weapons are shuffled too; players joining and leaving are announced in game; **DeathLink** with random death messages | Items given by scenes (such as Barry's grenade launcher) |
+| **[Archipelago](#archipelago-beta)** (beta): Chris (Very Easy, Easy, Normal, Expert in *Once Again*) and Jill (Very Easy, Easy, Normal, Expert in *Once Again*); the world installs from the app (the app shows whether it is up to date), the `.yaml` has its own options window, the client starts with the game; other players' items show the Archipelago logo and their real name, received items go to a remote item box; examined items (emblems, fish hook, jewels, golden emblem), insecticide and bonus weapons are shuffled too; players joining and leaving are announced in game; **DeathLink** with random death messages | Items given by scenes (such as Barry's grenade launcher) |
 
 **Required game version**: the current Steam `bhd.exe` (9,640,360 bytes, SHA-256
 `39B840663E4B1A6835C60CBD176E4EE6C21B9197FC2C2DD733F2A7C36A0B429A`). The app checks it; on any other
@@ -101,7 +101,7 @@ The randomizer is already playable, but a lot is still planned. Roughly in order
 
 1. **[Archipelago](#archipelago-beta)** (beta): the items given by scenes.
 2. **The flamethrower** (Chris only): test the option of the *Chaos* tab in game.
-3. **Random enemies** (alpha): finish the enemy surveys, then bring them to Archipelago.
+3. **Random enemies** (alpha): finish the enemy surveys, and test them in Archipelago.
 4. **Random doors** (alpha): finish full games with them, then bring them to Archipelago.
 
 You can help right now by surveying enemies: see [Help the project](#help-the-project).
@@ -118,17 +118,17 @@ randomizer app.
 
 ### Setting up
 
-1. **Install the world** (`re_hd_remaster.apworld`): in the app's *Archipelago* (*Prepare apworld / yaml*) tab, click **Install the world into
-   Archipelago**. You can also do it by hand: the file is on the release page; put it in
-   Archipelago's `custom_worlds` folder. Everyone who generates the multiworld needs it (usually the host).
-2. **Create your `.yaml`**: choose your options in the solo tabs (character, difficulty, random weapons, starting weapon, keys and puzzle
-   items, flamethrower, flares, dangerous greenhouse, self-defense start,
-   random starting knife and item box, removed items, self-defense guns everywhere), enter your player name in the
-   *Archipelago* (*Prepare apworld / yaml*) tab, then click **Create my .yaml file**. Send it to the host, who generates the multiworld as
-   for any other game.
-3. **Connect**: in the *Archipelago* (*Play*) tab, enter the server (address:port), your player name and the password if
-   there is one, then click **Enable**. The client then starts by itself **with the game**: no window to keep
-   open. On Linux / Steam Deck, the tab gives a launch option to copy into Steam (not tested yet).
+The app's *Archipelago* tab shows three steps, each one ticked in green once it is done:
+
+1. **Create your player file**: click **Create my .yaml file**. A window opens with everything that goes in the file: player name,
+   character, difficulty and the options that exist in Archipelago. A quick start (Discovery, Classic, Chaos) or **Copy my solo
+   options** fills them in for you. These choices are kept apart from the solo tabs and remembered. Click **Generate my .yaml**.
+2. **Send it to the host**: **Show my file** opens its folder. If you are the host, click **I am the host**: the button there
+   installs the world (`re_hd_remaster.apworld`) into Archipelago, with the steps to generate the multiworld. You can also do it by
+   hand: the file is on the release page; put it in Archipelago's `custom_worlds` folder.
+3. **Join the game**: enter the server (address:port) and the password if there is one (your player name is already there), then
+   click **Enable**. The client then starts by itself **with the game**: no window to keep open. On Linux / Steam Deck, the tab
+   gives a launch option to copy into Steam (not tested yet).
 4. **Play**: start a **new game** with the character and difficulty of your `.yaml` (see the limits below). The randomized items are placed when you
    enter each room, like in solo mode.
 
@@ -144,9 +144,12 @@ randomizer app.
   controller), as soon as you have received your first Archipelago item. It is turned off for the rest of the
   game once you enter a room with a real item box (a message tells you). Items wait if the box and the inventory
   are both full.
-- **Remote item box keys**: change them in the app's *Archipelago* tab, *In game* sub-tab (applied the next time the game starts).
+- **Remote item box keys**: change them in the app's *Archipelago* tab, *In-game keys* sub-tab (applied the next time the game starts).
 - **Defense items** you receive (dagger, flash grenade, Jill's lithium battery) go straight into the **tactical arsenal**, like when you
   pick them up.
+- **Server address changed?** Open the in-game menu (**F1**, or **LB + RB + Start**), *Archipelago* page: disconnect, change the
+  address, name or password, and connect again, with the keyboard or the controller. You can also connect from there without having
+  enabled Archipelago in the app (new, not tested in game yet).
 - **Goal**: reaching the ending tells the server your game is finished.
 - **Keys and puzzle items** follow the same logic as solo mode, so the game always stays finishable.
 - **Ammo and ink ribbons** you receive stack on the item box slot that already holds them (up to 255 per slot, like the game), instead of making many small piles.
@@ -268,8 +271,8 @@ whether Archipelago is enabled, and the **Launch the game** button.
 - **Sounds & Music** — separate from seeds; nothing changes until you install your choice. Shuffle the game's music, ambience and sound effects (enemies,
   weapons, doors and scenery), or put your own files in their place (MP3, OGG, WAV, FLAC), at random or one by one with *I choose*.
   A button brings the original sounds back. Your additions and their places can be shared as a **sound pack**, which contains none of the game's sounds.
-- **Archipelago** (beta) — four sub-pages: *Play* (connect, DeathLink), *Prepare apworld / yaml*, *In game* (the
-  remote item box and its keys) and *Log* (see [Archipelago](#archipelago-beta)).
+- **Archipelago** (beta) — four sub-pages: *Steps* (your `.yaml`, the host, joining), *In-game keys* (the
+  remote item box), *Help* and *Log* (see [Archipelago](#archipelago-beta)).
 - **Help the project** — survey mode (see below).
 - **Credits** — author, testers, thanks.
 
@@ -285,6 +288,8 @@ On by default, and strongly recommended, above all with Archipelago (**Quality o
 messages included). **F1**, or **LB + RB + Start** on a controller, opens a settings menu over the game: arrows or D-pad, and every change shows at once.
 The game does not pause behind this menu, but it no longer receives your keys. Both keys, **F1** and **T** (below), can be changed: in this menu, or on the
 "Quality of life" page.
+
+The same menu can also **save anywhere, without an ink ribbon** (*General*, "Save now"), turn the changed music and sounds off or back on, and set the tracker's colours: white for an item you can reach, yellow if it is risky, red if you cannot reach it yet (new, not tested in game yet).
 
 - **Tracker**, on the game's own map, in the rooms you have already visited (files and maps excepted): hidden, dots only (default), dots with their
   importance (key or puzzle, weapon, other), or the item's icon with a list of names. With Archipelago, the last level also shows the other players'
@@ -415,7 +420,7 @@ The code, file names and command-line options are in French (the project's worki
 - 🏅 **Top beta tester**: **Nefer** (Quentin B) — “FAIBLE” · beta testing and a big share of the item surveys · full surveys of Jill on Very Easy and Normal, and Chris on Normal · help with the enemy surveys · many feature ideas and much advice on the app's design
 - 🏅 **Top beta tester**: **Nico** (De Oliveira Gomes Nicolas) — “Number One Chris Fan” 👊 · full surveys of Chris and Jill on Expert · help with the enemy surveys · many feature ideas and much advice on the app's design · idea of Chris firing the rocket launcher at Santa's sleigh
 - **Testing and item surveys**: **Arver** (Arnaud L.) — “J'ai pas la Ref” - StanX25 · full surveys of Chris on Very Easy and Jill on Easy
-- **Logo**: **Bana Tarbiflette** · idea for the dancer of the Halloween theme
+- **Logo**: **Bana Tarbiflette** · idea for the dancer of the Halloween theme · Archipelago debugging
 - **[BhdTool](https://github.com/eleval/BhdTool)** (eleval, GPLv3): its `rooms.json` provides the room names and connections,
   the door skip of the *Quality of Life* tab comes from it, and the tool is a great help for surveys (see
   [Help the project](#help-the-project)). The lab elevator sound fix of the door skip comes from FluffyQuack's

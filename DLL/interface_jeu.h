@@ -9,7 +9,9 @@ enum { R_TRACKER, R_POINTS, R_LISTE, R_COTE, R_TOUCHE,
        R_GRILLE, R_GRILLE_QUOI, R_PLAN, R_GRILLE_COTE, R_PLAN_COTE, R_GRILLE_TAILLE, R_GRILLE_FOND, R_GRILLE_ICONES, R_GRILLE_PRIS,
        R_MESSAGES, R_RECUS, R_ENVOYES, R_TROUVES, R_JOUEURS, R_MORTS,
        R_STYLE, R_LIEU, R_ICONES, R_DUREE, R_TAILLE, R_COIN, R_NOMBRE, R_FOND,
-       R_PIECE, R_OUVRIR, R_MANETTE, NB_REGLAGES };
+       R_PIECE, R_OUVRIR, R_MANETTE, R_MUSIQUES, R_BRUITAGES,
+       R_COULEURS, R_C_OUI, R_C_RISQUE, R_C_NON, R_C_CLE, R_C_ARME, R_C_AUTRE, NB_REGLAGES };
+enum { A_OUI, A_RISQUE, A_NON, A_INCONNU };                         /* accès à un lieu, maintenant (31/12/2026) */
 enum { T_CACHE, T_POINTS, T_IMPORTANCE, T_ICONES };                 /* R_TRACKER */
 enum { L_AUCUNE, L_PIECE, L_ETAGE };                                /* R_LISTE */
 enum { O_ORDINAIRE, O_UTILE, O_IMPORTANT };                         /* importance d'un objet */
@@ -20,10 +22,10 @@ extern int g_touche_menu, g_touche_tracker, g_touche_malle;          /* codes de
 extern int g_interface;                 /* MenuJeu dans randomizer.ini : 1 par défaut */
 
 /* Point de la carte : nb objets réunis ; image de 1280 x 720, comme les menus du jeu ; id et importance du plus important. */
-typedef struct { float x, y; int nb, piece, importance, id; } PointCarte;
+typedef struct { float x, y; int nb, piece, importance, id, acces; } PointCarte;
 int  reunir_points(PointCarte *p, int n);                            /* points trop proches : un seul, avec leur nombre */
 /* Ligne de la liste des noms ; nb : exemplaires. */
-typedef struct { WCHAR nom[80], joueur[32]; int importance, id, nb; } LigneListe;
+typedef struct { WCHAR nom[80], joueur[32]; int importance, id, nb, acces; } LigneListe;
 
 /* Grille des objets, pendant la partie : pris sur total ; usages : serrures qu'une clé peut encore ouvrir (-1 : pas une clé portée). */
 typedef struct { BYTE id, importance, pris, total; signed char usages; } CaseGrille;
@@ -41,6 +43,7 @@ void messages_limiter_images(int ips);
 void messages_ajouter(const char *utf8);
 void messages_piece(const char *nom, const char *numero);
 void messages_lire_fichier(void);
+void messages_preparer(const char *dossier);                         /* avant de lancer le client Archipelago */
 void messages_bilan(LONG *present, LONG *present_chaine, LONG *fin_scene);
 /* tracker, demandés à chaque image : points ; puis liste des noms (renvoie -1 : pas de liste) et son titre */
 void messages_points(int (*points)(PointCarte *, int), int (*liste)(LigneListe *, int, WCHAR *, int));
@@ -49,6 +52,10 @@ void messages_points(int (*points)(PointCarte *, int), int (*liste)(LigneListe *
 void messages_grille(int (*grille)(CaseGrille *, int), int (*plan)(PlanPiece *));
 
 /* menu de réglages */
+void interface_message(const char *cle);                            /* un texte du menu, montré comme un message */
+extern int (*g_action_sauver)(void);        /* « Sauvegarder maintenant » ; 0 : demande prise, sinon impossible */
+extern int (*g_action_musique)(void);       /* remet la musique du jeu dans cette pièce ; 0 : aucune n'y est changée */
+extern int (*g_action_client)(void);       /* lance le client Archipelago ; 0 : lancé */
 void interface_demarrer(const char *dossier, int nom_piece);        /* lit les réglages et les textes */
 const WCHAR *interface_texte(const char *cle);                      /* texte dans la langue de l'appli, sinon en français */
 const WCHAR *interface_objet(int id, int *importance);              /* nom d'un objet du jeu */

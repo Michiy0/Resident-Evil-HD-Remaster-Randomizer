@@ -684,12 +684,12 @@ class Appli:
                 for nom in self.entree.evenement(e):
                     self.recevoir(nom)
             for nom in self.entree.repetitions():
-                if self.dialogues or nom not in getattr(self.page(), "sans_repetition", ()):
+                if nom not in getattr(self.dialogues[-1] if self.dialogues else self.page(), "sans_repetition", ()):
                     self.recevoir(nom)
             while not self.file.empty():
                 fin, r = self.file.get()
                 fin(r)
-            for p in self.pages:
+            for p in self.pages + self.dialogues:
                 p.tic(self.dt)
             self.dessiner()
             pygame.display.flip()

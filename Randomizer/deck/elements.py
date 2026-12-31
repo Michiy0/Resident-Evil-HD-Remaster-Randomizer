@@ -60,15 +60,23 @@ class Espace(Element):
 class Section(Element):
     """Titre de section, en capitales discrètes."""
 
-    def __init__(self, titre, si=None):
+    def __init__(self, titre, si=None, faite=None):
+        """faite : étape à cocher (rouge à faire, verte avec sa coche une fois faite)."""
         super().__init__(si)
-        self.titre = titre
+        self.titre, self.faite = titre, faite
 
     def hauteur(self, largeur):
         return 54
 
     def dessiner(self, surface, rect, choisi):
-        style.texte(surface, str(val(self.titre)).upper(), (rect.x + 4, rect.y + 24), 20, C.discret, True)
+        titre = str(val(self.titre)).upper()
+        faite = self.faite and self.faite()
+        couleur = C.discret if self.faite is None else C.ok if faite else C.accent
+        style.texte(surface, titre, (rect.x + 4, rect.y + 24), 20, couleur, True)
+        if faite:                                      # dessinée : les polices du Deck n'ont pas toutes « ✓ »
+            import pygame
+            x, y = rect.x + 4 + style.largeur_texte(titre, 20, True) + 16, rect.y + 35
+            pygame.draw.lines(surface, couleur, False, [(x, y), (x + 5, y + 6), (x + 16, y - 7)], 4)
 
 
 class Texte(Element):

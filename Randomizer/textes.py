@@ -3614,19 +3614,19 @@ T.update({
         "Во время игры смотреть в приложение не нужно.",
         "消息：屏幕左上角会显示你收到了什么、发送了什么以及发给谁，并带有物品图标。游戏时无需查看应用。"),
     "ap_point_recus": (
-        "Objets reçus : ils arrivent dans la malle (voir la malle à distance ci-dessus), ou dans l'inventaire si "
+        "Objets reçus : ils arrivent dans la malle (voir la malle à distance), ou dans l'inventaire si "
         "elle est pleine. S'il n'y a de place nulle part, ils attendent une place libre.",
-        "Received items: they arrive in the item box (see the remote item box above), or in the inventory if it is "
+        "Received items: they arrive in the item box (see the remote item box), or in the inventory if it is "
         "full. If there is no room anywhere, they wait for a free slot.",
-        "受け取ったアイテム：アイテムボックスに届きます（上の「どこでもアイテムボックス」を参照）。ボックスが"
+        "受け取ったアイテム：アイテムボックスに届きます（「どこでもアイテムボックス」を参照）。ボックスが"
         "いっぱいならインベントリに入ります。どこにも空きがなければ、空くまで待ちます。",
-        "Objetos recibidos: llegan al baúl (ver el baúl a distancia más arriba), o al inventario si está lleno. Si no "
+        "Objetos recibidos: llegan al baúl (ver el baúl a distancia), o al inventario si está lleno. Si no "
         "hay sitio en ninguna parte, esperan un hueco libre.",
-        "Itens recebidos: chegam ao baú (vê o baú à distância acima), ou ao inventário se ele "
+        "Itens recebidos: chegam ao baú (vê o baú à distância), ou ao inventário se ele "
         "estiver cheio. Se não houver espaço em lado nenhum, esperam por um espaço livre.",
-        "Полученные предметы: попадают в сундук (см. сундук на расстоянии выше), а если он полон — в инвентарь. "
+        "Полученные предметы: попадают в сундук (см. сундук на расстоянии), а если он полон — в инвентарь. "
         "Если места нигде нет, они ждут свободной ячейки.",
-        "收到的物品：会进入道具箱（见上方的远程道具箱），道具箱满了则进入物品栏。都没有空位时，会等待空出位置。"),
+        "收到的物品：会进入道具箱（见远程道具箱），道具箱满了则进入物品栏。都没有空位时，会等待空出位置。"),
     "ap_point_defense": (
         "Objets de défense : les poignards et grenades aveuglantes reçus vont directement dans l'Arsenal tactique, "
         "comme au ramassage.",
@@ -3705,9 +3705,9 @@ ALLEMAND_ITALIEN.update({
         "Messaggi: in alto a sinistra sullo schermo, cosa ricevi, cosa invii e a chi, con l'icona dell'oggetto. Non "
         "serve guardare l'app mentre giochi."),
     "ap_point_recus": (
-        "Erhaltene Gegenstände: Sie landen in der Kiste (siehe Kiste aus der Ferne oben) oder im Inventar, wenn sie "
+        "Erhaltene Gegenstände: Sie landen in der Kiste (siehe Kiste aus der Ferne) oder im Inventar, wenn sie "
         "voll ist. Ist nirgends Platz, warten sie auf einen freien Platz.",
-        "Oggetti ricevuti: arrivano nel baule (vedi il baule a distanza qui sopra), o nell'inventario se è pieno. Se "
+        "Oggetti ricevuti: arrivano nel baule (vedi il baule a distanza), o nell'inventario se è pieno. Se "
         "non c'è posto da nessuna parte, aspettano uno spazio libero."),
     "ap_point_defense": (
         "Verteidigungsgegenstände: Erhaltene Dolche und Blendgranaten kommen direkt ins taktische Arsenal, wie beim "
@@ -3984,13 +3984,13 @@ T.update({
         "“启用”（顶部）会把 Archipelago 种子装入游戏（游戏需关闭）并记住连接。然后用 .yaml 中的角色和难度开始游戏。"
         "“停用”会停止一切：安装普通种子即可回到单人模式。"),
     'ap_nom_verrouille': (
-        "Grisé car Archipelago est activé avec ce nom : clique sur « Désactiver » (en haut) pour en changer.",
-        "Greyed out because Archipelago is activated with this name: click \"Deactivate\" (at the top) to change it.",
-        "この名前で Archipelago が有効なため変更できません。変更するには上部の「無効にする」を押してください。",
-        "En gris porque Archipelago está activado con este nombre: pulsa «Desactivar» (arriba) para cambiarlo.",
-        "A cinzento porque o Archipelago está ativado com este nome: clica em \"Desativar\" (no topo) para o mudares.",
-        "Недоступно, потому что Archipelago включён с этим именем: нажмите «Выключить» (вверху), чтобы изменить.",
-        "已以此名称启用 Archipelago，因此不可更改：点击顶部的“停用”即可修改。"),
+        "Grisé car Archipelago est activé avec ce nom : clique sur « Désactiver » pour en changer.",
+        "Greyed out because Archipelago is activated with this name: click \"Disable\" to change it.",
+        "この名前で Archipelago が有効なため変更できません。変更するには「無効にする」を押してください。",
+        "En gris porque Archipelago está activado con este nombre: pulsa «Desactivar» para cambiarlo.",
+        "A cinzento porque o Archipelago está ativado com este nome: clica em \"Desativar\" para o mudares.",
+        "Недоступно, потому что Archipelago включён с этим именем: нажмите «Отключить», чтобы изменить.",
+        "已以此名称启用 Archipelago，因此不可更改：点击“停用”即可修改。"),
     'ap_malle_rappel': (
         "Les objets reçus arrivent dans la malle, que tu peux ouvrir n'importe où avec {clavier} (clavier) ou "
         "{manette} (manette), tant que tu n'as pas trouvé de vraie malle.",
@@ -4129,9 +4129,9 @@ ALLEMAND_ITALIEN.update({
         "Poi inizia una partita con il personaggio e la difficoltà del tuo .yaml. «Disattiva» ferma tutto: "
         "installa un seed normale per tornare a giocare da solo."),
     'ap_nom_verrouille': (
-        "Ausgegraut, weil Archipelago mit diesem Namen aktiviert ist: Klicke oben auf „Deaktivieren“, um ihn zu "
+        "Ausgegraut, weil Archipelago mit diesem Namen aktiviert ist: Klicke auf „Deaktivieren“, um ihn zu "
         "ändern.",
-        "Disattivato perché Archipelago è attivato con questo nome: clicca su «Disattiva» (in alto) per cambiarlo."),
+        "Disattivato perché Archipelago è attivato con questo nome: clicca su «Disattiva» per cambiarlo."),
     'ap_malle_rappel': (
         "Empfangene Gegenstände kommen in die Kiste, die du überall mit {clavier} (Tastatur) oder {manette} "
         "(Controller) öffnen kannst, solange du keine echte Kiste gefunden hast.",
@@ -4324,6 +4324,11 @@ T.update({
     "ap_jeu_redonne": ("Objet récupéré : {objet}", "Item recovered: {objet}", "アイテムを回収：{objet}",
                        "Objeto recuperado: {objet}", "Item recuperado: {objet}", "Предмет возвращён: {objet}",
                        "物品已找回：{objet}"),
+    # journal de l'appli : objet reçu d'un autre joueur pendant qu'on n'était pas connecté (31/12/2026)
+    "ap_recu_absent": ("Reçu pendant ton absence : {objet} (de {qui})", "Received while you were away: {objet} (from {qui})",
+                       "不在中に受け取り：{objet}（{qui} から）", "Recibido durante tu ausencia: {objet} (de {qui})",
+                       "Recebido durante a tua ausência: {objet} (de {qui})",
+                       "Получено, пока тебя не было: {objet} (от {qui})", "你不在时收到：{objet}（来自 {qui}）"),
     "ap_jeu_redonnes_plus": ("… et {n} autres objets récupérés", "… and {n} more items recovered",
                              "……ほか {n} 個のアイテムを回収", "… y {n} objetos recuperados más",
                              "… e mais {n} itens recuperados", "… и ещё {n} предметов возвращено",
@@ -4331,6 +4336,8 @@ T.update({
 })
 ALLEMAND_ITALIEN.update({
     "ap_jeu_redonne": ("Gegenstand zurückerhalten: {objet}", "Oggetto recuperato: {objet}"),
+    "ap_recu_absent": ("Während deiner Abwesenheit erhalten: {objet} (von {qui})",
+                       "Ricevuto durante la tua assenza: {objet} (da {qui})"),
     "ap_jeu_redonnes_plus": ("… und {n} weitere Gegenstände zurückerhalten", "… e altri {n} oggetti recuperati"),
 })
 # fichiers des ennemis (17/12/2026)
@@ -5060,25 +5067,60 @@ ALLEMAND_ITALIEN.update({
         "Salvataggio di Rebecca: senza conto alla rovescia.",
     ),
 })
+# ennemis aléatoires dans Archipelago (31/12/2026)
+T.update({
+    "ap_ennemis": (
+        "Ennemis mélangés : {n} dans ta partie.",
+        "Enemies shuffled: {n} in your game.",
+        "敵をシャッフルしました：{n} 体。",
+        "Enemigos mezclados: {n} en tu partida.",
+        "Inimigos baralhados: {n} no teu jogo.",
+        "Враги перемешаны: {n} в твоей игре.",
+        "敌人已随机：你的游戏中有 {n} 个。"),
+    "ap_ennemis_fichiers": (
+        "Ennemis non mélangés : il manque leurs fichiers. Onglet Générer > Ennemis : extrais-les (jeu fermé), puis réactive la partie Archipelago.",
+        "Enemies not shuffled: their files are missing. Generate tab > Enemies: extract them (game closed), then activate the Archipelago game again.",
+        "敵はシャッフルされていません：敵のファイルがありません。「シード生成」タブ > 敵 で作成し（ゲームは終了しておく）、もう一度 Archipelago を有効にしてください。",
+        "Enemigos sin mezclar: faltan sus archivos. Pestaña Generar > Enemigos: créalos (juego cerrado) y vuelve a activar la partida de Archipelago.",
+        "Inimigos não baralhados: faltam os ficheiros deles. Separador Gerar > Inimigos: cria-os (jogo fechado) e ativa de novo o jogo do Archipelago.",
+        "Враги не перемешаны: нет их файлов. Вкладка генерации > Враги: создай их (игра закрыта), затем снова активируй игру Archipelago.",
+        "敌人未随机：缺少敌人文件。在“生成”页 > 敌人 中创建（先关闭游戏），然后重新启用 Archipelago 游戏。"),
+    "ap_ennemis_erreur": (
+        "Ennemis non mélangés : pas de relevé pour ce personnage et cette difficulté.",
+        "Enemies not shuffled: no data for this character and difficulty.",
+        "敵はシャッフルされていません：このキャラクターと難易度のデータがありません。",
+        "Enemigos sin mezclar: no hay datos para este personaje y esta dificultad.",
+        "Inimigos não baralhados: não há dados para esta personagem e esta dificuldade.",
+        "Враги не перемешаны: нет данных для этого персонажа и сложности.",
+        "敌人未随机：没有该角色和难度的数据。"),
+})
+ALLEMAND_ITALIEN.update({
+    "ap_ennemis": ("Gegner gemischt: {n} in deinem Spiel.",
+        "Nemici mescolati: {n} nella tua partita."),
+    "ap_ennemis_fichiers": ("Gegner nicht gemischt: Ihre Dateien fehlen. Tab Generieren > Gegner: Erstelle sie (Spiel geschlossen) und aktiviere die Archipelago-Partie erneut.",
+        "Nemici non mescolati: mancano i loro file. Scheda Genera > Nemici: creali (gioco chiuso), poi riattiva la partita Archipelago."),
+    "ap_ennemis_erreur": ("Gegner nicht gemischt: Keine Daten für diese Figur und Schwierigkeit.",
+        "Nemici non mescolati: nessun dato per questo personaggio e questa difficoltà."),
+})
 # zombie Forest (One Dangerous Zombie), option Pour les fous (18/12/2026)
 T.update({
     "forest_dangereux": ("Zombie très dangereux (Forest)", "One Dangerous Zombie (Forest)", "とても危険なゾンビ（フォレスト）",
                          "Zombi muy peligroso (Forest)", "Zombie muito perigoso (Forest)", "Очень опасный зомби (Форест)",
                          "极度危险的僵尸（福里斯特）"),
     "note_forest_dangereux": (
-        "Forest, couvert de grenades, peut apparaître à 6 endroits du manoir (bonus « One Dangerous Zombie »). Si tu lui tires dessus, il explose : game over immédiat. Sans cette option, il est retiré, même si le bonus est débloqué dans ton jeu.",
-        "Forest, covered in grenades, can appear in 6 places of the mansion (\"One Dangerous Zombie\" bonus). If you shoot him, he explodes: instant game over. Without this option he is removed, even if the bonus is unlocked in your game.",
-        "手榴弾を身につけたフォレストが洋館の6か所に現れることがあります（ボーナス「One Dangerous Zombie」）。撃つと爆発し、即ゲームオーバーになります。このオプションがない場合、ボーナスが解放済みでも出現しません。",
-        "Forest, cubierto de granadas, puede aparecer en 6 lugares de la mansión (bonus «One Dangerous Zombie»). Si le disparas, explota: game over inmediato. Sin esta opción se retira, aunque el bonus esté desbloqueado en tu juego.",
-        "Forest, coberto de granadas, pode aparecer em 6 lugares da mansão (bónus \"One Dangerous Zombie\"). Se disparares contra ele, explode: game over imediato. Sem esta opção é removido, mesmo com o bónus desbloqueado no teu jogo.",
-        "Форест, обвешанный гранатами, может появиться в 6 местах особняка (бонус «One Dangerous Zombie»). Если выстрелить в него, он взорвётся: мгновенный конец игры. Без этой опции его нет, даже если бонус открыт в твоей игре.",
-        "挂满手榴弹的福里斯特可能出现在洋馆的 6 个地点（奖励「One Dangerous Zombie」）。向他开枪就会爆炸：立即游戏结束。不勾选此选项时，即使游戏中已解锁该奖励，他也不会出现。"),
+        "Forest, couvert de grenades, peut apparaître à 6 endroits du manoir (bonus « One Dangerous Zombie »). Si tu lui tires dessus, il explose : game over immédiat. Sans cette option, il est retiré, même si le bonus est débloqué dans ton jeu. Avec les ennemis aléatoires, ces 6 pièces gardent leurs ennemis d'origine.",
+        "Forest, covered in grenades, can appear in 6 places of the mansion (\"One Dangerous Zombie\" bonus). If you shoot him, he explodes: instant game over. Without this option he is removed, even if the bonus is unlocked in your game. With random enemies, these 6 rooms keep their original enemies.",
+        "手榴弾を身につけたフォレストが洋館の6か所に現れることがあります（ボーナス「One Dangerous Zombie」）。撃つと爆発し、即ゲームオーバーになります。このオプションがない場合、ボーナスが解放済みでも出現しません。敵もランダムの場合、この6部屋の敵は元のままです。",
+        "Forest, cubierto de granadas, puede aparecer en 6 lugares de la mansión (bonus «One Dangerous Zombie»). Si le disparas, explota: game over inmediato. Sin esta opción se retira, aunque el bonus esté desbloqueado en tu juego. Con los enemigos aleatorios, esas 6 salas conservan sus enemigos originales.",
+        "Forest, coberto de granadas, pode aparecer em 6 lugares da mansão (bónus \"One Dangerous Zombie\"). Se disparares contra ele, explode: game over imediato. Sem esta opção é removido, mesmo com o bónus desbloqueado no teu jogo. Com os inimigos aleatórios, essas 6 salas mantêm os inimigos originais.",
+        "Форест, обвешанный гранатами, может появиться в 6 местах особняка (бонус «One Dangerous Zombie»). Если выстрелить в него, он взорвётся: мгновенный конец игры. Без этой опции его нет, даже если бонус открыт в твоей игре. При случайных врагах в этих 6 комнатах остаются обычные враги.",
+        "挂满手榴弹的福里斯特可能出现在洋馆的 6 个地点（奖励「One Dangerous Zombie」）。向他开枪就会爆炸：立即游戏结束。不勾选此选项时，即使游戏中已解锁该奖励，他也不会出现。启用随机敌人时，这 6 个房间保留原本的敌人。"),
 })
 ALLEMAND_ITALIEN.update({
     "forest_dangereux": ("Sehr gefährlicher Zombie (Forest)", "Zombi molto pericoloso (Forest)"),
     "note_forest_dangereux": (
-        "Forest, mit Granaten behängt, kann an 6 Stellen der Villa auftauchen (Bonus „One Dangerous Zombie“). Schießt du auf ihn, explodiert er: sofortiges Game Over. Ohne diese Option wird er entfernt, auch wenn der Bonus in deinem Spiel freigeschaltet ist.",
-        "Forest, coperto di granate, può comparire in 6 punti della villa (bonus «One Dangerous Zombie»). Se gli spari, esplode: game over immediato. Senza questa opzione viene rimosso, anche se il bonus è sbloccato nel tuo gioco."),
+        "Forest, mit Granaten behängt, kann an 6 Stellen der Villa auftauchen (Bonus „One Dangerous Zombie“). Schießt du auf ihn, explodiert er: sofortiges Game Over. Ohne diese Option wird er entfernt, auch wenn der Bonus in deinem Spiel freigeschaltet ist. Bei zufälligen Gegnern behalten diese 6 Räume ihre ursprünglichen Gegner.",
+        "Forest, coperto di granate, può comparire in 6 punti della villa (bonus «One Dangerous Zombie»). Se gli spari, esplode: game over immediato. Senza questa opzione viene rimosso, anche se il bonus è sbloccato nel tuo gioco. Con i nemici casuali, queste 6 stanze mantengono i nemici originali."),
 })
 # « Pour les fous » : pourquoi ces options sont dangereuses (Jojo, 22/12/2026)
 T.update({

@@ -11,7 +11,7 @@ from appli import systeme
 
 from .. import choix as ch
 from ..elements import BLANC, Action, Element, Interrupteur, Section, Selecteur, Texte
-from ..moteur import HAUT_BARRE, X0, X1, Page
+from ..moteur import HAUT_BARRE, Page
 from ..style import C, HAUTEUR, LARGEUR
 from .. import style
 
@@ -103,6 +103,7 @@ class Progression(Page):
 class Generer(Page):
     titre = "deck_generer"
     icone = "generer"
+    ONGLETS = ONGLETS                              # redéfinis par la page du .yaml Archipelago (yaml_archipelago.py)
 
     def titre_affiche(self):
         return self.appli.t("deck_generer")
@@ -111,17 +112,17 @@ class Generer(Page):
 
     def dessiner_en_tete(self, surface, dx):
         t = self.appli.t
-        style.texte(surface, t("deck_generer_titre"), (X0 + dx, 24), 42, C.texte, True)
+        x0, largeur = self.colonne()
+        x0, x1 = x0 + dx, x0 + dx + largeur
+        self.dessiner_titre(surface, x0, x1)
         self.zones_onglets = []
         if self.m is None:
             return
-        if self.ici:                                   # déjà écrit dans la carte de l'onglet « Partie »
-            style.texte(surface, self.texte_actives(len(self.m.actives())), (X1 + dx, 40), 23, C.doux, False, "topright")
         cy = Y_ONGLETS + H_ONGLETS // 2
-        gauche = X0 + dx + style.glyphe(surface, "LT", (X0 + dx + 29, cy), 40) + 14
-        droite = X1 + dx - 58 - 14
-        style.glyphe(surface, "RT", (X1 + dx - 29, cy), 40)
-        noms, ecart = [t(o[0]) for o in ONGLETS], 6
+        gauche = x0 + style.glyphe(surface, "LT", (x0 + 29, cy), 40) + 14
+        droite = x1 - 58 - 14
+        style.glyphe(surface, "RT", (x1 - 29, cy), 40)
+        noms, ecart = [t(o[0]) for o in self.ONGLETS], 6
         taille = next((k for k in (23, 21, 19, 17) if sum(style.largeur_texte(n, k, True) for n in noms)
                        + 24 * len(noms) + ecart * (len(noms) - 1) <= droite - gauche), 16)
         larges = [style.largeur_texte(n, taille, True) for n in noms]
@@ -137,6 +138,11 @@ class Generer(Page):
             self.zones_onglets.append(r)
             x += larges[i] + marge + ecart
 
+    def dessiner_titre(self, surface, x0, x1):
+        style.texte(surface, self.appli.t("deck_generer_titre"), (x0, 24), 42, C.texte, True)
+        if self.m is not None and self.ici:            # déjà écrit dans la carte de l'onglet « Partie »
+            style.texte(surface, self.texte_actives(len(self.m.actives())), (x1, 40), 23, C.doux, False, "topright")
+
     def haut_liste(self):
         return Y_ONGLETS + H_ONGLETS + 12
 
@@ -150,10 +156,10 @@ class Generer(Page):
         return True
 
     def aller_onglet(self, i):
-        if i == self.ici or not 0 <= i < len(ONGLETS):
+        if i == self.ici or not 0 <= i < len(self.ONGLETS):
             self.appli.son("bord")
             return
-        cle, a = ONGLETS[i][1], self.appli
+        cle, a = self.ONGLETS[i][1], self.appli
         acceptees = a.__dict__.setdefault("alpha_acceptees", set())
         if cle in ch.ALERTE_ALPHA and cle not in acceptees and a.prefs.get("alerte_alpha_" + cle) != "1":
             plus, fin = [False], a.temps + ch.ALERTE_SECONDES       # en alpha : accord demandé, une fois par lancement
@@ -230,35 +236,44 @@ class Generer(Page):
         el.append(Section(lambda: t("graine")))
         el.append(Action(lambda: t("deck_nouvelle_graine"), self.nouvelle_graine, valeur=lambda: m.graine.get(),
                          note=lambda: t("deck_graine_note"), aide=lambda: t("au_hasard")))
-        self.contenus = [el] + [self.elements_onglet(i) for i in range(1, len(ONGLETS))]
+        self.contenus = [el] + [self.elements_onglet(i) for i in range(1, len(self.ONGLETS))]
         self.elements = self.contenus[self.ici]
 
     # --- onglets d'options
+    def options_de(self, section):
+        return ch.SECTIONS[section]
+
+    def a_liste(self, o):
+        return bool(o.liste)
+
+    def note_de(self, o):
+        return o.note
+
     def texte_actives(self, n):
         t = self.appli.t
         return t("deck_aucune_option") if n == 0 else t("option_active" if n == 1 else "options_actives", n=n)
 
     def nombre_actives(self, i):
         actives = self.m.actives()
-        return sum(1 for s in ONGLETS[i][2] for o in ch.SECTIONS[s] if o.var in actives)
+        return sum(1 for s in self.ONGLETS[i][2] for o in self.options_de(s) if o.var in actives)
 
     def elements_onglet(self, i):
         m, t = self.m, self.appli.t
-        _, titre, sections = ONGLETS[i]
+        _, titre, sections = self.ONGLETS[i]
         el = []
         for section in sections:
             cle = section if len(sections) > 1 and section != "carte_armes" else titre
             el.append(Section(lambda c=cle: t(c) + ("  · ALPHA" if c in ALPHA else "")))
             if section == "carte_retirer":
                 el.append(Texte(lambda: t("note_retirer")))
-            for o in ch.SECTIONS[section]:
+            for o in self.options_de(section):
                 el.append(self._option(o))
                 if o.liste == "niveau":                  # niveau des portes : un choix, expliqué en dessous
                     el.append(Selecteur(lambda: t("portes_niveau"), lambda: [(n, t(f"niveau_{n}")) for n in (
                         "facile", "normal", "difficile")], m.portes_niveau.get, m.portes_niveau.set,
                         note=lambda: t("note_niveau_" + m.portes_niveau.get()),
                         si=lambda: m.vars["portes"].get() and m.disponible("portes")))
-                elif o.liste:
+                elif self.a_liste(o):
                     el.append(Action(lambda o=o: "      " + t(o.texte), lambda o=o: self.ouvrir_liste(o),
                                      valeur=lambda o=o: self._compte_liste(o), aide=lambda: t("deck_ouvrir"),
                                      si=lambda o=o: m.vars[o.var].get() and m.disponible(o.var)))
@@ -270,7 +285,7 @@ class Generer(Page):
         m, t = self.m, self.appli.t
         a_venir = m.a_venir(o)
         note = (lambda: t("note_arme_depart_jill" if m.personnage.get() == "Jill" else "note_arme_depart")) \
-            if o.var == "arme_depart" else ((lambda: t(o.note)) if o.note and not a_venir else None)
+            if o.var == "arme_depart" else ((lambda: t(self.note_de(o))) if o.note and not a_venir else None)
         texte = (lambda: t(o.texte) + (f"  · {t('a_venir')}" if a_venir else ""))
         return Interrupteur(texte, m.vars[o.var].get, lambda v, n=o.var: self._regler(n, v), note=note,
                             actif=lambda: m.disponible(o.var), ton=o.ton,
