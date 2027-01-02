@@ -12,6 +12,7 @@ import os
 import socket
 import ssl
 import struct
+import time
 from urllib.parse import urlparse
 
 
@@ -29,6 +30,7 @@ class Connexion:
             brut = ssl.create_default_context().wrap_socket(brut, server_hostname=hote)
         self.s = brut
         self.tampon = b""
+        self.vu, self.demande = time.monotonic(), 0.0     # dernière donnée reçue, dernier ping envoyé
         cle = base64.b64encode(os.urandom(16)).decode()
         chemin = u.path or "/"
         requete = (f"GET {chemin} HTTP/1.1\r\nHost: {hote}:{port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
@@ -82,6 +84,7 @@ class Connexion:
                 if not morceau:
                     raise Fermee("connexion fermée par le serveur")
                 self.tampon += morceau
+                self.vu = time.monotonic()
             b1, b2 = self._lire(2)
             fin, code = b1 & 0x80, b1 & 0x0F
             n = b2 & 0x7F
@@ -106,6 +109,17 @@ class Connexion:
                 message += donnees
             if fin:
                 return message.decode("utf-8", errors="replace")
+
+    def surveiller(self, ping=20, mort=30):
+        """Rien reçu depuis « ping » s : on demande un signe de vie ; toujours rien « mort » s plus tard : connexion perdue (02/01/2027 :
+        Wi-Fi coupé, PC mis en veille… sans cela, on se croyait connecté sans fin)."""
+        t = time.monotonic()
+        if self.demande > self.vu:                    # ping sans réponse
+            if t - self.demande > mort:
+                raise Fermee("plus de réponse du serveur")
+        elif t - self.vu > ping:
+            self.demande = t
+            self._trame(0x9, b"")
 
     def fermer(self):
         try:

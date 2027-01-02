@@ -139,6 +139,9 @@ class Client(threading.Thread):
             cle = (l["piece"].upper().zfill(3), l["empreinte"][0].upper())
             self.par_empreinte.setdefault(cle, l["id"])
             self.par_empreinte[cle + (str(l.get("objet_jeu")),)] = l["id"]
+            # + 4e valeur de l'empreinte (02/01/2027) : herbes en rang (400, 213), même 1re valeur et même objet
+            if len(l["empreinte"]) == 8:
+                self.par_empreinte[cle + (str(l.get("objet_jeu")), l["empreinte"][3].upper())] = l["id"]
 
     # ------------------------------------------------------------------ outils
     def dire(self, cle, genre="info", **valeurs):
@@ -244,6 +247,7 @@ class Client(threading.Thread):
         prochain_essai = 0
         while not self._arret.is_set():
             texte = self.ws.recevoir(0.5)
+            self.ws.surveiller()              # connexion morte sans prévenir : on se reconnecte (et tout est renvoyé)
             if self.infos_seed is not None and time.time() >= prochain_essai:
                 prochain_essai = time.time() + 2
                 self.installer_seed(self.infos_seed)
@@ -536,9 +540,11 @@ class Client(threading.Thread):
         ids = []
         for ligne in donnees.decode("ascii", "replace").splitlines():
             morceaux = ligne.split()
-            if len(morceaux) in (2, 3):
+            if len(morceaux) in (2, 3, 4):
                 cle = (morceaux[0].upper().zfill(3), morceaux[1].upper())
-                if tuple(morceaux[2:]) and cle + (morceaux[2],) in self.par_empreinte:
+                if len(morceaux) == 4 and cle + (morceaux[2], morceaux[3].upper()) in self.par_empreinte:
+                    ids.append(self.par_empreinte[cle + (morceaux[2], morceaux[3].upper())])
+                elif tuple(morceaux[2:]) and cle + (morceaux[2],) in self.par_empreinte:
                     ids.append(self.par_empreinte[cle + (morceaux[2],)])
                 elif cle in self.par_empreinte:
                     ids.append(self.par_empreinte[cle])
@@ -736,7 +742,8 @@ class Client(threading.Thread):
                 except (UnicodeEncodeError, LookupError):
                     noms.append("-")
             # « /objet d'origine » : zone partagée (symboles de la tombe de droite, 312) ; ignoré par les anciennes DLL
-            lignes.append(f"{lieu['piece'].upper()} {lieu['empreinte'][0].upper()}/{lieu['objet_jeu']} "
+            lignes.append(f"{lieu['piece'].upper()} {lieu['empreinte'][0].upper()}/{lieu['objet_jeu']}"
+                          f"{'/' + lieu['empreinte'][3].upper() if len(lieu['empreinte']) == 8 else ''} "
                           f"{' '.join(noms)}\n")
         try:
             (self.dossier / FICHIER_NOMS_LIEUX).write_text("".join(lignes), encoding="ascii")

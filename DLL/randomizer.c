@@ -143,7 +143,7 @@ static volatile LONG g_secours_a_donner;
  * du sol et n'arrive pas dans l'inventaire, test du 09/12/2026). */
 static int g_ap;
 #define AP_FILE 64
-static DWORD g_ap_piece[AP_FILE], g_ap_emp[AP_FILE], g_ap_ancien[AP_FILE];
+static DWORD g_ap_piece[AP_FILE], g_ap_emp[AP_FILE], g_ap_ancien[AP_FILE], g_ap_emp3[AP_FILE];   /* emp3 : herbes en rang (400, 213) */
 static volatile LONG g_ap_ecrit, g_ap_lu;
 
 #define MAX_MALLE 32
@@ -758,6 +758,8 @@ static DWORD g_id_modele[MAX_EMPLACEMENTS];    /* défini plus bas (objets visib
 #define MAX_PRISES 8
 static volatile DWORD g_prise_evt[MAX_PRISES];
 static int g_prise_emp[MAX_PRISES];
+static volatile LONG g_prise_passee[MAX_PRISES];   /* 1 : un autre « Prendre ? » s'est ouvert depuis */
+static volatile DWORD g_prise_fermee[MAX_PRISES];  /* quand l'écran a été vu fermé (0 : encore ouvert) */
 static int g_prise_logo[MAX_PRISES];       /* 1 : objet d'un autre joueur (logo) ; 0 : objet de ce jeu */
 
 /* Ramassage des objets Archipelago (10/12/2026, relevés TestRamassage de Jojo) : trois points d'arrêt.
@@ -814,7 +816,7 @@ static void charger_noms_defaut(void)
 }
 
 /* « Prendre ? » d'un objet Archipelago : nom de l'objet de ce lieu (sinon « Objet Archipelago ») + point d'arrêt. */
-static void ap_preparer_nom(DWORD piece, DWORD empreinte0, DWORD ancien)
+static void ap_preparer_nom(DWORD piece, DWORD empreinte0, DWORD ancien, DWORD empreinte3)
 {
     char chemin[MAX_PATH], ligne[2048];
     FILE *f;
@@ -824,13 +826,13 @@ static void ap_preparer_nom(DWORD piece, DWORD empreinte0, DWORD ancien)
     _snprintf(chemin, MAX_PATH, "%srandomizer_ap_noms_lieux.txt", g_dossier);
     if ((f = fopen(chemin, "rb")) != NULL) {
         while (fgets(ligne, sizeof ligne, f)) {
-            unsigned long p, e, a;
+            unsigned long p, e, a, e3 = 0;
             char *c;
             if (sscanf(ligne, "%lx %lx", &p, &e) != 2 || p != piece || e != empreinte0) continue;
             /* « piece empreinte0/ancien » (12/12/2026) : zone partagée (symboles de la tombe de droite, 312) */
             c = strchr(ligne, '/');
-            if (c && c < strchr(strchr(ligne, ' ') + 1, ' ') && sscanf(c + 1, "%lu", &a) == 1 && ancien && a != ancien)
-                continue;
+            if (c && c < strchr(strchr(ligne, ' ') + 1, ' ') && sscanf(c + 1, "%lu/%lx", &a, &e3) >= 1 &&
+                ((ancien && a != ancien) || (e3 && empreinte3 && e3 != empreinte3))) continue;      /* « /empreinte3 » : herbes en rang */
             c = strchr(ligne, ' ');
             c = c ? strchr(c + 1, ' ') : NULL;
             for (j = 0; c && j < NB_LANGUES_NOM; j++) {
@@ -875,6 +877,8 @@ static void ap_attendre_prise(DWORD evt, int i, int logo)
         if (!g_prise_evt[k] && libre < 0) libre = k;
     }
     if (libre < 0) libre = 0;
+    for (k = 0; k < MAX_PRISES; k++) g_prise_passee[k] = k != libre;
+    g_prise_fermee[libre] = 0;
     if (logo) InterlockedExchange(&g_prise_ap_vue, 0);   /* pas de reste d'une prise d'avant (scène…) */
     g_prise_emp[libre] = i;
     g_prise_logo[libre] = logo;
@@ -974,7 +978,7 @@ static void traiter_objet(DWORD structure)
                 /* lieu envoyé seulement si l'objet est vraiment pris (voir ap_suivre_prises), pas à l'ouverture du
                  * « Prendre ? » (annuler l'envoyait quand même : logo, Jojo 09/12/2026 ; objets de ce jeu, 10/12) */
                 ap_attendre_prise(structure, i, !e->id && g_id_modele[i]);
-                if (!e->id && g_id_modele[i]) ap_preparer_nom(e->piece, e->empreinte[0], e->ancien);   /* vrai nom */
+                if (!e->id && g_id_modele[i]) ap_preparer_nom(e->piece, e->empreinte[0], e->ancien, e->empreinte[3]);   /* vrai nom */
             }
             /* objet Archipelago : l'événement garde la classe du logo pendant le « Prendre ? » (le jeu en tire
              * l'aperçu, i200v, et le nom) ; s'il est pris, la DLL retire l'objet de l'inventaire (ap_suivre_prises) */
@@ -2848,6 +2852,7 @@ static void ap_suivre_prises(void)
                 g_ap_piece[q] = g_exa_piece;
                 g_ap_emp[q] = g_exa_lieu;
                 g_ap_ancien[q] = g_exa_ancien;
+                g_ap_emp3[q] = 0;
                 InterlockedIncrement(&g_ap_ecrit);
             }
             journal("Archipelago : objet donne par une scene pris (piece %X) : lieu envoye%s.", g_exa_piece,
@@ -2872,14 +2877,22 @@ static void ap_suivre_prises(void)
         /* Plaque de la fausse clé ('Death' Passage 217, Nefer, partie AP du 13/12/2026) : « Prendre ? » ANNULÉ, mais
          * l'événement a été désactivé un moment par le jeu (piège du plafond) -> pris pour une prise, lieu envoyé ;
          * l'objet était encore là. Un logo n'est pris que si la prise a vraiment eu lieu (ADR_PRISE_AP vue) ;
-         * sinon : annulé (16/12/2026). */
+         * sinon : annulé (16/12/2026).
+         * Tombe de droite (Courtyard 1F - Small Headstone Area 312, Nefer, partie AP du 01/01/2027) : l'événement est
+         * désactivé dès le « Prendre ? », une à deux secondes AVANT la prise -> pris pour une annulation (nom
+         * « Objet Archipelago », lieu jamais envoyé). On ne conclut plus qu'une fois l'écran refermé (1,5 s). */
         if (!(*(volatile BYTE *)(o + 0x0C) & 1) && g_prise_logo[k] && !g_prise_ap_vue) {
+            if (!g_prise_passee[k]) {
+                if (genre_ecran() != 0) { g_prise_fermee[k] = 0; continue; }
+                if (!g_prise_fermee[k]) { g_prise_fermee[k] = GetTickCount() | 1; continue; }
+                if (GetTickCount() - g_prise_fermee[k] < 1500) continue;
+            }
             g_prise_evt[k] = 0;
             if (lisible((void *)(o + 0x34), 4, 1) && *(volatile DWORD *)(o + 0x34) == 0)
                 *(volatile DWORD *)(o + 0x34) = (g_id_modele[g_prise_emp[k]] << 16) | 1;   /* redevient ramassable */
             journal("Archipelago : ramassage annule (piece %X, evenement desactive sans prise) : rien n'est envoye.",
                     e->piece);
-            ap_finir_nom();
+            if (!g_prise_passee[k]) ap_finir_nom();     /* sinon : le nom affiché est celui du « Prendre ? » suivant */
         } else if (!(*(volatile BYTE *)(o + 0x0C) & 1)) {
             g_prise_evt[k] = 0;
             if (g_ap_ecrit - g_ap_lu < AP_FILE) {
@@ -2887,6 +2900,7 @@ static void ap_suivre_prises(void)
                 g_ap_piece[n] = e->piece;
                 g_ap_emp[n] = e->empreinte[0];
                 g_ap_ancien[n] = e->ancien;
+                g_ap_emp3[n] = e->empreinte[3];
                 InterlockedIncrement(&g_ap_ecrit);
             }
             journal("Archipelago : objet pris (piece %X) : lieu envoye%s.", e->piece,
@@ -3273,6 +3287,7 @@ static int donner_malle(DWORD id, DWORD qte)
 
 /* ------------------------------------------------- Archipelago (version de test, 09/12/2026) */
 
+static void lieu_connu(DWORD piece, DWORD emp0, DWORD ancien, DWORD emp3);
 static void ap_ecrire_lieux(void)
 {
     char chemin[MAX_PATH], ligne[64];
@@ -3283,8 +3298,9 @@ static void ap_ecrire_lieux(void)
     if (!f) return;
     while (g_ap_lu != g_ap_ecrit) {
         LONG n = g_ap_lu % AP_FILE;
-        _snprintf(ligne, sizeof ligne, "%03lX %08lX %lu\r\n", (unsigned long)g_ap_piece[n], (unsigned long)g_ap_emp[n],
-                  (unsigned long)g_ap_ancien[n]);
+        _snprintf(ligne, sizeof ligne, g_ap_emp3[n] ? "%03lX %08lX %lu %08lX\r\n" : "%03lX %08lX %lu\r\n", (unsigned long)g_ap_piece[n],
+                  (unsigned long)g_ap_emp[n], (unsigned long)g_ap_ancien[n], (unsigned long)g_ap_emp3[n]);
+        lieu_connu(g_ap_piece[n], g_ap_emp[n], g_ap_ancien[n], g_ap_emp3[n]);
         fputs(ligne, f);
         journal("Archipelago : lieu ramasse (piece %03lX, empreinte %08lX), envoye a l'appli.",
                 (unsigned long)g_ap_piece[n], (unsigned long)g_ap_emp[n]);
@@ -4006,7 +4022,7 @@ static void donner_examen(DWORD esi, DWORD piece, const Examen *e)
     *(volatile DWORD *)(esi + 0x624C) = id;
     *(volatile DWORD *)(esi + 0x6254) = qte;
     if (g_ap && e->lieu) ap_examen_attendre(piece, e, id, logo);
-    if (logo && e->lieu) ap_preparer_nom(piece, e->lieu, e->ancien);     /* vrai nom de l'objet (31/12/2026) */
+    if (logo && e->lieu) ap_preparer_nom(piece, e->lieu, e->ancien, 0);     /* vrai nom de l'objet (31/12/2026) */
 }
 
 /* bhd.exe+148ECC : objet donné sans objet posé ([esi+0x6864] == -1), avant le chargement de son aperçu. */
@@ -5573,6 +5589,91 @@ static void tracker_tour(void)
     if (e && (e->reserve[0] & vus) != vus) e->reserve[0] |= vus;
 }
 
+/* Lieux Archipelago ramassés mais jamais envoyés (Nefer, 01/01/2027 : quatre objets de 312 pris sans nom et sans envoi, perdus
+ * pour les autres joueurs). La sauvegarde dit ce qui a été pris (drapeaux (3, n), allumés par la prise elle-même, bhd.exe+151C47) : une
+ * fois par seconde, tout lieu pris depuis 8 s et absent de randomizer_ap_lieux.txt y est ajouté. Le client l'envoie, ou l'enverra
+ * à sa prochaine connexion. Un envoi ne s'annule pas, donc :
+ * - la sauvegarde doit être née dans cette seed (ETAT_NEE_ICI), ou, si elle date d'avant, être déjà connue aux trois quarts ;
+ * - les deux drapeaux que le jeu allume aussi lui-même sont laissés de côté (20 : bhd.exe+B3EE3 ; 207 : bhd.exe+AB7E3). */
+#define ETAT_NEE_ICI 0x20u
+static BYTE g_lieu_connu[NB_LIEUX_CARTE], g_lieu_depuis[NB_LIEUX_CARTE];
+static volatile LONG g_np_marquer;
+
+static void lieu_connu(DWORD piece, DWORD emp0, DWORD ancien, DWORD emp3)
+{
+    int i, trouve = -1, nb = 0;
+    for (i = 0; i < NB_LIEUX_CARTE; i++) {
+        const LieuCarte *l = &g_lieux_carte[i];
+        if (l->piece != piece || l->empreinte0 != emp0 || l->ancien != ancien || (emp3 && l->empreinte3 != emp3)) continue;
+        trouve = i;
+        nb++;
+    }
+    if (nb == 1) g_lieu_connu[trouve] = 1;      /* plusieurs (ancienne ligne sans empreinte3) : on ne sait pas lequel, il sera renvoyé */
+}
+
+static void ap_rattraper(void)
+{
+    static int lu;
+    char chemin[MAX_PATH], ligne[64];
+    DWORD bloc, reposes, piece = 0;
+    LONG perso, difficulte;
+    EtatPartie *e;
+    FILE *f;
+    int i, pris = 0, manquants = 0, prets = 0;
+    _snprintf(chemin, MAX_PATH, "%srandomizer_ap_lieux.txt", g_dossier);
+    if (!lu) {
+        lu = 1;
+        if ((f = fopen(chemin, "rb")) != NULL) {
+            while (fgets(ligne, sizeof ligne, f)) {
+                unsigned long p, e0, a, e3 = 0;
+                if (sscanf(ligne, "%lX %lX %lu %lX", &p, &e0, &a, &e3) >= 3) lieu_connu(p, e0, a, e3);
+            }
+            fclose(f);
+        }
+    }
+    perso = perso_jeu();
+    difficulte = difficulte_jeu();
+    if (hors_partie() || g_coupe || !bonne_difficulte() || !piece_actuelle(&piece) || !piece || !(bloc = bloc_drapeaux()) ||
+        perso < 0 || perso > 1 || difficulte < 0 || difficulte > 3) {
+        memset(g_lieu_depuis, 0, sizeof g_lieu_depuis);
+        return;
+    }
+    if (g_exa_attente || g_ap_lu != g_ap_ecrit) return;                    /* une prise est en cours : son envoi normal va suivre */
+    for (i = 0; i < MAX_PRISES; i++) if (g_prise_evt[i]) return;
+    e = etat_partie(0);
+    reposes = e ? e->reserve[0] : 0;
+    for (i = 0; i < NB_LIEUX_CARTE; i++) {
+        const LieuCarte *l = &g_lieux_carte[i];
+        int r = rang_repose(l->drapeau);
+        if (!(l->scenarios >> (perso * 4 + difficulte) & 1) || !l->empreinte0 || l->drapeau == 20 || l->drapeau == 207) continue;
+        if (!drapeau_carte(bloc, DRAPEAUX_RAMASSES, l->drapeau) && !(r >= 0 && (reposes >> r & 1))) { g_lieu_depuis[i] = 0; continue; }
+        pris++;
+        if (g_lieu_connu[i]) continue;
+        manquants++;
+        if (g_lieu_depuis[i] < 8) g_lieu_depuis[i]++;
+        if (g_lieu_depuis[i] >= 8) prets++;
+    }
+    if (InterlockedExchange(&g_np_marquer, 0) && pris <= 3) { etat_noter(ETAT_NEE_ICI); e = etat_partie(0); }
+    if (!prets || !e) return;
+    if (!(e->drapeaux & ETAT_NEE_ICI) && manquants * 4 > pris) {
+        static int dit;
+        if (!dit++) journal("Archipelago : %d lieu(x) pris sur %d absents de la liste, sauvegarde peut-etre d'une autre partie : rien n'est envoye.",
+                            manquants, pris);
+        return;
+    }
+    if (!(f = fopen(chemin, "ab"))) return;
+    for (i = 0; i < NB_LIEUX_CARTE; i++) {
+        const LieuCarte *l = &g_lieux_carte[i];
+        if (g_lieu_connu[i] || g_lieu_depuis[i] < 8) continue;
+        fprintf(f, "%03lX %08lX %lu %08lX\r\n", (unsigned long)l->piece, (unsigned long)l->empreinte0, (unsigned long)l->ancien,
+                (unsigned long)l->empreinte3);
+        g_lieu_connu[i] = 1;
+        journal("Archipelago : lieu pris mais jamais envoye (piece %03lX, objet d'origine %lu), rattrape.", (unsigned long)l->piece,
+                (unsigned long)l->ancien);
+    }
+    fclose(f);
+}
+
 /* Touche du clavier, lue à chaque image : sur la carte, ses points ; pendant la partie, la grille et le plan de la pièce. */
 static int points_et_touche(PointCarte *p, int max)
 {
@@ -6527,6 +6628,7 @@ static LONG CALLBACK noter_plantage(EXCEPTION_POINTERS *ep)
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
+static volatile DWORD g_fil_jeu;               /* fil du jeu qui place et ramasse les objets */
 static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
 {
     CONTEXT *c = ep->ContextRecord;
@@ -7042,6 +7144,7 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
     if ((c->Eip == ADR_SPAWN && g_veille[0] == ADR_SPAWN)    /* placement d'un objet (Visible=1) */
         || (c->Eip == ADR_SPAWN2 && g_veille[1] == ADR_SPAWN2)) {
         c->Dr6 = 0;
+        g_fil_jeu = GetCurrentThreadId();
         basculer_modeles_perso(!g_coupe && bonne_difficulte());    /* avant la création : bon modèle de la classe */
         if (g_test_placement) noter_placement(c);
         {
@@ -7104,6 +7207,7 @@ static LONG CALLBACK gestionnaire(EXCEPTION_POINTERS *ep)
     }
     if (c->Eip != ADR_LECTURE)
         return EXCEPTION_CONTINUE_SEARCH;
+    g_fil_jeu = GetCurrentThreadId();
     if (g_diagnostic && !g_coupe) {                    /* avant tout remplacement */
         diagnostiquer(c);
         noter_ramassage(c);                            /* recherche faite plus tard, hors du jeu */
@@ -7161,6 +7265,35 @@ static void regler_thread(DWORD tid, int armer)
     CloseHandle(h);
 }
 
+/* Les registres de débogage du fil du jeu ont-ils été effacés (autre programme) ? Sans eux, un objet pris n'est plus vu : ni vrai nom
+ * ni envoi (02/01/2027). Contrôlés chaque seconde, remis au besoin. */
+static int fil_jeu_desarme(void)
+{
+    HANDLE h;
+    CONTEXT c;
+    int mal = 0, i;
+    if (!g_fil_jeu || !(h = OpenThread(THREAD_GET_CONTEXT | THREAD_SUSPEND_RESUME, FALSE, g_fil_jeu))) return 0;
+    if (SuspendThread(h) != (DWORD)-1) {
+        memset(&c, 0, sizeof c);
+        c.ContextFlags = CONTEXT_DEBUG_REGISTERS;
+        if (GetThreadContext(h, &c)) {
+            mal = c.Dr0 != ADR_LECTURE || !(c.Dr7 & 3u);
+            for (i = 1; i <= 3; i++) if (g_veille[i - 1] && ((&c.Dr0)[i] != g_veille[i - 1] || !(c.Dr7 & (3u << (2 * i))))) mal = 1;
+        }
+        ResumeThread(h);
+    }
+    CloseHandle(h);
+    return mal;
+}
+
+static void verifier_fil_jeu(void)
+{
+    static int dits;
+    if (g_coupe || !fil_jeu_desarme()) return;
+    regler_thread(g_fil_jeu, 1);
+    if (dits < 50) { dits++; journal("Point d'arret efface sur le fil du jeu (autre programme ?) : remis."); }
+}
+
 static void parcourir_threads(int armer)
 {
     DWORD moi = GetCurrentThreadId(), pid = GetCurrentProcessId();
@@ -7168,6 +7301,17 @@ static void parcourir_threads(int armer)
     HANDLE s = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
     if (s == INVALID_HANDLE_VALUE) return;
     te.dwSize = sizeof te;
+    if (armer && Thread32First(s, &te)) {       /* fils finis oubliés : Windows redonne leur numéro à un nouveau fil, qui n'était pas armé */
+        static BYTE la[MAX_THREADS];
+        int i, n = 0;
+        memset(la, 0, sizeof la);
+        do {
+            if (te.th32OwnerProcessID == pid)
+                for (i = 0; i < g_nb_threads; i++) if (g_threads_armes[i] == te.th32ThreadID) la[i] = 1;
+        } while (Thread32Next(s, &te));
+        for (i = 0; i < g_nb_threads; i++) if (la[i]) g_threads_armes[n++] = g_threads_armes[i];
+        g_nb_threads = n;
+    }
     if (Thread32First(s, &te)) {
         do {
             if (te.th32OwnerProcessID != pid || te.th32ThreadID == moi) continue;
@@ -7498,6 +7642,7 @@ static DWORD WINAPI surveillance(LPVOID inutile)
             return 0;
         }
         if (InterlockedExchange(&g_veille_changee, 0)) parcourir_threads(2);   /* pièges déplacés */
+        else if (tour % 4 == 2) verifier_fil_jeu();
         else if (tour % 4 == 0) parcourir_threads(1);   /* arme les threads créés depuis le dernier passage */
         if (g_diagnostic || g_releve) diagnostic_periodique();
         if (g_malle_dev && !g_ap) malle_dev_tour();
@@ -7640,7 +7785,7 @@ static DWORD WINAPI surveillance(LPVOID inutile)
         if (InterlockedExchange(&g_faux_chargement_coupe, 0))
             journal("PasserIntro : faux chargement coupe (minuteur mis a 0, bhd.exe+4650BE).");
         if (InterlockedExchange(&g_nouvelle_partie_vue, 0) &&
-            (g_np_ap = GetTickCount() | 1, g_passer_intro_arme = g_passer_intro || g_seed_passer_intro, 1))
+            (g_np_ap = GetTickCount() | 1, g_np_marquer = 1, g_passer_intro_arme = g_passer_intro || g_seed_passer_intro, 1))
             journal("Nouvelle partie : etat du randomizer de la partie d'avant efface (objets Archipelago recus "
                     "redonnes, secours du chien remis a zero).");
         if (tour % 4 == 1 && !g_coupe && bonne_difficulte()) {   /* chaque seconde, solo comme Archipelago */
@@ -7662,6 +7807,7 @@ static DWORD WINAPI surveillance(LPVOID inutile)
             }
             malle_distance_tour();
             ap_ecrire_lieux();
+            if (tour % 4 == 3) { tracker_tour(); ap_rattraper(); }          /* chaque seconde */
             if (!g_coupe && bonne_difficulte()) ap_donner();
         }
         if (g_visible) basculer_modeles_perso(!g_coupe && bonne_difficulte());
@@ -7939,7 +8085,7 @@ static void demarrer(void)
     _snprintf(g_journal, MAX_PATH, "%srandomizer_journal.txt", g_dossier);
     _snprintf(ini, MAX_PATH, "%srandomizer.ini", g_dossier);
 
-    journal("---- Resident Evil HD Remaster Randomizer v0.9.15.3 : demarrage");
+    journal("---- Resident Evil HD Remaster Randomizer v0.9.15.4 : demarrage");
     AddVectoredExceptionHandler(0, noter_plantage);  /* en dernier : nos points d'arrêt passent avant */
     {
         /* Les adresses ne valent que pour une version précise de bhd.exe : sur une autre version,
